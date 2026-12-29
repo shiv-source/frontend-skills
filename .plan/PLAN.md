@@ -282,7 +282,7 @@ Global Git safety:
 | T01 | Publish research and documentation index | Complete |
 | T02 | Repository architecture and authoring contract | Complete |
 | T03 | Skill and documentation validation tooling | Complete |
-| T04 | React skill | Pending |
+| T04 | React skill | Complete |
 | T05 | Next.js skill | Pending |
 | T06 | Accessibility skill | Pending |
 | T07 | Web performance skill | Pending |

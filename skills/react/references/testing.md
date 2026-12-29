@@ -1,0 +1,146 @@
+# React Testing
+
+**Version:** React 19.3.1, React DOM 19.3.1, Testing Library 16.3.x, `user-event` 14.6.x, Vitest 5.1.x, TypeScript 7.1.2
+(strict).
+
+## Read this when
+
+- Writing or reviewing React component, hook, form, Suspense, error-boundary, or hydration tests.
+- Choosing queries, `user-event`, `act`, Strict Mode setup, or test doubles.
+
+## Principles
+
+Test user-visible behavior, not implementation details. Query by role, name, and label first; use `data-testid` only as
+a last resort. Prefer `@testing-library/user-event` over `fireEvent` because it models real pointer, keyboard, focus,
+and clipboard behavior. Use `@testing-library/react` with the project's test runner (Vitest or Jest) and a DOM
+environment.
+
+- Render components inside `StrictMode` in tests so Effect cleanup bugs surface during development runs.
+- Use async queries (`findByRole`, `waitFor`) for async UI; avoid arbitrary sleeps.
+- Mock at network or module boundaries, not internal hook state. Restore mocks and clean up resources after each test.
+- React Compiler does not remove the need to test behavior. Run tests with the project's actual compiler and lint
+  configuration.
+
+```tsx
+import { StrictMode, useState } from 'react'
+import { render, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { expect, test } from 'vitest'
+
+function Counter() {
+  const [count, setCount] = useState(0)
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        Increment
+      </button>
+    </div>
+  )
+}
+
+test('increments the counter on user click', async () => {
+  const user = userEvent.setup()
+  render(
+    <StrictMode>
+      <Counter />
+    </StrictMode>,
+  )
+  await user.click(screen.getByRole('button', { name: /increment/i }))
+  expect(screen.getByText('Count: 1')).toBeDefined()
+})
+```
+
+## Async `act`
+
+Testing Library wraps most interactions in `act` automatically. Call `act` directly only when you update state outside
+its helpers (manual stores, timers, promise resolution in a custom hook). Prefer `await act(async () => { ... })`;
+synchronous `act` hides missed async updates. Configure the global `IS_REACT_ACT_ENVIRONMENT` flag when testing outside
+Testing Library's renderer.
+
+```tsx
+import { act, renderHook } from '@testing-library/react'
+import { expect, test } from 'vitest'
+
+test('loads the widget asynchronously', async () => {
+  const { result } = renderHook(() => ({ ready: true }))
+  await act(async () => {
+    await Promise.resolve()
+  })
+  expect(result.current.ready).toBe(true)
+})
+```
+
+## Forms, Actions, Suspense, and errors
+
+- **Forms/actions:** use `userEvent` to type and submit; assert pending state, field errors, status messages, and
+  optimistic updates. Test `useActionState` with a client action or mock the server action.
+- **Suspense:** render under a Suspense boundary with a controllable promise. Assert the fallback appears, then resolve
+  the promise and assert the revealed content with `findBy...`.
+- **Error boundaries:** render a component that throws inside the boundary and assert the fallback and reset path. Spy
+  on console errors for expected throws and restore the spy afterward.
+- **Hydration:** test server render plus `hydrateRoot` in a DOM environment when the project supports it, or cover the
+  hydration-sensitive component in an end-to-end browser test. Assert no recoverable error callback fires.
+- **Timers:** use `vi.useFakeTimers()` only when testing timers, advance timers inside `act`, and restore real timers
+  afterward.
+
+```tsx
+import { Suspense, use } from 'react'
+import { render, screen } from '@testing-library/react'
+import { expect, test } from 'vitest'
+
+test('shows a fallback while suspending then resolves', async () => {
+  let resolveData: (value: string) => void = () => {}
+  const promise = new Promise<string>((resolve) => {
+    resolveData = resolve
+  })
+
+  function Reader({ data }: { data: Promise<string> }) {
+    return <p>{use(data)}</p>
+  }
+
+  render(
+    <Suspense fallback={<p>Loading</p>}>
+      <Reader data={promise} />
+    </Suspense>,
+  )
+  expect(screen.getByText('Loading')).toBeDefined()
+  resolveData('Ready')
+  expect(await screen.findByText('Ready')).toBeDefined()
+})
+```
+
+For actions, render the form, use `userEvent` to submit, and assert pending, field-error, optimistic, and success states
+with `findByRole`/`findByText`. Mock the server action at the module boundary and restore the mock after each test.
+
+## Compiler-enabled tests and `<Profiler>`
+
+- Run the test suite with the same React Compiler configuration as the app so compiled and skipped components are both
+  covered.
+- Use `<Profiler>` in a test or profiling build to assert render behavior or record render duration; do not assert exact
+  millisecond thresholds in CI because machines vary.
+- Do not disable `eslint-plugin-react-hooks` rules in test files to make failing components pass.
+
+## Anti-patterns
+
+- Asserting on internal state, hook call counts, or component instances instead of rendered behavior.
+- Using `fireEvent` when `user-event` models the interaction more realistically.
+- Wrapping everything in synchronous `act` and ignoring pending promises.
+- Leaving `vi.useFakeTimers()` or a mocked `fetch` active for later tests.
+- Testing only happy paths; omit pending, error, empty, retry, and cleanup cases.
+- Adding `data-testid` to every element instead of accessible role/name queries.
+
+## Validation
+
+- Run the suite with `StrictMode` enabled and confirm no console errors or state-update-after-unmount warnings.
+- Assert network mocks and timers are restored after each test; check for leaked listeners.
+- Typecheck test files with strict TypeScript (`tsc --noEmit`) and no `any`.
+- Run tests in the production build or with the compiler enabled when changing compiler configuration.
+
+## Sources
+
+- [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) and
+  [user-event](https://testing-library.com/docs/user-event/intro) (accessed 2026-12-30).
+- [React reference: act](https://react.dev/reference/react/act) (accessed 2026-12-30).
+- [React docs: testing](https://react.dev/learn/testing) (accessed 2026-12-30).
+- [Vitest documentation](https://vitest.dev/guide/) (accessed 2026-12-30).
