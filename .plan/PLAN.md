@@ -284,7 +284,7 @@ Global Git safety:
 | T03 | Skill and documentation validation tooling | Complete |
 | T04 | React skill | Complete |
 | T05 | Next.js skill | Complete |
-| T06 | Accessibility skill | Pending |
+| T06 | Accessibility skill | Complete |
 | T07 | Web performance skill | Pending |
 | T08 | Redux Toolkit skill | Pending |
 | T09 | RTK Query skill | Pending |
