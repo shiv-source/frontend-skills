@@ -73,6 +73,8 @@ Detailed versions, minimums, and deprecations are in
 - Git was initialized on branch `main` during planning. The existing scaffold
   was committed as the baseline before this research was published; no authored
   skills have been implemented yet.
-- No compile-fixture workspace exists yet. Code examples must be checked
-  against the current TypeScript types during authoring, and validation tooling
-  must at minimum enforce the Markdown and skill contract.
+- No compile-fixture workspace is committed. The plan requires representative
+  runnable examples to be typechecked and Tailwind output compiled in a
+  temporary workspace outside the repository against the exact versions in the
+  version matrix, with results recorded in task commits. The validator enforces
+  the machine-checkable skill and documentation contract.

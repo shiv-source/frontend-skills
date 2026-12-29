@@ -1,6 +1,8 @@
 # Skill Architecture
 
-**Status:** research-backed proposal for the eight-skill suite.  
+**Status:** research-backed proposal; superseded by the normative
+`docs/skill-architecture.md` and `docs/authoring.md` once T02 creates them.
+
 **Verified inputs:** [conventions.md](conventions.md),
 [version-matrix.md](version-matrix.md), and the topic files linked from
 [index.md](index.md).
@@ -76,22 +78,36 @@ debugging         (standalone)
 
 ## Progressive disclosure contract
 
-- `SKILL.md` is a judgment layer and router. Target roughly 4,000–9,000
-  characters, hard cap 9,500 characters and 500 lines.
+This section records the research proposal. The normative contract lives in
+`docs/skill-architecture.md` and `docs/authoring.md` after T02 and supersedes
+any looser wording here.
+
+- `SKILL.md` is a judgment layer and router: **hard cap 9,500 characters and 500
+  lines**. Each focused, one-concern reference has the same hard cap.
 - Each `SKILL.md` has:
-  - frontmatter `name` + trigger-rich `description`;
-  - a short principle and project-check step;
-  - a route table mapping tasks to references;
-  - a minimal "if a companion/reference is unavailable" floor;
-  - version gates and validation commands.
-- References are one level deep and each must:
-  - be linked directly from `SKILL.md`;
-  - open with `## Read this when`;
-  - include a `**Version:**` line;
-  - end with `## Sources` containing primary links and an access date;
-  - stay focused enough to load one or two per task, with a hard cap around
-    9,500 characters each.
+  - frontmatter allowlist (`name`, `description`, `license`, `compatibility`,
+    `metadata`, `allowed-tools`), with a required 1–1,024-character description
+    starting with `Use when`;
+  - a `**Version:**` line naming the verified versions;
+  - a short principle;
+  - `## Project check` for installed versions, configuration, conventions, and
+    commands;
+  - `## Route the task`, a table mapping each task to one or two references and
+    linking every reference directly;
+  - `## Scope and fallback`, including what is excluded, optional companions
+    named without links, and a self-contained fallback floor;
+  - `## Validation` with concrete commands, checks, and source expectations.
+- References are one level deep. Each reference is one concern per file and:
+  - is linked directly from `SKILL.md`;
+  - opens with `## Read this when`;
+  - carries a `**Version:**` line;
+  - ends with `## Sources` containing at least one primary source and an
+    `Accessed YYYY-MM-DD` date;
+  - does not link to another reference or skill, and does not chain.
 - No reference chains. No hidden second-level files. No shared "core" skill.
+  Primary sources are official documentation, official release notes,
+  specifications, official package metadata, and official organization release
+  notes; blogs are supplemental.
 
 ## Version policy
 
@@ -160,10 +176,12 @@ Proposed gates:
 5. **Diff review:** each task's diff contains only its declared files and no
    unrelated repository changes.
 
-No compile-fixture workspace was part of the initial request. If stronger
-proof is wanted later, add a separate verification workspace with exact
-versions and representative type-checked examples rather than putting build
-fixtures inside the skills.
+No compile-fixture workspace is committed. T02/T03 define a reproducible
+temporary procedure: representative runnable examples are typechecked outside
+the repository against exact versions from the version matrix, results are
+recorded in task commit bodies, and the temporary workspace is deleted. A
+committed verification workspace can be added later if stronger automation is
+needed.
 
 ## Main risks and mitigations
 

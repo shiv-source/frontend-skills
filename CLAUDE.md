@@ -2,47 +2,49 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project shape
+## Project
 
-This is a documentation and Agent Skills repository, not an application. It authors eight standalone, version-gated frontend skills under `skills/`: `react`, `nextjs`, `accessibility`, `web-performance`, `redux-toolkit`, `rtk-query`, `tailwind-css`, and `debugging`. There is no runtime, package manager, or build configuration yet, and `skills/` is currently empty.
+This is a documentation and Agent Skills repository, not an application. It authors eight standalone, version-gated frontend skills under `skills/`: `react`, `nextjs`, `accessibility`, `web-performance`, `redux-toolkit`, `rtk-query`, `tailwind-css`, and `debugging`.
 
-Read these in order when orienting:
+`.plan/PLAN.md` is the operational entry point for task progress, the exact skill contract, the common definition of done, the example-verification procedure, and commit requirements. Check the active task before editing.
 
-1. `.plan/PLAN.md` — task breakdown, progress table, acceptance criteria, validation steps, and required commit messages. Check the current task and its declared file scope before editing.
-2. `docs/index.md` — repository documentation map.
-3. `docs/research/index.md` — source-backed research index for the verified stack.
+## Authoritative documents
 
-`docs/research/` is the evidence base, not installed guidance. Its technical claims were verified on **2026-12-30**. Re-check official documentation and release notes before changing version-sensitive guidance. Skill source lives under `skills/`; `.agents/skills/` holds locally installed/vendored skills and must stay intact. In particular, never edit the vendored `modern-web-guidance` skill, its `.claude/skills` symlink, or `skills-lock.json`. `.plans/` is ignored local scratch and must not be committed.
+- `.plan/PLAN.md` — tasks, progress, skill contract, and validation rules.
+- `docs/index.md` — repository documentation map.
+- `docs/research/index.md` — dated, source-backed research. The verified baseline date is 2026-12-30; re-check official sources before changing version-sensitive guidance. Research is evidence, not installed guidance.
+- `docs/skill-architecture.md` and `docs/authoring.md` — normative ownership, progressive-disclosure, editorial, source, and verification rules once T02 creates them.
+- `AGENTS.md` — repository policy once T02 creates it.
 
-## Skill architecture
+When those normative documents exist, follow them rather than duplicating their limits here. Keep `CLAUDE.md` as a short pointer and refresh it when the repository layout changes (T02 and T12 own this).
 
-- **One owner per concept.** React owns React fundamentals; Next.js owns App Router and framework behavior; Redux Toolkit owns client state; RTK Query owns server-state caching. Accessibility, web performance, and debugging own cross-cutting criteria and methods. Full ownership matrix and composition scenarios: `docs/research/architecture.md`.
-- **Standalone and composable.** No skill may require a sibling skill, link to another skill's files, or use circular handoffs. Optional handoffs name the companion skill and include a self-contained fallback.
-- **Progressive disclosure.** `SKILL.md` is a compact judgment layer and router (hard cap: 9,500 characters and 500 lines). Every reference must be linked directly from its `SKILL.md`, stay one level deep, fit within 9,500 characters, open with `## Read this when`, include a `**Version:**` line, and end with `## Sources`.
-- **Current versions only.** Baselines are React 19.3.1, Next.js 16.5.3, Redux Toolkit 2.17.0, React Redux 9.3.3, Tailwind CSS 4.3.5, TypeScript 7.1.2, WCAG 2.2 AA, WAI-ARIA 1.2, and stable Core Web Vitals. Version gates and deprecations are in `docs/research/version-matrix.md`. Older APIs appear only as migration notes or anti-patterns.
-- **Examples are strict TypeScript.** No `any`; validate external data from `unknown`; clean up Effects, listeners, observers, timers, subscriptions, and requests; never serialize secrets or unfiltered user data into client state or HTML. Show the preferred pattern first and label anti-patterns.
+Skill source lives under `skills/`. `.agents/skills/` holds locally installed/vendored skills and must stay intact: never edit the vendored `modern-web-guidance` skill, its `.claude/skills` symlink, or `skills-lock.json`. `.plans/` is ignored local scratch and must not be committed.
 
-Known conflicts that must not be copied forward:
+## Working rules
 
-- Redux's Next.js guide uses `export const dynamic = 'force-dynamic'`, which errors under Next.js 16 Cache Components. Follow the Next.js Cache Components model instead.
-- RTK Query's SSR documentation describes Pages Router + `next-redux-wrapper`; do not port that recipe to the App Router. RTK Query is client-side there; server data is fetched in Server Components.
-- WAI-ARIA 1.3 is still a Working Draft; target 1.2.
-- Next.js experimental features in 16.5 (Go Route Handlers, Go Proxy, offline behavior, image safe mode) are not default guidance.
+- Read the active task, its research topic, and existing files before editing.
+- Implement only the declared scope plus the task's progress-row update in `.plan/PLAN.md`.
+- No skill may require or link to a sibling skill. Optional handoffs name the companion skill and include a self-contained fallback.
+- Follow the version gates in `docs/research/version-matrix.md`; teach current stable APIs and treat deprecated or experimental APIs only as migration/anti-pattern notes unless explicitly labeled.
+- Do not copy these known conflicts forward:
+  - Redux's Next.js `dynamic = 'force-dynamic'` example conflicts with Next.js 16 Cache Components.
+  - RTK Query's Pages Router `next-redux-wrapper` SSR recipe does not apply to the App Router; RTK Query is client-side there.
+  - WAI-ARIA 1.3 is a draft; target WAI-ARIA 1.2.
+  - Next.js 16.5 experimental features are not default guidance.
 
-## Commands and validation
+## Commands
 
-There is no `package.json`, build, lint, or test command yet. T03 in `.plan/PLAN.md` adds dependency-free tooling with these commands:
+Check `package.json` for available scripts. T03 introduces dependency-free tooling:
 
-- `npm run validate` — validate skill contracts and documentation links.
-- `npm test` — run validator tests.
-- `node scripts/validate-skills.mjs skills/<name>` — validate one skill.
+- `npm test` — validator tests.
+- `npm run validate` — working-tree documentation and existing skill checks.
+- `npm run validate:all` — strict eight-skill validation, isolation smoke check, and documentation links.
+- `node scripts/validate-skills.mjs <skill-path>` — validate one skill.
 
-Until that tooling exists, follow the active task's validation section in `.plan/PLAN.md`. Check relative Markdown links whenever adding or moving documentation, and update `docs/index.md` when repository documentation changes.
+If `package.json` is absent, use the validation section of the active task in `.plan/PLAN.md`. Check relative Markdown links when adding or moving documentation, and update `docs/index.md` when the documentation map changes.
 
 ## Git workflow
 
-- Implement one plan task at a time, using only its declared files and acceptance criteria.
+- One plan task per commit, using the task's Conventional Commit message; include only declared files plus the `.plan/PLAN.md` status update.
 - Run the task's validation steps before committing; do not commit incomplete work.
-- Use the Conventional Commit message provided by the task. One independently understandable task per commit.
-- Check `git status` before and after each commit. Do not amend commits, use destructive Git commands, commit unrelated files, or push to a remote unless explicitly requested.
-- If `AGENTS.md` or `docs/authoring.md` exists, treat them as additional repository policy and follow them alongside this file.
+- Check `git status --short` before and after each commit. Do not amend, rebase, force-push, or push unless explicitly requested.

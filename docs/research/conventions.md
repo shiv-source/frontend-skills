@@ -39,15 +39,24 @@ do not need `compatibility`.
 ### Progressive disclosure
 
 - Metadata (`name`, `description`) is loaded at startup for discovery.
-- The `SKILL.md` body should stay under 500 lines and under roughly 5,000
-  tokens. It holds judgment and routing, not reference depth.
-- `references/`, `scripts/`, and `assets/` load only when a task needs them.
-- Files referenced from `SKILL.md` should be one level deep, and links should be
-  relative to the skill root.
+- The upstream specification recommends staying under 500 lines and roughly
+  5,000 tokens. This repository adopts a stricter, machine-enforced contract:
+  **9,500 characters and 500 lines** for `SKILL.md`, and **9,500 characters and
+  500 lines** for each focused, one-concern reference.
+- `SKILL.md` is a judgment layer and router. It carries a `**Version:**` line,
+  a project check, a task route table mapping each task to one or two
+  references, a scope/fallback section, and validation guidance.
+- `references/` load only when routed. Each reference opens with
+  `## Read this when`, carries a `**Version:**` line, and ends with
+  `## Sources` containing at least one primary source and an access date.
+  References do not chain to other references, and only `SKILL.md` routes.
+- Files referenced from `SKILL.md` are one level deep, and links are relative to
+  the skill root and resolve inside it.
 
 The reference validator is `skills-ref validate ./my-skill` from the Agent
-Skills project. Repository-specific checks are still needed for size budgets,
-source sections, and cross-skill independence.
+Skills project. Repository-specific checks for the contract above, primary
+sources, and cross-skill isolation are defined by T02/T03 and enforced by the
+repository validator.
 
 ## Repository decisions
 
@@ -82,9 +91,16 @@ skills/<name>/
     └── <focused-topic>.md
 ```
 
-Every reference should open with `## Read this when`, carry a `**Version:**`
-line, and end with `## Sources`. Every reference must be linked from the owning
-`SKILL.md`.
+Every `SKILL.md` and every reference carries a `**Version:**` line. Every
+reference opens with `## Read this when` and ends with `## Sources` containing
+primary sources and an access date. Every reference must be linked directly
+from the owning `SKILL.md`; references do not link to other references or
+skills.
+
+The normative copy of these limits lives in `docs/skill-architecture.md` and
+`docs/authoring.md` once T02 creates them. This research file records the
+upstream basis and the proposed repository decision; the normative documents
+win on conflict.
 
 ## Sources
 

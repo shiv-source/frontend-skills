@@ -1,9 +1,17 @@
 # Frontend Skills Implementation Plan
 
-**Status:** Planning complete — awaiting approval before skill implementation  
-**Plan location:** `.plan/PLAN.md` (tracked progress tracker)  
-**Research:** [docs/research/index.md](../docs/research/index.md)  
+**Status:** Revised after plan review — ready to begin T02
+
+**Plan location:** `.plan/PLAN.md` (tracked progress tracker)
+
+**Research:** [docs/research/index.md](../docs/research/index.md)
+
 **Verified baseline date:** 2026-12-30
+
+Existing history before T02: baseline scaffold (`6f54032`), research and
+documentation index (`c7465a0`), the original plan (`400eb30`), repository
+guidance (`4cef99b`), and this plan-review revision. The final gate accounts
+for that history; no commit is rewritten.
 
 ## Context
 
@@ -27,8 +35,10 @@ source-backed current guidance, an updated README, and one Conventional Commit
 per independently validated task.
 
 Research has already been written under `docs/research/` with an
-agent-friendly [index](../docs/research/index.md). No skill files have been
-implemented yet.
+agent-friendly [index](../docs/research/index.md). A plan review on 2026-12-30
+found no Critical issues and ten Important contract and enforcement gaps; this
+revision resolves them before T02 starts. No skill files have been implemented
+yet.
 
 ## Approach
 
@@ -47,20 +57,168 @@ implemented yet.
 - **Evidence first.** Every reference ends with primary sources. Every task is
   validated before commit; research docs record the verification date.
 - **Small, ordered commits.** One skill or one infrastructure concern per
-  commit. No amend, no push, no unrelated files.
+  commit. No amend, no force-push, no push unless explicitly requested, and no
+  unrelated files.
+
+## Requirements-to-acceptance matrix
+
+| Brief requirement | Enforced by |
+| --- | --- |
+| Eight skills under `skills/`, independent and composable | Skill contract; T02; T03 `--require-all` and isolation smoke check; T04–T11; T12 recipes; final gate |
+| React and Next.js work independently and together; React owns fundamentals | Ownership rules; T02; T04; T05; common definition of done |
+| SSR, hydration, and server/client boundaries | T04, T05, T08, T09 references; common definition of done; T12 recipes |
+| Redux Toolkit and RTK Query integrate with React and Next.js | T08; T09 (including standalone floor); T12 recipes |
+| Current, stable, version-aware guidance backed by official sources | Version gates; source policy; research coverage check; validator primary-source check |
+| Practical examples, best practices, anti-patterns, validation guidance | Common definition of done; T02 authoring rules; T03 checks; each skill task's validation |
+| Progressive disclosure with concise skills and focused references | Skill contract budgets and structure; T03 validator; isolation smoke check |
+| Production quality, maintainability, security, performance | T02 rules; common definition of done; task-specific acceptance criteria |
+| Small independent tasks, reviewed and committed separately | Execution rules; progress bookkeeping; per-task commits; final gate |
+| Final deliverables: plan, eight skills, references, README, clean commits | T04–T13; README refresh; final acceptance gate |
+
+## Skill contract
+
+T02 records this contract in `docs/skill-architecture.md` and
+`docs/authoring.md`. T03 enforces the machine-checkable parts. These limits are
+the repository's normative caps and supersede looser research proposals.
+
+### Frontmatter
+
+- Required: `name` and `description`. Allowed optional keys: `license`,
+  `compatibility`, `metadata`, and experimental `allowed-tools`.
+- `name`: 1–64 characters, lowercase letters/digits/hyphens, no leading,
+  trailing, or consecutive hyphens, and equal to the directory name.
+- `description`: 1–1,024 characters, starts with `Use when`, and names concrete
+  triggers/keywords. Unknown keys fail validation.
+- `compatibility` is at most 500 characters; `metadata` is a string-to-string
+  map. Every optional field must follow the Agent Skills specification.
+
+### File budgets
+
+- `SKILL.md`: **hard cap 9,500 characters and 500 lines**; target the smaller
+  end by routing depth to references.
+- Each reference: **hard cap 9,500 characters and 500 lines**.
+- References are one concern per file. A task should route to one or two
+  references, never a chain.
+
+### `SKILL.md` structure
+
+Required elements:
+
+- `**Version:**` line near the top naming the verified target versions.
+- A short core principle.
+- `## Project check` — inspect installed versions, framework/compiler
+  configuration, existing conventions, and available validation commands before
+  applying guidance; define the upgrade path below the version gate.
+- `## Route the task` — a table mapping tasks to one or two references; every
+  `references/*.md` file is linked directly here.
+- `## Scope and fallback` — what the skill owns and excludes, optional companion
+  skills named without links, and a self-contained fallback when a companion is
+  unavailable.
+- `## Validation` — concrete checks/commands and source-verification
+  expectations.
+
+### Reference structure
+
+Every reference has:
+
+- a title, then `## Read this when` early in the file;
+- a `**Version:**` line;
+- focused guidance, examples, best practices, labeled anti-patterns, and
+  validation guidance;
+- a final `## Sources` section with at least one primary-source URL and an
+  `Accessed YYYY-MM-DD` date.
+
+Primary sources are official product documentation, official release notes,
+W3C/WHATWG specifications, official package registry metadata, and official
+organization release notes. Blogs are supplemental. A reference must not link to
+another reference or to another skill; only `SKILL.md` routes. All relative
+links must resolve inside the skill directory.
+
+Content rules: no `TODO:`, `TBD`, `FIXME`, `[PLACEHOLDER]`, or `{{...}}` markers;
+do not flag legitimate HTML `placeholder` attributes or accessibility prose
+about placeholders. Code fences must be balanced. Deprecated or experimental
+APIs may appear only in clearly labeled migration/anti-pattern notes, never as a
+preferred example. Each skill must cover the current-surface items and traps in
+its matching `docs/research/` topic or explicitly justify an exclusion.
+
+## Common skill definition of done
+
+Every skill task (T04–T11) includes these acceptance criteria in addition to its
+task-specific criteria:
+
+1. **Contract compliance.** Validator passes, progress row updated, and all
+   required `SKILL.md`/reference elements exist within budget.
+2. **Version-aware, modern guidance.** `## Project check` detects installed
+   versions/configuration; below-gate projects get an upgrade path; current
+   stable APIs are preferred; experimental APIs are labeled; deprecated APIs
+   are migration-only or anti-patterns.
+3. **Complete, focused coverage.** Covers the current-surface checklist in the
+   matching research topic; one concern per reference; no duplicated prose; no
+   restating knowledge owned by another skill.
+4. **Practical and qualitative.** Includes short typed examples, best practices,
+   anti-patterns, when-not-to-use boundaries, and concrete validation guidance.
+   Writing is imperative, concise, and consistent in terminology.
+5. **Type and memory safety.** TypeScript examples compile under strict mode
+   with no `any`; external data is `unknown` until validated; callbacks, Effects,
+   listeners, subscriptions, timers, and requests clean up; cancellation uses
+   `AbortController`; SSR/client serialization never leaks secrets or unfiltered
+   user data. HTML/CSS examples are checked against the relevant standard and
+   browser behavior.
+6. **Independence.** No sibling dependency or cross-skill link. Any optional
+   companion handoff names the skill and provides a local fallback floor.
+7. **Verified.** Source claims match the research and official sources; run the
+   example verification procedure; run the validator and task checks; record
+   commands/versions/results in the commit body.
+8. **Context-efficient.** Routing stays within one or two references per task;
+   depth lives in references rather than `SKILL.md`.
+
+## Example verification procedure
+
+For every code-bearing skill task, before committing:
+
+1. Create a temporary workspace **outside this repository** and install the
+   exact versions from `docs/research/version-matrix.md` needed for the skill:
+   React 19.3.1, React DOM 19.3.1, `@types/react` 19.3.4, `@types/react-dom`
+   19.3.0, Next.js 16.5.3, `@reduxjs/toolkit` 2.17.0, `react-redux` 9.3.3,
+   `tailwindcss` 4.3.5, `@tailwindcss/postcss` 4.3.5, and TypeScript 7.1.2.
+2. Put representative runnable examples in the workspace, including the
+   preferred patterns shown in the skill. Typecheck TypeScript with `strict`
+   and `jsx: react-jsx` using `tsc --noEmit`. Snippets using framework-generated
+   types (for example Next.js route props) are checked in a minimal scaffold or
+   against the framework's current generated types.
+3. Compile representative Tailwind CSS/PostCSS input and confirm the expected
+   utilities are emitted. Do not commit generated CSS.
+4. Record the exact commands, versions, and outcomes in the task commit body.
+   Delete the temporary workspace. Never commit `node_modules`, lockfiles, or
+   fixture projects. If a check cannot run, state that plainly and do not claim
+   it passed.
+
+If a fixture workflow is introduced locally later, add `node_modules/` to
+`.gitignore` first.
 
 ## Execution rules
 
 For every task:
 
 1. Read the task, the relevant research files, and the files being changed.
-2. Implement only the declared scope.
-3. Validate against official sources and current TypeScript types.
-4. Run the task's validation commands.
-5. Review `git diff --cached` for unintended changes.
-6. Commit with the provided Conventional Commit message before starting the next
-   task.
+2. Implement only the declared scope, plus the progress-row update described
+   below.
+3. Validate against official sources, run the example verification procedure,
+   and run the task's validation commands.
+4. Mark the task's row Complete in `.plan/PLAN.md`; that status change is the
+   only edit to the shared plan file.
+5. Stage the declared files plus `.plan/PLAN.md` explicitly with
+   `git add <declared paths> .plan/PLAN.md`; never use `git add -A` or stage
+   unrelated untracked files. Review `git diff --cached` for unintended
+   changes.
+6. Commit with the provided Conventional Commit message, appending a short
+   validation block (commands, pinned versions checked, outcomes) to the commit
+   body before starting the next task.
 7. Run `git status --short` before and after the commit.
+
+**Progress bookkeeping:** `.plan/PLAN.md` is the one shared file every task may
+edit; only its status table changes. There is no commit-hash column because a
+commit cannot contain its own hash. Do not amend a commit to add it.
 
 Global Git safety:
 
@@ -72,22 +230,22 @@ Global Git safety:
 
 ## Progress
 
-| Task | Title | Status | Commit |
-| --- | --- | --- | --- |
-| T00 | Initialize Git baseline | Complete | `6f54032` |
-| T01 | Publish research and documentation index | Complete | `c7465a0` |
-| T02 | Repository architecture and authoring contract | Pending | — |
-| T03 | Skill and documentation validation tooling | Pending | — |
-| T04 | React skill | Pending | — |
-| T05 | Next.js skill | Pending | — |
-| T06 | Accessibility skill | Pending | — |
-| T07 | Web performance skill | Pending | — |
-| T08 | Redux Toolkit skill | Pending | — |
-| T09 | RTK Query skill | Pending | — |
-| T10 | Tailwind CSS skill | Pending | — |
-| T11 | Debugging skill | Pending | — |
-| T12 | README and integration recipes | Pending | — |
-| T13 | CI validation workflow | Pending | — |
+| Task | Title | Status |
+| --- | --- | --- |
+| T00 | Initialize Git baseline | Complete |
+| T01 | Publish research and documentation index | Complete |
+| T02 | Repository architecture and authoring contract | Pending |
+| T03 | Skill and documentation validation tooling | Pending |
+| T04 | React skill | Pending |
+| T05 | Next.js skill | Pending |
+| T06 | Accessibility skill | Pending |
+| T07 | Web performance skill | Pending |
+| T08 | Redux Toolkit skill | Pending |
+| T09 | RTK Query skill | Pending |
+| T10 | Tailwind CSS skill | Pending |
+| T11 | Debugging skill | Pending |
+| T12 | README and integration recipes | Pending |
+| T13 | CI validation workflow | Pending |
 
 ---
 
@@ -200,13 +358,14 @@ docs(research): add verified research and documentation index
 
 ## T02 — Repository architecture and authoring contract
 
-**Objective:** Turn the research into repository-level rules that every skill
-task follows.
+**Objective:** Turn the research into the normative repository contract that
+every skill task follows.
 
-**Scope:** Author repository policy, skill ownership, size budgets, source
-policy, TypeScript/security example rules, and validation expectations. Update
-`docs/index.md` to link the new guides. Do not add the skill catalog README yet;
-it depends on all skills existing.
+**Scope:** Author repository policy (`AGENTS.md`), skill ownership and the exact
+progressive-disclosure contract (`docs/skill-architecture.md`), and authoring
+rules (`docs/authoring.md`). Update `docs/index.md` and `CLAUDE.md` to point to
+the normative documents. Do not add the skill catalog README yet; it depends on
+all skills existing.
 
 **Expected files:**
 
@@ -214,28 +373,44 @@ it depends on all skills existing.
 - `docs/skill-architecture.md`
 - `docs/authoring.md`
 - `docs/index.md`
+- `CLAUDE.md`
 
 **Dependencies:** T01.
 
 **Acceptance criteria:**
 
-- Exactly one owner is named for every major concept and skill.
-- The dependency direction is acyclic and every skill is declared standalone.
-- Progressive-disclosure limits are concrete and machine-checkable.
+- `AGENTS.md` owns repository policy and maps each rule to its normative
+  document; `docs/skill-architecture.md` owns ownership and the skill contract;
+  `docs/authoring.md` owns editorial, source, example, and verification rules.
+- Exactly one owner is named for every major concept and skill; the dependency
+  direction is acyclic and every skill is declared standalone.
+- The docs restate the **Skill contract** exactly: frontmatter allowlist and
+  description limit, 9,500-character/500-line budgets, `**Version:**` lines,
+  required `SKILL.md` sections, reference headers/sources, no reference chains
+  or cross-skill links, and exact placeholder rules.
+- Editorial standards are explicit: concise imperative prose, consistent
+  terminology, minimal snippets, preferred pattern first, labeled
+  anti-patterns, explicit when-not-to-use boundaries, no duplicated prose, and
+  one- or two-reference routing.
 - Version gates and outdated-version behavior are defined.
-- TypeScript, security, SSR serialization, and cleanup requirements for
-  examples are explicit.
+- TypeScript, security, SSR serialization, cleanup, and the example
+  verification procedure are explicit.
+- Source policy requires primary sources and an access date; a maintenance
+  process covers re-checking sources, updating version lines/access dates,
+  replacing stale guidance, and keeping the version matrix current.
 - Local skill placement rules are preserved: authored skills in `skills/`,
   installed skills left in `.agents/skills/`.
-- `docs/index.md` links the new architecture and authoring guides.
+- `docs/index.md` links the new guides, and `CLAUDE.md` points to the normative
+  documents without duplicating numeric limits or stale status text.
 
 **Validation steps:**
 
 - Check all relative Markdown links resolve.
 - Cross-check every ownership rule against
-  `docs/research/architecture.md`.
-- Search for contradictions with `docs/research/conventions.md` and
-  `docs/research/version-matrix.md`.
+  `docs/research/architecture.md` and every contract value against this plan.
+- Search for contradictions across `docs/research/conventions.md`,
+  `docs/research/architecture.md`, `docs/research/version-matrix.md`, and
+  `CLAUDE.md`.
 - Review the diff for unrelated files.
 
 **Conventional Commit message:**
@@ -244,18 +419,20 @@ it depends on all skills existing.
 docs(architecture): define skill ownership and authoring contract
 
 - Establish the eight-skill ownership matrix and acyclic handoff model.
-- Define progressive-disclosure budgets, version gates, and the
-  self-contained fallback rule.
-- Specify TypeScript, security, SSR serialization, and source
-  requirements for authored skill content.
+- Define exact progressive-disclosure budgets, required skill/reference
+  structure, version gates, and the self-contained fallback rule.
+- Specify TypeScript, security, SSR serialization, editorial, source,
+  example-verification, and maintenance rules.
+- Point CLAUDE.md and docs/index.md to the normative documents.
 ```
 
 ---
 
 ## T03 — Skill and documentation validation tooling
 
-**Objective:** Add a dependency-free quality gate for the skill contract,
-Markdown links, and context budgets.
+**Objective:** Add a dependency-free quality gate that enforces the skill
+contract, exact membership, isolation, Markdown link integrity, and context
+budgets.
 
 **Scope:** Add Node-based validation scripts and tests. Validation must not
 require installing React, Next.js, or other product dependencies.
@@ -266,37 +443,74 @@ require installing React, Next.js, or other product dependencies.
 - `scripts/validate-skills.mjs`
 - `scripts/validate-docs.mjs`
 - `tests/validate-skills.test.mjs`
+- `tests/validate-docs.test.mjs`
 
 **Dependencies:** T02.
 
 **Acceptance criteria:**
 
-- Validator checks:
+- CLI interface:
+  - `node scripts/validate-skills.mjs [skill-path ...] [--require-all]
+    [--isolation]` accepts zero, one, or many paths; no paths means all
+    `skills/*` directories.
+  - `--require-all` enforces the eight manifest names (`react`, `nextjs`,
+    `accessibility`, `web-performance`, `redux-toolkit`, `rtk-query`,
+    `tailwind-css`, `debugging`) and fails on any missing skill.
+  - `--isolation` copies each selected skill directory alone into a temporary
+    directory and validates it there, proving no sibling files are required.
+  - Unknown flags, missing explicit paths, and paths outside `skills/` fail.
+    Exit `1` on any validation failure and `0` on success.
+- Package scripts: `npm test` runs Node tests; `npm run validate` checks
+  working-tree docs and all existing skills (zero skills is valid before
+  skills exist); `npm run validate:all` checks docs, runs `--require-all`, and
+  runs `--isolation`.
+- Skill validator checks:
   - skill directory and `SKILL.md` existence;
-  - frontmatter `name`, `description`, allowed keys, name rules, directory/name
-    match, and description length;
-  - description trigger convention and non-empty body;
-  - `SKILL.md` size/line budget and required version line;
-  - every file under `references/` is a routed Markdown file;
-  - every internal reference is linked directly from `SKILL.md`;
-  - reference `## Read this when`, `**Version:**`, and `## Sources` with at
-    least one source URL and access date;
-  - no relative link leaves its skill directory;
-  - no `TODO`, `TBD`, `FIXME`, or placeholder markers in skill content;
-  - balanced code fences;
-  - reference size budgets.
-- Docs validator checks relative Markdown links in tracked documentation.
-- Unit tests cover passing and failing fixtures using temporary directories.
-- `npm test` and `npm run validate` succeed before any product skill exists
-  (zero skills is valid for the validator; the final acceptance gate checks
-  all eight).
+  - frontmatter allowlist (`name`, `description`, `license`, `compatibility`,
+    `metadata`, `allowed-tools`), required fields, types, name rules,
+    directory/name match, 1–1,024-character description, `Use when` prefix, and
+    non-empty body;
+  - `SKILL.md` 9,500-character/500-line caps, required `**Version:**` line, and
+    required `## Project check`, `## Route the task`, `## Scope and fallback`,
+    and `## Validation` sections;
+  - every `references/*.md` file exists, is directly linked from `SKILL.md`,
+    and every relative link inside `SKILL.md` resolves inside the skill
+    directory;
+  - each reference has a title, `## Read this when`, `**Version:**`, and final
+    `## Sources`; references contain no links to other files or skills;
+  - `## Sources` includes an `Accessed YYYY-MM-DD` date and at least one URL
+    from the documented primary-source allowlist (official documentation,
+    release notes, specifications, official package metadata, official GitHub
+    release organizations); tests cover accepted and rejected sources;
+  - reference 9,500-character/500-line caps and balanced code fences;
+  - exact forbidden markers (`TODO:`, `TBD`, `FIXME`, `[PLACEHOLDER]`,
+    `{{...}}`) with no false positive for HTML `placeholder` attributes or
+    accessibility prose;
+  - no link to another skill, no reference-to-reference chaining, and no
+    relative link leaving the skill.
+- `scripts/validate-docs.mjs` checks relative Markdown links in working-tree
+  documentation scoped to `README.md`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/**/*.md`, and `.plan/PLAN.md`, including files not yet staged; it
+  excludes `.agents/`, `.claude/`, `.plans/`, and `node_modules/`.
+- Unit tests cover passing and failing temporary fixtures: invalid
+  frontmatter/name/description, >1,024-character description, oversized files,
+  missing sections, missing version line, broken internal link, reference
+  chain, missing access date, non-primary source, forbidden marker, legitimate
+  `placeholder` prose, missing skill under `--require-all`, isolation copy,
+  and broken documentation link.
+- `npm test` and `npm run validate` succeed before any product skill exists.
+  `npm run validate:all` is expected to fail until all eight skills exist and
+  is used from T12 onward.
 - No external dependencies or lockfile churn.
 
 **Validation steps:**
 
 - `npm test`
 - `npm run validate`
-- Run the validator against a deliberately broken temporary fixture in tests.
+- Confirm `npm run validate:all` fails while skills are missing, then passes
+  once all eight exist.
+- Run deliberate broken fixtures through the validator and confirm failures
+  name the file and rule.
 - Confirm scripts only read/write temporary fixtures during tests.
 
 **Conventional Commit message:**
@@ -304,12 +518,11 @@ require installing React, Next.js, or other product dependencies.
 ```text
 chore(tooling): add skill contract validation
 
-- Validate Agent Skills frontmatter, naming, routing, source sections,
-  link integrity, and context-size budgets.
-- Add a documentation link checker and Node test fixtures for failure
-  cases.
-- Keep validation dependency-free so each task can be verified before
-  installing framework packages.
+- Validate Agent Skills frontmatter, naming, required structure, routing,
+  source provenance, link integrity, isolation, and context-size budgets.
+- Add exact eight-skill strict mode and a copy-isolation smoke check.
+- Add working-tree documentation link validation and Node test fixtures
+  for failure cases without adding external dependencies.
 ```
 
 ---
@@ -329,13 +542,15 @@ and hydration, and React testing. Do not teach Next.js routing/caching.
 - `skills/react/references/hooks-and-effects.md`
 - `skills/react/references/forms-and-actions.md`
 - `skills/react/references/rendering-and-transitions.md`
-- `skills/react/references/compiler-and-ssr.md`
+- `skills/react/references/compiler.md`
+- `skills/react/references/ssr-and-hydration.md`
 - `skills/react/references/testing.md`
 
 **Dependencies:** T03.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - Frontmatter name is `react`; description names React 19 triggers.
 - SKILL.md routes directly to every reference and stays within budget.
 - Covers current APIs: Actions, `useActionState`, `useFormStatus`,
@@ -345,6 +560,8 @@ and hydration, and React testing. Do not teach Next.js routing/caching.
 - Correctly treats Strict Mode effects, hydration, and effect cleanup.
 - Standalone SSR/hydration guidance uses React DOM only and does not import
   Next.js conventions.
+- Each reference has one concern: compiler policy is separate from React DOM
+  SSR/hydration.
 - Every example is strict TypeScript with no `any` and includes cleanup for
   external resources.
 - Anti-patterns are labeled and never used as the primary example.
@@ -356,8 +573,11 @@ and hydration, and React testing. Do not teach Next.js routing/caching.
 - `npm test`
 - Compare every version-sensitive claim with `docs/research/react.md` and the
   cited official React pages.
-- Check examples against React 19.3 TypeScript types and remove deprecated APIs
-  from primary examples.
+- Verify testing guidance against current React 19.3 and Testing Library
+  sources; the existing research note does not cover testing.
+- Run the example verification procedure with React 19.3.1, React DOM 19.3.1,
+  matching React 19 types, and TypeScript 7.1.2; record commands and outcomes
+  in the commit body.
 - Review `git diff --cached` and `git status --short`.
 
 **Conventional Commit message:**
@@ -397,6 +617,7 @@ Next.js testing/tooling. Do not re-teach React fundamentals.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - Frontmatter name is `nextjs`; description names Next.js 16 App Router
   triggers and explicitly separates it from standalone React.
 - SKILL.md detects installed Next/React versions and Cache Components
@@ -411,6 +632,10 @@ Next.js testing/tooling. Do not re-teach React fundamentals.
   behavior, Activity state preservation, and instant testing.
 - Covers Proxy limitations and authorization close to data (DAL/DTO), Server
   Action and Route Handler security, and serializable client props.
+- Covers the current-surface items in `docs/research/nextjs.md`, including
+  `next/image` defaults, `catchError`, root params, `next build --analyze`/
+  bundle analysis, non-empty `generateStaticParams`, `React.cache` versus
+  server cache, and version-matched bundled docs.
 - Does not teach Pages Router, `middleware.ts` as current, synchronous request
   APIs, or route segment caching configs under Cache Components.
 - React hooks/component fundamentals are referenced, not duplicated.
@@ -426,6 +651,9 @@ Next.js testing/tooling. Do not re-teach React fundamentals.
   current, `dynamic = 'force-dynamic'` as recommendation, `next lint`).
 - Check that cross-framework claims about Redux/RTK Query match the Redux
   research and do not give store tutorials.
+- Run the example verification procedure with Next.js 16.5.3, React 19.3.1,
+  matching React 19 types, and TypeScript 7.1.2; use a minimal scaffold for
+  generated route types and record commands/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -463,6 +691,7 @@ ARIA/APG widgets, perception/motion, and manual/automated testing.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - Target is WCAG 2.2 AA and WAI-ARIA 1.2; WAI-ARIA 1.3 is noted as draft, not
   a requirement.
 - Covers native HTML first, accessible names, forms/errors, focus visibility
@@ -481,6 +710,9 @@ ARIA/APG widgets, perception/motion, and manual/automated testing.
 - Verify success-criterion names/levels and thresholds against the W3C WCAG
   2.2 page and APG.
 - Confirm no claim that automated scanning proves conformance.
+- Verify HTML/ARIA examples against the specification and browser behavior;
+  run any TypeScript examples through the example verification procedure and
+  record versions/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -517,6 +749,7 @@ impact, and verification. Leave framework API rules to React and Next.js.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - States LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at p75, mobile and desktop
   separately; identifies TTFB/FCP/TBT correctly.
 - Requires field-first diagnosis and reproduction before optimization.
@@ -526,8 +759,9 @@ impact, and verification. Leave framework API rules to React and Next.js.
   debugging without linking outside the skill.
 - Does not use FID as a current metric or recommend blanket lazy loading /
   blanket preloading.
-- Marks APIs not yet verified (such as `scheduler.yield` and LoAF guidance)
-  for authoring-time verification before inclusion.
+- Verifies APIs not covered by the research note (such as `scheduler.yield`
+  and LoAF guidance) against current official sources before including them;
+  omit unverified claims.
 
 **Validation steps:**
 
@@ -536,6 +770,8 @@ impact, and verification. Leave framework API rules to React and Next.js.
 - Cross-check thresholds and recommendations against
   `docs/research/web-performance.md` and web.dev pages.
 - Search for FID-as-current and unverified API claims.
+- Run the example verification procedure for runnable TypeScript/JavaScript
+  measurement examples and record commands/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -565,7 +801,8 @@ Router client boundary, and testing. Server-state caching is out of scope.
 
 - `skills/redux-toolkit/SKILL.md`
 - `skills/redux-toolkit/references/store-and-slices.md`
-- `skills/redux-toolkit/references/selectors-entities-and-typescript.md`
+- `skills/redux-toolkit/references/selectors-and-entities.md`
+- `skills/redux-toolkit/references/typescript.md`
 - `skills/redux-toolkit/references/async-and-side-effects.md`
 - `skills/redux-toolkit/references/react-integration.md`
 - `skills/redux-toolkit/references/ssr-and-nextjs.md`
@@ -575,18 +812,23 @@ Router client boundary, and testing. Server-state caching is out of scope.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - Uses RTK 2.17 patterns and `.withTypes` typed hooks; no `any`.
+- Covers the current-surface items in `docs/research/redux-toolkit.md`,
+  including RTK-owned `Draft`/`Patch` types, entity `removeMany({ where })` and
+  `selectByIds`, listener middleware `checkCurrent`, and `combineSlices`.
 - Explains client-state scope: no duplicating server responses; no Redux for
   local/URL/form state by default.
 - SSR guidance creates a store per request, never at module scope, and safely
   serializes preloaded state.
-- Next.js guidance uses a Client Component provider with a lazy store factory,
-  synchronous initialization, serializable props, route-state reset, and no RSC
-  store access.
+- Owns the Next.js client-store boundary: Client Component provider, lazy store
+  factory, synchronous initialization, serializable props, route-state reset,
+  and no RSC store access.
 - Explicitly avoids copying Redux's `dynamic = 'force-dynamic'` example into
   Cache Components apps.
-- Does not define RTK Query endpoint/cache patterns; points to RTK Query as an
-  optional companion by name only.
+- Does not own or duplicate RTK Query API reducer/middleware wiring, cache
+  seeding, invalidation, or SSR limits; it may name RTK Query as an optional
+  companion.
 - Testing coverage includes fresh stores per test and selector/side-effect
   behavior.
 
@@ -599,7 +841,10 @@ Router client boundary, and testing. Server-state caching is out of scope.
 - Check for module-scope stores, `useEffect` initialization, duplicate server
   caches, and deprecated APIs.
 - Confirm integration language matches the React and Next.js skills without
-  duplicating their fundamentals.
+  duplicating their fundamentals, and leaves RTK Query cache wiring to T09.
+- Run the example verification procedure with `@reduxjs/toolkit` 2.17.0,
+  `react-redux` 9.3.3, React 19.3.1, matching types, and TypeScript 7.1.2;
+  record commands/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -640,20 +885,24 @@ testing. Do not design general app state.
 
 **Acceptance criteria:**
 
-- Covers current 2.15–2.17 behavior: per-store runtime, `initiate()` result
+- Meets the common skill definition of done and the skill contract.
+- Covers current 2.14–2.17 behavior: per-store runtime, `initiate()` result
   semantics, `upsertQueryData` Promise support, `upsertQueryEntries` options,
-  guarded `undo`, `removeQueryData`, refetch max-age options, and `prefetch`
-  Promise.
+  guarded `undo`, `removeQueryData`, refetch max-age options, `prefetch`
+  Promise, cache entry selectors, and the DevTools action sanitizer.
 - Explains generated hooks, tagging, cache retention, polling/refetch controls,
   custom base queries, optimistic updates with rollback, and streaming cleanup.
 - Clearly separates RTK Query client cache from Next.js server caches.
 - For Next.js App Router: client-only fetching, RSC fetch for server data,
-  client provider/store isolation, serializable seeding, and independent
-  invalidation after mutations.
+  per-store cache isolation, serializable cache seeding, and independent
+  invalidation after mutations. It does not re-teach store factory, provider
+  placement, route-state reset, or SSR store transfer owned by T08.
 - Explicitly states that RTK Query's Pages Router `next-redux-wrapper` SSR recipe
   does not apply to App Router, and generic SSR support is unstable.
 - No hard dependency on Redux Toolkit skill; includes a minimal store/ApiProvider
-  setup floor when Redux Toolkit skill is absent.
+  setup floor when Redux Toolkit skill is absent, limited to enabling RTK Query.
+- Owns API reducer/middleware wiring, per-store runtime, cache seeding,
+  server/client cache separation, invalidation, and SSR limits.
 - Strict TypeScript endpoint generics and error types; no `any`.
 
 **Validation steps:**
@@ -664,7 +913,11 @@ testing. Do not design general app state.
   current Redux RTK Query docs.
 - Check for Pages Router SSR copied into App Router guidance, duplicate store
   data, missing cleanup, or `any`.
-- Confirm integration wording matches Redux Toolkit, React, and Next skills.
+- Confirm integration wording matches Redux Toolkit, React, and Next skills
+  without duplicating store/provider/route-reset guidance.
+- Run the example verification procedure with `@reduxjs/toolkit` 2.17.0,
+  `react-redux` 9.3.3, React 19.3.1, matching types, and TypeScript 7.1.2;
+  record commands/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -688,7 +941,9 @@ utilities, responsive behavior, and maintainable composition.
 
 **Scope:** Installation/build integrations, CSS-first configuration, source
 detection, theme tokens, variants/containers, 4.2/4.3 features, class
-composition, and Tailwind-specific performance/accessibility mechanics.
+composition, and narrowly scoped Tailwind-specific accessibility-expression and
+build/output mechanics. WCAG criteria and performance measurement stay in their
+owning skills.
 
 **Expected files:**
 
@@ -697,24 +952,29 @@ composition, and Tailwind-specific performance/accessibility mechanics.
 - `skills/tailwind-css/references/theme-and-tokens.md`
 - `skills/tailwind-css/references/responsive-and-variants.md`
 - `skills/tailwind-css/references/composition-and-maintainability.md`
-- `skills/tailwind-css/references/performance-and-accessibility.md`
+- `skills/tailwind-css/references/accessible-styling.md`
+- `skills/tailwind-css/references/build-and-output.md`
 
 **Dependencies:** T03.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - Uses `@import "tailwindcss";` and CSS-first `@theme`/`@source`/`@utility`
   patterns as the default; no v3 `tailwind.config.js` default.
 - Covers Vite, Next.js PostCSS setup, and relevant build integrations without
   teaching framework internals.
 - Covers v4.2/4.3 current features: logical properties, new neutral palettes,
   container size queries, scrollbar/zoom/tab utilities, stacked/compound
-  variants, `--default()`.
+  variants, `--default()`, `font-features-*`, `@source not`, the dedicated
+  webpack loader, and `@config` only as a migration path.
 - Warns against dynamic class-name construction and blanket
   `@source inline(...)`.
 - Deprecated `start-*`/`end-*` are not primary examples.
-- Accessibility criteria and performance measurement stay in their owning
-  skills; this skill shows Tailwind's role.
+- `accessible-styling.md` covers only Tailwind syntax/variants used to express
+  accessible states and defers WCAG criteria to the accessibility skill.
+  `build-and-output.md` covers only scanning/CSS generation and defers
+  measurement/budgets to the web-performance skill.
 
 **Validation steps:**
 
@@ -724,6 +984,9 @@ composition, and Tailwind-specific performance/accessibility mechanics.
   and v4.3 release notes.
 - Check for v3 directives/config presented as default and dynamic class names
   in primary examples.
+- Compile a representative Tailwind/PostCSS sample with `tailwindcss` 4.3.5 and
+  `@tailwindcss/postcss` 4.3.5; confirm expected utilities are emitted and
+  record commands/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -757,13 +1020,15 @@ issues, production diagnostics, and privacy/security.
 - `skills/debugging/references/browser-and-network.md`
 - `skills/debugging/references/react-debugging.md`
 - `skills/debugging/references/nextjs-debugging.md`
-- `skills/debugging/references/state-and-memory.md`
+- `skills/debugging/references/state-debugging.md`
+- `skills/debugging/references/memory-and-leaks.md`
 - `skills/debugging/references/production-debugging.md`
 
 **Dependencies:** T03.
 
 **Acceptance criteria:**
 
+- Meets the common skill definition of done and the skill contract.
 - Begins with reproduction and evidence, then one-variable changes and a
   regression test; no shotgun debugging.
 - Covers React DevTools, React 19.2 Performance Tracks, React 19.3 hydration
@@ -772,8 +1037,8 @@ issues, production diagnostics, and privacy/security.
   Inspector, Cache Components validation insights, bundle analysis, and
   version-matched docs.
 - Covers Redux DevTools, RTK Query cache/action inspection, and per-store
-  isolation.
-- Covers memory/subscription leaks and cleanup.
+  isolation in a dedicated state-debugging reference.
+- Covers memory/subscription leaks and cleanup in a dedicated reference.
 - Includes production source maps, structured logging, redaction, and no-secrets
   rules.
 - Framework-specific correct behavior stays in owning skills; this skill owns
@@ -787,6 +1052,8 @@ issues, production diagnostics, and privacy/security.
   and Next.js docs.
 - Check that no guidance recommends disabling checks or suppressing hydration
   warnings without root-cause analysis.
+- Run the example verification procedure for runnable debugging scripts and
+  record commands/outcomes in the commit body.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -810,37 +1077,55 @@ docs(debugging): add cross-framework debugging skill
 including installation, composition, and verification.
 
 **Scope:** Overview, skill catalog, usage examples, version policy, skill
-boundaries, install/consumption instructions, validation commands, research
-link, and cross-skill recipes. Do not invent a remote repository URL; use an
-explicit placeholder until a remote exists.
+boundaries, install/consumption instructions using the real repository
+(`shiv-source/frontend-skills`), validation commands, research link, and
+cross-skill recipes. Refresh `docs/index.md` and `CLAUDE.md` to the completed
+layout and add a maintenance/refresh section. Do not use placeholder remote
+URLs.
 
 **Expected files:**
 
 - `README.md`
 - `docs/integration-recipes.md`
+- `docs/index.md`
+- `CLAUDE.md`
 
-**Dependencies:** T04–T11.
+**Dependencies:** T03, T04–T11.
 
 **Acceptance criteria:**
 
 - README lists all eight skills with their supported baselines and primary use
   cases.
-- Explains progressive disclosure and standalone installation.
+- Explains progressive disclosure and standalone installation, with
+  consumption commands that match the verified skills CLI syntax and the real
+  `shiv-source/frontend-skills` repository.
 - Provides copy-paste prompts for React-only, Next.js-only, Redux/RTK Query,
   Tailwind, accessibility, performance, and debugging tasks.
 - Documents that authored skills live in `skills/` while locally installed
   skills remain in `.agents/skills/`.
-- Includes validation commands and the research index link.
-- Integration recipes explicitly cover standalone React SSR, standalone Next.js,
-  and Next.js + Redux + RTK Query without contradicting skill boundaries.
+- Includes `npm test`, `npm run validate`, `npm run validate:all`, and the
+  research index link.
+- Integration recipes explicitly cover standalone React SPA and SSR, standalone
+  React + Redux/RTK Query, standalone Next.js, Next.js + Redux + RTK Query, and
+  cross-cutting Tailwind/accessibility/performance/debugging workflows without
+  contradicting skill boundaries.
+- Explains the maintenance process: re-check sources, update `**Version:**` and
+  access dates, replace stale guidance, and keep the version matrix and docs
+  index current.
+- `docs/index.md` reflects the completed repository layout and links the README
+  and normative guides; `CLAUDE.md` points to normative docs and contains no
+  stale "skills empty"/"no tooling" status or duplicated numeric limits.
 - All links resolve; no broken relative paths.
 
 **Validation steps:**
 
-- `npm run validate`
+- `npm run validate:all`
 - `npm test`
 - Check every README skill link and relative documentation link.
 - Confirm every version in README matches `docs/research/version-matrix.md`.
+- Search for stale status text (`skills/ is currently empty`, `no package.json`,
+  `after implementation`, `planned`) in `CLAUDE.md` and `docs/index.md`.
+- Run the example verification procedure for runnable README/recipe code.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -850,10 +1135,12 @@ docs(readme): document frontend skill catalog and usage
 
 - Add the eight-skill catalog, supported versions, and progressive
   disclosure model.
-- Document installation, usage prompts, composition boundaries, and
-  validation commands.
-- Add integration recipes for standalone React, standalone Next.js,
-  Redux/RTK Query, Tailwind, accessibility, performance, and debugging.
+- Document installation, usage prompts, composition boundaries, validation
+  commands, and the maintenance/refresh process.
+- Add integration recipes for standalone React SPA/SSR, React + Redux/RTK
+  Query, standalone Next.js, Next.js + Redux/RTK Query, and cross-cutting
+  workflows.
+- Refresh docs/index.md and CLAUDE.md to the completed layout.
 ```
 
 ---
@@ -864,30 +1151,37 @@ docs(readme): document frontend skill catalog and usage
 requests.
 
 **Scope:** Add a minimal GitHub Actions workflow using the repository's
-dependency-free Node checks. Pin action major versions verified at
-implementation time. Do not add deployment or publishing steps.
+dependency-free Node checks. Pin Node.js 26 (verified locally) and action major
+versions verified against official tags before commit. Do not add deployment or
+publishing steps.
 
 **Expected files:**
 
 - `.github/workflows/validate.yml`
 
-**Dependencies:** T12.
+**Dependencies:** T03, T12.
 
 **Acceptance criteria:**
 
 - Workflow triggers on pushes and pull requests.
-- Uses a supported Node.js LTS version (verify current major at
-  implementation time).
-- Runs `npm test` and `npm run validate`.
-- Does not require secrets, product dependency installation, or network access
-  beyond the verified actions.
+- Uses Node.js 26 via `actions/setup-node` and runs `npm test` and
+  `npm run validate:all`.
+- Action major versions are checked against official release tags and recorded
+  in the commit body before commit; no unverified floating major is used.
+- Workflow YAML parses with a real YAML parser; the exact check command is
+  recorded in the commit body (for example
+  `ruby -ryaml -e 'YAML.load_file(".github/workflows/validate.yml")'`).
+- No secrets, product dependency installation, or network access beyond the
+  verified GitHub actions.
 - No release, publish, or deployment behavior.
 
 **Validation steps:**
 
-- Validate YAML syntax and workflow structure.
-- Run the same commands locally (`npm test && npm run validate`).
-- Review action versions against their official release pages.
+- Parse the workflow YAML with the recorded parser command.
+- Run the same commands locally (`npm test && npm run validate:all`).
+- Verify action tags with official release pages or
+  `git ls-remote --tags https://github.com/actions/checkout.git` and the
+  equivalent for `actions/setup-node`.
 - Review the staged diff.
 
 **Conventional Commit message:**
@@ -895,10 +1189,10 @@ implementation time. Do not add deployment or publishing steps.
 ```text
 ci: validate skill contracts and documentation
 
-- Run the dependency-free skill and documentation checks on pushes and
-  pull requests.
-- Keep the workflow focused on repository integrity with pinned, verified
-  action versions and no publishing steps.
+- Run the dependency-free tests and strict skill/documentation validation
+  on pushes and pull requests with Node.js 26.
+- Keep the workflow focused on repository integrity with verified action
+  versions and no publishing steps.
 ```
 
 ---
@@ -908,25 +1202,39 @@ ci: validate skill contracts and documentation
 After T13, verify without creating extra commits unless a fix is required:
 
 - `npm test`
-- `npm run validate`
+- `npm run validate:all` (strict eight-skill manifest, isolation smoke check,
+  and documentation links)
 - All eight directories exist under `skills/` and validate individually.
-- Each skill can be copied alone into a temporary location and still contains
-  every file its `SKILL.md` links to.
-- No relative link points outside a skill directory.
-- Research index and README links resolve.
-- `git log --oneline` shows one baseline commit, one research commit, one
-  architecture commit, one tooling commit, one commit per skill, one README
-  commit, and one CI commit.
-- `git status --short` is clean except ignored local files under `.plans/`.
-- No remote push has been performed.
+- Each skill passes when copied alone into a temporary location; every file its
+  `SKILL.md` links to is inside its directory.
+- No relative link leaves a skill; no reference links to another reference or
+  skill; every reference has a `**Version:**` line, `## Read this when`, and a
+  `## Sources` section with a primary source and access date.
+- Every row in the Progress table is `Complete`; none is `Pending`.
+- `docs/index.md`, `README.md`, and `CLAUDE.md` reflect the completed layout and
+  links resolve; no stale "skills empty" or "no tooling" status remains.
+- Task commit bodies record the example verification commands, pinned versions,
+  and results for code-bearing skills.
+- `git log --oneline` contains the existing pre-T02 history (baseline scaffold,
+  research/docs index, original plan, repository guidance), this plan-review
+  revision, and the T02–T13 task commits; no history was rewritten.
+- `git status --short` is empty. Ignored files under `.plans/` are not expected
+  in that output; use `git status --ignored --short` only for a separate check.
+- `origin` is configured as `git@github.com:shiv-source/frontend-skills.git` and
+  `main` tracks `origin/main`. The initial baseline push already occurred; do
+  not push additional task commits unless explicitly requested.
 
 ## Final deliverables
 
-- `.plan/PLAN.md` with task breakdown and progress (tracked).
-- `docs/index.md` as the repository documentation entry point.
+- `.plan/PLAN.md` with task breakdown, exact skill contract, and completed
+  progress (tracked).
+- `docs/index.md` and `CLAUDE.md` as current navigation/operational entry
+  points.
 - `docs/research/` with a source-backed index and focused topic files.
-- Eight skills under `skills/` with concise `SKILL.md` files and focused
-  references.
+- `docs/skill-architecture.md` and `docs/authoring.md` as the normative skill
+  contract and authoring rules.
+- Eight skills under `skills/` with concise `SKILL.md` files and focused,
+  one-concern references.
 - `README.md` and `docs/integration-recipes.md`.
-- Validation scripts, tests, and CI workflow.
+- Validation scripts, tests, strict `validate:all`, and CI workflow.
 - A clean sequence of Conventional Commits, one per task.
