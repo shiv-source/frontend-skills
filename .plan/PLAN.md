@@ -280,7 +280,7 @@ Global Git safety:
 | --- | --- | --- |
 | T00 | Initialize Git baseline | Complete |
 | T01 | Publish research and documentation index | Complete |
-| T02 | Repository architecture and authoring contract | Pending |
+| T02 | Repository architecture and authoring contract | Complete |
 | T03 | Skill and documentation validation tooling | Pending |
 | T04 | React skill | Pending |
 | T05 | Next.js skill | Pending |

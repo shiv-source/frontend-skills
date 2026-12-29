@@ -7,13 +7,24 @@ this page to find the right document without loading the whole repository.
 
 | Reader | Read first | Then |
 | --- | --- | --- |
-| AI agent | [Research index](research/index.md) | Load only the topic files needed for the task; check the verification date before relying on version claims. |
-| Contributor or reviewer | [Research index](research/index.md) and [Skill architecture](research/architecture.md) | Review the [implementation plan](../.plan/PLAN.md) for task scope and progress. |
+| AI agent | [Repository policy](../AGENTS.md) | Read the active task in [.plan/PLAN.md](../.plan/PLAN.md) and the matching normative document below. |
+| Contributor or reviewer | [Skill architecture](skill-architecture.md) and [Authoring guide](authoring.md) | Review the [implementation plan](../.plan/PLAN.md) for task scope and progress. |
 | Skill consumer | `skills/<name>/SKILL.md` after implementation | Follow the skill's route table; load only the references it names. |
+| Evidence check | [Research index](research/index.md) | Load only the topic files needed for the task; check the verification date before relying on version claims. |
 
-The repository currently contains the completed research and the implementation
-plan. The eight authored skills and the top-level README are added through the
-plan's task sequence.
+The repository currently contains the completed research, the normative
+architecture and authoring contract, and the implementation plan. The eight
+authored skills and the top-level README are added through the plan's task
+sequence.
+
+## Normative guides
+
+| Document | Use it for |
+| --- | --- |
+| [Skill architecture](skill-architecture.md) | Ownership matrix, skill boundaries, frontmatter and file-budget contract, required structure, formatting rules, validation strategy. |
+| [Authoring guide](authoring.md) | Editorial and formatting standards, version gates, source policy and allowlist, TypeScript/security rules, example verification, maintenance. |
+| [Repository policy](../AGENTS.md) | Rules for agents working in this repository and links to the owner documents. |
+| [Implementation plan](../.plan/PLAN.md) | Task breakdown, progress table, per-task acceptance criteria and validation steps. |
 
 ## Current baseline
 
@@ -51,12 +62,14 @@ operational skill guidance and is not installed into consumer projects.
 | [Web performance](research/web-performance.md) | Core Web Vitals, field and lab diagnosis, and optimization levers. |
 | [Debugging](research/debugging.md) | Investigation workflow and current browser, React, Next.js, and Redux tools. |
 
-## Planned repository layout
+## Repository layout
 
 ```text
 skills/<name>/SKILL.md             # authored skills
 skills/<name>/references/*.md      # focused, on-demand references
 docs/research/                     # source-backed research
+docs/skill-architecture.md         # normative ownership and skill contract
+docs/authoring.md                  # normative editorial and verification rules
 docs/index.md                      # this documentation map
 .plan/PLAN.md                      # task breakdown and progress
 .agents/skills/                    # installed/local skills (left intact)

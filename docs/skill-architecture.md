@@ -1,0 +1,214 @@
+# Skill Architecture
+
+**Verified:** 2026-12-30
+**Status:** Normative. This document owns skill boundaries, ownership, and the
+skill contract. It supersedes the research proposals in
+[research/architecture.md](research/architecture.md) and
+[research/conventions.md](research/conventions.md).
+
+**Related:** [Authoring rules](authoring.md), [documentation index](index.md),
+[implementation plan](../.plan/PLAN.md).
+
+## Repository layout
+
+Authored skills live under `skills/<name>/`. Locally installed and vendored
+skills remain under `.agents/skills/` and are never edited by authored skill
+tasks. `.claude/skills/modern-web-guidance` is a symlink to the vendored skill;
+`skills-lock.json` records its provenance and must not be modified.
+
+```text
+skills/<name>/
+  SKILL.md                  # judgment layer and router
+  references/<concern>.md   # one concern per file, loaded on demand
+docs/
+  index.md                  # documentation map
+  skill-architecture.md     # this document
+  authoring.md              # editorial, source, example, and verification rules
+  research/                 # dated, source-backed evidence (not installed guidance)
+.plan/PLAN.md               # task breakdown and progress
+.agents/skills/             # installed/vendored skills (left intact)
+```
+
+Do not create `.claude/skills` entries for authored skills unless the user
+explicitly asks for local discovery.
+
+## Ownership matrix
+
+| Skill | Owns | Explicitly does not own | Optional companions it may name |
+| --- | --- | --- | --- |
+| `react` | Component model, props/children, state composition, Context, refs, keys, hooks, Effects, Actions/forms, transitions, Suspense, Activity, ViewTransition, React Compiler, React DOM SSR primitives, RSC and Server Function API semantics, React TypeScript and testing patterns | Next.js routing, caching, Server Action framework rules; Redux architecture; accessibility criteria; performance metrics; debugging workflow | `accessibility`, `web-performance`, `debugging` |
+| `nextjs` | App Router conventions, Server/Client boundaries, data fetching and streaming, Cache Components, navigation and prefetching, Server Actions and Route Handlers integration, Proxy, metadata, Next build/runtime/deployment behavior | General React fundamentals; Redux store design; RTK Query cache; accessibility criteria; performance metrics; debugging process | `react`, `accessibility`, `web-performance`, `debugging` |
+| `redux-toolkit` | Client state modeling, store/slices/selectors/middleware, React Redux bindings, per-request store and SSR state transfer, Next.js client-store boundary | Server-state caching; React hook semantics; Next.js caching model; RTK Query endpoint design | `react`, `nextjs` |
+| `rtk-query` | API cache, endpoints, request lifecycle, tag invalidation, mutations, optimistic updates, client/store and framework cache integration, SSR limits | General client-state architecture; React/Next semantics; Next.js server caching; security policy | `redux-toolkit`, `react`, `nextjs` |
+| `tailwind-css` | CSS-first configuration, tokens, utilities, variants, container queries, source scanning, class composition, Tailwind build integrations | Component semantics, framework rendering, WCAG criteria, Core Web Vitals methodology | `accessibility`, `web-performance`, `debugging` |
+| `accessibility` | WCAG 2.2 AA, WAI-ARIA 1.2/APG patterns, semantics, keyboard, focus, forms, perception, motion, assistive-technology testing | Framework APIs, CSS utility syntax, performance budgets, debugging workflow | None required |
+| `web-performance` | Core Web Vitals, field/lab measurement, LCP/INP/CLS diagnosis, budgets, loading and interaction strategy | React/Next/Tailwind API rules; general debugging process | None required |
+| `debugging` | Investigation method, evidence collection, browser/React/Next/Redux diagnostics, fix verification | Correct framework or library semantics; conformance criteria; metric definitions | None required |
+
+### Boundary rules
+
+1. **React owns React.** Next.js does not re-teach hooks, component
+   composition, or React state modeling. It teaches how the framework renders,
+   caches, and composes React.
+2. **Next.js owns framework behavior.** It owns App Router boundaries, Cache
+   Components, Server Actions integration, Proxy, and Next-specific SSR. It does
+   not restate React fundamentals.
+3. **Redux owns client state; RTK Query owns server state.** Do not put API
+   responses in both caches. Redux may say server-state caching is out of scope
+   without defining RTK Query. RTK Query composes on top of the Redux store.
+4. **Cross-cutting skills own criteria and method.** Accessibility owns
+   accessibility requirements, web performance owns measurement and budgets, and
+   debugging owns investigation. Framework skills show how to implement inside
+   their APIs and point to the cross-cutting skill by name.
+5. **No hard dependencies.** Every skill includes enough local context and a
+   minimal fallback so it remains useful when no companion is installed.
+6. **No cross-skill file links.** Optional handoffs use the companion skill's
+   name, not a relative path. This keeps every skill installable on its own and
+   makes the link graph acyclic by construction.
+
+## Dependency direction
+
+Edges show optional handoffs: a source skill may name the target companion and
+must still work without it.
+
+```mermaid
+flowchart BT
+  react
+  nextjs --> react
+  redux-toolkit --> react
+  redux-toolkit --> nextjs
+  rtk-query --> redux-toolkit
+  rtk-query --> react
+  rtk-query --> nextjs
+  tailwind-css
+  accessibility
+  web-performance
+  debugging
+```
+
+- `rtk-query` may depend conceptually on `redux-toolkit`, and both may compose
+  with React and Next.js. The store skill does not depend on RTK Query.
+- Framework skills may hand off to accessibility, performance, and debugging for
+  deeper work. Those three never require a framework skill.
+- No skill requires another to load its references. A missing companion means
+  "apply this skill's self-contained floor", not "fail".
+
+## Skill contract
+
+This section is the authoritative contract. The validator in
+`scripts/validate-skills.mjs` enforces the machine-checkable parts.
+
+### Frontmatter
+
+- Required keys: `name` and `description`. Allowed optional keys: `license`,
+  `compatibility`, `metadata`, and experimental `allowed-tools`. Unknown keys
+  fail validation.
+- `name`: 1–64 characters, lowercase letters/digits/hyphens only, no leading,
+  trailing, or consecutive hyphens, and equal to the directory name.
+- `description`: 1–1,024 characters, starts with `Use when`, and names concrete
+  triggers and keywords.
+- `compatibility`: at most 500 characters.
+- `metadata`: a string-to-string map.
+- Every optional field must follow the Agent Skills specification.
+
+### File budgets
+
+- `SKILL.md`: **hard cap 9,500 characters and 500 lines**; target the smaller
+  end by routing depth to references.
+- Each reference: **hard cap 9,500 characters and 500 lines**.
+- References are one concern per file. A task routes to one or two references,
+  never a chain.
+- If one reference cannot cover its assigned surface within the cap without
+  thinning guidance, split it into another focused reference and update the
+  coverage map; never raise the cap or drop required coverage.
+
+### `SKILL.md` structure
+
+Required elements:
+
+- `**Version:**` line near the top naming the verified target versions.
+- A short core principle.
+- `## Project check` — inspect installed versions, framework/compiler
+  configuration, existing conventions, and available validation commands before
+  applying guidance; define the upgrade path below the version gate.
+- `## Route the task` — a table mapping tasks to one or two references; every
+  `references/*.md` file is linked directly here.
+- `## Scope and fallback` — what the skill owns and excludes, optional companion
+  skills named without links, and a self-contained fallback when a companion is
+  unavailable.
+- `## Validation` — concrete checks/commands and source-verification
+  expectations.
+
+### Reference structure
+
+Every reference has:
+
+- a title, then `## Read this when` early in the file;
+- a `**Version:**` line;
+- focused guidance, examples, best practices, labeled anti-patterns, and
+  validation guidance;
+- a final `## Sources` section with at least one primary-source URL and an
+  `Accessed YYYY-MM-DD` date.
+
+Primary sources are official product documentation, official release notes,
+W3C/WHATWG specifications, official package registry metadata, and official
+organization release notes. Blogs are supplemental. A reference must not link to
+another reference or to another skill; only `SKILL.md` routes. All relative
+links must resolve inside the skill directory.
+
+### Content rules
+
+- No `TODO:`, `TBD`, `FIXME`, `[PLACEHOLDER]`, or `{{...}}` markers. Legitimate
+  HTML `placeholder` attributes and accessibility prose about placeholders are
+  allowed.
+- Code fences must be balanced and carry a language identifier.
+- Deprecated or experimental APIs may appear only in clearly labeled
+  migration/anti-pattern notes, never as a preferred example.
+- Every skill covers the current-surface items and traps in its matching
+  `docs/research/` topic or explicitly justifies an exclusion.
+- Type guidance lives beside the API or workflow it types; standalone
+  TypeScript-only reference files are not introduced unless the user explicitly
+  requests one.
+
+### Formatting and diagrams
+
+- Authored Markdown is formatted with Prettier using `.prettierrc`
+  (`printWidth` 120, Markdown prose wrapping) and linted with `markdownlint-cli2`
+  using `.markdownlint-cli2.jsonc`. Both tools are dev dependencies wired into
+  `npm run validate` and `npm run validate:all`.
+- Every authored skill file passes `npm run lint:md` and
+  `npm run format:check`.
+- Diagrams use Mermaid fenced code blocks (for example `flowchart` or
+  `sequenceDiagram`), never ASCII art.
+- `docs/research/`, `.plan/PLAN.md`, `.agents/`, and `.claude/` are excluded
+  from linting and formatting so existing research and vendor content stay
+  intact.
+
+## Validation strategy
+
+1. **Machine checks:** validator rules for frontmatter and naming, description
+   length, file-size limits, one-level references, every reference routed,
+   relative links resolve, no cross-skill links, no forbidden markers,
+   code-fence balance, required reference headers/version/Sources, primary
+   sources, and access dates.
+2. **Formatting checks:** `npm run lint:md` and `npm run format:check`.
+3. **Source audit:** every technical claim checked against the official sources
+   recorded in `docs/research/`; examples checked against current TypeScript
+   types and release notes.
+4. **Independence smoke test:** the validator's `--isolation` mode copies each
+   skill directory alone into a temporary directory and validates it there.
+5. **Composition review:** walk the scenarios below and confirm no skill
+   requires a missing sibling and no ownership rule is duplicated.
+6. **Diff review:** each task's diff contains only its declared files and the
+   plan status row, plus verified research corrections.
+
+## Composition scenarios
+
+| Scenario | Skill combination |
+| --- | --- |
+| Standalone React SPA | `react`; add `accessibility`, `web-performance`, `debugging` as needed; `tailwind-css` for styling. |
+| Standalone React SSR with Redux | `react` for React DOM SSR; `redux-toolkit` for per-request store and preloaded state; same optional cross-cutting helpers. |
+| Standalone Next.js app | `nextjs`; `react` for fundamentals and client component guidance; optional cross-cutting helpers and Tailwind. |
+| Next.js + Redux + RTK Query | `nextjs` owns RSC/server data and Cache Components; `redux-toolkit` owns client store and provider; `rtk-query` owns client API cache. Fetch in RSC; never run RTK Query on the server. |
+| Styling with Tailwind | `tailwind-css` owns configuration and utilities; framework skill owns rendering; accessibility/performance own criteria. |
+| Audit or incident | `accessibility`, `web-performance`, or `debugging` leads; framework skills supply correct implementation details. |
