@@ -170,7 +170,9 @@ task-specific criteria:
    example verification procedure; run the validator and task checks; record
    commands/versions/results in the commit body.
 8. **Context-efficient.** Routing stays within one or two references per task;
-   depth lives in references rather than `SKILL.md`.
+   depth lives in references rather than `SKILL.md`. Type guidance lives beside
+   the API or workflow it types; do not create standalone TypeScript-only
+   references unless the user explicitly asks for one.
 
 ## Example verification procedure
 
@@ -395,6 +397,9 @@ all skills existing.
 - Version gates and outdated-version behavior are defined.
 - TypeScript, security, SSR serialization, cleanup, and the example
   verification procedure are explicit.
+- Type guidance is embedded in the reference that owns the API or workflow;
+  standalone TypeScript-only reference files are not introduced unless the
+  user explicitly requests one.
 - Source policy requires primary sources and an access date; a maintenance
   process covers re-checking sources, updating version lines/access dates,
   replacing stale guidance, and keeping the version matrix current.
@@ -802,7 +807,6 @@ Router client boundary, and testing. Server-state caching is out of scope.
 - `skills/redux-toolkit/SKILL.md`
 - `skills/redux-toolkit/references/store-and-slices.md`
 - `skills/redux-toolkit/references/selectors-and-entities.md`
-- `skills/redux-toolkit/references/typescript.md`
 - `skills/redux-toolkit/references/async-and-side-effects.md`
 - `skills/redux-toolkit/references/react-integration.md`
 - `skills/redux-toolkit/references/ssr-and-nextjs.md`
@@ -814,6 +818,12 @@ Router client boundary, and testing. Server-state caching is out of scope.
 
 - Meets the common skill definition of done and the skill contract.
 - Uses RTK 2.17 patterns and `.withTypes` typed hooks; no `any`.
+- Embeds type guidance beside the API it types: `RootState`/`AppDispatch`
+  inference in `store-and-slices.md`; typed selectors and entity adapters in
+  `selectors-and-entities.md`; thunk/listener payload and error types in
+  `async-and-side-effects.md`; `.withTypes` hooks and component-facing types in
+  `react-integration.md`; provider/initial-state types in `ssr-and-nextjs.md`;
+  test store/helper types in `testing.md`. No standalone TypeScript reference.
 - Covers the current-surface items in `docs/research/redux-toolkit.md`,
   including RTK-owned `Draft`/`Patch` types, entity `removeMany({ where })` and
   `selectByIds`, listener middleware `checkCurrent`, and `combineSlices`.
@@ -842,6 +852,8 @@ Router client boundary, and testing. Server-state caching is out of scope.
   caches, and deprecated APIs.
 - Confirm integration language matches the React and Next.js skills without
   duplicating their fundamentals, and leaves RTK Query cache wiring to T09.
+- Confirm type patterns are embedded in the owning references and no standalone
+  TypeScript reference exists.
 - Run the example verification procedure with `@reduxjs/toolkit` 2.17.0,
   `react-redux` 9.3.3, React 19.3.1, matching types, and TypeScript 7.1.2;
   record commands/outcomes in the commit body.
@@ -874,7 +886,7 @@ testing. Do not design general app state.
 **Expected files:**
 
 - `skills/rtk-query/SKILL.md`
-- `skills/rtk-query/references/endpoints-and-typescript.md`
+- `skills/rtk-query/references/endpoints-and-base-queries.md`
 - `skills/rtk-query/references/cache-and-request-lifecycle.md`
 - `skills/rtk-query/references/mutations-and-optimistic-updates.md`
 - `skills/rtk-query/references/framework-integration.md`
@@ -903,7 +915,13 @@ testing. Do not design general app state.
   setup floor when Redux Toolkit skill is absent, limited to enabling RTK Query.
 - Owns API reducer/middleware wiring, per-store runtime, cache seeding,
   server/client cache separation, invalidation, and SSR limits.
-- Strict TypeScript endpoint generics and error types; no `any`.
+- Strict TypeScript endpoint generics and error types; no `any`. Type guidance
+  lives beside the owning API: endpoint argument/result/error generics and tag
+  types in `endpoints-and-base-queries.md`; mutation/hook/cache-update types in
+  `mutations-and-optimistic-updates.md`; store/middleware wiring types in
+  `framework-integration.md`; SSR cache-seeding types in
+  `ssr-and-hydration.md`; test types in `testing.md`. No standalone TypeScript
+  reference.
 
 **Validation steps:**
 
@@ -915,6 +933,9 @@ testing. Do not design general app state.
   data, missing cleanup, or `any`.
 - Confirm integration wording matches Redux Toolkit, React, and Next skills
   without duplicating store/provider/route-reset guidance.
+- Confirm type patterns are embedded in the owning references, the API
+  reference is named `endpoints-and-base-queries.md`, and no standalone
+  TypeScript reference exists.
 - Run the example verification procedure with `@reduxjs/toolkit` 2.17.0,
   `react-redux` 9.3.3, React 19.3.1, matching types, and TypeScript 7.1.2;
   record commands/outcomes in the commit body.
