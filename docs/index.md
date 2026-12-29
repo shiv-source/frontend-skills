@@ -7,22 +7,24 @@ without loading the whole repository.
 
 | Reader                  | Read first                                                                      | Then                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| AI agent                | [Repository policy](../AGENTS.md)                                               | Read the active task in [.plan/PLAN.md](../.plan/PLAN.md) and the matching normative document below.         |
-| Contributor or reviewer | [Skill architecture](skill-architecture.md) and [Authoring guide](authoring.md) | Review the [implementation plan](../.plan/PLAN.md) for task scope and progress.                              |
-| Skill consumer          | `skills/<name>/SKILL.md` after implementation                                   | Follow the skill's route table; load only the references it names.                                           |
+| Skill consumer          | [README](../README.md)                                                          | Install skills, copy a usage prompt, or follow [integration recipes](integration-recipes.md).                |
+| AI agent                | [Repository policy](../AGENTS.md)                                               | Read the matching normative document below and the active task in [.plan/PLAN.md](../.plan/PLAN.md).         |
+| Contributor or reviewer | [Skill architecture](skill-architecture.md) and [Authoring guide](authoring.md) | Review the [implementation plan](../.plan/PLAN.md) and skill validation commands.                            |
 | Evidence check          | [Research index](research/index.md)                                             | Load only the topic files needed for the task; check the verification date before relying on version claims. |
 
-The repository currently contains the completed research, the normative architecture and authoring contract, and the
-implementation plan. The eight authored skills and the top-level README are added through the plan's task sequence.
+The repository contains the completed research, normative architecture and authoring contract, eight authored skills
+under `skills/`, the top-level README, integration recipes, validation tooling/tests, and the implementation plan.
 
-## Normative guides
+## Project guides
 
-| Document                                    | Use it for                                                                                                                                    |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Skill architecture](skill-architecture.md) | Ownership matrix, skill boundaries, frontmatter and file-budget contract, required structure, formatting rules, validation strategy.          |
-| [Authoring guide](authoring.md)             | Editorial and formatting standards, version gates, source policy and allowlist, TypeScript/security rules, example verification, maintenance. |
-| [Repository policy](../AGENTS.md)           | Rules for agents working in this repository and links to the owner documents.                                                                 |
-| [Implementation plan](../.plan/PLAN.md)     | Task breakdown, progress table, per-task acceptance criteria and validation steps.                                                            |
+| Document                                      | Use it for                                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [README](../README.md)                        | Skill catalog, installation/consumption commands, usage prompts, repository layout, maintenance.      |
+| [Integration recipes](integration-recipes.md) | Cross-skill recipes for React/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging.   |
+| [Skill architecture](skill-architecture.md)   | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting. |
+| [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.   |
+| [Repository policy](../AGENTS.md)             | Rules for agents working in this repository and links to the owner documents.                         |
+| [Implementation plan](../.plan/PLAN.md)       | Task breakdown, progress table, per-task acceptance criteria and validation steps.                    |
 
 ## Current baseline
 
@@ -62,18 +64,32 @@ installed into consumer projects.
 ## Repository layout
 
 ```text
-skills/<name>/SKILL.md             # authored skills
+README.md                          # skill catalog, install/usage, maintenance
+skills/<name>/SKILL.md             # eight authored skills
 skills/<name>/references/*.md      # focused, on-demand references
-docs/research/                     # source-backed research
+docs/index.md                      # this documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules
-docs/index.md                      # this documentation map
+docs/integration-recipes.md        # cross-skill composition recipes
+docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress
+scripts/, tests/                   # TypeScript validators and tests
+package.json, tsconfig.json        # npm scripts, pinned tooling versions
+.markdownlint-cli2.jsonc           # Markdown lint configuration
+.prettierrc                        # Prettier formatting (printWidth 120)
 .agents/skills/                    # installed/local skills (left intact)
 ```
 
 Authored skills live under `skills/`. Locally installed skills remain under `.agents/skills/`; the vendored
 `modern-web-guidance` skill and its lockfile entry are not modified by authored skill tasks.
+
+## Validation
+
+- `npm test` — validator tests.
+- `npm run typecheck` — TypeScript typecheck for scripts/tests.
+- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
+- `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
+- `npm run lint:md` / `npm run format:check` — Markdown lint and Prettier check.
 
 ## Evidence and maintenance rules
 
@@ -86,4 +102,5 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
    and methods.
 4. Do not put required sibling dependencies or cross-skill relative links inside a skill. Optional handoffs name the
    companion skill and include a local fallback.
-5. Track progress and task-level validation in the [implementation plan](../.plan/PLAN.md).
+5. Keep the version matrix, README, and this documentation map current when versions or layout change; track progress
+   and task-level validation in the [implementation plan](../.plan/PLAN.md).

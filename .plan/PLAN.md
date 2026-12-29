@@ -290,7 +290,7 @@ Global Git safety:
 | T09 | RTK Query skill | Complete |
 | T10 | Tailwind CSS skill | Complete |
 | T11 | Debugging skill | Complete |
-| T12 | README and integration recipes | Pending |
+| T12 | README and integration recipes | Complete |
 | T13 | CI validation workflow | Pending |
 
 ---

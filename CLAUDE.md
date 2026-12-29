@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a documentation and Agent Skills repository, not an application. It authors eight standalone, version-gated
 frontend skills under `skills/`: `react`, `nextjs`, `accessibility`, `web-performance`, `redux-toolkit`, `rtk-query`,
-`tailwind-css`, and `debugging`.
+`tailwind-css`, and `debugging`. The repository also ships a skill catalog README, integration recipes, research, and
+validation tooling.
 
 `.plan/PLAN.md` is the operational entry point for task progress, the exact skill contract, the common definition of
 done, the example-verification procedure, and commit requirements. Check the active task before editing.
@@ -19,13 +20,15 @@ done, the example-verification procedure, and commit requirements. Check the act
 - [docs/authoring.md](docs/authoring.md) — editorial, source, version-gate, TypeScript, security, and verification
   rules.
 - [docs/index.md](docs/index.md) — repository documentation map.
+- [README.md](README.md) — skill catalog, installation/usage, and maintenance overview.
+- [docs/integration-recipes.md](docs/integration-recipes.md) — cross-skill composition recipes.
 - [docs/research/index.md](docs/research/index.md) — dated, source-backed research. The verified baseline date is
   2026-12-30; re-check official sources before changing version-sensitive guidance. Research is evidence, not installed
   guidance.
 - [.plan/PLAN.md](.plan/PLAN.md) — tasks, progress, skill contract, and validation rules.
 
 Follow the normative documents rather than duplicating their limits here. Keep `CLAUDE.md` as a short pointer and
-refresh it when the repository layout changes (T02 and T12 own this).
+refresh it when the repository layout changes.
 
 Skill source lives under `skills/`. `.agents/skills/` holds locally installed/vendored skills and must stay intact:
 never edit the vendored `modern-web-guidance` skill, its `.claude/skills` symlink, or `skills-lock.json`. `.plans/` is
@@ -55,7 +58,8 @@ ignored local scratch and must not be committed.
 See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure.
 
 - `npm test` — validator tests.
-- `npm run validate` — working-tree documentation, existing skills, Markdown lint, and formatting checks.
+- `npm run typecheck` — TypeScript typecheck for validator scripts/tests.
+- `npm run validate` — typecheck, working-tree documentation, skills, Markdown lint, and formatting checks.
 - `npm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
   formatting.
 - `npm run lint:md` — Markdown lint.
