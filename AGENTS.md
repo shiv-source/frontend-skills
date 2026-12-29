@@ -41,7 +41,7 @@ elsewhere.
 - `npm test` — validator unit tests.
 - `npm run validate` — docs links, existing skills, Markdown lint, formatting.
 - `npm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.
-- `tsx scripts/validate-skills.ts <skill-path>` — validate one skill.
+- `npx tsx scripts/validate-skills.ts <skill-path>` — validate one skill.
 - Run the example verification procedure in [docs/authoring.md](docs/authoring.md) for code-bearing skill tasks and
   record results in the commit body.
 

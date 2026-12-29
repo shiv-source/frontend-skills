@@ -517,7 +517,7 @@ repository.
 **Acceptance criteria:**
 
 - CLI interface:
-  - `tsx scripts/validate-skills.ts [skill-path ...] [--require-all]
+  - `npx tsx scripts/validate-skills.ts [skill-path ...] [--require-all]
     [--isolation]` accepts zero, one, or many paths; no paths means all
     `skills/*` directories.
   - `--require-all` enforces the exact eight manifest names (`react`, `nextjs`,
@@ -730,7 +730,7 @@ integration, caching, routing, or framework Server Action security.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/react`
+- `npx tsx scripts/validate-skills.ts skills/react`
 - `npm test`
 - Compare every version-sensitive claim with the expanded
   `docs/research/react.md` and the cited official React/React DOM pages.
@@ -864,7 +864,7 @@ re-teach React fundamentals or React API semantics.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/nextjs`
+- `npx tsx scripts/validate-skills.ts skills/nextjs`
 - `npm test`
 - Compare against the expanded `docs/research/nextjs.md` and the cited Next.js
   16.5 getting-started/guides/API docs.
@@ -945,7 +945,7 @@ ARIA/APG widgets, perception/motion, and manual/automated testing.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/accessibility`
+- `npx tsx scripts/validate-skills.ts skills/accessibility`
 - `npm test`
 - Verify success-criterion names/levels and thresholds against the W3C WCAG
   2.2 page and APG.
@@ -1006,7 +1006,7 @@ impact, and verification. Leave framework API rules to React and Next.js.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/web-performance`
+- `npx tsx scripts/validate-skills.ts skills/web-performance`
 - `npm test`
 - Cross-check thresholds and recommendations against
   `docs/research/web-performance.md` and web.dev pages.
@@ -1081,7 +1081,7 @@ Router client boundary, and testing. Server-state caching is out of scope.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/redux-toolkit`
+- `npx tsx scripts/validate-skills.ts skills/redux-toolkit`
 - `npm test`
 - Verify against `docs/research/redux-toolkit.md` and official Redux docs for
   2.17/Next/SSR.
@@ -1163,7 +1163,7 @@ testing. Do not design general app state.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/rtk-query`
+- `npx tsx scripts/validate-skills.ts skills/rtk-query`
 - `npm test`
 - Verify against `docs/research/rtk-query.md`, RTK 2.14–2.17 release notes, and
   current Redux RTK Query docs.
@@ -1244,7 +1244,7 @@ owning skills.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/tailwind-css`
+- `npx tsx scripts/validate-skills.ts skills/tailwind-css`
 - `npm test`
 - Verify setup and feature claims against Tailwind v4.3 install, Next.js 16.5
   CSS docs, Tailwind's Next.js guide, and v4.3 release notes; record the
@@ -1321,7 +1321,7 @@ issues, production diagnostics, and privacy/security.
 
 **Validation steps:**
 
-- `tsx scripts/validate-skills.ts skills/debugging`
+- `npx tsx scripts/validate-skills.ts skills/debugging`
 - `npm test`
 - Verify tools and flags against `docs/research/debugging.md` and current React
   and Next.js docs.

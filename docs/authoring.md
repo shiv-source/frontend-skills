@@ -151,7 +151,7 @@ If a fixture workflow is introduced locally later, add `node_modules/` to `.giti
 
 Run these before every task commit:
 
-- `tsx scripts/validate-skills.ts skills/<name>` — skill contract.
+- `npx tsx scripts/validate-skills.ts skills/<name>` — skill contract.
 - `npm test` — TypeScript validator tests executed with `tsx`.
 - `npm run typecheck` — strict `tsc --noEmit` over the validator scripts and tests.
 - `npm run validate` — typecheck, docs links, all existing skills, Markdown lint, and formatting.

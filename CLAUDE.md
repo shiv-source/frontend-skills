@@ -60,4 +60,4 @@ See [docs/authoring.md](docs/authoring.md) for the validation suite and the exam
   formatting.
 - `npm run lint:md` — Markdown lint.
 - `npm run format:check` — Prettier format check; `npm run format` fixes files.
-- `tsx scripts/validate-skills.ts <skill-path>` — validate one skill.
+- `npx tsx scripts/validate-skills.ts <skill-path>` — validate one skill.
