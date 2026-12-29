@@ -153,8 +153,19 @@ export function parseFrontmatter(raw: string): ParsedFrontmatter {
       continue
     }
     if (rawValue === '') {
+      const nextLine = i + 1 < lines.length ? /^\s+(.*)$/.exec(lines[i + 1]) : null
+      const isMap = nextLine !== null && /^[A-Za-z0-9_-]+:(\s|$)/.test(nextLine[1])
+      if (!isMap) {
+        const parts: string[] = []
+        i += 1
+        while (i < lines.length && /^\s+\S/.test(lines[i])) {
+          parts.push(lines[i].trim())
+          i += 1
+        }
+        data[key] = parts.join(' ')
+        continue
+      }
       const nested: Record<string, string> = {}
-      let hasNested = false
       i += 1
       while (i < lines.length && /^\s+\S/.test(lines[i])) {
         const nestedMatch = /^\s+([A-Za-z0-9_-]+):\s*(.*)$/.exec(lines[i])
@@ -162,15 +173,19 @@ export function parseFrontmatter(raw: string): ParsedFrontmatter {
           errors.push(`Invalid nested frontmatter line: ${lines[i]}`)
         } else {
           nested[nestedMatch[1]] = stripQuotes(nestedMatch[2].trim())
-          hasNested = true
         }
         i += 1
       }
-      data[key] = hasNested ? nested : ''
+      data[key] = nested
       continue
     }
-    data[key] = stripQuotes(rawValue)
+    let value = stripQuotes(rawValue)
     i += 1
+    while (i < lines.length && /^\s+\S/.test(lines[i])) {
+      value += ` ${lines[i].trim()}`
+      i += 1
+    }
+    data[key] = value
   }
   return { data, errors }
 }

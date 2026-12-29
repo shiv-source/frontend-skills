@@ -94,6 +94,16 @@ test('valid skill passes validation', (t) => {
   assert.deepEqual(result.errors, [])
 })
 
+test('prettier-wrapped multiline frontmatter description parses', (t) => {
+  const root = createTempRepo(t)
+  const skillMd = defaultSkillMd('demo').replace(
+    'description: Use when testing the validator with a minimal demo skill.',
+    'description:\n  Use when testing the validator with a minimal demo skill\n  wrapped across lines.',
+  )
+  const dir = writeSkill(root, 'demo', { skillMd })
+  assert.deepEqual(validateSkillDir(dir).errors, [])
+})
+
 test('invalid frontmatter, name, and description fail', (t) => {
   const root = createTempRepo(t)
   const dir = writeSkill(root, 'demo', {
