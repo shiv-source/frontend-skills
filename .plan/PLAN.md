@@ -37,8 +37,9 @@ per independently validated task.
 Research has already been written under `docs/research/` with an
 agent-friendly [index](../docs/research/index.md). A plan review on 2026-12-30
 found no Critical issues and ten Important contract and enforcement gaps; this
-revision resolves them before T02 starts. No skill files have been implemented
-yet.
+revision resolves them before T02 starts. A follow-up coverage audit against
+the React 19.3 and Next.js 16.5 official documentation expanded T04/T05 and
+their research notes; no skill files have been implemented yet.
 
 ## Approach
 
@@ -67,6 +68,7 @@ yet.
 | Eight skills under `skills/`, independent and composable | Skill contract; T02; T03 `--require-all` and isolation smoke check; T04–T11; T12 recipes; final gate |
 | React and Next.js work independently and together; React owns fundamentals | Ownership rules; T02; T04; T05; common definition of done |
 | SSR, hydration, and server/client boundaries | T04, T05, T08, T09 references; common definition of done; T12 recipes |
+| Complete current React and Next.js surface coverage | React and Next.js coverage map; T04/T05 acceptance and validation; refreshed research notes |
 | Redux Toolkit and RTK Query integrate with React and Next.js | T08; T09 (including standalone floor); T12 recipes |
 | Current, stable, version-aware guidance backed by official sources | Version gates; source policy; research coverage check; validator primary-source check |
 | Practical examples, best practices, anti-patterns, validation guidance | Common definition of done; T02 authoring rules; T03 checks; each skill task's validation |
@@ -532,13 +534,56 @@ chore(tooling): add skill contract validation
 
 ---
 
+## React and Next.js coverage map
+
+This map is the coverage source of truth for T04/T05. Every current production
+surface belongs to exactly one reference. Specialist or experimental surfaces
+listed under T05's exclusions are intentionally not covered.
+
+### React
+
+| Surface | Reference |
+| --- | --- |
+| Component model, props/children, state composition, Context, refs, keys, TypeScript patterns | `components-and-state.md` |
+| Full current hook set (`useState`, `useReducer`, `useContext`, `useRef`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useId`, `useSyncExternalStore`, `useImperativeHandle`, `useDebugValue`, `useEffectEvent`, custom hooks), Rules of Hooks, cleanup | `hooks-and-effects.md` |
+| Actions, forms, `useActionState`, `useFormStatus`, `useOptimistic`, `requestFormReset`, progressive enhancement, client/server validation boundaries | `forms-and-actions.md` |
+| Rendering purity, keys/lists, `lazy`, Suspense, `use`, `startTransition`/`useTransition`, `useDeferredValue`, `Activity`, `ViewTransition`, `addTransitionType`, Fragment refs, `<Profiler>`/StrictMode semantics | `rendering-and-transitions.md` |
+| React Compiler 1.0 configuration/adoption/gating/directives/debugging, manual-memo policy, current `eslint-plugin-react-hooks` Rules-of-React coverage | `compiler-and-lint.md` |
+| Error boundaries, root error callbacks, hydration recovery, `captureOwnerStack`, event/async error handling, reset/recovery UI | `error-handling.md` |
+| React Server Components and Server Function semantics, `'use client'`/`'use server'`, serialization, Context constraints, `cache`/`cacheSignal`, experimental taint, bundler-version caveat | `server-components-and-functions.md` |
+| React DOM client roots, portals, `flushSync`, server/static rendering APIs, Node Streams preference, `browser()`, document metadata hoisting, resource preloading/preinit APIs, SSR/hydration | `dom-and-ssr.md` |
+| Testing Library, `user-event`, async `act`, Strict Mode, Suspense/actions, error boundaries, hydration, compiler-enabled tests | `testing.md` |
+
+### Next.js (App Router)
+
+| Surface | Reference |
+| --- | --- |
+| Project structure, layouts/pages/templates, route groups, dynamic/catch-all/optional segments, parallel/intercepting routes and `default.js`, Server/Client boundaries, async request APIs, typed route props, root params | `routing-and-boundaries.md` |
+| RSC fetch/database fetching, fetch memoization, `React.cache`, preloading, parallel/sequential fetching, streaming/`loading.tsx`/Suspense/`use`, client data-fetching boundaries, bot/crawler behavior | `data-fetching-and-streaming.md` |
+| Cache Components, `'use cache'` scopes, `cacheLife`/`cacheTag`, invalidation, `refresh`, `ensureStatic`, `instant`, request-time Suspense, cache handlers/durable/multi-instance storage, previous-model migration, auth with Cache Components, draft mode | `cache-components.md` |
+| `Link`, `next/form` search-param forms, router/navigation hooks, `useLinkStatus`, redirect helpers/config, prefetching/Partial Prefetching, `navigation()`/`prefetch()`, instant navigation, view transitions/`transitionTypes`, Activity state reset, slow-network UX | `navigation-and-prefetching.md` |
+| Server Actions/Server Functions, forms, validation, pending/optimistic UI, single-roundtrip/sequential dispatch, revalidation after mutation | `server-actions-and-forms.md` |
+| Route Handlers (methods, Web Request/Response, streaming, webhooks, CORS, status codes) and Proxy (runtime, matcher, rewrites/redirects/headers, limitations) | `route-handlers-and-proxy.md` |
+| Expected errors as values, `notFound`, nested `error.tsx`, `global-error.tsx`, `catchError`/`retry`, redirect/not-found semantics, event/async errors, safe fallback UI | `error-handling.md` |
+| Authentication/session flows, DAL/DTO, server-only/env vars, taint, CSP, Server Action origins/encryption/IDOR/rate limits, no render side effects, Proxy limits | `security-and-auth.md` |
+| Static/generated metadata, viewport, metadata files, OG images/`ImageResponse`, sitemap/robots, JSON-LD, streaming metadata/`htmlLimitedBots` | `metadata-and-seo.md` |
+| Global CSS, CSS Modules, external stylesheets, Sass, CSS-in-JS, import order/chunking, FOUC, Tailwind/Turbopack and PostCSS integration | `styling.md` |
+| `next/image`, `next/font`, `next/script`, public/static assets, lazy loading/dynamic imports, third-party asset integration | `assets-and-optimization.md` |
+| Deployment options/static-export limits, build/Turbopack, self-hosting/cache handlers, multi-instance invalidation, encryption/version-skew keys, streaming proxies, `after()`/shutdown, instrumentation/OpenTelemetry/logging/memory/CDN | `production-and-deployment.md` |
+| Vitest/Playwright/`instant()`, TypeScript typed routes/helpers/plugin/TS 7 checker, React Compiler config, bundle analyzer, `useReportWebVitals` handoff, version-matched docs | `testing-and-tooling.md` |
+
+---
+
 ## T04 — React skill
 
 **Objective:** Author a standalone React 19.3 engineering skill.
 
-**Scope:** React fundamentals, component/state design, hooks and Effects,
-Actions/forms, concurrent rendering, React Compiler, React DOM standalone SSR
-and hydration, and React testing. Do not teach Next.js routing/caching.
+**Scope:** React fundamentals, component/state design, the full current hook
+set and Effects, Actions/forms, concurrent rendering, error handling and
+recovery, React Compiler and Rules-of-React linting, React Server Components and
+Server Function API semantics, React DOM client/server/resource APIs,
+standalone SSR/hydration, and React testing. Do not teach Next.js App Router
+integration, caching, routing, or framework Server Action security.
 
 **Expected files:**
 
@@ -547,8 +592,10 @@ and hydration, and React testing. Do not teach Next.js routing/caching.
 - `skills/react/references/hooks-and-effects.md`
 - `skills/react/references/forms-and-actions.md`
 - `skills/react/references/rendering-and-transitions.md`
-- `skills/react/references/compiler.md`
-- `skills/react/references/ssr-and-hydration.md`
+- `skills/react/references/compiler-and-lint.md`
+- `skills/react/references/error-handling.md`
+- `skills/react/references/server-components-and-functions.md`
+- `skills/react/references/dom-and-ssr.md`
 - `skills/react/references/testing.md`
 
 **Dependencies:** T03.
@@ -557,29 +604,51 @@ and hydration, and React testing. Do not teach Next.js routing/caching.
 
 - Meets the common skill definition of done and the skill contract.
 - Frontmatter name is `react`; description names React 19 triggers.
-- SKILL.md routes directly to every reference and stays within budget.
-- Covers current APIs: Actions, `useActionState`, `useFormStatus`,
-  `useOptimistic`, `use`, `ref` as prop, Context provider, `Activity`,
-  `useEffectEvent`, `ViewTransition`, `addTransitionType`, Fragment refs,
-  `browser()`, and React Compiler 1.0 policy.
+- SKILL.md routes directly to every reference in the React coverage map and
+  stays within budget; no standalone TypeScript reference.
+- Covers every surface in the React coverage map in its owning reference:
+  - the full current hook set, including `useSyncExternalStore`, `useId`,
+    layout/insertion effects, imperative/debug hooks, `useEffectEvent`, and
+    custom hooks, with Rules-of-React lint guidance;
+  - Actions/forms (`useActionState`, `useFormStatus`, `useOptimistic`,
+    progressive enhancement) and `use` semantics;
+  - transitions, Suspense, `Activity`, `ViewTransition`, `addTransitionType`,
+    Fragment refs, and `lazy`;
+  - error boundaries, root error callbacks, hydration recovery,
+    `captureOwnerStack`, and event/async error boundaries;
+  - RSC and Server Function semantics/directives, serialization, Context,
+    `cache`/`cacheSignal`, experimental taint caveats, and the framework
+    ownership boundary;
+  - React DOM client roots, portals, `flushSync`, server/static APIs, Node
+    Streams preference, `browser()`, metadata hoisting, resource preloading
+    APIs, and standalone hydration;
+  - React Compiler 1.0 configuration/adoption/gating/directives/logger/debugging
+    and current `eslint-plugin-react-hooks` rules;
+  - Trusted Types/`dangerouslySetInnerHTML`, CSP/resource integration, client
+    data leakage, and testing with Testing Library/`user-event`/`act`.
 - Correctly treats Strict Mode effects, hydration, and effect cleanup.
 - Standalone SSR/hydration guidance uses React DOM only and does not import
   Next.js conventions.
-- Each reference has one concern: compiler policy is separate from React DOM
-  SSR/hydration.
+- Each reference has one concern: compiler/lint is separate from DOM/SSR, errors
+  are separate from transitions, and RSC/Server Function semantics are separate
+  from the Next.js framework contract.
+- Legacy React APIs appear only as migration notes; experimental APIs such as
+  taint are labeled and never required for normal apps.
 - Every example is strict TypeScript with no `any` and includes cleanup for
-  external resources.
-- Anti-patterns are labeled and never used as the primary example.
-- No relative links to other skills.
+  external resources; anti-patterns are labeled and never used as the primary
+  example; no relative links to other skills.
 
 **Validation steps:**
 
 - `node scripts/validate-skills.mjs skills/react`
 - `npm test`
-- Compare every version-sensitive claim with `docs/research/react.md` and the
-  cited official React pages.
+- Compare every version-sensitive claim with the expanded
+  `docs/research/react.md` and the cited official React/React DOM pages.
 - Verify testing guidance against current React 19.3 and Testing Library
-  sources; the existing research note does not cover testing.
+  sources; check compiler/lint guidance against current compiler config and
+  `eslint-plugin-react-hooks` docs.
+- Audit the React coverage map: every surface maps to exactly one expected
+  reference, and every expected reference is routed from `SKILL.md`.
 - Run the example verification procedure with React 19.3.1, React DOM 19.3.1,
   matching React 19 types, and TypeScript 7.1.2; record commands and outcomes
   in the commit body.
@@ -590,9 +659,11 @@ and hydration, and React testing. Do not teach Next.js routing/caching.
 ```text
 docs(react): add React 19.3 engineering skill
 
-- Route component, state, hooks, forms, concurrent rendering,
-  compiler, SSR, and testing tasks to focused references.
-- Document current React 19.3 APIs and dependency/cleanup rules.
+- Route component, state, hooks, forms, rendering, compiler/lint,
+  errors, RSC semantics, React DOM/SSR/resources, and testing tasks to
+  focused references.
+- Cover the full current React 19.3 API surface, error recovery,
+  resource loading, and Rules-of-React tooling.
 - Add TypeScript-first examples, anti-patterns, and validation guidance
   without duplicating Next.js framework behavior.
 ```
@@ -603,19 +674,28 @@ docs(react): add React 19.3 engineering skill
 
 **Objective:** Author a standalone Next.js 16.5 App Router skill.
 
-**Scope:** Server/Client boundaries, App Router conventions, async request
-APIs, Cache Components, navigation and prefetching, Server Actions and Route
-Handlers integration, Proxy, authentication/security boundaries, metadata, and
-Next.js testing/tooling. Do not re-teach React fundamentals.
+**Scope:** App Router routing and file conventions, Server/Client boundaries,
+data fetching and streaming, Cache Components, navigation/prefetching/view
+transitions, Server Actions/forms, Route Handlers and Proxy, error handling,
+security/auth, metadata/SEO, styling and assets, production/deployment,
+testing/tooling, and explicit specialist/experimental exclusions. Do not
+re-teach React fundamentals or React API semantics.
 
 **Expected files:**
 
 - `skills/nextjs/SKILL.md`
-- `skills/nextjs/references/boundaries-and-routing.md`
+- `skills/nextjs/references/routing-and-boundaries.md`
+- `skills/nextjs/references/data-fetching-and-streaming.md`
 - `skills/nextjs/references/cache-components.md`
 - `skills/nextjs/references/navigation-and-prefetching.md`
-- `skills/nextjs/references/server-actions-and-route-handlers.md`
-- `skills/nextjs/references/security-auth-metadata.md`
+- `skills/nextjs/references/server-actions-and-forms.md`
+- `skills/nextjs/references/route-handlers-and-proxy.md`
+- `skills/nextjs/references/error-handling.md`
+- `skills/nextjs/references/security-and-auth.md`
+- `skills/nextjs/references/metadata-and-seo.md`
+- `skills/nextjs/references/styling.md`
+- `skills/nextjs/references/assets-and-optimization.md`
+- `skills/nextjs/references/production-and-deployment.md`
 - `skills/nextjs/references/testing-and-tooling.md`
 
 **Dependencies:** T03, T04.
@@ -625,37 +705,70 @@ Next.js testing/tooling. Do not re-teach React fundamentals.
 - Meets the common skill definition of done and the skill contract.
 - Frontmatter name is `nextjs`; description names Next.js 16 App Router
   triggers and explicitly separates it from standalone React.
-- SKILL.md detects installed Next/React versions and Cache Components
-  configuration before applying guidance.
-- Cache Components is the recommended model for current work, with explicit
-  guidance for existing apps not yet on it.
-- Covers `'use cache'`, remote/private cache scopes, `cacheLife`, `cacheTag`,
-  `updateTag`, `revalidateTag(tag, profile)`, `revalidatePath`, `refresh()`,
-  `ensureStatic`, `instant = false`, and Suspense boundaries for request-time
-  APIs.
-- Covers partial prefetching, `navigation()`, `prefetch()`, Link prefetch
-  behavior, Activity state preservation, and instant testing.
-- Covers Proxy limitations and authorization close to data (DAL/DTO), Server
-  Action and Route Handler security, and serializable client props.
-- Covers the current-surface items in `docs/research/nextjs.md`, including
-  `next/image` defaults, `catchError`, root params, `next build --analyze`/
-  bundle analysis, non-empty `generateStaticParams`, `React.cache` versus
-  server cache, and version-matched bundled docs.
+- SKILL.md routes every reference in the Next.js coverage map directly and
+  stays within budget; no standalone TypeScript reference.
+- SKILL.md detects installed Next/React versions, `cacheComponents`, bundler,
+  and compiler configuration before applying guidance.
+- Covers every surface in the Next.js coverage map in its owning reference:
+  - App Router structure/file conventions, layouts/pages/templates, route
+    groups, dynamic/catch-all/optional/parallel/intercepting routes and
+    `default.js`, special files, async request APIs, route prop helpers, and
+    root params;
+  - RSC data fetching, database/ORM access, fetch memoization, `React.cache`,
+    preloading, parallel/sequential requests, `loading.tsx`/Suspense/`use`
+    streaming, client data-fetching boundaries/cache coordination, and bot
+    behavior;
+  - Cache Components scopes and invalidation, request-time Suspense, `io()`/
+    `connection()`, `ensureStatic`, `instant`, durable cache handlers,
+    multi-instance tag coordination, auth-with-Cache-Components patterns, draft
+    mode, and migration-only handling of apps on the previous model;
+  - navigation hooks and redirects, prefetching/Partial Prefetching, `navigation()`/
+    `prefetch()`, instant navigation, view transitions/`transitionTypes`,
+    Activity state reset, and slow-network feedback;
+  - Server Actions/forms validation/pending/optimistic/revalidation behavior;
+    Route Handlers and Proxy mechanics, runtime, matcher, and limitations;
+  - error boundaries/not-found/`catchError`/retry and expected-error handling;
+  - auth/DAL/DTO, server-only/env vars, taint, CSP, Server Action
+    origins/encryption/IDOR/rate limits, render-side-effect rules, and client
+    prop leakage;
+  - metadata/SEO/OG/streaming metadata, CSS/style integration, current
+    `next/image`/`next/font`/`next/script`/lazy-loading/assets behavior;
+  - production deployment/self-hosting/cache handlers/version skew/
+    instrumentation/`after()`/CDN behavior, and current TypeScript build/typegen,
+    testing, compiler, and analyzer tooling.
+- Cache Components is the recommended model for current work; apps without it
+  receive migration-only guidance and never a mixed model.
+- Covers current `docs/research/nextjs.md` items including `catchError`, root
+  params, non-empty `generateStaticParams`, `React.cache` vs server cache,
+  `next/image` defaults, bundle analysis, and version-matched docs.
 - Does not teach Pages Router, `middleware.ts` as current, synchronous request
   APIs, or route segment caching configs under Cache Components.
-- React hooks/component fundamentals are referenced, not duplicated.
+- Explicitly excludes specialist/experimental topics named in the research note
+  (MDX, PWA, i18n routing, multi-zone/multi-tenant, custom server/webpack,
+  adapter authoring, AI SDK, analytics vendor setup, video optimization,
+  durable background-job SDKs, platform-specific deployment, experimental 16.5
+  features) with pointers where useful.
+- React fundamentals and React API semantics are referenced, not duplicated;
+  Tailwind syntax is deferred to the Tailwind skill while Next.js owns CSS
+  integration.
 - Experimental 16.5 features are clearly labeled and not default guidance.
 
 **Validation steps:**
 
 - `node scripts/validate-skills.mjs skills/nextjs`
 - `npm test`
-- Compare against `docs/research/nextjs.md` and the cited Next.js 16.x docs/blog
-  posts.
+- Compare against the expanded `docs/research/nextjs.md` and the cited Next.js
+  16.5 getting-started/guides/API docs.
+- Audit the Next.js coverage map: every surface maps to exactly one expected
+  reference, and every expected reference is routed from `SKILL.md`.
 - Search for obsolete patterns (`getServerSideProps`, `middleware.ts` as
-  current, `dynamic = 'force-dynamic'` as recommendation, `next lint`).
-- Check that cross-framework claims about Redux/RTK Query match the Redux
-  research and do not give store tutorials.
+  current, `dynamic = 'force-dynamic'` as recommendation, `next lint`, AMP,
+  `next/legacy/image`, `images.domains`).
+- Verify the Next.js/Tailwind CSS integration against both the Next.js CSS docs
+  and T10: Turbopack uses `@tailwindcss/turbopack`; PostCSS is the
+  webpack/Rspack fallback; Tailwind syntax stays in T10.
+- Check cross-framework claims about React, Redux, and RTK Query match the
+  owning research and do not duplicate store or component tutorials.
 - Run the example verification procedure with Next.js 16.5.3, React 19.3.1,
   matching React 19 types, and TypeScript 7.1.2; use a minimal scaffold for
   generated route types and record commands/outcomes in the commit body.
@@ -666,12 +779,13 @@ Next.js testing/tooling. Do not re-teach React fundamentals.
 ```text
 docs(nextjs): add Next.js 16.5 App Router skill
 
-- Define the App Router server/client boundary and async request API
-  rules for Next.js 16.5.
-- Document Cache Components, partial prefetching, instant navigation,
-  and current cache invalidation APIs.
-- Cover Server Actions, Route Handlers, Proxy limitations, auth close
-  to data, metadata, and version-matched tooling.
+- Route App Router structure, data fetching, caching, navigation,
+  actions/forms, route handlers/Proxy, errors, security/auth, metadata,
+  styling/assets, production, and tooling to focused references.
+- Document current Next.js 16.5 APIs, cache persistence, deployment
+  behavior, typed route helpers, and production guardrails.
+- Add explicit specialist/experimental exclusions and avoid duplicating
+  React, Redux, Tailwind, accessibility, or performance ownership.
 ```
 
 ---
@@ -983,14 +1097,20 @@ owning skills.
 - Meets the common skill definition of done and the skill contract.
 - Uses `@import "tailwindcss";` and CSS-first `@theme`/`@source`/`@utility`
   patterns as the default; no v3 `tailwind.config.js` default.
-- Covers Vite, Next.js PostCSS setup, and relevant build integrations without
-  teaching framework internals.
+- Covers Vite (`@tailwindcss/vite`), Next.js 16.5 default Turbopack
+  (`@tailwindcss/turbopack` via `turbopack.rules`), the PostCSS fallback for
+  webpack/Rspack, and dedicated webpack/CLI integrations without teaching
+  framework internals.
+- Explains the official-guide divergence: Next.js 16.5 CSS docs configure the
+  Turbopack loader for the default bundler, while Tailwind's Next.js guide
+  still shows PostCSS. Follow the project's actual bundler and never configure
+  both for the same build.
 - Covers v4.2/4.3 current features: logical properties, new neutral palettes,
   container size queries, scrollbar/zoom/tab utilities, stacked/compound
   variants, `--default()`, `font-features-*`, `@source not`, the dedicated
-  webpack loader, and `@config` only as a migration path.
-- Warns against dynamic class-name construction and blanket
-  `@source inline(...)`.
+  webpack/Turbopack loaders, and `@config` only as a migration path.
+- Warns against dynamic class-name construction, blanket
+  `@source inline(...)`, and mixing Tailwind build integrations.
 - Deprecated `start-*`/`end-*` are not primary examples.
 - `accessible-styling.md` covers only Tailwind syntax/variants used to express
   accessible states and defers WCAG criteria to the accessibility skill.
@@ -1001,10 +1121,14 @@ owning skills.
 
 - `node scripts/validate-skills.mjs skills/tailwind-css`
 - `npm test`
-- Verify setup and feature claims against Tailwind v4.3 install, Next.js guide,
-  and v4.3 release notes.
-- Check for v3 directives/config presented as default and dynamic class names
-  in primary examples.
+- Verify setup and feature claims against Tailwind v4.3 install, Next.js 16.5
+  CSS docs, Tailwind's Next.js guide, and v4.3 release notes; record the
+  Turbopack-vs-PostCSS explanation accurately.
+- Verify the `@tailwindcss/turbopack` 4.3.5 package/config against the current
+  Next.js CSS documentation and confirm T05's styling reference does not
+  contradict it.
+- Check for v3 directives/config presented as default, dynamic class names in
+  primary examples, or both Turbopack and PostCSS configured for one build.
 - Compile a representative Tailwind/PostCSS sample with `tailwindcss` 4.3.5 and
   `@tailwindcss/postcss` 4.3.5; confirm expected utilities are emitted and
   record commands/outcomes in the commit body.
@@ -1016,7 +1140,8 @@ owning skills.
 docs(tailwind-css): add Tailwind CSS 4.3 engineering skill
 
 - Document CSS-first setup, source scanning, theme tokens, and current
-  build integrations for v4.3.
+  build integrations for v4.3, including Next.js 16.5 Turbopack and
+  PostCSS fallback paths.
 - Cover responsive/container variants, logical utilities, and 4.2/4.3
   feature additions.
 - Add composition, maintainability, anti-pattern, and validation rules

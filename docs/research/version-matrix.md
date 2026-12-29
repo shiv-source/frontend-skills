@@ -14,7 +14,8 @@ official release notes and documentation for requirements and behavior.
 | `@reduxjs/toolkit` | **2.17.0** | Released 2026-12-22. RTK 2.x requires TypeScript ≥ 5.4. Included RTK Query and Reselect; Immer 11.2.x. |
 | `react-redux` | **9.3.3** | Peer dependencies include React 18/19 and Redux 5. |
 | `tailwindcss` | **4.3.5** | 4.3 released 2026-05-08; install all Tailwind packages at the same version. |
-| `@tailwindcss/postcss` | **4.3.5** | PostCSS integration used by Next.js projects; no Autoprefixer package is required by the v4 install guide. |
+| `@tailwindcss/turbopack` | **4.3.5** | First-party Turbopack loader for Tailwind CSS v4. Next.js 16.5 CSS docs configure it under `turbopack.rules` for the default Turbopack setup. |
+| `@tailwindcss/postcss` | **4.3.5** | PostCSS integration; use for webpack/Rspack (including Next.js builds on those bundlers) or standalone PostCSS setups. No Autoprefixer package is required by the v4 install guide. |
 | `typescript` | **7.1.2** | TypeScript 7 is the native, faster compiler. Next.js 16.3+ can use TypeScript 7 for build-time checking. RTK 2.x still declares support back to TS 5.4. |
 | `babel-plugin-react-compiler` | **1.0.0** | Stable compiler; not enabled by default in Next.js unless configured. |
 | `@types/react` | **19.3.4** | Use React 19 types; do not mix with older major types. |
@@ -117,8 +118,9 @@ the skills.
 - [Redux Toolkit getting started](https://redux.js.org/toolkit/introduction/getting-started)
   and [RTK 2.17.0 release notes](https://github.com/reduxjs/redux-toolkit/releases/tag/v2.17.0)
   (accessed 2026-12-30).
-- [Tailwind CSS installation](https://tailwindcss.com/docs/installation) and
-  [Tailwind CSS 4.3](https://tailwindcss.com/blog/tailwindcss-v4-3) (accessed
+- [Tailwind CSS installation](https://tailwindcss.com/docs/installation),
+  [Tailwind CSS 4.3](https://tailwindcss.com/blog/tailwindcss-v4-3), and
+  [Next.js CSS docs](https://nextjs.org/docs/app/getting-started/css) (accessed
   2026-12-30).
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and
   [WAI-ARIA 1.3 status](https://www.w3.org/TR/wai-aria-1.3/) (accessed

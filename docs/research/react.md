@@ -51,6 +51,19 @@ The current patch is 19.3.1 (2026-10-14).
 - Keep custom hooks focused on reusable behavior, not as a wrapper around a
   single hook. Hooks follow the Rules of Hooks and must be called at the top
   level.
+- Cover the remaining current hooks where production apps need them:
+  - `useSyncExternalStore` for external stores and browser APIs. `getSnapshot`
+    must return a stable value, `subscribe` should be stable, and
+    `getServerSnapshot` must match server HTML and initial hydration.
+  - `useId` for SSR-safe, collision-free IDs used by labels, ARIA relationships,
+    and generated DOM IDs.
+  - `useLayoutEffect` for synchronous pre-paint DOM measurement and
+    `useInsertionEffect` for CSS-in-JS insertion; both have SSR constraints.
+  - `useImperativeHandle` for deliberate imperative ref APIs, `useDebugValue`
+    for custom-hook DevTools labels, and `useReducer` for complex state
+    transitions.
+- Testing helpers and escape hatches belong beside the APIs they exercise:
+  `act` in tests, `createPortal` and `flushSync` in the React DOM reference.
 
 ### Actions and forms
 
@@ -83,7 +96,7 @@ The current patch is 19.3.1 (2026-10-14).
   suspends on the server and proceeds on the client. Use it for browser-only
   render paths instead of `typeof window` branching that breaks hydration.
 
-### React Compiler
+### React Compiler and Rules-of-React linting
 
 - The compiler handles memoization automatically and reduces the need for
   manual `useMemo`, `useCallback`, and `React.memo`.
@@ -93,27 +106,114 @@ The current patch is 19.3.1 (2026-10-14).
   skip a component.
 - Compiler correctness depends on pure components and Rules of React. Fix rule
   violations instead of disabling diagnostics.
+- Cover compiler adoption: installation, `target` compatibility, compilation
+  modes such as `annotation`/`'use memo'`, runtime `gating`, `panicThreshold`,
+  `logger`, and debugging skipped or failed compilations. Use the current
+  compiler configuration reference for exact option values.
+- Cover `eslint-plugin-react-hooks` current flat-config setup and
+  compiler-powered rules (purity, immutability, refs, set-state-in-effect,
+  manual memoization preservation, and related Rules-of-React checks). Test and
+  type-check configuration should not disable these diagnostics to make examples
+  pass.
 - Next.js enables compiler support through `reactCompiler`; it remains an
   explicit opt-in and increases compile time.
 
-## Standalone SSR and hydration
+## React DOM, resources, SSR, and hydration
 
-- React's server APIs and client hydration APIs own the standalone React path:
-  `hydrateRoot` on the client and streaming server rendering on the server.
-- React docs recommend Node Streams APIs in Node.js over Web Streams for SSR
-  (`renderToPipeableStream`, `prerenderToNodeStream`, and resume variants):
-  Node streams are faster in Node and Web Streams do not compress by default.
+- React DOM client APIs include `createRoot` and `hydrateRoot`; `hydrateRoot`
+  must receive matching server HTML and initial client state. Root error
+  callbacks cover uncaught, caught, and recoverable hydration errors.
+- React DOM server APIs include streaming and static rendering. Use
+  `renderToPipeableStream` in Node.js and prefer Node Streams over Web Streams
+  where possible; cover the static `prerender`/`resume` and Web Streams variants
+  with their runtime caveats. Legacy string rendering (`renderToString` and
+  `renderToStaticMarkup`) is limited and should not be the default for apps.
 - React 19.2 batches streamed Suspense reveals for a short period to protect
   LCP and align with client rendering; React 19.3 fixes multiple hydration and
   dehydrated Suspense issues.
+- React 19 hoists document metadata and resource elements (`<title>`, `<meta>`,
+  `<link>`, `<script>`, and `<style>` where supported) and exposes resource
+  preloading/preinit APIs: `preconnect`, `prefetchDNS`, `preload`, `preinit`,
+  `preloadModule`, and `preinitModule`. Cover their placement, deduplication,
+  and SSR behavior; do not duplicate framework-specific asset pipelines.
+- `createPortal` renders outside the parent DOM hierarchy while preserving
+  React event bubbling and context ownership. `flushSync` forces synchronous
+  DOM updates and is an escape hatch with performance and ordering caveats.
+  `requestFormReset` belongs with the form/action API.
+- `browser()` from `react-dom` opts a component out of server rendering: it
+  suspends on the server and proceeds on the client. Use it instead of
+  `typeof window` branching that breaks hydration.
 - Do not read browser globals during render. Read them in Effects, event
-  handlers, or explicit client-only components; `browser()` is the React 19.3
-  primitive for an SSR opt-out.
+  handlers, or explicit client-only components.
 - The initial client state must match the server output. Framework-specific
   serialization and request boundaries belong to the framework skill.
 - In standalone SSR, per-request state must never live in module scope. This is
   especially important for Redux stores; see
   [redux-toolkit.md](redux-toolkit.md).
+
+## Error handling and recovery
+
+- Error boundaries catch render, lifecycle, and constructor errors in their
+  subtree and render fallback UI. They do not catch event-handler errors,
+  asynchronous callback errors, or errors thrown after render; those need
+  explicit handling or a root error callback.
+- Cover class/error-boundary APIs or established libraries, resetting a boundary
+  with a key or explicit retry, and keeping fallback UI useful and accessible.
+- `createRoot`/`hydrateRoot` accept `onUncaughtError`, `onCaughtError`, and
+  `onRecoverableError`; use them to report errors without swallowing the
+  recovery path. Hydration recoverable errors include server/client mismatch.
+- `captureOwnerStack` helps attribute errors to the nearest component owner.
+  Strip component stacks in production when they expose implementation details
+  or sensitive data.
+- Do not use `suppressHydrationWarning` to hide real mismatches. It is a
+  one-level escape hatch for known, intentional differences.
+- Suspense and error boundaries should be composed deliberately; an uncaught
+  promise rejection or a failed action needs a defined fallback/recovery path.
+
+## Server Components and Server Functions
+
+- React Server Components run ahead of bundling in a separate environment,
+  can be `async`, and are not included in the client bundle. There is no
+  directive for a Server Component; `'use client'` marks a client module
+  boundary, and `'use server'` marks a Server Function.
+- Props crossing the server-to-client boundary must be serializable. Context
+  providers are created in Client Components and can be rendered by a Server
+  Component; Server Components cannot use client-only hooks or browser APIs.
+- Server Functions are async functions callable from Client Components, either
+  defined inline in a Server Component or exported from a module with a
+  top-level `'use server'` directive. They accept serializable arguments and
+  return serializable values; forms pass `FormData`.
+- The framework or bundler implements the server-reference transport. React
+  warns that the underlying RSC bundler/framework APIs are not semver-stable
+  across React 19.x minors; do not build a custom RSC framework from these
+  internals without pinning versions.
+- React's `cache` deduplicates work for a render/request scope; `cacheSignal`
+  exposes the cache lifetime for aborting work in RSC environments. Both are
+  not cross-request caches. Experimental taint APIs (`experimental_taint*`)
+  are defense-in-depth, not a replacement for filtering data and authorization.
+- Authentication, authorization, input validation, caching, routing, and
+  deployment remain framework responsibilities. The Next.js skill owns those
+  App Router rules; React owns the component/function semantics.
+
+## Testing
+
+- Prefer React Testing Library's user-centric queries and `user-event` over
+  implementation-detail assertions and raw component instances. Use
+  `data-testid` only as a fallback and query by role/name/label where possible.
+- Wrap direct renders and updates in async `act` when not using Testing
+  Library helpers; prefer `await act(async () => ...)`, and ensure the act
+  environment flag is configured when testing outside the library.
+- Test Strict Mode behavior, Effect setup/cleanup, Suspense fallbacks and
+  reveals, actions/optimistic UI, error boundaries, and hydration when those
+  behaviors are part of the feature. Mock at network/module boundaries and
+  verify cleanup after tests.
+- React Compiler does not remove the need to test behavior. Run tests with the
+  project's actual compiler configuration and lint rules so compiler-skipped
+  components are still covered.
+- `<Profiler>` measures render costs in profiling builds/tests; explain its
+  semantics and hand off the broader profiling workflow to the debugging skill.
+- `StrictMode` is a development aid, not a production wrapper; test behavior
+  under it rather than disabling it to hide cleanup bugs.
 
 ## TypeScript expectations
 
@@ -128,18 +228,36 @@ The current patch is 19.3.1 (2026-10-14).
 - Type event handlers, refs, and action state. Use `unknown` plus validation for
   external input rather than asserting a type.
 
+## Security and safety
+
+- Never pass unsanitized user content to `dangerouslySetInnerHTML`; prefer
+  rendering text, and sanitize with a maintained library when HTML is required.
+  React 19.3 accepts `TrustedHTML` values so browser Trusted Types policies can
+  validate the sink.
+- Nonce and CSP integration must cover hoisted scripts/styles and resource
+  preloads where the application enables a strict Content Security Policy.
+- Do not put secrets or unfiltered personal data in client props, serialized
+  SSR state, URLs, error messages, or logs. Component stacks and error causes
+  can expose internals; redact them in production reporting.
+- Use `useId` for generated DOM IDs instead of random values so server and
+  client output match and IDs remain valid for accessibility relationships and
+  view transitions.
+- Treat external input as `unknown` until validated. Security checks and
+  authorization happen on the server/framework, never only in React rendering.
+
 ## Scope boundaries
 
 | React skill owns | Other skills own |
 | --- | --- |
-| Component model, state, hooks, Effects, refs, Context | Next.js routing, Server Components boundary, caching, Server Actions framework rules |
-| Actions/forms API, transitions, Suspense, Activity, ViewTransition, compiler | Accessibility semantics and audits; performance metrics and budgets; debugging workflow |
-| Standalone React DOM SSR and hydration primitives | Redux state architecture and RTK Query cache |
-| React TypeScript patterns | Tailwind styling and Next.js build/runtime configuration |
+| Component model, state, hooks, Effects, refs, Context, portals, Error boundaries | Next.js routing, Server Components framework boundary, caching, Server Actions framework rules |
+| Actions/forms API, transitions, Suspense, Activity, ViewTransition, compiler and lint | Accessibility semantics and audits; performance metrics and budgets; debugging workflow |
+| React Server Components and Server Function API semantics/directives | Next.js App Router RSC integration, request boundaries, caching, and deployment |
+| React DOM client/server/resource APIs and SSR/hydration primitives | Redux state architecture and RTK Query cache |
+| React TypeScript and testing patterns | Tailwind styling and Next.js build/runtime configuration |
 
 React Server Components are a React feature, but a framework implements their
-bundling, `use client`/`use server` file boundary, data loading, and caching.
-This skill should describe the React API semantics and leave the App Router
+bundling, `use client`/`use server` file boundary, data loading, security, and
+caching. This skill describes the React API semantics and leaves the App Router
 contract to the Next.js skill.
 
 ## Anti-patterns to call out
@@ -156,15 +274,38 @@ contract to the Next.js skill.
 - Assuming `use client` is needed in every file, or that it makes code
   server-only. It marks a client module boundary.
 - Treating `useOptimistic` as server-side authorization or validation.
+- Using an error boundary to catch event-handler or async callback errors, or
+  suppressing hydration warnings instead of finding the mismatch.
+- Returning a new `getSnapshot` object on every call or an unstable `subscribe`
+  function to `useSyncExternalStore`.
+- Passing unsanitized HTML to `dangerouslySetInnerHTML`, or exposing secrets
+  and raw component stacks in client props and logs.
+- Testing implementation details, using sync `act` for async updates, or
+  leaving mocked resources and Effects un-cleaned after tests.
 
 ## Sources
 
-- [React versions](https://react.dev/versions) (accessed 2026-12-30).
-- [React 19.3 release notes](https://react.dev/blog/2026/09/09/react-19-3)
+- [React versions](https://react.dev/versions) and
+  [React 19.3 release notes](https://react.dev/blog/2026/09/09/react-19-3)
   (accessed 2026-12-30).
-- [React 19.2 release notes](https://react.dev/blog/2025/10/01/react-19-2)
-  (accessed 2026-12-30).
-- [React Compiler](https://react.dev/learn/react-compiler),
-  [React Developer Tools](https://react.dev/learn/react-developer-tools), and
+- [React 19.2 release notes](https://react.dev/blog/2025/10/01/react-19-2) and
   [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide)
   (accessed 2026-12-30).
+- [React API reference map](https://react.dev/llms.txt) and
+  [React DOM reference](https://react.dev/reference/react-dom)
+  (accessed 2026-12-30).
+- [React Server Components](https://react.dev/reference/rsc/server-components)
+  and [Server Functions](https://react.dev/reference/rsc/server-functions)
+  (accessed 2026-12-30).
+- [React Compiler configuration](https://react.dev/reference/react-compiler/configuration)
+  and [ESLint plugin react-hooks](https://react.dev/reference/eslint-plugin-react-hooks)
+  (accessed 2026-12-30).
+- [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore),
+  [act](https://react.dev/reference/react/act), and
+  [React DOM common components](https://react.dev/reference/react-dom/components/common)
+  (accessed 2026-12-30).
+- [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+  (accessed 2026-12-30).
+- [React Developer Tools](https://react.dev/learn/react-developer-tools) and
+  [React Compiler](https://react.dev/learn/react-compiler) (accessed
+  2026-12-30).

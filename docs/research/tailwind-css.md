@@ -31,16 +31,23 @@ directives in new v4 projects.
 
 - **Vite:** install `tailwindcss` and `@tailwindcss/vite`; add the plugin to
   Vite. This is the recommended seamless path for Vite-based frameworks.
-- **Next.js (App Router):** install `tailwindcss`, `@tailwindcss/postcss`, and
-  `postcss`; create `postcss.config.mjs` with the `@tailwindcss/postcss` plugin
-  and import Tailwind from the global stylesheet. No `tailwind.config.js` step
-  is required.
+- **Next.js 16.5 (App Router, Turbopack default):** install `tailwindcss` and
+  `@tailwindcss/turbopack`, then register the loader for `*.css` under
+  `turbopack.rules` in `next.config.ts`. `create-next-app` generates this
+  Turbopack setup by default. Import Tailwind from the global stylesheet. No
+  `tailwind.config.js` step is required.
+- **Next.js with webpack/Rspack:** install `tailwindcss`, `@tailwindcss/postcss`,
+  and `postcss`; configure `@tailwindcss/postcss` in `postcss.config.mjs` and
+  do not add the Turbopack rule. Tailwind's own Next.js guide still shows the
+  PostCSS path, while the Next.js 16.5 CSS docs (updated 2026-12-15) document
+  the Turbopack loader for the default bundler. Choose based on the project's
+  actual bundler; never configure both for the same build.
 - **PostCSS:** use `@tailwindcss/postcss`; Autoprefixer is not part of the
   documented v4 install.
-- **CLI / webpack:** matching first-party packages exist. A dedicated
-  `@tailwindcss/webpack` loader was added in 4.2 and is faster than routing
-  through PostCSS in the documented benchmark. Use the integration supported by
-  the project's bundler rather than adding redundant plugins.
+- **CLI / webpack / Turbopack:** matching first-party packages exist.
+  `@tailwindcss/webpack`, `@tailwindcss/turbopack` (4.3.5), and
+  `@tailwindcss/postcss` are separate integrations. Use the one matching the
+  project's bundler rather than layering redundant plugins.
 
 ### CSS-first configuration
 
@@ -120,7 +127,8 @@ directives in new v4 projects.
   strings that inflate output.
 - Prefer the native bundler integration for the build tool in use; Tailwind's
   4.3 documentation reports faster builds with direct integrations than with a
-  PostCSS detour.
+  PostCSS detour. In Next.js 16.5, use the Turbopack loader with the default
+  bundler and the PostCSS plugin only for webpack/Rspack builds.
 - Keep an eye on generated CSS size and route-level CSS splitting in production
   builds; this connects to the web-performance skill but Tailwind owns the
   configuration mechanics.
@@ -170,7 +178,10 @@ the criteria.
   (accessed 2026-12-30).
 - [Tailwind CSS + Next.js guide](https://tailwindcss.com/docs/installation/framework-guides/nextjs)
   (accessed 2026-12-30).
+- [Next.js CSS documentation](https://nextjs.org/docs/app/getting-started/css)
+  (last updated 2026-12-15; accessed 2026-12-30).
 - [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3)
   (accessed 2026-12-30).
-- npm registry metadata for `tailwindcss` and `@tailwindcss/postcss`
+- npm registry metadata for `tailwindcss`, `@tailwindcss/postcss`,
+  `@tailwindcss/webpack`, `@tailwindcss/turbopack`, and `@tailwindcss/vite`
   (accessed 2026-12-30).
