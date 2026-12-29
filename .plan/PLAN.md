@@ -281,7 +281,7 @@ Global Git safety:
 | T00 | Initialize Git baseline | Complete |
 | T01 | Publish research and documentation index | Complete |
 | T02 | Repository architecture and authoring contract | Complete |
-| T03 | Skill and documentation validation tooling | Pending |
+| T03 | Skill and documentation validation tooling | Complete |
 | T04 | React skill | Pending |
 | T05 | Next.js skill | Pending |
 | T06 | Accessibility skill | Pending |
@@ -489,31 +489,35 @@ docs(architecture): define skill ownership and authoring contract
 membership, isolation, Markdown link integrity, context budgets, and Markdown
 formatting/linting.
 
-**Scope:** Add Node-based validation scripts and tests, the dependency-free
-validator implementation, and the Markdown quality tooling: `markdownlint-cli2`
-and `prettier` as `devDependencies` with `.markdownlint-cli2.jsonc`,
-`.prettierrc` (`printWidth` 120), `.prettierignore`, and `package-lock.json`.
-Validation must not require installing React, Next.js, or other product
-dependencies.
+**Scope:** Add TypeScript validation scripts and tests (executed with `tsx` and
+checked by a strict `tsconfig.json` typecheck), the dependency-free validator
+implementation, and the Markdown quality tooling: `markdownlint-cli2` and
+`prettier` as `devDependencies` with `.markdownlint-cli2.jsonc`, `.prettierrc`
+(`printWidth` 120), `.prettierignore`, and `package-lock.json`.
+The skill baseline packages are also pinned as `devDependencies` for version
+tracking, but validation scripts must not import them and must not require
+installing React, Next.js, or other product dependencies to validate the
+repository.
 
 **Expected files:**
 
 - `package.json`
 - `package-lock.json`
+- `tsconfig.json`
 - `.markdownlint-cli2.jsonc`
 - `.prettierrc`
 - `.prettierignore`
-- `scripts/validate-skills.mjs`
-- `scripts/validate-docs.mjs`
-- `tests/validate-skills.test.mjs`
-- `tests/validate-docs.test.mjs`
+- `scripts/validate-skills.ts`
+- `scripts/validate-docs.ts`
+- `tests/validate-skills.test.ts`
+- `tests/validate-docs.test.ts`
 
 **Dependencies:** T02.
 
 **Acceptance criteria:**
 
 - CLI interface:
-  - `node scripts/validate-skills.mjs [skill-path ...] [--require-all]
+  - `tsx scripts/validate-skills.ts [skill-path ...] [--require-all]
     [--isolation]` accepts zero, one, or many paths; no paths means all
     `skills/*` directories.
   - `--require-all` enforces the exact eight manifest names (`react`, `nextjs`,
@@ -524,7 +528,8 @@ dependencies.
     directory and validates it there, proving no sibling files are required.
   - Unknown flags, missing explicit paths, and paths outside `skills/` fail.
     Exit `1` on any validation failure and `0` on success.
-- Package scripts: `npm test` runs Node tests; `npm run validate` checks
+- Package scripts: `npm test` runs Node tests; `npm run typecheck` runs
+  `tsc --noEmit` on the TypeScript scripts/tests; `npm run validate` checks
   working-tree docs, all existing skills (zero skills is valid before skills
   exist), Markdown lint (`npm run lint:md`), and Prettier formatting
   (`npm run format:check`); `npm run validate:all` checks docs, runs
@@ -572,7 +577,7 @@ dependencies.
     accessibility prose;
   - no link to another skill, no reference-to-reference chaining, and no
     relative link leaving the skill.
-- `scripts/validate-docs.mjs` checks relative Markdown links in existing
+- `scripts/validate-docs.ts` checks relative Markdown links in existing
   working-tree documentation scoped to `README.md`, `CLAUDE.md`, `AGENTS.md`,
   `docs/**/*.md`, and `.plan/PLAN.md`, including files not yet staged. Files
   that do not exist yet (such as `README.md` before T12 or `AGENTS.md` before
@@ -594,6 +599,7 @@ dependencies.
 **Validation steps:**
 
 - `npm test`
+- `npm run typecheck`
 - `npm run validate`
 - `npm run lint:md`
 - `npm run format:check`
@@ -724,7 +730,7 @@ integration, caching, routing, or framework Server Action security.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/react`
+- `tsx scripts/validate-skills.ts skills/react`
 - `npm test`
 - Compare every version-sensitive claim with the expanded
   `docs/research/react.md` and the cited official React/React DOM pages.
@@ -858,7 +864,7 @@ re-teach React fundamentals or React API semantics.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/nextjs`
+- `tsx scripts/validate-skills.ts skills/nextjs`
 - `npm test`
 - Compare against the expanded `docs/research/nextjs.md` and the cited Next.js
   16.5 getting-started/guides/API docs.
@@ -939,7 +945,7 @@ ARIA/APG widgets, perception/motion, and manual/automated testing.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/accessibility`
+- `tsx scripts/validate-skills.ts skills/accessibility`
 - `npm test`
 - Verify success-criterion names/levels and thresholds against the W3C WCAG
   2.2 page and APG.
@@ -1000,7 +1006,7 @@ impact, and verification. Leave framework API rules to React and Next.js.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/web-performance`
+- `tsx scripts/validate-skills.ts skills/web-performance`
 - `npm test`
 - Cross-check thresholds and recommendations against
   `docs/research/web-performance.md` and web.dev pages.
@@ -1075,7 +1081,7 @@ Router client boundary, and testing. Server-state caching is out of scope.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/redux-toolkit`
+- `tsx scripts/validate-skills.ts skills/redux-toolkit`
 - `npm test`
 - Verify against `docs/research/redux-toolkit.md` and official Redux docs for
   2.17/Next/SSR.
@@ -1157,7 +1163,7 @@ testing. Do not design general app state.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/rtk-query`
+- `tsx scripts/validate-skills.ts skills/rtk-query`
 - `npm test`
 - Verify against `docs/research/rtk-query.md`, RTK 2.14–2.17 release notes, and
   current Redux RTK Query docs.
@@ -1238,7 +1244,7 @@ owning skills.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/tailwind-css`
+- `tsx scripts/validate-skills.ts skills/tailwind-css`
 - `npm test`
 - Verify setup and feature claims against Tailwind v4.3 install, Next.js 16.5
   CSS docs, Tailwind's Next.js guide, and v4.3 release notes; record the
@@ -1315,7 +1321,7 @@ issues, production diagnostics, and privacy/security.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/debugging`
+- `tsx scripts/validate-skills.ts skills/debugging`
 - `npm test`
 - Verify tools and flags against `docs/research/debugging.md` and current React
   and Next.js docs.
@@ -1471,6 +1477,7 @@ ci: validate skill contracts and documentation
 After T13, verify without creating extra commits unless a fix is required:
 
 - `npm test`
+- `npm run typecheck`
 - `npm run validate:all` (strict eight-skill manifest, isolation smoke check,
   documentation links, Markdown lint, and Prettier formatting)
 - `npm run lint:md` and `npm run format:check` pass across authored skills and

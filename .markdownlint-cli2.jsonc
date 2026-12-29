@@ -1,0 +1,21 @@
+{
+  // Markdown lint rules for authored skills and repository guides.
+  // docs/research/, .plan/, and vendored paths are excluded from linting.
+  "config": {
+    "default": true,
+    "MD013": {
+      "line_length": 120,
+      "code_blocks": false,
+      "tables": false,
+      "headings": false,
+      "strict": false
+    },
+    "MD024": {
+      "siblings_only": true
+    },
+    "MD033": false,
+    "MD041": true
+  },
+  "globs": ["**/*.md"],
+  "ignores": [".agents/**", ".claude/**", ".plans/**", "node_modules/**", "docs/research/**", ".plan/**"]
+}
