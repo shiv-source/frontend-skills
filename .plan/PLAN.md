@@ -635,8 +635,11 @@ listed under T05's exclusions are intentionally not covered.
 
 | Surface | Reference |
 | --- | --- |
+| Component decomposition, one component per file, folder/file layout, pages/features/hooks placement, naming | `component-architecture.md` |
 | Component model, props/children, state composition, Context, refs, keys, TypeScript patterns | `components-and-state.md` |
-| Full current hook set (`useState`, `useReducer`, `useContext`, `useRef`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useId`, `useSyncExternalStore`, `useImperativeHandle`, `useDebugValue`, `useEffectEvent`, custom hooks), Rules of Hooks, cleanup | `hooks-and-effects.md` |
+| Full current hook set (`useState`, `useReducer`, `useContext`, `useRef`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useId`, `useSyncExternalStore`, `useImperativeHandle`, `useDebugValue`, `useEffectEvent`), Rules of Hooks, cleanup | `hooks-and-effects.md` |
+| Custom hook extraction, design, return types, placement, cleanup, testing | `custom-hooks.md` |
+| Memory safety: cleanup by resource type, cancellation, stale responses, bounded caches, SSR/module state | `memory-safety.md` |
 | Actions, forms, `useActionState`, `useFormStatus`, `useOptimistic`, `requestFormReset`, progressive enhancement, client/server validation boundaries | `forms-and-actions.md` |
 | Rendering purity, keys/lists, `lazy`, Suspense, `use`, `startTransition`/`useTransition`, `useDeferredValue`, `Activity`, `ViewTransition`, `addTransitionType`, Fragment refs, `<Profiler>`/StrictMode semantics | `rendering-and-transitions.md` |
 | React Compiler 1.0 configuration/adoption/gating/directives/debugging, manual-memo policy, current `eslint-plugin-react-hooks` Rules-of-React coverage | `compiler-and-lint.md` |
@@ -679,8 +682,11 @@ integration, caching, routing, or framework Server Action security.
 **Expected files:**
 
 - `skills/react/SKILL.md`
+- `skills/react/references/component-architecture.md`
 - `skills/react/references/components-and-state.md`
 - `skills/react/references/hooks-and-effects.md`
+- `skills/react/references/custom-hooks.md`
+- `skills/react/references/memory-safety.md`
 - `skills/react/references/forms-and-actions.md`
 - `skills/react/references/rendering-and-transitions.md`
 - `skills/react/references/compiler-and-lint.md`

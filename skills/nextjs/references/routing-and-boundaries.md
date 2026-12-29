@@ -14,8 +14,15 @@
   segments on their own.
 - `page.tsx` makes a route segment publicly accessible. `template.tsx` remounts its children on navigation (resets
   state/Effects) unlike a layout.
-- Route groups `(group)` organize files without adding a URL segment. Private folders `_folder` opt out of routing.
-  Colocate components, tests, and styles inside route folders.
+- Route groups `(group)` organize files without adding a URL segment. Private folders `_folder` opt out of routing. Keep
+  route files thin: parse params and compose UI. Put route-local components under `app/<segment>/_components/<Name>.tsx`
+  (for example `_components/SessionBanner.tsx`), shared UI under `components/<component-name>/<Component>.tsx` (for
+  example `components/button/Button.tsx`), feature code under `features/<feature>/`, and hooks under `hooks/` or
+  `features/<feature>/hooks/`. Keep one component per file with a PascalCase file named after the component. App Router
+  routes live under `app/`; do not add a parallel `pages/` tree.
+- Naming: framework files stay lowercase (`page.tsx`, `layout.tsx`, `route.ts`, `actions.ts`), default exports use
+  descriptive PascalCase names (`PostsPage`, `RootLayout`), hooks are `useName.ts`, and other modules are camelCase
+  `.ts`. Label multi-file examples by path.
 - Dynamic segments: `[slug]`, catch-all `[...slug]`, optional catch-all `[[...slug]]`.
 - Parallel routes use `@slot` folders and render multiple pages in one layout. Every slot must provide an explicit
   `default.js` (Next.js 16 requirement). Intercepting routes (`(.)`, `(..)`, `(...)`) render a route in another layout's
@@ -61,10 +68,11 @@ Next.js 16 — always `await` them. With Cache Components, request-time reads ou
 component wrapped in Suspense.
 
 ```tsx
+// app/posts/page.tsx
 import { Suspense } from 'react'
-import { cookies } from 'next/headers'
+import { SessionBanner } from './_components/SessionBanner'
 
-export default function Page() {
+export default function PostsPage() {
   return (
     <Suspense fallback={<p>Loading session...</p>}>
       <SessionBanner />
@@ -72,7 +80,10 @@ export default function Page() {
   )
 }
 
-async function SessionBanner() {
+// app/posts/_components/SessionBanner.tsx
+import { cookies } from 'next/headers'
+
+export async function SessionBanner() {
   const store = await cookies()
   const theme = store.get('theme')?.value ?? 'light'
   return <p>Theme: {theme}</p>

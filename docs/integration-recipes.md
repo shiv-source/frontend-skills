@@ -129,7 +129,8 @@ sequenceDiagram
   Store->>SA: mutation dispatch (client)
   SA->>SA: validate, authorize, mutate
   SA-->>RSC: updateTag/revalidateTag + re-render
-  SA-->>Store: invalidate/refetch affected client cache
+  SA-->>Store: action result
+  Store->>Store: invalidate/refetch affected client cache
 ```
 
 ## 6. Cross-cutting workflows

@@ -230,7 +230,14 @@ export function extractCodeFences(content: string): { fences: CodeFence[]; error
     if (match) {
       const marker = match[2]
       if (!open) {
-        open = { char: marker[0], length: marker.length, info: match[3].trim(), startLine: index + 1, body: [] }
+        const info = match[3].trim()
+        open = { char: marker[0], length: marker.length, info, startLine: index + 1, body: [] }
+        if (info === '') {
+          errors.push({
+            rule: 'code-fence',
+            message: `Code fence at line ${index + 1} is missing a language identifier`,
+          })
+        }
         continue
       }
       if (marker[0] === open.char && marker.length >= open.length && match[3].trim() === '') {
@@ -274,6 +281,19 @@ function validateTypeScriptFences(file: string, fences: CodeFence[]): Validation
     for (const [pattern, message] of checks) {
       if (pattern.test(body)) {
         errors.push({ file, rule: 'typescript-safety', message: `${message} at line ${fence.startLine}` })
+      }
+    }
+
+    const isUseServer = fence.body.some((line) => /^\s*['"]use server['"]\s*;?\s*$/.test(line))
+    if (isUseServer) {
+      for (const [index, line] of fence.body.entries()) {
+        if (!/^\s*export\b/.test(line)) continue
+        if (/^\s*export\s+(?:type|interface|async\s+function)\b/.test(line)) continue
+        errors.push({
+          file,
+          rule: 'use-server-safety',
+          message: `'use server' module exports a non-async value at line ${fence.startLine + index + 1}`,
+        })
       }
     }
   }

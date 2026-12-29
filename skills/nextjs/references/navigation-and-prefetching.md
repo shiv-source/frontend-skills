@@ -92,8 +92,9 @@ async function getSession(): Promise<{ userId: string } | null> {
   Insights, or `@next/playwright`'s `instant()` helper — not dev clicks.
 
 ```tsx
+// app/posts/[slug]/page.tsx
 import { Suspense } from 'react'
-import { navigation } from 'next/cache'
+import { Comments } from './_components/Comments'
 
 export default function PostPage({ params }: PageProps<'/posts/[slug]'>) {
   return (
@@ -102,8 +103,13 @@ export default function PostPage({ params }: PageProps<'/posts/[slug]'>) {
     </Suspense>
   )
 }
+```
 
-async function Comments({ params }: { params: Promise<{ slug: string }> }) {
+```tsx
+// app/posts/[slug]/_components/Comments.tsx
+import { navigation } from 'next/cache'
+
+export async function Comments({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   await navigation()
   const comments = await loadComments(slug)

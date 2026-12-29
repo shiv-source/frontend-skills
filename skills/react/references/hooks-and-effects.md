@@ -4,15 +4,14 @@
 
 ## Read this when
 
-- Writing or reviewing hooks, Effects, subscriptions, cleanup, or custom hooks.
+- Writing or reviewing hooks, Effects, subscriptions, or cleanup.
 - Choosing between derived state, event handlers, Effects, `useEffectEvent`, or an external store.
 
 ## Rules of Hooks
 
 Call hooks only at the top level of a function component or custom hook — never in loops, conditions, nested functions,
-or after early returns. Name custom hooks with `use` and keep them focused on reusable stateful behavior rather than
-wrapping a single hook call. `eslint-plugin-react-hooks` enforces these rules and the compiler-powered Rules of React;
-fix violations instead of disabling them.
+or after early returns. `eslint-plugin-react-hooks` enforces these rules and the compiler-powered Rules of React; fix
+violations instead of disabling them.
 
 ## Effect discipline
 
@@ -127,7 +126,6 @@ function openRoom(roomId: string): { onMessage: (message: string) => void; close
 | `useImperativeHandle`  | Deliberate imperative child APIs       | Use sparingly; pair with a ref prop                                   |
 | `useDebugValue`        | Custom-hook DevTools labels            | For custom hooks only; avoid expensive formatting                     |
 | `useEffectEvent`       | Latest props/state inside an Effect    | Declare beside the Effect; never in dependencies                      |
-| Custom hooks           | Reusable stateful behavior             | Shared state should be intentionally designed, not accidental         |
 
 ### External stores: `useSyncExternalStore`
 
@@ -173,11 +171,6 @@ export function FocusableInput({ ref }: { ref?: Ref<FocusableInputHandle> }) {
   return <input ref={inputRef} />
 }
 ```
-
-## Custom hooks
-
-Extract a custom hook when stateful behavior is shared by multiple components. Return a narrow API and document the
-cleanup contract. Do not hide server-only logic behind a flag; split client and server modules.
 
 ## Strict Mode
 

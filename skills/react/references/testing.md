@@ -60,14 +60,29 @@ Testing Library's renderer.
 
 ```tsx
 import { act, renderHook } from '@testing-library/react'
+import { useEffect, useState } from 'react'
 import { expect, test } from 'vitest'
 
-test('loads the widget asynchronously', async () => {
-  const { result } = renderHook(() => ({ ready: true }))
+function useLoadedFlag(): boolean {
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => {
+    let active = true
+    void Promise.resolve().then(() => {
+      if (active) setLoaded(true)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+  return loaded
+}
+
+test('updates a custom hook asynchronously', async () => {
+  const { result } = renderHook(() => useLoadedFlag())
   await act(async () => {
     await Promise.resolve()
   })
-  expect(result.current.ready).toBe(true)
+  expect(result.current).toBe(true)
 })
 ```
 

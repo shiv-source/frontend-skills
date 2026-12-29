@@ -10,10 +10,9 @@
 
 ## Render purity and Strict Mode
 
-Rendering must be pure: no external mutation, no browser API reads that affect output, and no side effects. React may
-render, discard, and re-render components in development and concurrent rendering. `StrictMode` double-invokes render,
-initializers, and Effects in development to expose impure code; it is a development aid, not a production wrapper. Fix
-the impurity instead of disabling `StrictMode`.
+Rendering must be pure: no external mutations, browser reads that affect output, or side effects. React may render,
+discard, and re-render components; `StrictMode` double-invokes render, initializers, and Effects in development to
+expose impure code. Fix the impurity instead of disabling `StrictMode`.
 
 Use stable keys for list items. `lazy(() => import('./Chart'))` loads a component on demand and must be rendered inside
 a `<Suspense>` boundary with a fallback.
@@ -35,26 +34,31 @@ export function Dashboard({ showChart }: { showChart: boolean }) {
 ## `use()` and Suspense
 
 `use()` reads a Promise or Context. Prefer passing promises from a Server Component or loader to a Client Component and
-reading them with `use()` inside Suspense. Create and cache the promise outside render — never start a new promise
-during render, which replays Suspense on every render. The producer validates untrusted JSON into `User` before
-resolving. `use()` must still run within a component render; wrap async work in Suspense and provide an error boundary
-for rejected promises. In React 19.3, calling `use()` in unsupported places warns.
+reading them with `use()` inside Suspense. Create and cache the promise outside render — starting one during render
+replays Suspense. Validate untrusted JSON before resolving. Wrap async work in Suspense and an error boundary for
+rejected promises; calling `use()` outside component render warns.
 
 ```tsx
-import { Suspense, use } from 'react'
+// components/user-name/UserName.tsx
+import { use } from 'react'
 
-interface User {
+export interface User {
   id: string
   name: string
 }
 
-function UserName({ userPromise }: { userPromise: Promise<User> }) {
+export function UserName({ userPromise }: { userPromise: Promise<User> }) {
   const user = use(userPromise)
   return <span>{user.name}</span>
 }
+```
 
-// The parent (Server Component, loader, or cached data layer) creates the promise once and passes it down.
-export function UserPage({ userPromise }: { userPromise: Promise<User> }) {
+```tsx
+// pages/user-profile/UserProfile.tsx — the parent creates the promise once.
+import { Suspense } from 'react'
+import { UserName, type User } from '../../components/user-name/UserName'
+
+export function UserProfile({ userPromise }: { userPromise: Promise<User> }) {
   return (
     <Suspense fallback={<p>Loading user...</p>}>
       <UserName userPromise={userPromise} />
@@ -63,7 +67,7 @@ export function UserPage({ userPromise }: { userPromise: Promise<User> }) {
 }
 ```
 
-Context can also be read with `use(MyContext)`, including conditionally inside render.
+Context can also be read with `use(MyContext)` conditionally.
 
 ## Transitions
 
@@ -72,18 +76,28 @@ Transitions interrupt and restart; they do not make work faster. `useTransition`
 wrap state updates that are safe to interrupt; keep controlled input state updates urgent.
 
 ```tsx
-import { useTransition, useState } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 
 export function SearchResults() {
   const [results, setResults] = useState<readonly string[]>([])
   const [isPending, startTransition] = useTransition()
+  const current = useRef<AbortController | null>(null)
 
-  function handleSearch(nextQuery: string) {
+  useEffect(() => () => current.current?.abort(), [])
+
+  function handleSearch(query: string) {
+    current.current?.abort()
+    const controller = new AbortController()
+    current.current = controller
     startTransition(async () => {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(nextQuery)}`)
-      const data: unknown = await response.json()
-      if (Array.isArray(data) && data.every((item): item is string => typeof item === 'string')) {
-        setResults(data)
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+        if (!response.ok) throw new Error('Search failed')
+        const data: unknown = await response.json()
+        if (controller.signal.aborted) return
+        if (Array.isArray(data) && data.every((item): item is string => typeof item === 'string')) setResults(data)
+      } catch {
+        if (!controller.signal.aborted) setResults([])
       }
     })
   }
@@ -104,9 +118,8 @@ export function SearchResults() {
 
 ### `useDeferredValue`
 
-Use `useDeferredValue` to defer rendering an expensive subtree while the input updates immediately. It is useful when
-you control the expensive child but not the state update; prefer `useTransition` when you own the state update and need
-pending feedback.
+Use `useDeferredValue` to defer an expensive subtree while the input updates immediately; prefer `useTransition` when
+you own the state update and need pending feedback.
 
 ```tsx
 import { useDeferredValue, useState } from 'react'
@@ -132,24 +145,24 @@ export function FilterableList({ items }: { items: readonly string[] }) {
 ## `Activity`
 
 `<Activity mode="hidden">` hides its children, unmounts their Effects, and defers updates while preserving component
-state. Use it to pre-render background UI or preserve hidden tab state. It is not a CSS hide/show replacement: choose
+state. Use it to pre-render background UI or preserve hidden panel state. It is not a CSS hide/show replacement: choose
 `hidden`, `display: none`, or conditional rendering based on whether state, Effects, and pre-rendering should persist.
 
 ```tsx
 import { Activity, useState } from 'react'
 
-export function Tabs({ tabs }: { tabs: readonly { id: string; content: string }[] }) {
-  const [active, setActive] = useState(tabs[0]?.id ?? '')
+export function Panels({ panels }: { panels: readonly { id: string; content: string }[] }) {
+  const [active, setActive] = useState(panels[0]?.id ?? '')
   return (
     <div>
-      {tabs.map((tab) => (
-        <button key={tab.id} type="button" onClick={() => setActive(tab.id)}>
-          {tab.id}
+      {panels.map((panel) => (
+        <button key={panel.id} type="button" aria-pressed={active === panel.id} onClick={() => setActive(panel.id)}>
+          {panel.id}
         </button>
       ))}
-      {tabs.map((tab) => (
-        <Activity key={tab.id} mode={active === tab.id ? 'visible' : 'hidden'}>
-          <p>{tab.content}</p>
+      {panels.map((panel) => (
+        <Activity key={panel.id} mode={active === panel.id ? 'visible' : 'hidden'}>
+          <p>{panel.content}</p>
         </Activity>
       ))}
     </div>
@@ -160,8 +173,8 @@ export function Tabs({ tabs }: { tabs: readonly { id: string; content: string }[
 ## View transitions and transition types
 
 In React 19.3, `<ViewTransition>` is stable and animates updates marked as transitions, Suspense reveals, or deferred
-updates. It is DOM-only. Use `addTransitionType` to label the cause of a transition so enter and exit animations can
-differ. Respect `prefers-reduced-motion` in CSS; motion policy belongs to the `accessibility` skill.
+updates. Use `addTransitionType` to label the cause of a transition so enter and exit animations can differ. Respect
+`prefers-reduced-motion` in CSS; motion policy belongs to the `accessibility` skill.
 
 ```tsx
 import { ViewTransition, addTransitionType, useState, useTransition } from 'react'
@@ -221,26 +234,8 @@ export function GroupedFields() {
 
 ## Profiler and validation
 
-`<Profiler id="Dashboard" onRender={onRender}>` measures render costs in profiling builds and tests. Use it to confirm a
+`<Profiler id="Panel" onRender={onRender}>` measures render costs in profiling builds and tests. Use it to confirm a
 suspected render cost; hand broader performance measurement and budgets to the `web-performance` skill.
-
-```tsx
-import { Profiler, type ProfilerOnRenderCallback, type ReactNode } from 'react'
-
-const onRender: ProfilerOnRenderCallback = (id, phase, actualDuration) => {
-  if (phase === 'update' && actualDuration > 16) {
-    performance.mark(`slow-render-${id}`)
-  }
-}
-
-export function Profiled({ children }: { children: ReactNode }) {
-  return (
-    <Profiler id="Panel" onRender={onRender}>
-      {children}
-    </Profiler>
-  )
-}
-```
 
 ## Anti-patterns
 
@@ -259,8 +254,8 @@ startTransition(() => setInputValue(next))
 
 - Typecheck with `tsc --noEmit`; pass explicit `Promise<T>` types to `use()` rather than trusting `response.json()`.
 - Test pending UI, interruption, error-boundary fallback, and reveal states under `StrictMode`.
-- Verify View Transition CSS includes reduced-motion handling and that interactive elements stay usable during
-  transitions.
+- Test rapid input and unmount during requests; assert stale responses are ignored.
+- Verify View Transition CSS includes reduced-motion handling and controls stay usable during transitions.
 - Use `<Profiler>` or React DevTools Performance Tracks to confirm render costs rather than guessing.
 
 ## Sources

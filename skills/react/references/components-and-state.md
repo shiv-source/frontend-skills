@@ -87,19 +87,37 @@ provider. Memoize the provider value only when the value would otherwise change 
 to re-render. Do not split one Context into many solely for performance without measurement; React Compiler removes many
 re-render concerns.
 
-```tsx
-import { createContext, useContext, type ReactNode } from 'react'
+```ts
+// components/theme-provider/themeContext.ts
+import { createContext } from 'react'
 
-interface Theme {
+export interface Theme {
   name: 'light' | 'dark'
   toggle: () => void
 }
 
-const ThemeContext = createContext<Theme | null>(null)
+export const ThemeContext = createContext<Theme | null>(null)
+```
 
-export function ThemeProvider({ value, children }: { value: Theme; children: ReactNode }) {
+```tsx
+// components/theme-provider/ThemeProvider.tsx
+import type { ReactNode } from 'react'
+import { ThemeContext, type Theme } from './themeContext'
+
+export interface ThemeProviderProps {
+  value: Theme
+  children: ReactNode
+}
+
+export function ThemeProvider({ value, children }: ThemeProviderProps) {
   return <ThemeContext value={value}>{children}</ThemeContext>
 }
+```
+
+```ts
+// hooks/useTheme.ts
+import { useContext } from 'react'
+import { ThemeContext, type Theme } from '../components/theme-provider/themeContext'
 
 export function useTheme(): Theme {
   const theme = useContext(ThemeContext)
@@ -144,8 +162,13 @@ export function TodoList({ todos }: { todos: readonly Todo[] }) {
 
 - Type event handlers explicitly (`ChangeEvent<HTMLInputElement>`) only when the inline handler does not infer the type;
   rely on JSX inference first.
+- Treat external input and API JSON as `unknown`; narrow with a type guard or schema before rendering or storing it.
+- Model async or mutually exclusive UI as a discriminated union and handle every case; avoid `any`, non-null assertions,
+  and double casts.
 - Generic components should preserve literal types when useful and avoid `any` defaults; default to `unknown` and
   constrain with `extends`.
+- Forward refs and DOM attributes with `ComponentPropsWithRef<'element'>` or an explicit `Ref` prop; type exported
+  component props and helpers explicitly.
 - Do not use removed legacy APIs (`ReactDOM.render`, `findDOMNode`, legacy string refs, `defaultProps` on function
   components). They belong only in migration notes.
 

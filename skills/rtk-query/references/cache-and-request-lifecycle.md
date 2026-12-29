@@ -24,10 +24,18 @@ bespoke request deduplication or `useEffect` fetch loops around hooks.
   typed.
 
 ```ts
-// app/features/products/useProductList.ts
-import { useListProductsQuery } from '../../services/productsApi'
+// app/features/products/hooks/useProductList.ts
+import { useListProductsQuery, type Product } from '../../../services/productsApi'
 
-export function useProductList(category?: string) {
+const EMPTY_PRODUCTS: readonly Product[] = []
+
+interface UseProductListResult {
+  products: readonly Product[]
+  isLoading: boolean
+  isError: boolean
+}
+
+export function useProductList(category?: string): UseProductListResult {
   return useListProductsQuery(
     { category },
     {
@@ -35,7 +43,7 @@ export function useProductList(category?: string) {
       refetchOnReconnect: 60,
       refetchOnMountOrArgChange: 30,
       selectFromResult: ({ data, isLoading, isError }) => ({
-        products: data ?? [],
+        products: data ?? EMPTY_PRODUCTS,
         isLoading,
         isError,
       }),
@@ -43,6 +51,9 @@ export function useProductList(category?: string) {
   )
 }
 ```
+
+Hoist the empty fallback (`EMPTY_PRODUCTS`) so loading/error renders keep a stable array identity instead of allocating
+a new `[]` and defeating shallow result comparisons.
 
 ## Per-store runtime (RTK 2.15+)
 

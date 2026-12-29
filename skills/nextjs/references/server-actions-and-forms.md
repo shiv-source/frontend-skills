@@ -23,12 +23,11 @@ page that invokes it. Treat every action as an untrusted entry point:
 
 See the security reference for authentication, closure encryption, origins, and rate limiting.
 
+A top-level `'use server'` module can export only async functions at runtime. Keep shared types and initial state in a
+neutral module imported by both the action and the client form.
+
 ```ts
-// app/posts/actions.ts
-'use server'
-
-import { revalidatePath, updateTag } from 'next/cache'
-
+// app/posts/formState.ts
 export interface PostFormState {
   ok: boolean
   errors: Partial<Record<'title' | 'body', string>>
@@ -36,20 +35,30 @@ export interface PostFormState {
 }
 
 export const emptyPostState: PostFormState = { ok: false, errors: {}, message: '' }
+```
+
+```ts
+// app/posts/actions.ts
+'use server'
+
+import { revalidatePath, updateTag } from 'next/cache'
+import type { PostFormState } from './formState'
 
 export async function createPost(previous: PostFormState, formData: FormData): Promise<PostFormState> {
   void previous
   const session = await getSession()
   if (!session) return { ok: false, errors: {}, message: 'You must be signed in.' }
 
-  const title = formData.get('title')
-  const body = formData.get('body')
+  const titleValue = formData.get('title')
+  const bodyValue = formData.get('body')
+  const title = typeof titleValue === 'string' ? titleValue.trim() : ''
+  const body = typeof bodyValue === 'string' ? bodyValue.trim() : ''
   const errors: PostFormState['errors'] = {}
-  if (typeof title !== 'string' || title.trim().length < 3) errors.title = 'Title needs at least 3 characters.'
-  if (typeof body !== 'string' || body.trim().length < 10) errors.body = 'Body needs at least 10 characters.'
+  if (title.length < 3) errors.title = 'Title needs at least 3 characters.'
+  if (body.length < 10) errors.body = 'Body needs at least 10 characters.'
   if (Object.keys(errors).length > 0) return { ok: false, errors, message: 'Fix the highlighted fields.' }
 
-  await insertPost({ authorId: session.userId, title: title.trim(), body: body.trim() })
+  await insertPost({ authorId: session.userId, title, body })
   updateTag('posts')
   revalidatePath('/posts')
   return { ok: true, errors: {}, message: 'Post created.' }
@@ -67,16 +76,15 @@ async function insertPost(post: { authorId: string; title: string; body: string 
 
 Use `<form action={action}>` with `useActionState` for state and pending state, and `useFormStatus` inside a child
 component for reusable submit buttons. Use `useOptimistic` for temporary UI; never treat it as validation or
-authorization.
+authorization. Keep one component per file.
 
 ```tsx
+// app/posts/_components/SubmitButton.tsx
 'use client'
 
-import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
-import { createPost, emptyPostState } from './actions'
 
-function SubmitButton() {
+export function SubmitButton() {
   const { pending } = useFormStatus()
   return (
     <button type="submit" disabled={pending} aria-busy={pending}>
@@ -84,18 +92,50 @@ function SubmitButton() {
     </button>
   )
 }
+```
+
+```tsx
+// app/posts/_components/PostForm.tsx
+'use client'
+
+import { useActionState, useId } from 'react'
+import { createPost } from '../actions'
+import { emptyPostState } from '../formState'
+import { SubmitButton } from './SubmitButton'
 
 export function PostForm() {
   const [state, formAction] = useActionState(createPost, emptyPostState)
+  const formId = useId()
+  const titleId = `${formId}-title`
+  const bodyId = `${formId}-body`
+
   return (
     <form action={formAction}>
-      <label htmlFor="title">Title</label>
-      <input id="title" name="title" aria-invalid={Boolean(state.errors.title)} />
-      {state.errors.title ? <p role="alert">{state.errors.title}</p> : null}
+      <label htmlFor={titleId}>Title</label>
+      <input
+        id={titleId}
+        name="title"
+        aria-invalid={Boolean(state.errors.title)}
+        aria-describedby={state.errors.title ? `${titleId}-error` : undefined}
+      />
+      {state.errors.title ? (
+        <p id={`${titleId}-error`} role="alert">
+          {state.errors.title}
+        </p>
+      ) : null}
 
-      <label htmlFor="body">Body</label>
-      <textarea id="body" name="body" aria-invalid={Boolean(state.errors.body)} />
-      {state.errors.body ? <p role="alert">{state.errors.body}</p> : null}
+      <label htmlFor={bodyId}>Body</label>
+      <textarea
+        id={bodyId}
+        name="body"
+        aria-invalid={Boolean(state.errors.body)}
+        aria-describedby={state.errors.body ? `${bodyId}-error` : undefined}
+      />
+      {state.errors.body ? (
+        <p id={`${bodyId}-error`} role="alert">
+          {state.errors.body}
+        </p>
+      ) : null}
 
       <SubmitButton />
       <p role="status">{state.message}</p>
@@ -170,7 +210,8 @@ async function archiveOwnedPost(postId: string, userId: string): Promise<void> {
 - Assert pending, optimistic, field-error, and success UI; confirm field errors are programmatically tied to inputs.
 - Verify an action works without client JS where progressive enhancement is claimed.
 - Confirm mutation + revalidation + re-render in one response with Playwright network assertions or Next DevTools.
-- Typecheck action signatures and `useActionState` state with strict TypeScript; no `any`.
+- Typecheck action signatures and `useActionState` state with strict TypeScript; no `any`. Run `next build` to catch
+  invalid `'use server'` exports and verify the action/form boundary compiles.
 
 ## Sources
 

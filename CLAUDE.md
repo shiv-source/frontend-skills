@@ -51,7 +51,7 @@ ignored local scratch and must not be committed.
     there.
   - WAI-ARIA 1.3 is a draft; target WAI-ARIA 1.2.
   - Next.js 16.5 experimental features are not default guidance.
-- Don't modify the vendor installed skills it's lock file - skills-lock.json
+- Don't modify the vendored installed skills or their lock file — `skills-lock.json`
 
 ## Commands
 

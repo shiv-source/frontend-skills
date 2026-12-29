@@ -17,10 +17,12 @@ repeating long class strings or building CSS abstractions prematurely.
 - Keep class order consistent (layout → sizing → spacing → typography → color → state/variants) for readability.
 - If the project uses a class-merging helper (for example for overriding incoming `className` props), ensure it
   understands Tailwind v4 utilities and does not drop custom `@utility` classes; test merged output.
-- Accept `className` props deliberately and merge with a predictable helper; do not rely on prop order alone.
+- Prefer explicit variant props over letting callers override component-owned utilities. If `className` support is
+  required, merge it with a Tailwind-aware helper; never concatenate conflicting class strings.
 
 ```tsx
-import type { ButtonHTMLAttributes } from 'react'
+// components/button/Button.tsx
+import type { ComponentPropsWithRef } from 'react'
 
 type ButtonTone = 'primary' | 'secondary' | 'danger'
 
@@ -30,22 +32,22 @@ const toneClasses: Record<ButtonTone, string> = {
   danger: 'bg-red-700 text-white hover:bg-red-800 focus-visible:outline-red-800',
 }
 
-export function Button({
-  tone = 'primary',
-  className,
-  children,
-  ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: ButtonTone }) {
+type ButtonProps = Omit<ComponentPropsWithRef<'button'>, 'className'> & { tone?: ButtonTone }
+
+export function Button({ tone = 'primary', type = 'button', ...props }: ButtonProps) {
   return (
     <button
-      className={`inline-flex min-h-9 items-center rounded-card px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${toneClasses[tone]} ${className ?? ''}`}
+      type={type}
+      className={`inline-flex min-h-9 items-center rounded-card px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 ${toneClasses[tone]}`}
       {...props}
-    >
-      {children}
-    </button>
+    />
   )
 }
 ```
+
+The example uses explicit variants and preserves `ref`, native attributes, and a safe default `type="button"`. If the
+component must accept `className`, add it back to the props type and merge both strings through a Tailwind-aware helper;
+test the override path in the browser.
 
 ## `@utility` for reusable custom utilities
 

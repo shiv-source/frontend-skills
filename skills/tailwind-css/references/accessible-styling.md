@@ -95,8 +95,9 @@ message) as shown.
   sighted users need it too. Do not use `sr-only` to hide focusable controls without correct focus styling.
 - Use sizing utilities for target sizes (for example `min-h-11 min-w-11` for 44px touch targets, `size-6` for 24px)
   while following accessibility's target-size criteria and exceptions.
-- Use `inert`/`hidden` attributes for hiding interactive subtrees; CSS `hidden` utility alone can leave focusable
-  elements reachable in some cases—coordinate behavior with semantic HTML.
+- Use `hidden` (`display: none`) or the `inert` attribute to remove an interactive subtree from focus order and the
+  accessibility tree. Do not use `sr-only` to hide controls: it keeps them focusable and exposed to assistive
+  technology.
 
 ## Anti-patterns
 

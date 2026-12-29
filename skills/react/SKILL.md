@@ -1,9 +1,10 @@
 ---
 name: react
 description:
-  Use when building, reviewing, or debugging React 19 applications — components and state, hooks and Effects, Actions
-  and forms, transitions and Suspense, React Compiler and Rules-of-React linting, error boundaries, RSC and Server
-  Function semantics, React DOM SSR and hydration, or React testing.
+  Use when building, reviewing, or debugging React 19 applications — component architecture and file layout, one
+  component per file, custom hooks and Effects, memory and cleanup safety, components and state, Actions and forms,
+  transitions and Suspense, React Compiler and Rules-of-React linting, error boundaries, RSC and Server Function
+  semantics, React DOM SSR and hydration, or React testing.
 ---
 
 # React 19 Engineering
@@ -27,13 +28,18 @@ Inspect the project before applying guidance:
 - **Rendering target:** determine whether the app is a client-only SPA, standalone SSR using React DOM, or
   framework-rendered. For Next.js App Router work, use the `nextjs` skill for framework behavior.
 - **Tests:** identify the test runner, Testing Library version, and whether tests run under `StrictMode`.
+- **Structure:** inspect existing component/file naming, folder layout, and import conventions; follow the project's
+  established structure before applying the defaults here.
 
 ## Route the task
 
 | Task                                                                                                                                                        | Reference                                                                           |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Component decomposition, one component per file, folder/file layout, pages, features, hooks placement, naming                                               | [component-architecture.md](references/component-architecture.md)                   |
 | Component design, props/children, state composition, Context, refs, keys, TypeScript props                                                                  | [components-and-state.md](references/components-and-state.md)                       |
-| Full hook set, Rules of Hooks, Effects and cleanup, `useEffectEvent`, external stores, custom hooks                                                         | [hooks-and-effects.md](references/hooks-and-effects.md)                             |
+| Full hook set, Rules of Hooks, Effects and cleanup, `useEffectEvent`, external stores                                                                       | [hooks-and-effects.md](references/hooks-and-effects.md)                             |
+| Custom hook extraction, design, return types, placement, cleanup, testing                                                                                   | [custom-hooks.md](references/custom-hooks.md)                                       |
+| Memory safety, cleanup by resource type, cancellation, stale responses, bounded caches, SSR/module state                                                    | [memory-safety.md](references/memory-safety.md)                                     |
 | Forms and Actions, `useActionState`, `useFormStatus`, `useOptimistic`, `requestFormReset`, validation boundaries                                            | [forms-and-actions.md](references/forms-and-actions.md)                             |
 | Rendering purity, lists, `lazy`, Suspense, `use`, transitions, `useDeferredValue`, `Activity`, `ViewTransition`, fragment refs, `Profiler`, `StrictMode`    | [rendering-and-transitions.md](references/rendering-and-transitions.md)             |
 | React Compiler 1.0 adoption and configuration, manual memo policy, `eslint-plugin-react-hooks` Rules of React                                               | [compiler-and-lint.md](references/compiler-and-lint.md)                             |
@@ -46,8 +52,9 @@ Route one or two references per task. Do not load every reference "just in case"
 
 ## Scope and fallback
 
-**Owns:** React component and hook semantics, client rendering, Actions/forms API contract, transitions, Suspense,
-Activity, ViewTransition, React Compiler, error boundaries, RSC and Server Function API semantics, React DOM
+**Owns:** React component and hook semantics, component architecture and file organization, custom-hook design, runtime
+memory safety and cleanup patterns, client rendering, Actions/forms API contract, transitions, Suspense, Activity,
+ViewTransition, React Compiler, error boundaries, RSC and Server Function API semantics, React DOM
 client/server/resource APIs, standalone SSR/hydration, React TypeScript patterns, and React testing.
 
 **Excludes:** Next.js App Router routing, caching, Cache Components, Server Action framework security; Redux Toolkit
@@ -68,6 +75,9 @@ when debugging.
   them.
 - Run component and interaction tests with Testing Library and `user-event`; exercise the feature under `StrictMode` and
   assert cleanup behavior for Effects, listeners, and requests.
+- Confirm component files export one component, page entries stay thin, and custom hooks expose typed contracts with
+  explicit cleanup; test unmount, cancellation, stale-response, object-URL, worker, and bounded-cache behavior where
+  those resources are used.
 - Verify behavior against official React documentation for the installed version. Re-check version-sensitive APIs before
   changing guidance; record the verified date in sources.
 - When changing a component's render or Effects, verify the production build as well as development — Strict Mode

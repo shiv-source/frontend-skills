@@ -118,6 +118,17 @@ allowlist in the same task, with a primary-source justification.
   the user explicitly requests one.
 - Clean up Effects, listeners, observers, subscriptions, timers, and requests. Use `AbortController` for cancellation
   started from client code.
+- Component and hook examples follow the architecture the skills teach: one exported component per file; when a fence
+  illustrates multiple files, label each file path (prefer separate fences); keep page files thin; exported hooks
+  declare explicit return types.
+- Follow the naming convention in examples: lowercase/kebab-case component folders with PascalCase files matching the
+  exported component (`components/button/Button.tsx`); pages `pages/<route>/<Page>.tsx` (`pages/home/Home.tsx`); hooks
+  `useName.ts`; other modules camelCase `.ts`; Next.js framework files lowercase (`page.tsx`, `layout.tsx`, `route.ts`)
+  and route-local UI under `_components/<Name>.tsx`. Typed Redux binding modules (`store/hooks.ts`) are the exception
+  allowed to group framework wrappers.
+- Show cleanup in the same snippet whenever an example acquires a resource (listeners, timers, observers, fetches,
+  sockets, workers, object URLs, subscriptions). Do not demonstrate unbounded module-level caches; show bounded eviction
+  or `WeakMap` when teaching caching.
 - Never put secrets, tokens, or unfiltered user data in client props, RSC props, serialized SSR state, Redux preloaded
   state, RTK Query cache, URLs, or logs.
 - Sanitize untrusted HTML or render it as text; never pass unsanitized input to `dangerouslySetInnerHTML`. Escape

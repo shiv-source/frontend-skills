@@ -69,7 +69,10 @@ memoization, `React.cache`, or a Cache Function (`'use cache'`; uses a private c
 the loader without awaiting it to warm the request, then await it where the data is needed.
 
 ```tsx
-export default async function Page({ params }: PageProps<'/posts/[id]'>) {
+// app/posts/[id]/page.tsx
+import { ProductDetails } from './_components/ProductDetails'
+
+export default async function PostDetailPage({ params }: PageProps<'/posts/[id]'>) {
   const { id } = await params
   void getProduct(id)
   return (
@@ -79,8 +82,11 @@ export default async function Page({ params }: PageProps<'/posts/[id]'>) {
     </main>
   )
 }
+```
 
-async function ProductDetails({ id }: { id: string }) {
+```tsx
+// app/posts/[id]/_components/ProductDetails.tsx
+export async function ProductDetails({ id }: { id: string }) {
   const product = await getProduct(id)
   return <p>{product ? product.name : 'Not found'}</p>
 }
@@ -96,7 +102,7 @@ async function ProductDetails({ id }: { id: string }) {
   from a Server Component with React's `use()` under Suspense.
 
 ```tsx
-// app/products/[id]/recommendations.tsx
+// app/products/[id]/_components/Recommendations.tsx
 'use client'
 
 import { use } from 'react'
@@ -120,7 +126,7 @@ export function Recommendations({ recommendations }: RecommendationsProps) {
 ```tsx
 // app/products/[id]/page.tsx
 import { Suspense } from 'react'
-import { Recommendations } from './recommendations'
+import { Recommendations } from './_components/Recommendations'
 
 export default async function ProductPage({ params }: PageProps<'/products/[id]'>) {
   const { id } = await params

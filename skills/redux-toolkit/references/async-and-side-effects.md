@@ -122,6 +122,7 @@ startAppListening({
     if (!(await listenerApi.condition((_action, current) => current.cart.items.length === state.cart.items.length))) {
       return
     }
+    if (typeof localStorage === 'undefined') return
     localStorage.setItem('cart', JSON.stringify(listenerApi.getState().cart.items))
     void action
   },
@@ -145,7 +146,8 @@ export const store = configureStore({
   coordination; avoid long-running loops that never cancel.
 - `condition(predicate, { timeout, checkCurrent: true })` (RTK 2.16+) checks the triggering action/current state
   immediately, useful to debounce without missing an already-valid state.
-- Listener effects should be idempotent and clean up subscriptions/timers when cancelled.
+- Listener effects should be idempotent and clean up subscriptions/timers when cancelled. Guard browser-only APIs such
+  as `localStorage` so server-rendered dispatches do not throw.
 
 ## Wiring into the store
 

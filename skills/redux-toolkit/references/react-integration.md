@@ -55,15 +55,14 @@ call `makeStore()` at module scope in server code.
 - Dispatch actions via `useAppDispatch`; use event handlers, not Effects, for user-triggered dispatch.
 
 ```tsx
-// app/features/cart/CartSummary.tsx
-import { shallowEqual } from 'react-redux'
-import { selectCartCount, selectCartItems } from './selectors'
-import { itemRemoved } from './cartSlice'
-import { useAppDispatch, useAppSelector } from '../../store/hooks'
+// app/features/cart/components/cart-summary/CartSummary.tsx
+import { selectCartCount, selectCartItems } from '../../selectors'
+import { itemRemoved } from '../../cartSlice'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
 
 export function CartSummary() {
   const count = useAppSelector(selectCartCount)
-  const items = useAppSelector(selectCartItems, shallowEqual)
+  const items = useAppSelector(selectCartItems)
   const dispatch = useAppDispatch()
 
   return (
@@ -99,20 +98,34 @@ only when a selector creates a new object/array on every call.
   selection/dispatch pattern.
 
 ```ts
-// app/features/cart/hooks.ts
-import { selectCartCount } from './selectors'
-import { itemAdded, itemRemoved } from './cartSlice'
-import { useAppDispatch, useAppSelector } from '../../store/hooks'
+// app/features/cart/hooks/useCartCount.ts
+import { selectCartCount } from '../selectors'
+import { useAppSelector } from '../../../store/hooks'
 
 export function useCartCount(): number {
   return useAppSelector(selectCartCount)
 }
+```
 
-export function useCartActions() {
+```ts
+// app/features/cart/hooks/useCartActions.ts
+import { itemAdded, itemRemoved } from '../cartSlice'
+import { useAppDispatch } from '../../../store/hooks'
+
+interface CartActions {
+  addItem: (item: Parameters<typeof itemAdded>[0]) => void
+  removeItem: (id: Parameters<typeof itemRemoved>[0]) => void
+}
+
+export function useCartActions(): CartActions {
   const dispatch = useAppDispatch()
   return {
-    addItem: (item: Parameters<typeof itemAdded>[0]) => dispatch(itemAdded(item)),
-    removeItem: (id: string) => dispatch(itemRemoved(id)),
+    addItem: (item) => {
+      dispatch(itemAdded(item))
+    },
+    removeItem: (id) => {
+      dispatch(itemRemoved(id))
+    },
   }
 }
 ```

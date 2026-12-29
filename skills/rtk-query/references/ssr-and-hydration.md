@@ -70,6 +70,8 @@ treat the generic SSR integration as unstable and verify with the project's Reac
 - Hydrate a new client store with the preloaded state (same store shape) and render the app.
 - Reset API state (`store.dispatch(productsApi.util.resetApiState())`) when the request store is discarded to avoid
   lingering timers.
+- `renderToString` keeps this store-transfer example minimal; production apps with Suspense/streaming should use
+  `renderToPipeableStream` or `prerenderToNodeStream`.
 
 ```tsx
 // server-ssr.tsx (illustrative; generic RTK Query SSR support is unstable)

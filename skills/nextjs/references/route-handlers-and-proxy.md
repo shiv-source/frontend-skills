@@ -22,7 +22,8 @@ cannot share a route segment with `page.tsx`. Supported methods are `GET`, `POST
 - Use async `params` and `cookies()`/`headers()`; `RouteContext<'/path'>` types the context. Return correct status codes
   and `Content-Type`; use `NextResponse.json`/`Response.json` for JSON.
 - Streaming: return a `Response` with a `ReadableStream` and set `Cache-Control: no-store` for sensitive or per-request
-  streams. Abort server work when `request.signal` aborts.
+  streams. Abort server work when `request.signal` aborts, and clear timers/listeners in both abort and `cancel()`
+  paths.
 - Webhooks: verify signatures/secrets before parsing payloads, read raw bodies when signature checks require them, and
   respond idempotently.
 - CORS: for cross-origin endpoints, handle `OPTIONS` preflight and set explicit `Access-Control-Allow-Origin`,
@@ -74,15 +75,34 @@ async function deleteItemForOwner(id: string, userId: string): Promise<boolean> 
 // app/api/events/route.ts
 export async function GET(request: Request): Promise<Response> {
   const encoder = new TextEncoder()
+  const listener = new AbortController()
+  let timer: ReturnType<typeof setInterval> | undefined
+  let closed = false
+
+  function stop(): void {
+    if (closed) return
+    closed = true
+    if (timer !== undefined) clearInterval(timer)
+    listener.abort()
+  }
+
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      const timer = setInterval(() => {
-        controller.enqueue(encoder.encode(`data: ${Date.now()}\n\n`))
+      timer = setInterval(() => {
+        if (!closed) controller.enqueue(encoder.encode(`data: ${Date.now()}\n\n`))
       }, 1000)
-      request.signal.addEventListener('abort', () => {
-        clearInterval(timer)
-        controller.close()
-      })
+      request.signal.addEventListener(
+        'abort',
+        () => {
+          if (closed) return
+          stop()
+          controller.close()
+        },
+        { once: true, signal: listener.signal },
+      )
+    },
+    cancel() {
+      stop()
     },
   })
   return new Response(stream, {

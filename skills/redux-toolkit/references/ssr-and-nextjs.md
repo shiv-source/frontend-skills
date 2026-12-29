@@ -19,6 +19,8 @@ leaks one user's state to another. Create a store per request with a factory suc
   the state can be garbage collected.
 - Serialize only safe, minimal state. Escape `<` as `\u003c` when embedding JSON in a `<script>` context and never
   include secrets, tokens, or unfiltered user data. Prefer framework-provided serialization.
+- This minimal example uses `renderToString` to focus on store transfer. Production streaming apps should use Node
+  Streams (`renderToPipeableStream`/`prerenderToNodeStream`); follow the `react` skill for SSR APIs.
 
 ```tsx
 // server.tsx — per-request store and hydration markup
@@ -87,12 +89,12 @@ Current Redux guidance for Next.js App Router differs from standalone SSR:
   Server Components or a data-access layer; RTK Query is for client-side fetching.
 
 ```tsx
-// app/StoreProvider.tsx
+// app/providers/StoreProvider.tsx
 'use client'
 
 import { useRef, type ReactNode } from 'react'
 import { Provider } from 'react-redux'
-import { makeStore, type AppStore, type RootState } from './store/store'
+import { makeStore, type AppStore, type RootState } from '../store/store'
 
 export function StoreProvider({
   children,
@@ -111,8 +113,8 @@ export function StoreProvider({
 
 ```tsx
 // app/cart/page.tsx — Server Component passes serializable seed data
-import { StoreProvider } from '../StoreProvider'
-import { CartClient } from './CartClient'
+import { StoreProvider } from '../providers/StoreProvider'
+import { CartClient } from './_components/CartClient'
 
 export default async function CartPage() {
   const items = await loadItemsForUser()

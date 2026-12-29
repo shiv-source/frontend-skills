@@ -111,7 +111,7 @@ import { Provider } from 'react-redux'
 import { expect, test } from 'vitest'
 import { setupStore } from '../store/testUtils'
 import { itemAdded } from '../features/cart/cartSlice'
-import { CartSummary } from '../features/cart/CartSummary'
+import { CartSummary } from '../features/cart/components/cart-summary/CartSummary'
 
 test('removes an item from the cart summary', async () => {
   const user = userEvent.setup()

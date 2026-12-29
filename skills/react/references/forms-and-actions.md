@@ -27,7 +27,7 @@ and the form data (or a dispatched payload). Use it for server actions and clien
 stable or declared outside the component.
 
 ```tsx
-import { useActionState } from 'react'
+import { useActionState, useId } from 'react'
 
 interface FormState {
   ok: boolean
@@ -52,33 +52,36 @@ export async function signUpAction(previous: FormState, formData: FormData): Pro
 
 export function SignUpForm() {
   const [state, formAction, isPending] = useActionState(signUpAction, initialState)
+  const formId = useId()
+  const emailId = `${formId}-email`
+  const passwordId = `${formId}-password`
 
   return (
     <form action={formAction}>
-      <label htmlFor="email">Email</label>
+      <label htmlFor={emailId}>Email</label>
       <input
-        id="email"
+        id={emailId}
         name="email"
         type="email"
         aria-invalid={Boolean(state.errors.email)}
-        aria-describedby={state.errors.email ? 'email-error' : undefined}
+        aria-describedby={state.errors.email ? `${emailId}-error` : undefined}
       />
       {state.errors.email ? (
-        <p id="email-error" role="alert">
+        <p id={`${emailId}-error`} role="alert">
           {state.errors.email}
         </p>
       ) : null}
 
-      <label htmlFor="password">Password</label>
+      <label htmlFor={passwordId}>Password</label>
       <input
-        id="password"
+        id={passwordId}
         name="password"
         type="password"
         aria-invalid={Boolean(state.errors.password)}
-        aria-describedby={state.errors.password ? 'password-error' : undefined}
+        aria-describedby={state.errors.password ? `${passwordId}-error` : undefined}
       />
       {state.errors.password ? (
-        <p id="password-error" role="alert">
+        <p id={`${passwordId}-error`} role="alert">
           {state.errors.password}
         </p>
       ) : null}
@@ -141,16 +144,14 @@ interface MessageListProps {
 export function MessageList({ messages, sendMessage }: MessageListProps) {
   const [optimisticMessages, addOptimisticMessage] = useOptimistic(
     messages,
-    (current: readonly Message[], text: string): readonly Message[] => [
-      ...current,
-      { id: `pending-${text.length}`, text, sending: true },
-    ],
+    (current: readonly Message[], message: Message): readonly Message[] => [...current, message],
   )
   const [isPending, startTransition] = useTransition()
 
   function handleSend(text: string) {
+    const optimisticMessage: Message = { id: crypto.randomUUID(), text, sending: true }
     startTransition(async () => {
-      addOptimisticMessage(text)
+      addOptimisticMessage(optimisticMessage)
       await sendMessage(text)
     })
   }
@@ -169,6 +170,9 @@ export function MessageList({ messages, sendMessage }: MessageListProps) {
   )
 }
 ```
+
+Generate optimistic ids once in the event handler (`crypto.randomUUID()`), not during render, so list keys stay stable
+and unique.
 
 ## Progressive enhancement and reset
 

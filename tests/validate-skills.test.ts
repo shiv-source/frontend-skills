@@ -302,6 +302,36 @@ test('unbalanced code fences fail', (t) => {
   assert.ok(rulesFor(validateSkillDir(dir)).has('code-fence'))
 })
 
+test('code fences require a language identifier', (t) => {
+  const root = createTempRepo(t)
+  const dir = writeSkill(root, 'demo', {
+    reference: defaultReference({ body: '## Guidance\n\n```\nconst value = 1\n```' }),
+  })
+  const result = validateSkillDir(dir)
+  assert.ok(result.errors.some((error) => /missing a language identifier/.test(error.message)))
+})
+
+test("'use server' modules only export async functions at runtime", (t) => {
+  const root = createTempRepo(t)
+  const badDir = writeSkill(root, 'demo', {
+    reference: defaultReference({
+      body: "## Guidance\n\n```ts\n'use server'\n\nexport const emptyState = { ok: false }\n\nexport async function save(): Promise<void> {}\n```",
+    }),
+  })
+  assert.ok(validateSkillDir(badDir).errors.some((error) => error.rule === 'use-server-safety'))
+
+  const goodDir = writeSkill(root, 'demo2', {
+    skillMd: defaultSkillMd('demo2'),
+    reference: defaultReference({
+      body: "## Guidance\n\n```ts\n'use server'\n\nexport interface Result {\n  ok: boolean\n}\n\nexport async function save(): Promise<Result> {\n  return { ok: true }\n}\n```",
+    }),
+  })
+  assert.equal(
+    validateSkillDir(goodDir).errors.some((error) => error.rule === 'use-server-safety'),
+    false,
+  )
+})
+
 test('CLI require-all reports missing and unexpected skills', (t) => {
   const root = createTempRepo(t)
   writeSkill(root, 'unexpected')

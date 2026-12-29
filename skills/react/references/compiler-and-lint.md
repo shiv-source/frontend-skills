@@ -95,7 +95,9 @@ Otherwise remove blanket `useMemo`/`useCallback` wrappers. `useMemo` for correct
 appropriate when an expensive value must not be recomputed for non-performance reasons.
 
 ```tsx
+// components/chart/Chart.tsx
 import { useMemo } from 'react'
+import { ChartCanvas } from '../chart-canvas/ChartCanvas'
 
 interface Series {
   points: readonly number[]
@@ -106,8 +108,11 @@ export function Chart({ series }: { series: Series }) {
   const points = useMemo(() => [...series.points], [series.points])
   return <ChartCanvas points={points} />
 }
+```
 
-function ChartCanvas({ points }: { points: readonly number[] }) {
+```tsx
+// components/chart-canvas/ChartCanvas.tsx
+export function ChartCanvas({ points }: { points: readonly number[] }) {
   return <canvas data-points={points.length} />
 }
 ```
