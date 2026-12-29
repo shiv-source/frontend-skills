@@ -291,7 +291,7 @@ Global Git safety:
 | T10 | Tailwind CSS skill | Complete |
 | T11 | Debugging skill | Complete |
 | T12 | README and integration recipes | Complete |
-| T13 | CI validation workflow | Pending |
+| T13 | CI validation workflow | Complete |
 
 ---
 
