@@ -58,6 +58,10 @@ their research notes; no skill files have been implemented yet.
   Vitals. Older APIs appear only as migration notes or anti-patterns.
 - **Evidence first.** Every reference ends with primary sources. Every task is
   validated before commit; research docs record the verification date.
+- **Formatted and linted.** Authored Markdown is formatted with Prettier
+  (`printWidth` 120) and passes `markdownlint-cli2` using the repository's
+  `.markdownlint-cli2.jsonc`; both tools are dev dependencies wired into
+  `npm run validate`. Diagrams use Mermaid fenced blocks, never ASCII art.
 - **Small, ordered commits.** One skill or one infrastructure concern per
   commit. No amend, no force-push, no push unless explicitly requested, and no
   unrelated files.
@@ -147,6 +151,20 @@ APIs may appear only in clearly labeled migration/anti-pattern notes, never as a
 preferred example. Each skill must cover the current-surface items and traps in
 its matching `docs/research/` topic or explicitly justify an exclusion.
 
+### Formatting and diagrams
+
+- `.prettierrc` sets `printWidth` to **120** (with Markdown prose wrapping) and
+  `.markdownlint-cli2.jsonc` configures Markdown linting; both are dev
+  dependencies in `package.json`, not product dependencies.
+- Every authored skill file and repository guide passes `npm run lint:md` and
+  `npm run format:check`. `npm run validate` and `npm run validate:all` include
+  both checks.
+- Any diagram in a skill, guide, or README uses a Mermaid fenced code block
+  (for example `flowchart` or `sequenceDiagram`) rather than ASCII art.
+- The vendored `.agents/` skill, `docs/research/`, and `.plan/PLAN.md` are
+  excluded from formatting and linting so pre-existing research and vendor
+  content stay intact.
+
 ## Common skill definition of done
 
 Every skill task (T04–T11) includes these acceptance criteria in addition to its
@@ -181,6 +199,9 @@ task-specific criteria:
    depth lives in references rather than `SKILL.md`. Type guidance lives beside
    the API or workflow it types; do not create standalone TypeScript-only
    references unless the user explicitly asks for one.
+9. **Formatted.** `npm run lint:md` and `npm run format:check` pass for the
+   changed skill and guides; any diagram is a Mermaid fenced block, not ASCII
+   art.
 
 ## Example verification procedure
 
@@ -417,6 +438,10 @@ all skills existing.
   terminology, minimal snippets, preferred pattern first, labeled
   anti-patterns, explicit when-not-to-use boundaries, no duplicated prose, and
   one- or two-reference routing.
+- Formatting standards are explicit: Prettier `printWidth` 120 and
+  `markdownlint-cli2` using `.markdownlint-cli2.jsonc`; diagrams use Mermaid
+  fenced blocks instead of ASCII art; both tools are dev dependencies wired into
+  `npm run validate` and `npm run validate:all`.
 - Version gates and outdated-version behavior are defined.
 - TypeScript, security, SSR serialization, cleanup, and the example
   verification procedure are explicit.
@@ -460,16 +485,24 @@ docs(architecture): define skill ownership and authoring contract
 
 ## T03 — Skill and documentation validation tooling
 
-**Objective:** Add a dependency-free quality gate that enforces the skill
-contract, exact membership, isolation, Markdown link integrity, and context
-budgets.
+**Objective:** Add a quality gate that enforces the skill contract, exact
+membership, isolation, Markdown link integrity, context budgets, and Markdown
+formatting/linting.
 
-**Scope:** Add Node-based validation scripts and tests. Validation must not
-require installing React, Next.js, or other product dependencies.
+**Scope:** Add Node-based validation scripts and tests, the dependency-free
+validator implementation, and the Markdown quality tooling: `markdownlint-cli2`
+and `prettier` as `devDependencies` with `.markdownlint-cli2.jsonc`,
+`.prettierrc` (`printWidth` 120), `.prettierignore`, and `package-lock.json`.
+Validation must not require installing React, Next.js, or other product
+dependencies.
 
 **Expected files:**
 
 - `package.json`
+- `package-lock.json`
+- `.markdownlint-cli2.jsonc`
+- `.prettierrc`
+- `.prettierignore`
 - `scripts/validate-skills.mjs`
 - `scripts/validate-docs.mjs`
 - `tests/validate-skills.test.mjs`
@@ -492,9 +525,20 @@ require installing React, Next.js, or other product dependencies.
   - Unknown flags, missing explicit paths, and paths outside `skills/` fail.
     Exit `1` on any validation failure and `0` on success.
 - Package scripts: `npm test` runs Node tests; `npm run validate` checks
-  working-tree docs and all existing skills (zero skills is valid before
-  skills exist); `npm run validate:all` checks docs, runs `--require-all`, and
-  runs `--isolation`.
+  working-tree docs, all existing skills (zero skills is valid before skills
+  exist), Markdown lint (`npm run lint:md`), and Prettier formatting
+  (`npm run format:check`); `npm run validate:all` checks docs, runs
+  `--require-all`, runs `--isolation`, and runs both formatting checks.
+- Formatting and lint tooling:
+  - `markdownlint-cli2` and `prettier` are the only dev dependencies
+    (`package-lock.json` is committed); no product dependencies are installed.
+  - `.prettierrc` sets `printWidth` to 120 with Markdown prose wrapping;
+    `.markdownlint-cli2.jsonc` configures lint rules and excludes `.agents/`,
+    `.claude/`, `.plans/`, `node_modules/`, `docs/research/`, and `.plan/`.
+  - `.prettierignore` excludes the same vendored, research, plan, and lockfile
+    paths so existing research/vendor content is not rewritten.
+  - `npm run lint:md` and `npm run format:check` pass for the repository guides
+    and all authored skills.
 - Skill validator checks:
   - skill directory and `SKILL.md` existence;
   - frontmatter allowlist (`name`, `description`, `license`, `compatibility`,
@@ -544,12 +588,15 @@ require installing React, Next.js, or other product dependencies.
 - `npm test` and `npm run validate` succeed before any product skill exists.
   `npm run validate:all` is expected to fail until all eight skills exist and
   is used from T12 onward.
-- No external dependencies or lockfile churn.
+- No product dependencies; the only dev dependencies are `markdownlint-cli2`
+  and `prettier` with a committed lockfile.
 
 **Validation steps:**
 
 - `npm test`
 - `npm run validate`
+- `npm run lint:md`
+- `npm run format:check`
 - Confirm `npm run validate:all` fails while skills are missing, then passes
   once all eight exist.
 - Run deliberate broken fixtures through the validator and confirm failures
@@ -1372,10 +1419,9 @@ docs(readme): document frontend skill catalog and usage
 **Objective:** Run the repository quality gates automatically on pushes and pull
 requests.
 
-**Scope:** Add a minimal GitHub Actions workflow using the repository's
-dependency-free Node checks. Pin Node.js 26 (verified locally) and action major
-versions verified against official tags before commit. Do not add deployment or
-publishing steps.
+**Scope:** Add a minimal GitHub Actions workflow using the repository's Node
+checks. Pin Node.js 26 (verified locally) and action major versions verified
+against official tags before commit. Do not add deployment or publishing steps.
 
 **Expected files:**
 
@@ -1386,8 +1432,9 @@ publishing steps.
 **Acceptance criteria:**
 
 - Workflow triggers on pushes and pull requests.
-- Uses Node.js 26 via `actions/setup-node` and runs `npm test` and
-  `npm run validate:all`.
+- Uses Node.js 26 via `actions/setup-node`, installs the dev dependencies with
+  `npm ci`, and runs `npm test` and `npm run validate:all` (including
+  `lint:md` and `format:check`).
 - Action major versions are checked against official release tags and recorded
   in the commit body before commit; no unverified floating major is used.
 - Workflow YAML parses with a real YAML parser; the exact check command is
@@ -1425,7 +1472,9 @@ After T13, verify without creating extra commits unless a fix is required:
 
 - `npm test`
 - `npm run validate:all` (strict eight-skill manifest, isolation smoke check,
-  and documentation links)
+  documentation links, Markdown lint, and Prettier formatting)
+- `npm run lint:md` and `npm run format:check` pass across authored skills and
+  guides; diagrams use Mermaid, not ASCII art.
 - All eight directories exist under `skills/` and validate individually.
 - Each skill passes when copied alone into a temporary location; every file its
   `SKILL.md` links to is inside its directory.
