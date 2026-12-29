@@ -234,11 +234,28 @@ test('forbidden markers fail while legitimate placeholder prose passes', (t) => 
   const goodDir = writeSkill(root, 'demo2', {
     skillMd: defaultSkillMd('demo2'),
     reference: defaultReference({
-      body: '## Guidance\n\nDo not use placeholder text as a label. Render `<input placeholder="Name" />`.',
+      body: '## Guidance\n\nDo not use placeholder text as a label. Render `<input placeholder="Name" />`.<div style={{ display: "flex" }} />',
     }),
   })
   assert.equal(
     validateSkillDir(goodDir).errors.some((error) => error.rule === 'forbidden-marker'),
+    false,
+  )
+})
+
+test('template markers still fail and multiline source access dates pass', (t) => {
+  const root = createTempRepo(t)
+  const badDir = writeSkill(root, 'demo', {
+    reference: defaultReference({ body: '## Guidance\n\nReplace {{ user_name }} before running.' }),
+  })
+  assert.ok(validateSkillDir(badDir).errors.some((error) => error.rule === 'forbidden-marker'))
+
+  const multiLineDate = defaultReference({
+    sources: '## Sources\n\n- [React docs](https://react.dev/docs) (accessed\n  2026-12-30).',
+  })
+  const goodDir = writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: multiLineDate })
+  assert.equal(
+    validateSkillDir(goodDir).errors.some((error) => error.rule === 'sources'),
     false,
   )
 })

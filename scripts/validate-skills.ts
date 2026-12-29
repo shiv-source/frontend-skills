@@ -285,7 +285,7 @@ function validateMarkerRules(file: string, content: string): ValidationError[] {
     [/\bTBD\b/, 'Contains forbidden marker "TBD"'],
     [/\bFIXME\b/, 'Contains forbidden marker "FIXME"'],
     [/\[PLACEHOLDER\]/, 'Contains forbidden marker "[PLACEHOLDER]"'],
-    [/\{\{[^{}]*\}\}/, 'Contains forbidden template marker "{{...}}"'],
+    [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden template marker "{{...}}"'],
   ]
   for (const [pattern, message] of rules) {
     if (pattern.test(content)) errors.push({ file, rule: 'forbidden-marker', message })
@@ -495,7 +495,7 @@ function validateReferenceFile(name: string, content: string, errors: Validation
 
   const sourcesIndex = content.lastIndexOf('\n## Sources')
   const sourcesText = sourcesIndex === -1 ? '' : content.slice(sourcesIndex)
-  if (!/accessed \d{4}-\d{2}-\d{2}/i.test(sourcesText)) {
+  if (!/accessed\s+\d{4}-\d{2}-\d{2}/i.test(sourcesText)) {
     errors.push({ file, rule: 'sources', message: 'Sources section must include an "Accessed YYYY-MM-DD" date' })
   }
   const sourceLinks = extractMarkdownLinks(sourcesText)
