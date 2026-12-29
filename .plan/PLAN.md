@@ -1439,7 +1439,7 @@ against official tags before commit. Do not add deployment or publishing steps.
 
 **Expected files:**
 
-- `.github/workflows/validate.yml`
+- `.github/workflows/ci.yaml`
 
 **Dependencies:** T03, T12.
 
@@ -1453,7 +1453,7 @@ against official tags before commit. Do not add deployment or publishing steps.
   in the commit body before commit; no unverified floating major is used.
 - Workflow YAML parses with a real YAML parser; the exact check command is
   recorded in the commit body (for example
-  `ruby -ryaml -e 'YAML.load_file(".github/workflows/validate.yml")'`).
+  `ruby -ryaml -e 'YAML.load_file(".github/workflows/ci.yaml")'`).
 - No secrets or separate product dependency installation beyond `npm ci`
   installing the committed devDependencies; network access is limited to the
   verified GitHub actions and the npm registry for `npm ci`.
