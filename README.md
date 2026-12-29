@@ -96,6 +96,7 @@ docs/authoring.md                  # normative editorial/source/verification rul
 docs/integration-recipes.md        # cross-skill recipes
 docs/research/                     # dated, source-backed research
 .plan/PLAN.md                      # task breakdown and progress
+.github/                           # CI validation workflow and PR template
 AGENTS.md, CLAUDE.md               # repository policy and agent pointers
 .agents/skills/                    # installed/vendored skills (left intact)
 scripts/, tests/                   # TypeScript validators and tests

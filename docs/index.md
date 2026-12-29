@@ -73,6 +73,7 @@ docs/authoring.md                  # normative editorial and verification rules
 docs/integration-recipes.md        # cross-skill composition recipes
 docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress
+.github/                           # CI validation workflow and PR template
 scripts/, tests/                   # TypeScript validators and tests
 package.json, tsconfig.json        # npm scripts, pinned tooling versions
 .markdownlint-cli2.jsonc           # Markdown lint configuration
