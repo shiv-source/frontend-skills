@@ -287,7 +287,7 @@ Global Git safety:
 | T06 | Accessibility skill | Complete |
 | T07 | Web performance skill | Complete |
 | T08 | Redux Toolkit skill | Complete |
-| T09 | RTK Query skill | Pending |
+| T09 | RTK Query skill | Complete |
 | T10 | Tailwind CSS skill | Pending |
 | T11 | Debugging skill | Pending |
 | T12 | README and integration recipes | Pending |
