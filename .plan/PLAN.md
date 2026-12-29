@@ -10,8 +10,9 @@
 
 Existing history before T02: baseline scaffold (`6f54032`), research and
 documentation index (`c7465a0`), the original plan (`400eb30`), repository
-guidance (`4cef99b`), and this plan-review revision. The final gate accounts
-for that history; no commit is rewritten.
+guidance (`4cef99b`), and the pre-T02 plan/research revision commits
+(including `60d8e43`, `a63a99b`, `fa47ba1`). The final gate accounts for that
+history; no commit is rewritten.
 
 ## Context
 
@@ -101,6 +102,9 @@ the repository's normative caps and supersede looser research proposals.
 - Each reference: **hard cap 9,500 characters and 500 lines**.
 - References are one concern per file. A task should route to one or two
   references, never a chain.
+- If one reference cannot cover its assigned surface within the cap without
+  thinning guidance, split it into another focused reference and update the
+  coverage map; never raise the cap or drop required coverage.
 
 ### `SKILL.md` structure
 
@@ -170,7 +174,9 @@ task-specific criteria:
    companion handoff names the skill and provides a local fallback floor.
 7. **Verified.** Source claims match the research and official sources; run the
    example verification procedure; run the validator and task checks; record
-   commands/versions/results in the commit body.
+   commands/versions/results in the commit body. If official sources contradict
+   the recorded research, correct the matching research file in the same task
+   commit and record the correction and source in the commit body.
 8. **Context-efficient.** Routing stays within one or two references per task;
    depth lives in references rather than `SKILL.md`. Type guidance lives beside
    the API or workflow it types; do not create standalone TypeScript-only
@@ -183,15 +189,20 @@ For every code-bearing skill task, before committing:
 1. Create a temporary workspace **outside this repository** and install the
    exact versions from `docs/research/version-matrix.md` needed for the skill:
    React 19.3.1, React DOM 19.3.1, `@types/react` 19.3.4, `@types/react-dom`
-   19.3.0, Next.js 16.5.3, `@reduxjs/toolkit` 2.17.0, `react-redux` 9.3.3,
-   `tailwindcss` 4.3.5, `@tailwindcss/postcss` 4.3.5, and TypeScript 7.1.2.
+   19.3.0, `@types/node` 26.6.12, Next.js 16.5.3, `@reduxjs/toolkit` 2.17.0,
+   `react-redux` 9.3.3, `tailwindcss` 4.3.5, `@tailwindcss/postcss` 4.3.5,
+   `@tailwindcss/turbopack` 4.3.5, and TypeScript 7.1.2.
 2. Put representative runnable examples in the workspace, including the
    preferred patterns shown in the skill. Typecheck TypeScript with `strict`
    and `jsx: react-jsx` using `tsc --noEmit`. Snippets using framework-generated
    types (for example Next.js route props) are checked in a minimal scaffold or
-   against the framework's current generated types.
+   against the framework's current generated types. Node API examples use
+   `@types/node`.
 3. Compile representative Tailwind CSS/PostCSS input and confirm the expected
-   utilities are emitted. Do not commit generated CSS.
+   utilities are emitted. Do not commit generated CSS. For the Next.js 16.5
+   Turbopack path, either compile in a minimal Next 16.5 scaffold with
+   `@tailwindcss/turbopack` or explicitly record that the loader/package and
+   configuration were docs-verified only.
 4. Record the exact commands, versions, and outcomes in the task commit body.
    Delete the temporary workspace. Never commit `node_modules`, lockfiles, or
    fixture projects. If a check cannot run, state that plainly and do not claim
@@ -205,24 +216,34 @@ If a fixture workflow is introduced locally later, add `node_modules/` to
 For every task:
 
 1. Read the task, the relevant research files, and the files being changed.
-2. Implement only the declared scope, plus the progress-row update described
-   below.
+2. Implement only the declared scope, plus the progress-row update and any
+   verified research correction described below.
 3. Validate against official sources, run the example verification procedure,
    and run the task's validation commands.
 4. Mark the task's row Complete in `.plan/PLAN.md`; that status change is the
-   only edit to the shared plan file.
-5. Stage the declared files plus `.plan/PLAN.md` explicitly with
-   `git add <declared paths> .plan/PLAN.md`; never use `git add -A` or stage
-   unrelated untracked files. Review `git diff --cached` for unintended
-   changes.
-6. Commit with the provided Conventional Commit message, appending a short
+   only edit to `.plan/PLAN.md`.
+5. If an official source contradicts `docs/research/<topic>.md`, update that
+   matching research file (and `docs/research/version-matrix.md` for a version
+   change) in this commit. These are the only additional files allowed beyond
+   the declared scope, and only for verified corrections.
+6. Stage the declared files, any verified research correction, and
+   `.plan/PLAN.md` explicitly with `git add <paths>`; never use `git add -A`
+   or stage unrelated untracked files. Review `git diff --cached` for
+   unintended changes.
+7. Commit with the provided Conventional Commit message, appending a short
    validation block (commands, pinned versions checked, outcomes) to the commit
    body before starting the next task.
-7. Run `git status --short` before and after the commit.
+8. Run `git status --short` before and after the commit.
 
 **Progress bookkeeping:** `.plan/PLAN.md` is the one shared file every task may
 edit; only its status table changes. There is no commit-hash column because a
 commit cannot contain its own hash. Do not amend a commit to add it.
+
+**Research corrections:** A skill task must not copy stale guidance just to
+stay inside scope. If official sources differ from the research note, correct
+the matching `docs/research/<topic>.md` and, when versions change,
+`docs/research/version-matrix.md` in the same commit; record the source, old
+claim, and correction in the commit body and task validation notes.
 
 Global Git safety:
 
@@ -402,7 +423,9 @@ all skills existing.
 - Type guidance is embedded in the reference that owns the API or workflow;
   standalone TypeScript-only reference files are not introduced unless the
   user explicitly requests one.
-- Source policy requires primary sources and an access date; a maintenance
+- Source policy requires primary sources and an access date, and
+  `docs/authoring.md` documents the validator's primary-source allowlist,
+  including every primary domain used by `docs/research/`. A maintenance
   process covers re-checking sources, updating version lines/access dates,
   replacing stale guidance, and keeping the version matrix current.
 - Local skill placement rules are preserved: authored skills in `skills/`,
@@ -460,9 +483,10 @@ require installing React, Next.js, or other product dependencies.
   - `node scripts/validate-skills.mjs [skill-path ...] [--require-all]
     [--isolation]` accepts zero, one, or many paths; no paths means all
     `skills/*` directories.
-  - `--require-all` enforces the eight manifest names (`react`, `nextjs`,
+  - `--require-all` enforces the exact eight manifest names (`react`, `nextjs`,
     `accessibility`, `web-performance`, `redux-toolkit`, `rtk-query`,
-    `tailwind-css`, `debugging`) and fails on any missing skill.
+    `tailwind-css`, `debugging`) and fails on any missing or unexpected skill
+    directory.
   - `--isolation` copies each selected skill directory alone into a temporary
     directory and validates it there, proving no sibling files are required.
   - Unknown flags, missing explicit paths, and paths outside `skills/` fail.
@@ -486,25 +510,37 @@ require installing React, Next.js, or other product dependencies.
   - each reference has a title, `## Read this when`, `**Version:**`, and final
     `## Sources`; references contain no links to other files or skills;
   - `## Sources` includes an `Accessed YYYY-MM-DD` date and at least one URL
-    from the documented primary-source allowlist (official documentation,
+    from the documented primary-source allowlist. T02 must document that
+    allowlist in `docs/authoring.md`; it includes official documentation,
     release notes, specifications, official package metadata, official GitHub
-    release organizations); tests cover accepted and rejected sources;
+    release organizations, and must accept every primary domain used by
+    `docs/research/` (for example react.dev, nextjs.org, redux.js.org,
+    tailwindcss.com, w3.org, web.dev, testing-library.com,
+    developer.mozilla.org, developer.chrome.com, typescriptlang.org,
+    npmjs.com, and official GitHub release paths). Tests cover accepted and
+    rejected sources;
   - reference 9,500-character/500-line caps and balanced code fences;
+  - TypeScript code fences reject `: any`, `as any`, `<any>`, `@ts-ignore`, and
+    `@ts-expect-error` outside fences explicitly marked as anti-pattern or
+    migration examples; tests cover both accepted and rejected fences;
   - exact forbidden markers (`TODO:`, `TBD`, `FIXME`, `[PLACEHOLDER]`,
     `{{...}}`) with no false positive for HTML `placeholder` attributes or
     accessibility prose;
   - no link to another skill, no reference-to-reference chaining, and no
     relative link leaving the skill.
-- `scripts/validate-docs.mjs` checks relative Markdown links in working-tree
-  documentation scoped to `README.md`, `CLAUDE.md`, `AGENTS.md`,
-  `docs/**/*.md`, and `.plan/PLAN.md`, including files not yet staged; it
-  excludes `.agents/`, `.claude/`, `.plans/`, and `node_modules/`.
+- `scripts/validate-docs.mjs` checks relative Markdown links in existing
+  working-tree documentation scoped to `README.md`, `CLAUDE.md`, `AGENTS.md`,
+  `docs/**/*.md`, and `.plan/PLAN.md`, including files not yet staged. Files
+  that do not exist yet (such as `README.md` before T12 or `AGENTS.md` before
+  T02) are skipped, so T03–T11 can validate; it excludes `.agents/`,
+  `.claude/`, `.plans/`, and `node_modules/`.
 - Unit tests cover passing and failing temporary fixtures: invalid
   frontmatter/name/description, >1,024-character description, oversized files,
   missing sections, missing version line, broken internal link, reference
   chain, missing access date, non-primary source, forbidden marker, legitimate
-  `placeholder` prose, missing skill under `--require-all`, isolation copy,
-  and broken documentation link.
+  `placeholder` prose, TypeScript `any`/suppression fence, missing or unexpected
+  skill under `--require-all`, isolation copy, missing documentation file
+  (skipped), and broken documentation link.
 - `npm test` and `npm run validate` succeed before any product skill exists.
   `npm run validate:all` is expected to fail until all eight skills exist and
   is used from T12 onward.
@@ -560,7 +596,7 @@ listed under T05's exclusions are intentionally not covered.
 | --- | --- |
 | Project structure, layouts/pages/templates, route groups, dynamic/catch-all/optional segments, parallel/intercepting routes and `default.js`, Server/Client boundaries, async request APIs, typed route props, root params | `routing-and-boundaries.md` |
 | RSC fetch/database fetching, fetch memoization, `React.cache`, preloading, parallel/sequential fetching, streaming/`loading.tsx`/Suspense/`use`, client data-fetching boundaries, bot/crawler behavior | `data-fetching-and-streaming.md` |
-| Cache Components, `'use cache'` scopes, `cacheLife`/`cacheTag`, invalidation, `refresh`, `ensureStatic`, `instant`, request-time Suspense, cache handlers/durable/multi-instance storage, previous-model migration, auth with Cache Components, draft mode | `cache-components.md` |
+| Cache Components (`cacheComponents` + `partialPrefetching`), `'use cache'` scopes, `cacheLife`/`cacheTag`, invalidation, `refresh`, `ensureStatic`, `instant`, request-time Suspense, cache handlers/durable/multi-instance storage, previous-model migration, auth with Cache Components, draft mode | `cache-components.md` |
 | `Link`, `next/form` search-param forms, router/navigation hooks, `useLinkStatus`, redirect helpers/config, prefetching/Partial Prefetching, `navigation()`/`prefetch()`, instant navigation, view transitions/`transitionTypes`, Activity state reset, slow-network UX | `navigation-and-prefetching.md` |
 | Server Actions/Server Functions, forms, validation, pending/optimistic UI, single-roundtrip/sequential dispatch, revalidation after mutation | `server-actions-and-forms.md` |
 | Route Handlers (methods, Web Request/Response, streaming, webhooks, CORS, status codes) and Proxy (runtime, matcher, rewrites/redirects/headers, limitations) | `route-handlers-and-proxy.md` |
@@ -597,6 +633,7 @@ integration, caching, routing, or framework Server Action security.
 - `skills/react/references/server-components-and-functions.md`
 - `skills/react/references/dom-and-ssr.md`
 - `skills/react/references/testing.md`
+- `docs/research/react.md` (only if a verified source correction is required)
 
 **Dependencies:** T03.
 
@@ -611,9 +648,9 @@ integration, caching, routing, or framework Server Action security.
     layout/insertion effects, imperative/debug hooks, `useEffectEvent`, and
     custom hooks, with Rules-of-React lint guidance;
   - Actions/forms (`useActionState`, `useFormStatus`, `useOptimistic`,
-    progressive enhancement) and `use` semantics;
-  - transitions, Suspense, `Activity`, `ViewTransition`, `addTransitionType`,
-    Fragment refs, and `lazy`;
+    progressive enhancement);
+  - `use()` promise/context reads, transitions, Suspense, `Activity`,
+    `ViewTransition`, `addTransitionType`, Fragment refs, and `lazy`;
   - error boundaries, root error callbacks, hydration recovery,
     `captureOwnerStack`, and event/async error boundaries;
   - RSC and Server Function semantics/directives, serialization, Context,
@@ -645,10 +682,22 @@ integration, caching, routing, or framework Server Action security.
 - Compare every version-sensitive claim with the expanded
   `docs/research/react.md` and the cited official React/React DOM pages.
 - Verify testing guidance against current React 19.3 and Testing Library
-  sources; check compiler/lint guidance against current compiler config and
-  `eslint-plugin-react-hooks` docs.
+  sources; check compiler/lint guidance against current compiler config and the
+  stable `eslint-plugin-react-hooks` 7.1.1 package/changelog (the docs page may
+  track a release candidate).
 - Audit the React coverage map: every surface maps to exactly one expected
   reference, and every expected reference is routed from `SKILL.md`.
+- Build a coverage checklist of every API/surface identifier in each React
+  coverage-map row and confirm it appears in its owning reference with concrete
+  guidance/example or an explicit scoped exclusion; record the checklist result
+  in the commit body.
+- Search primary examples for removed/deprecated React patterns
+  (`ReactDOM.render`, `findDOMNode`, required `forwardRef`, legacy string refs,
+  `defaultProps` on function components, `suppressHydrationWarning` misuse);
+  allow them only in labeled migration/anti-pattern sections.
+- If official sources contradict `docs/research/react.md`, correct that file
+  (and `version-matrix.md` for a version change) in this commit and record the
+  source/correction in the commit body.
 - Run the example verification procedure with React 19.3.1, React DOM 19.3.1,
   matching React 19 types, and TypeScript 7.1.2; record commands and outcomes
   in the commit body.
@@ -697,6 +746,7 @@ re-teach React fundamentals or React API semantics.
 - `skills/nextjs/references/assets-and-optimization.md`
 - `skills/nextjs/references/production-and-deployment.md`
 - `skills/nextjs/references/testing-and-tooling.md`
+- `docs/research/nextjs.md` (only if a verified source correction is required)
 
 **Dependencies:** T03, T04.
 
@@ -707,8 +757,9 @@ re-teach React fundamentals or React API semantics.
   triggers and explicitly separates it from standalone React.
 - SKILL.md routes every reference in the Next.js coverage map directly and
   stays within budget; no standalone TypeScript reference.
-- SKILL.md detects installed Next/React versions, `cacheComponents`, bundler,
-  and compiler configuration before applying guidance.
+- SKILL.md detects installed Next/React versions, `cacheComponents`,
+  `partialPrefetching`, bundler, and compiler configuration before applying
+  guidance.
 - Covers every surface in the Next.js coverage map in its owning reference:
   - App Router structure/file conventions, layouts/pages/templates, route
     groups, dynamic/catch-all/optional/parallel/intercepting routes and
@@ -722,6 +773,9 @@ re-teach React fundamentals or React API semantics.
     `connection()`, `ensureStatic`, `instant`, durable cache handlers,
     multi-instance tag coordination, auth-with-Cache-Components patterns, draft
     mode, and migration-only handling of apps on the previous model;
+  - Current enablement: `cacheComponents: true` with `partialPrefetching: true`;
+    explain the unset warning and that `partialPrefetching: false` is only for
+    migration, never the default;
   - navigation hooks and redirects, prefetching/Partial Prefetching, `navigation()`/
     `prefetch()`, instant navigation, view transitions/`transitionTypes`,
     Activity state reset, and slow-network feedback;
@@ -736,8 +790,9 @@ re-teach React fundamentals or React API semantics.
   - production deployment/self-hosting/cache handlers/version skew/
     instrumentation/`after()`/CDN behavior, and current TypeScript build/typegen,
     testing, compiler, and analyzer tooling.
-- Cache Components is the recommended model for current work; apps without it
-  receive migration-only guidance and never a mixed model.
+- Cache Components with Partial Prefetching is the recommended model for
+  current work; apps without it receive migration-only guidance and never a
+  mixed model.
 - Covers current `docs/research/nextjs.md` items including `catchError`, root
   params, non-empty `generateStaticParams`, `React.cache` vs server cache,
   `next/image` defaults, bundle analysis, and version-matched docs.
@@ -747,7 +802,8 @@ re-teach React fundamentals or React API semantics.
   (MDX, PWA, i18n routing, multi-zone/multi-tenant, custom server/webpack,
   adapter authoring, AI SDK, analytics vendor setup, video optimization,
   durable background-job SDKs, platform-specific deployment, experimental 16.5
-  features) with pointers where useful.
+  features including auth interrupts (`forbidden`/`unauthorized`)) with
+  pointers where useful.
 - React fundamentals and React API semantics are referenced, not duplicated;
   Tailwind syntax is deferred to the Tailwind skill while Next.js owns CSS
   integration.
@@ -761,6 +817,14 @@ re-teach React fundamentals or React API semantics.
   16.5 getting-started/guides/API docs.
 - Audit the Next.js coverage map: every surface maps to exactly one expected
   reference, and every expected reference is routed from `SKILL.md`.
+- Build a coverage checklist of every API/surface identifier in each Next.js
+  coverage-map row and confirm it appears in its owning reference with concrete
+  guidance/example or an explicit scoped exclusion; record the checklist result
+  in the commit body.
+- Verify the current Cache Components enablement contract: both
+  `cacheComponents: true` and `partialPrefetching: true`, the warning when
+  `partialPrefetching` is unset, and `partialPrefetching: false` only as a
+  migration exception.
 - Search for obsolete patterns (`getServerSideProps`, `middleware.ts` as
   current, `dynamic = 'force-dynamic'` as recommendation, `next lint`, AMP,
   `next/legacy/image`, `images.domains`).
@@ -769,6 +833,9 @@ re-teach React fundamentals or React API semantics.
   webpack/Rspack fallback; Tailwind syntax stays in T10.
 - Check cross-framework claims about React, Redux, and RTK Query match the
   owning research and do not duplicate store or component tutorials.
+- If official sources contradict `docs/research/nextjs.md`, correct that file
+  (and `version-matrix.md` for a version change) in this commit and record the
+  source/correction in the commit body.
 - Run the example verification procedure with Next.js 16.5.3, React 19.3.1,
   matching React 19 types, and TypeScript 7.1.2; use a minimal scaffold for
   generated route types and record commands/outcomes in the commit body.
@@ -805,6 +872,7 @@ ARIA/APG widgets, perception/motion, and manual/automated testing.
 - `skills/accessibility/references/aria-and-widgets.md`
 - `skills/accessibility/references/perception-and-motion.md`
 - `skills/accessibility/references/testing-and-audit.md`
+- `docs/research/accessibility.md` (only if a verified source correction is required)
 
 **Dependencies:** T03.
 
@@ -863,6 +931,7 @@ impact, and verification. Leave framework API rules to React and Next.js.
 - `skills/web-performance/references/interactivity-and-inp.md`
 - `skills/web-performance/references/visual-stability-and-cls.md`
 - `skills/web-performance/references/runtime-resources-and-third-parties.md`
+- `docs/research/web-performance.md` (only if a verified source correction is required)
 
 **Dependencies:** T03.
 
@@ -925,6 +994,7 @@ Router client boundary, and testing. Server-state caching is out of scope.
 - `skills/redux-toolkit/references/react-integration.md`
 - `skills/redux-toolkit/references/ssr-and-nextjs.md`
 - `skills/redux-toolkit/references/testing.md`
+- `docs/research/redux-toolkit.md` (only if a verified source correction is required)
 
 **Dependencies:** T03, T04, T05.
 
@@ -1006,6 +1076,7 @@ testing. Do not design general app state.
 - `skills/rtk-query/references/framework-integration.md`
 - `skills/rtk-query/references/ssr-and-hydration.md`
 - `skills/rtk-query/references/testing.md`
+- `docs/research/rtk-query.md` (only if a verified source correction is required)
 
 **Dependencies:** T03, T04, T05, T08.
 
@@ -1089,6 +1160,7 @@ owning skills.
 - `skills/tailwind-css/references/composition-and-maintainability.md`
 - `skills/tailwind-css/references/accessible-styling.md`
 - `skills/tailwind-css/references/build-and-output.md`
+- `docs/research/tailwind-css.md` (only if a verified source correction is required)
 
 **Dependencies:** T03.
 
@@ -1126,7 +1198,8 @@ owning skills.
   Turbopack-vs-PostCSS explanation accurately.
 - Verify the `@tailwindcss/turbopack` 4.3.5 package/config against the current
   Next.js CSS documentation and confirm T05's styling reference does not
-  contradict it.
+  contradict it. Record the exact config snippet/package version and whether it
+  was compiled in a minimal Next 16.5 scaffold or docs-verified only.
 - Check for v3 directives/config presented as default, dynamic class names in
   primary examples, or both Turbopack and PostCSS configured for one build.
 - Compile a representative Tailwind/PostCSS sample with `tailwindcss` 4.3.5 and
@@ -1169,6 +1242,7 @@ issues, production diagnostics, and privacy/security.
 - `skills/debugging/references/state-debugging.md`
 - `skills/debugging/references/memory-and-leaks.md`
 - `skills/debugging/references/production-debugging.md`
+- `docs/research/debugging.md` (only if a verified source correction is required)
 
 **Dependencies:** T03.
 
@@ -1187,6 +1261,8 @@ issues, production diagnostics, and privacy/security.
 - Covers memory/subscription leaks and cleanup in a dedicated reference.
 - Includes production source maps, structured logging, redaction, and no-secrets
   rules.
+- Labels experimental DevTools/MCP integrations (for example React DevTools
+  MCP) as experimental and never required.
 - Framework-specific correct behavior stays in owning skills; this skill owns
   diagnosis and verification.
 
@@ -1360,10 +1436,12 @@ After T13, verify without creating extra commits unless a fix is required:
 - `docs/index.md`, `README.md`, and `CLAUDE.md` reflect the completed layout and
   links resolve; no stale "skills empty" or "no tooling" status remains.
 - Task commit bodies record the example verification commands, pinned versions,
-  and results for code-bearing skills.
+  and results for code-bearing skills, plus T04/T05 coverage-checklist results
+  and any verified research corrections.
 - `git log --oneline` contains the existing pre-T02 history (baseline scaffold,
-  research/docs index, original plan, repository guidance), this plan-review
-  revision, and the T02–T13 task commits; no history was rewritten.
+  research/docs index, original plan, repository guidance), the pre-T02
+  plan/research revision commits, and the T02–T13 task commits; no history was
+  rewritten.
 - `git status --short` is empty. Ignored files under `.plans/` are not expected
   in that output; use `git status --ignored --short` only for a separate check.
 - `origin` is configured as `git@github.com:shiv-source/frontend-skills.git` and

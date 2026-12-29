@@ -113,8 +113,12 @@ only as upgrade notes.
   libraries; RTK Query ownership stays with its skill.
 - Avoid calling Route Handlers from Server Components for the same app's data;
   call the data source directly to avoid an extra server request.
-- Bots and crawlers receive fully rendered HTML instead of progressive
-  streaming; metadata and streaming behavior must account for them.
+- HTML-limited bots and crawlers (for example social link previewers) require
+  metadata in the initial HTML and receive fully rendered HTML instead of
+  streamed metadata; DOM-capable crawlers can receive streaming metadata. Under
+  Cache Components, HTML-limited bots may skip the prerendered shell but can
+  still stream the remaining page content after metadata resolves.
+  `htmlLimitedBots` customizes or disables this behavior.
 
 ### Error handling and recovery
 
@@ -197,13 +201,18 @@ import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: true,
 }
 
 export default nextConfig
 ```
 
-Partial Prefetching is part of the model and uses the `partialPrefetching`
-configuration where enabled separately.
+Set `partialPrefetching` explicitly: both flags belong to the current model.
+Leaving `partialPrefetching` unset logs a warning because the first Cache
+Components release predated Partial Prefetching. Set it to `false` only while
+migrating an app that adopted Cache Components before Partial Prefetching; both
+options are expected to be enabled everywhere and removed in the next major
+release.
 
 ### Core semantics
 
@@ -488,7 +497,8 @@ server cache, and cache function scopes have separate React cache scopes.
   support, internationalized routing, multi-tenant and multi-zone guides,
   custom servers, custom webpack, adapter authoring, AI SDK/model endpoints,
   analytics vendor integrations, video optimization, durable background-job
-  SDKs, and platform-specific deployment quickstarts.
+  SDKs, experimental auth interrupts (`forbidden`/`unauthorized`), and
+  platform-specific deployment quickstarts.
 - **Experimental 16.5 features are not default guidance:** Go Route Handlers
   (`route.go`), Go Proxy (`proxy.go`), `experimental.useOffline`,
   `experimental.imgOptSafeMode`, Rust React Compiler, and `global-not-found.js`.
@@ -525,6 +535,7 @@ server cache, and cache function scopes have separate React cache scopes.
   and [Deploying](https://nextjs.org/docs/app/getting-started/deploying)
   (accessed 2026-12-30).
 - [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components)
+  and [`cacheComponents` configuration](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents)
   (accessed 2026-12-30).
 - [Next.js 16](https://nextjs.org/blog/next-16),
   [Next.js 16.3](https://nextjs.org/blog/next-16-3),

@@ -33,6 +33,7 @@ the skills.
 | `@testing-library/react` | 16.3.3 |
 | `@testing-library/user-event` | 14.6.15 |
 | `@playwright/test` | 1.66.1 |
+| `@types/node` | 26.6.12 |
 | `axe-core` | 4.14.1 |
 | `@axe-core/playwright` | 4.14.1 |
 | `eslint` | 10.17.0 |

@@ -73,12 +73,12 @@ The current patch is 19.3.1 (2026-10-14).
 - `<form action={...}>` accepts server or client action functions. Server
   Function execution is framework-owned; React owns the action/form contract.
 - Validate and authorize on the server regardless of client-side validation.
-- Use `use()` for promise or Context reads where it genuinely simplifies
-  rendering; handle Suspense boundaries and errors deliberately. React 19.3
-  warns when `use` is used incorrectly in a conditional.
 
 ### Concurrent rendering, Suspense, and transitions
 
+- Use `use()` for promise or Context reads where it genuinely simplifies
+  rendering; handle Suspense boundaries and errors deliberately. React 19.3
+  warns when `use` is used incorrectly in a conditional.
 - Use `startTransition` for non-urgent state updates, `useDeferredValue` for
   deferring an expensive subtree, and `<Suspense>` for fallbacks around async
   work.
@@ -114,7 +114,9 @@ The current patch is 19.3.1 (2026-10-14).
   compiler-powered rules (purity, immutability, refs, set-state-in-effect,
   manual memoization preservation, and related Rules-of-React checks). Test and
   type-check configuration should not disable these diagnostics to make examples
-  pass.
+  pass. Verify rule availability against the stable `eslint-plugin-react-hooks`
+  7.1.1 package/changelog; the React docs reference may track a release
+  candidate.
 - Next.js enables compiler support through `reactCompiler`; it remains an
   explicit opt-in and increases compile time.
 
@@ -297,8 +299,9 @@ contract to the Next.js skill.
 - [React Server Components](https://react.dev/reference/rsc/server-components)
   and [Server Functions](https://react.dev/reference/rsc/server-functions)
   (accessed 2026-12-30).
-- [React Compiler configuration](https://react.dev/reference/react-compiler/configuration)
-  and [ESLint plugin react-hooks](https://react.dev/reference/eslint-plugin-react-hooks)
+- [React Compiler configuration](https://react.dev/reference/react-compiler/configuration),
+  [ESLint plugin react-hooks](https://react.dev/reference/eslint-plugin-react-hooks),
+  and the stable [eslint-plugin-react-hooks package](https://www.npmjs.com/package/eslint-plugin-react-hooks)
   (accessed 2026-12-30).
 - [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore),
   [act](https://react.dev/reference/react/act), and
