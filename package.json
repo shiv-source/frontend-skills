@@ -5,7 +5,7 @@
   "description": "Standalone, version-gated frontend engineering Agent Skills",
   "type": "module",
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.20.0"
   },
   "scripts": {
     "test": "tsx --test tests/*.test.ts",

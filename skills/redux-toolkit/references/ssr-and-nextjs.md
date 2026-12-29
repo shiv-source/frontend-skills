@@ -166,4 +166,4 @@ multiple Client Components. Key route-scoped client components by resource ID wh
 - [Next.js server and client components](https://nextjs.org/docs/app/getting-started/server-and-client-components) and
   [Cache Components](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) (accessed
   2026-12-30).
-- [React Redux SSR usage](https://redux.js.org/react-redux/using-react-redux/usage-with-ssr) (accessed 2026-12-30).
+- [React Redux quick start](https://react-redux.js.org/tutorials/quick-start) (accessed 2026-12-30).

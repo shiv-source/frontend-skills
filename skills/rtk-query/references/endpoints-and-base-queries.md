@@ -166,7 +166,7 @@ export function useProductName(id: string): string {
 
 - [RTK Query overview](https://redux.js.org/toolkit/rtk-query/overview) and
   [RTK Query usage with TypeScript](https://redux.js.org/toolkit/rtk-query/usage-with-typescript) (accessed 2026-12-30).
-- [RTK Query `createApi`](https://redux.js.org/api/createrApi) and
-  [`fetchBaseQuery`](https://redux.js.org/rtk-query/api/fetchBaseQuery) (accessed 2026-12-30).
+- [RTK Query `createApi`](https://redux.js.org/toolkit/rtk-query/api/createApi) and
+  [`fetchBaseQuery`](https://redux.js.org/toolkit/rtk-query/api/fetchBaseQuery) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).
 - [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).

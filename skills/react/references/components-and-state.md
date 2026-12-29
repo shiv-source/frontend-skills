@@ -23,7 +23,7 @@ authenticated viewer) rather than as a default replacement for explicit props.
 - `useRef` requires an initial value in React 19. Use `useRef<T | null>(null)` when the value starts empty.
 
 ```tsx
-import { type ComponentPropsWithRef, type ReactNode } from 'react'
+import { useId, type ComponentPropsWithRef, type ReactNode } from 'react'
 
 interface FieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id'> {
   label: string
@@ -31,12 +31,14 @@ interface FieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id'> {
 }
 
 export function Field({ label, hint, ...inputProps }: FieldProps) {
-  const id = inputProps.name ?? 'field'
+  const generatedId = useId()
+  const id = inputProps.name ?? generatedId
+  const hintId = hint ? `${id}-hint` : undefined
   return (
     <div>
       <label htmlFor={id}>{label}</label>
-      <input id={id} {...inputProps} />
-      {hint ? <p id={`${id}-hint`}>{hint}</p> : null}
+      <input id={id} aria-describedby={hintId} {...inputProps} />
+      {hint ? <p id={hintId}>{hint}</p> : null}
     </div>
   )
 }

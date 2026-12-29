@@ -67,6 +67,8 @@ export const PRIMARY_SOURCE_HOSTS: readonly string[] = Object.freeze([
   'eslint.org',
   'developer.mozilla.org',
   'developer.chrome.com',
+  'react-redux.js.org',
+  'firefox-source-docs.mozilla.org',
   'typescriptlang.org',
   'npmjs.com',
   'agentskills.io',

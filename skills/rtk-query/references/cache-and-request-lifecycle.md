@@ -145,8 +145,8 @@ tokens/PII. See the `debugging` skill for Redux/RTK Query devtools workflows.
 
 - [RTK Query request behavior](https://redux.js.org/toolkit/rtk-query/usage/request-behavior) and
   [cache behavior](https://redux.js.org/toolkit/rtk-query/usage/cache-behavior) (accessed 2026-12-30).
-- [RTK Query `setupListeners`](https://redux.js.org/rtk-query/api/setupListeners) and
-  [RTK Query utilities](https://redux.js.org/rtk-query/api/created-api/overview) (accessed 2026-12-30).
+- [RTK Query `setupListeners`](https://redux.js.org/toolkit/rtk-query/api/setupListeners) and
+  [RTK Query utilities](https://redux.js.org/toolkit/rtk-query/api/created-api/overview) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14–2.17 behavior (accessed
   2026-12-30).
 - [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).

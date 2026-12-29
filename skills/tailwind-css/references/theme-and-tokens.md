@@ -53,7 +53,7 @@ custom property.
 
 ```tsx
 export function Price({ cents }: { cents: number }) {
-  return <span className='font-features-["tnum"] tabular-nums text-ink'>${(cents / 100).toFixed(2)}</span>
+  return <span className="tabular-nums text-ink">${(cents / 100).toFixed(2)}</span>
 }
 ```
 

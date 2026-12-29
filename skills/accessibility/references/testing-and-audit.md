@@ -96,7 +96,7 @@ conformance evaluation. Distinguish "automated checks pass" from "manual testing
 
 - [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) (accessed 2026-12-30).
 - [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (accessed 2026-12-30).
-- [axe-core](https://github.com/dequelabs/axe-core) and
+- [axe-core releases](https://github.com/dequelabs/axe-core/releases) and
   [`@axe-core/playwright`](https://www.npmjs.com/package/@axe-core/playwright) (accessed 2026-12-30).
-- [MDN: Accessibility testing](https://developer.mozilla.org/en-US/docs/Learn/Accessibility/Accessibility_testing)
+- [MDN: Accessibility learning](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility)
   (accessed 2026-12-30).

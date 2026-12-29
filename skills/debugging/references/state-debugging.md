@@ -101,8 +101,8 @@ console.debug(entry?.status, entry?.data?.name)
 
 ## Sources
 
-- [Redux DevTools](https://redux.js.org/usage/writing-tests) and
-  [Redux Toolkit DevTools configuration](https://redux.js.org/toolkit/essentials/store-setup) (accessed 2026-12-30).
+- [Redux DevTools releases](https://github.com/reduxjs/redux-devtools/releases) and
+  [Redux Toolkit DevTools configuration](https://redux.js.org/toolkit/api/configureStore) (accessed 2026-12-30).
 - [RTK Query cache behavior](https://redux.js.org/toolkit/rtk-query/usage/cache-behavior) and
   [request behavior](https://redux.js.org/toolkit/rtk-query/usage/request-behavior) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14 sanitizer/selectors and 2.15

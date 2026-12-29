@@ -114,61 +114,22 @@ Current Redux guidance for Next.js is explicit: **RTK Query is for client-side f
 - RTK Query's cache does not replace Next.js Cache Components, Server Component caching, or Server Actions, and Next.js
   server caches do not hydrate client RTK Query state automatically.
 
-```tsx
-// app/providers/ClientStoreProvider.tsx
-'use client'
-
-import { useRef, type ReactNode } from 'react'
-import { Provider } from 'react-redux'
-import { makeStore, type AppStore } from '../../store/store'
+```ts
+// app/providers/seedClientCache.ts
+import type { AppStore } from '../../store/store'
 import { productsApi, type Product } from '../../services/productsApi'
 
-export function ClientStoreProvider({ children, initialProduct }: { children: ReactNode; initialProduct: Product }) {
-  const storeRef = useRef<AppStore | null>(null)
-  if (!storeRef.current) {
-    const store = makeStore()
-    void store.dispatch(
-      productsApi.util.upsertQueryData('getProduct', initialProduct.id, Promise.resolve(initialProduct)),
-    )
-    storeRef.current = store
-  }
-  return <Provider store={storeRef.current}>{children}</Provider>
-}
-```
-
-```tsx
-// app/products/[id]/page.tsx (Server Component)
-import { ClientStoreProvider } from '../../providers/ClientStoreProvider'
-import { ProductDetails } from './ProductDetails'
-
-export default async function ProductPage({ params }: PageProps<'/products/[id]'>) {
-  const { id } = await params
-  const product = await loadProductForUser(id)
-  if (!product) return <p>Not found.</p>
-  return (
-    <ClientStoreProvider
-      initialProduct={{
-        id: product.id,
-        name: product.name,
-        priceCents: product.priceCents,
-        category: product.category,
-      }}
-    >
-      <ProductDetails productId={product.id} />
-    </ClientStoreProvider>
+// Call once while the client store is created inside your 'use client' store provider,
+// before rendering the tree. The provider/store factory itself is owned by redux-toolkit.
+export function seedClientCache(store: AppStore, initialProduct: Product): void {
+  void store.dispatch(
+    productsApi.util.upsertQueryData('getProduct', initialProduct.id, Promise.resolve(initialProduct)),
   )
 }
-
-async function loadProductForUser(id: string): Promise<{
-  id: string
-  name: string
-  priceCents: number
-  category: string
-} | null> {
-  void id
-  return null
-}
 ```
+
+Use the `redux-toolkit` skill's per-client `'use client'` provider to create the store and call `seedClientCache` with
+serializable props loaded by the Server Component; do not duplicate the provider/route-reset pattern here.
 
 ```ts
 'use server'
@@ -214,7 +175,7 @@ standalone React SSR or vice versa. For standalone React SSR, see the SSR and hy
 ## Sources
 
 - [RTK Query React hooks](https://redux.js.org/toolkit/rtk-query/usage/queries) and
-  [`ApiProvider`](https://redux.js.org/rtk-query/api/ApiProvider) (accessed 2026-12-30).
+  [`ApiProvider`](https://redux.js.org/toolkit/rtk-query/api/ApiProvider) (accessed 2026-12-30).
 - [Redux Toolkit setup with Next.js](https://redux.js.org/usage/nextjs) and
   [Redux server rendering](https://redux.js.org/usage/server-rendering) (accessed 2026-12-30).
 - [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) and

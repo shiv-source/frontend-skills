@@ -64,11 +64,13 @@
 ## Motion and animation
 
 - Respect `prefers-reduced-motion: reduce` for non-essential animation, transitions, parallax, and scroll-driven effects
-  (WCAG 2.3.3 Animation from Interactions, AA). Reduce or remove motion, not just duration.
+  (WCAG 2.3.3 Animation from Interactions is AAA; reducing motion is still required best practice for AA work). Reduce
+  or remove motion, not just duration.
 - Avoid flashing content: nothing should flash more than three times per second (WCAG 2.3.1, A).
-- Auto-playing video/audio that lasts more than 5 seconds must have pause/stop controls (WCAG 1.4.2), and
-  moving/auto-updating content that starts automatically and continues more than 5 seconds needs a pause/stop/hide
-  mechanism (WCAG 2.2.2).
+- Audio that plays automatically for more than 3 seconds requires pause/stop or independent volume control (WCAG 1.4.2,
+  A). Moving, blinking, scrolling, or auto-updating content that starts automatically, lasts more than 5 seconds, and
+  runs alongside other content needs a pause/stop/hide mechanism (WCAG 2.2.2, A); auto-playing video/audio lasting more
+  than 5 seconds also needs pause/stop controls.
 - Respect `prefers-contrast` / forced colors; test with Windows High Contrast / `forced-colors: active`.
 - Animations must not cause layout shift; prefer `transform`/`opacity`. Motion performance belongs to the
   `web-performance` skill, but accessibility decides whether motion is safe and controllable.

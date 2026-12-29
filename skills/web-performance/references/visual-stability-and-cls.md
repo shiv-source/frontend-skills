@@ -21,7 +21,8 @@ banners/cookie notices, client-only rendering that replaces SSR markup, and CSS 
 
 - Give images and videos explicit `width` and `height` attributes or `aspect-ratio` CSS. Responsive images in a `srcset`
   must share the same aspect ratio.
-- Use modern `aspect-ratio` instead of padding hacks; set both width/height or `fill` with a sized container.
+- Use modern `aspect-ratio` instead of padding hacks; set explicit width and height or reserve space inside a
+  sized/aspect-ratio container.
 - Reserve space for ads, embeds, iframes, and injected UI with `min-height` or `aspect-ratio`; do not collapse the
   placeholder when empty.
 - Place late-loading content lower in the viewport when possible; load it on interaction/viewport where it does not
@@ -129,4 +130,4 @@ safe/controllable. Name the companion skill when handing off implementation deta
 - [Web Vitals](https://web.dev/articles/vitals) (accessed 2026-12-30).
 - [MDN: LayoutShift](https://developer.mozilla.org/en-US/docs/Web/API/LayoutShift) and
   [font-display](https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display) (accessed 2026-12-30).
-- [Chrome: Back/forward cache](https://developer.chrome.com/docs/web-platform/bfcache) (accessed 2026-12-30).
+- [Chrome: Back/forward cache](https://web.dev/articles/bfcache) (accessed 2026-12-30).

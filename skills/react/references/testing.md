@@ -142,5 +142,5 @@ with `findByRole`/`findByText`. Mock the server action at the module boundary an
 - [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) and
   [user-event](https://testing-library.com/docs/user-event/intro) (accessed 2026-12-30).
 - [React reference: act](https://react.dev/reference/react/act) (accessed 2026-12-30).
-- [React docs: testing](https://react.dev/learn/testing) (accessed 2026-12-30).
+- [React Profiler reference](https://react.dev/reference/react/Profiler) (accessed 2026-12-30).
 - [Vitest documentation](https://vitest.dev/guide/) (accessed 2026-12-30).

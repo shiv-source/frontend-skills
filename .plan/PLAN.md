@@ -535,8 +535,9 @@ repository.
   (`npm run format:check`); `npm run validate:all` checks docs, runs
   `--require-all`, runs `--isolation`, and runs both formatting checks.
 - Formatting and lint tooling:
-  - `markdownlint-cli2` and `prettier` are the only dev dependencies
-    (`package-lock.json` is committed); no product dependencies are installed.
+  - `markdownlint-cli2`, `prettier`, `tsx`, and the pinned skill baseline packages
+    are `devDependencies` for tooling/version tracking (`package-lock.json` is
+    committed); no production dependencies are declared.
   - `.prettierrc` sets `printWidth` to 120 with Markdown prose wrapping;
     `.markdownlint-cli2.jsonc` configures lint rules and excludes `.agents/`,
     `.claude/`, `.plans/`, `node_modules/`, `docs/research/`, and `.plan/`.
@@ -593,8 +594,9 @@ repository.
 - `npm test` and `npm run validate` succeed before any product skill exists.
   `npm run validate:all` is expected to fail until all eight skills exist and
   is used from T12 onward.
-- No product dependencies; the only dev dependencies are `markdownlint-cli2`
-  and `prettier` with a committed lockfile.
+- No production dependencies; `devDependencies` contain `markdownlint-cli2`,
+  `prettier`, `tsx`, and the pinned skill baseline packages for version tracking,
+  with a committed lockfile.
 
 **Validation steps:**
 
@@ -1446,8 +1448,9 @@ against official tags before commit. Do not add deployment or publishing steps.
 - Workflow YAML parses with a real YAML parser; the exact check command is
   recorded in the commit body (for example
   `ruby -ryaml -e 'YAML.load_file(".github/workflows/validate.yml")'`).
-- No secrets, product dependency installation, or network access beyond the
-  verified GitHub actions.
+- No secrets or separate product dependency installation beyond `npm ci`
+  installing the committed devDependencies; network access is limited to the
+  verified GitHub actions and the npm registry for `npm ci`.
 - No release, publish, or deployment behavior.
 
 **Validation steps:**

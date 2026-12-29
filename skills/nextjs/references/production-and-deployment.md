@@ -76,7 +76,13 @@ export async function register(): Promise<void> {
 export function onRequestError(
   error: unknown,
   request: { path: string; method: string; headers: Record<string, string | string[] | undefined> },
-  context: { routerKind: string; routePath: string; routeType: string; renderSource: string },
+  context: {
+    routerKind: string
+    routePath: string
+    routeType: string
+    renderSource?: string
+    revalidateReason?: 'on-demand' | 'stale' | undefined
+  },
 ): void {
   const message = error instanceof Error ? error.message : 'Unknown error'
   console.error('[request-error]', { message, path: request.path, method: request.method, context })

@@ -68,8 +68,8 @@ Copy a prompt and let the agent load the routed skill/references:
 - **Next.js only:** "Use the nextjs skill to build this App Router page with Cache Components (`cacheComponents: true`,
   `partialPrefetching: true`), Suspense streaming for request data, typed route props, and metadata."
 - **Redux + RTK Query:** "Use redux-toolkit and rtk-query to wire a per-request store for this Next.js App Router app,
-  seed the RTK Query cache from a Server Component, and invalidate Next.js cache tags plus client cache after a Server
-  Action mutation."
+  pass serializable seed data from a Server Component to the client store provider (which seeds the RTK Query cache
+  during client store creation), and invalidate Next.js cache tags plus client cache after a Server Action mutation."
 - **Tailwind:** "Use tailwind-css to migrate this v3 config to CSS-first `@theme` tokens and fix dynamically constructed
   class names; follow the project's actual bundler integration."
 - **Accessibility:** "Use accessibility to audit this dialog and form against WCAG 2.2 AA: focus management, accessible
@@ -82,7 +82,7 @@ Copy a prompt and let the agent load the routed skill/references:
 ## Integration recipes
 
 See [docs/integration-recipes.md](docs/integration-recipes.md) for standalone React SPA/SSR, React + Redux/RTK Query,
-standalone Next.js, Next.js + Redux + RTK Query, and cross-cutting Tailwind/accessibility/performance/ debugging
+standalone Next.js, Next.js + Redux + RTK Query, and cross-cutting Tailwind/accessibility/performance/debugging
 workflows.
 
 ## Repository layout

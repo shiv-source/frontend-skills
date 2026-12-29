@@ -88,5 +88,5 @@ dominant subpart instead of applying every optimization.
 - [MDN: img element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img) and
   [fetchpriority](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority) (accessed
   2026-12-30).
-- [Chrome: Optimize resource loading with fetchpriority](https://developer.chrome.com/docs/web-platform/priority-hints)
+- [MDN: HTMLImageElement fetchPriority](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority)
   (accessed 2026-12-30).

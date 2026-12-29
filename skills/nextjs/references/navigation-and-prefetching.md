@@ -149,20 +149,17 @@ export function FeedLink() {
 ```tsx
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 export function MobileMenu() {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
-
-  useEffect(() => {
-    setOpen(false)
-  }, [pathname])
+  const [openPath, setOpenPath] = useState<string | null>(null)
+  const open = openPath === pathname
 
   return (
     <div>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" aria-expanded={open} onClick={() => setOpenPath(open ? null : pathname)}>
         Menu
       </button>
       {open ? <nav aria-label="Mobile">Menu content</nav> : null}

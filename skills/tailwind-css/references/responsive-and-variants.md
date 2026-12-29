@@ -45,8 +45,8 @@ with `@container/{name}` and target it with `@sm/{name}:`.
 ```
 
 - `@container/{name}` names an inline-size container; `@container-size/{name}` names a size container.
-- Define container breakpoints via `@container` variant values? Use built-in container sizes; custom container sizes can
-  be set with theme tokens when needed.
+- Customize container query breakpoints with `--container-*` theme tokens (for example `--container-card: 30rem;`
+  enables `@card:` container variants).
 - Avoid nesting many container queries that conflict; test at narrow and wide container widths.
 
 ## State and relationship variants

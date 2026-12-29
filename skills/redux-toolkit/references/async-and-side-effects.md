@@ -173,8 +173,8 @@ dependency injection; avoid hiding API clients in module-scope globals.
 
 ## Sources
 
-- [Redux Toolkit async thunks](https://redux.js.org/toolkit/essentials/async-thunks) and
-  [listener middleware](https://redux.js.org/toolkit/essentials/listener-middleware) (accessed 2026-12-30).
+- [Redux Toolkit async thunks](https://redux.js.org/toolkit/api/createAsyncThunk) and
+  [listener middleware](https://redux.js.org/toolkit/api/createListenerMiddleware) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for listener `checkCurrent` (2.16) and
   request lifecycle changes (accessed 2026-12-30).
 - [Redux FAQ: code structure and side effects](https://redux.js.org/faq/code-structure) (accessed 2026-12-30).

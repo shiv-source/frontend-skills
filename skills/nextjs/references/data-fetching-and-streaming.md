@@ -96,7 +96,10 @@ async function ProductDetails({ id }: { id: string }) {
   from a Server Component with React's `use()` under Suspense.
 
 ```tsx
-import { Suspense, use } from 'react'
+// app/products/[id]/recommendations.tsx
+'use client'
+
+import { use } from 'react'
 
 interface RecommendationsProps {
   recommendations: Promise<readonly string[]>
@@ -112,8 +115,14 @@ export function Recommendations({ recommendations }: RecommendationsProps) {
     </ul>
   )
 }
+```
 
-export default function ProductPage({ params }: PageProps<'/products/[id]'>) {
+```tsx
+// app/products/[id]/page.tsx
+import { Suspense } from 'react'
+import { Recommendations } from './recommendations'
+
+export default async function ProductPage({ params }: PageProps<'/products/[id]'>) {
   const { id } = await params
   const recommendations = loadRecommendations(id)
   return (

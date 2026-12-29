@@ -151,7 +151,8 @@ export function useCartActions() {
 ## Sources
 
 - [React Redux hooks](https://react-redux.js.org/api/hooks) and
-  [React Redux TypeScript guide](https://react-redux.js.org/tutorials/typescript) (accessed 2026-12-30).
+  [React Redux TypeScript guide](https://react-redux.js.org/using-react-redux/usage-with-typescript) (accessed
+  2026-12-30).
 - [Redux Toolkit with React](https://redux.js.org/usage/usage-with-typescript) (accessed 2026-12-30).
-- [Redux style guide](https://redux.js.org/style/style-guide) (accessed 2026-12-30).
+- [Redux style guide](https://redux.js.org/style-guide/) (accessed 2026-12-30).
 - [`react-redux` on npm](https://www.npmjs.com/package/react-redux) (accessed 2026-12-30).

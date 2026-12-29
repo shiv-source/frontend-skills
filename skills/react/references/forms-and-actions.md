@@ -56,10 +56,32 @@ export function SignUpForm() {
   return (
     <form action={formAction}>
       <label htmlFor="email">Email</label>
-      <input id="email" name="email" type="email" aria-invalid={Boolean(state.errors.email)} />
+      <input
+        id="email"
+        name="email"
+        type="email"
+        aria-invalid={Boolean(state.errors.email)}
+        aria-describedby={state.errors.email ? 'email-error' : undefined}
+      />
+      {state.errors.email ? (
+        <p id="email-error" role="alert">
+          {state.errors.email}
+        </p>
+      ) : null}
 
       <label htmlFor="password">Password</label>
-      <input id="password" name="password" type="password" aria-invalid={Boolean(state.errors.password)} />
+      <input
+        id="password"
+        name="password"
+        type="password"
+        aria-invalid={Boolean(state.errors.password)}
+        aria-describedby={state.errors.password ? 'password-error' : undefined}
+      />
+      {state.errors.password ? (
+        <p id="password-error" role="alert">
+          {state.errors.password}
+        </p>
+      ) : null}
 
       <button type="submit" disabled={isPending}>
         {isPending ? 'Creating account...' : 'Create account'}

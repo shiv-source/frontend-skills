@@ -122,8 +122,8 @@ Type the streaming payload with validation; never trust raw socket/SSE data.
 ## Pagination and infinite queries
 
 Use the supported infinite-query helpers for cursor/page pagination instead of hand-rolling loading flags. Configure
-`maxPages`/`refetchPage` options per endpoint, and keep cached pages consistent after mutations (invalidate or update
-relevant pages). Type page params/responses explicitly.
+`maxPages` and `refetchCachedPages` (boolean, default `true`) options per endpoint, and keep cached pages consistent
+after mutations (invalidate or update relevant pages). Type page params/responses explicitly.
 
 ## Anti-patterns
 

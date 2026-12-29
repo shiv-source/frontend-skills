@@ -56,8 +56,9 @@ records). If a literal state fragment fails to typecheck against `Partial<RootSt
 ## Slices and reducers
 
 Use `createSlice` for reducers, action creators, and action types. Write reducers with Immer's draft syntax and keep
-them pure — no side effects, network calls, or non-deterministic values. Use RTK's exported `Draft` type rather than
-importing Immer's types directly.
+them pure — no side effects, network calls, or non-deterministic values. Use RTK's public types rather than importing
+Immer's types directly: `Draft` is exported from `@reduxjs/toolkit`, while cache-update `Patch` is exported from
+`@reduxjs/toolkit/query`.
 
 - Type slice state explicitly when inference is insufficient. Use `PayloadAction<T>` for action payloads.
 - Return new state immutably or mutate the draft, not both.
@@ -144,7 +145,8 @@ If using `combineSlices` with `makeStore`, pass `reducer: rootReducer`; for lazy
 - Mutating state outside reducers or returning both mutation and new state from a reducer.
 - `RootState`/`AppDispatch` duplicated by hand instead of inferred from `makeStore`.
 - Using `combineSlices` as a default replacement for a simple root reducer.
-- Importing Immer's `Draft`/`Patch` types directly instead of RTK's exports.
+- Importing Immer's types directly instead of RTK's public types (`Draft` from `@reduxjs/toolkit`; `Patch` from
+  `@reduxjs/toolkit/query` for cache updates).
 
 ## Validation
 
@@ -158,7 +160,7 @@ If using `combineSlices` with `makeStore`, pass `reducer: rootReducer`; for lazy
 
 - [Redux Toolkit quick start](https://redux.js.org/tutorials/quick-start) and
   [Redux Toolkit usage guide](https://redux.js.org/toolkit/introduction/getting-started) (accessed 2026-12-30).
-- [Redux style guide](https://redux.js.org/style/style-guide) (accessed 2026-12-30).
-- [Redux Toolkit `combineSlices`](https://redux.js.org/api/combine-slices) and
+- [Redux style guide](https://redux.js.org/style-guide/) (accessed 2026-12-30).
+- [Redux Toolkit `combineSlices`](https://redux.js.org/toolkit/api/combineSlices) and
   [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).
 - [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).

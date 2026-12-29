@@ -11,7 +11,7 @@
 
 - Serve static assets with long-lived cache headers plus content hashes in filenames
   (`Cache-Control: public, max-age=31536000, immutable`). HTML should revalidate (`no-cache` or short max-age with
-  ETag/Last- Modified) so deployments pick up new asset URLs.
+  ETag/Last-Modified) so deployments pick up new asset URLs.
 - Use a CDN/edge cache for public content with appropriate cache keys; avoid query params/cookies that fragment caching
   unless needed.
 - Compress text responses with Brotli or gzip; serve modern image formats (AVIF/WebP) at correct dimensions.
@@ -102,8 +102,9 @@ Third parties are a leading cause of INP/CLS/LCP regressions. Audit every script
 
 - [Web Vitals](https://web.dev/articles/vitals) and [Optimize LCP](https://web.dev/articles/optimize-lcp) (accessed
   2026-12-30).
-- [Chrome: Optimize resource loading with fetchpriority](https://developer.chrome.com/docs/web-platform/priority-hints)
+- [MDN: HTMLImageElement fetchPriority](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority)
   (accessed 2026-12-30).
 - [MDN: Resource hints](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel/preconnect) and
   [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching) (accessed 2026-12-30).
-- [web.dev: Optimize third-party resources](https://web.dev/articles/optimizing-third-party) (accessed 2026-12-30).
+- [Chrome DevTools: Third parties insight](https://developer.chrome.com/docs/performance/insights/third-parties)
+  (accessed 2026-12-30).

@@ -62,7 +62,9 @@ Fallback floor when `redux-toolkit` is unavailable (self-contained setup limited
 minimal store with
 `configureStore({ reducer: { [api.reducerPath]: api.reducer }, middleware: (gdm) => gdm().concat(api.middleware) })`,
 wrap a standalone React app in `<Provider store={store}>` or use `<ApiProvider api={api}>`, and call
-`setupListeners(store.dispatch)` in the client entry. Do not build general client-state architecture here.
+`setupListeners(store.dispatch)` in the client entry. In Next.js App Router, create that store per client inside a
+`'use client'` provider (never module scope) and seed cache entries from serializable props; `ApiProvider` also works
+inside a Client Component. Do not build general client-state architecture here.
 
 ## Validation
 

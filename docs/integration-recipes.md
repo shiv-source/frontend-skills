@@ -7,18 +7,22 @@ These recipes show how the eight standalone skills compose without violating own
 optional handoffs name companions and include local fallbacks.
 
 ```mermaid
-flowchart LR
-  react --> nextjs
-  react --> redux-toolkit
-  react --> rtk-query
-  nextjs --> redux-toolkit
-  nextjs --> rtk-query
-  redux-toolkit --> rtk-query
+flowchart BT
+  react
+  nextjs --> react
+  redux-toolkit --> react
+  redux-toolkit --> nextjs
+  rtk-query --> redux-toolkit
+  rtk-query --> react
+  rtk-query --> nextjs
   tailwind-css
   accessibility
   web-performance
   debugging
 ```
+
+Edges show optional handoffs from a dependent skill to a companion (matching
+[skill-architecture.md](skill-architecture.md)); no skill requires another.
 
 Ownership reference: [skill-architecture.md](skill-architecture.md). Skill entry points:
 [`react`](../skills/react/SKILL.md), [`nextjs`](../skills/nextjs/SKILL.md),

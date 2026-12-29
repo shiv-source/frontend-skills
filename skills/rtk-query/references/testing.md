@@ -125,13 +125,22 @@ test('shows product details from cache', async () => {
 ```ts
 test('stops polling after unsubscribe', async () => {
   vi.useFakeTimers()
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json([]))
   const store = setupApiStore()
-  const subscription = store.dispatch(productsApi.endpoints.listProducts.initiate({}, { subscribe: true }))
-  vi.advanceTimersByTime(5000)
+  const subscription = store.dispatch(
+    productsApi.endpoints.listProducts.initiate(
+      {},
+      { subscribe: true, subscriptionOptions: { pollingInterval: 1000 } },
+    ),
+  )
+  await vi.advanceTimersByTimeAsync(2500)
+  const callsWhileSubscribed = fetchMock.mock.calls.length
+  expect(callsWhileSubscribed).toBeGreaterThan(1)
   subscription.unsubscribe()
-  vi.advanceTimersByTime(60000)
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(fetchMock.mock.calls.length).toBe(callsWhileSubscribed)
+  fetchMock.mockRestore()
   vi.useRealTimers()
-  expect(true).toBe(true)
 })
 ```
 
@@ -161,7 +170,7 @@ results should be awaited through `.unwrap()` with typed success/error handling.
 
 ## Sources
 
-- [RTK Query testing](https://redux.js.org/toolkit/rtk-query/usage/testing) and
+- [RTK Query overview](https://redux.js.org/toolkit/rtk-query/overview) and
   [Redux writing tests](https://redux.js.org/usage/writing-tests) (accessed 2026-12-30).
 - [Vitest fake timers](https://vitest.dev/api/vi.html#vi-usefaketimers) and
   [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) (accessed 2026-12-30).

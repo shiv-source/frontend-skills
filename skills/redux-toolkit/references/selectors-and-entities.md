@@ -124,7 +124,8 @@ of reading large slices through the hook directly.
 - Writing reducers that mutate entity state directly instead of using adapter methods.
 - Selecting whole slices into every component and filtering in render.
 - Using `removeMany` by manually filtering IDs when `{ where }` expresses the intent.
-- Importing Immer's `Draft`/`Patch` types instead of RTK's exported types.
+- Importing Immer's types directly instead of RTK's public types (`Draft` from `@reduxjs/toolkit`; cache-update `Patch`
+  from `@reduxjs/toolkit/query`).
 
 ## Validation
 
@@ -137,8 +138,8 @@ of reading large slices through the hook directly.
 
 ## Sources
 
-- [Redux Toolkit selectors and entity adapters](https://redux.js.org/toolkit/essentials/deriving-data-selectors) and
-  [entities guide](https://redux.js.org/toolkit/essentials/entities-adapters) (accessed 2026-12-30).
+- [Redux Toolkit selectors and entity adapters](https://redux.js.org/usage/deriving-data-selectors) and
+  [entities guide](https://redux.js.org/toolkit/api/createEntityAdapter) (accessed 2026-12-30).
 - [Reselect](https://redux.js.org/usage/deriving-data-selectors) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14–2.17 changes (accessed
   2026-12-30).

@@ -219,6 +219,8 @@ test('primary source allowlist accepts official hosts and rejects others', () =>
   assert.equal(isPrimarySourceUrl('https://react.dev/blog/2026/09/09/react-19-3'), true)
   assert.equal(isPrimarySourceUrl('https://www.npmjs.com/package/react'), true)
   assert.equal(isPrimarySourceUrl('https://www.w3.org/TR/WCAG22/'), true)
+  assert.equal(isPrimarySourceUrl('https://react-redux.js.org/api/hooks'), true)
+  assert.equal(isPrimarySourceUrl('https://firefox-source-docs.mozilla.org/devtools-user/'), true)
   assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/releases/tag/v2.17.0'), true)
   assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/blob/main/README.md'), false)
   assert.equal(isPrimarySourceUrl('https://example.com/blog/react'), false)

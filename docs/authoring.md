@@ -94,6 +94,8 @@ The validator accepts these hosts (with or without `www.` where applicable):
 - `eslint.org`
 - `developer.mozilla.org`
 - `developer.chrome.com`
+- `react-redux.js.org`
+- `firefox-source-docs.mozilla.org`
 - `typescriptlang.org`
 - `npmjs.com`
 - `agentskills.io`

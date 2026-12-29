@@ -102,4 +102,4 @@ Use binary search and evidence, not guesses:
 - [Chrome DevTools debugging JavaScript](https://developer.chrome.com/docs/devtools/javascript) (accessed 2026-12-30).
 - [React Developer Tools](https://react.dev/learn/react-developer-tools) (accessed 2026-12-30).
 - [Next.js debugging and DevTools guides](https://nextjs.org/docs/app/guides/debugging) (accessed 2026-12-30).
-- [Redux DevTools](https://redux.js.org/usage/writing-tests) (accessed 2026-12-30).
+- [Redux DevTools releases](https://github.com/reduxjs/redux-devtools/releases) (accessed 2026-12-30).

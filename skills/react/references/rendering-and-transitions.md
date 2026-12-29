@@ -34,10 +34,11 @@ export function Dashboard({ showChart }: { showChart: boolean }) {
 
 ## `use()` and Suspense
 
-`use()` reads a Promise or Context. Prefer passing promises from a Server Component to a Client Component and reading
-them with `use()` inside Suspense. `use()` follows conditional rules more flexibly than hooks, but it must still run
-within a component render; wrap async work in Suspense and provide an error boundary for rejected promises. In React
-19.3, calling `use()` in unsupported places warns.
+`use()` reads a Promise or Context. Prefer passing promises from a Server Component or loader to a Client Component and
+reading them with `use()` inside Suspense. Create and cache the promise outside render — never start a new promise
+during render, which replays Suspense on every render. The producer validates untrusted JSON into `User` before
+resolving. `use()` must still run within a component render; wrap async work in Suspense and provide an error boundary
+for rejected promises. In React 19.3, calling `use()` in unsupported places warns.
 
 ```tsx
 import { Suspense, use } from 'react'
@@ -47,19 +48,13 @@ interface User {
   name: string
 }
 
-async function fetchUser(id: string): Promise<User> {
-  const response = await fetch(`/api/users/${id}`)
-  if (!response.ok) throw new Error('Unable to load user')
-  return (await response.json()) as User
-}
-
 function UserName({ userPromise }: { userPromise: Promise<User> }) {
   const user = use(userPromise)
   return <span>{user.name}</span>
 }
 
-export function UserPage({ id }: { id: string }) {
-  const userPromise = fetchUser(id)
+// The parent (Server Component, loader, or cached data layer) creates the promise once and passes it down.
+export function UserPage({ userPromise }: { userPromise: Promise<User> }) {
   return (
     <Suspense fallback={<p>Loading user...</p>}>
       <UserName userPromise={userPromise} />
@@ -79,15 +74,17 @@ wrap state updates that are safe to interrupt; keep controlled input state updat
 ```tsx
 import { useTransition, useState } from 'react'
 
-export function SearchResults({ query }: { query: string }) {
+export function SearchResults() {
   const [results, setResults] = useState<readonly string[]>([])
   const [isPending, startTransition] = useTransition()
 
   function handleSearch(nextQuery: string) {
     startTransition(async () => {
       const response = await fetch(`/api/search?q=${encodeURIComponent(nextQuery)}`)
-      const items = (await response.json()) as string[]
-      setResults(items)
+      const data: unknown = await response.json()
+      if (Array.isArray(data) && data.every((item): item is string => typeof item === 'string')) {
+        setResults(data)
+      }
     })
   }
 
@@ -167,14 +164,16 @@ updates. It is DOM-only. Use `addTransitionType` to label the cause of a transit
 differ. Respect `prefers-reduced-motion` in CSS; motion policy belongs to the `accessibility` skill.
 
 ```tsx
-import { ViewTransition, addTransitionType, useTransition } from 'react'
+import { ViewTransition, addTransitionType, useState, useTransition } from 'react'
 
-export function DiffView({ showNew }: { showNew: boolean }) {
+export function DiffView() {
+  const [showNew, setShowNew] = useState(true)
   const [, startTransition] = useTransition()
 
   function toggle() {
     startTransition(() => {
       addTransitionType(showNew ? 'to-old' : 'to-new')
+      setShowNew((value) => !value)
     })
   }
 
@@ -184,7 +183,7 @@ export function DiffView({ showNew }: { showNew: boolean }) {
         Toggle
       </button>
       <ViewTransition enter="fade-in" exit="fade-out">
-        <p>{showNew ? 'New content' : 'Old content'}</p>
+        {showNew ? <p key="new">New content</p> : <p key="old">Old content</p>}
       </ViewTransition>
     </div>
   )

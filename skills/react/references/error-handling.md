@@ -141,7 +141,8 @@ production logs when they expose implementation details, file paths, or sensitiv
 
 ## Sources
 
-- [React error handling guide](https://react.dev/learn/error-boundaries) (accessed 2026-12-30).
+- [React error boundary reference](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary)
+  (accessed 2026-12-30).
 - [createRoot](https://react.dev/reference/react-dom/client/createRoot) and
   [hydrateRoot](https://react.dev/reference/react-dom/client/hydrateRoot) (accessed 2026-12-30).
 - [captureOwnerStack](https://react.dev/reference/react/captureOwnerStack) (accessed 2026-12-30).

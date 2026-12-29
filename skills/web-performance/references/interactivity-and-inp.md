@@ -10,7 +10,7 @@
 ## INP breakdown
 
 INP measures the latency from user input to the next paint across the page lifecycle, focusing on the slowest
-interaction (ignoring outliers beyond the lifecycle). Break each slow interaction into:
+interaction (roughly the worst interaction per 50, excluding extreme outliers). Break each slow interaction into:
 
 1. **Input delay** — time before the event handler starts (other main-thread work, long tasks, startup).
 2. **Processing duration** — time spent running all event handlers for the interaction (including

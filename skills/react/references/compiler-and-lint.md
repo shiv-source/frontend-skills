@@ -121,20 +121,24 @@ reports rather than disabling rules; a lint failure usually indicates a real ren
 ```js
 // eslint.config.mjs
 import js from '@eslint/js'
+import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 
-export default [
+export default tseslint.config(
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   {
-    files: ['**/*.{ts,tsx}'],
     rules: {
       'react-hooks/exhaustive-deps': 'error',
     },
   },
-]
+)
 ```
 
+- Install `typescript-eslint` alongside ESLint so TypeScript/TSX files parse with the TypeScript-aware parser; ESLint's
+  default parser cannot parse TS/TSX. Check `typescript-eslint`'s peer ranges against the installed TypeScript and
+  ESLint majors before upgrading — published peer ranges can lag the newest majors.
 - Keep `eslint-plugin-react-hooks` current (7.1.1) so rule names and configs match the installed React docs.
 - Do not run tests or type checks with lint rules disabled to make examples pass. If a third-party API triggers a false
   positive, add a narrow suppression with a comment explaining the invariant.
