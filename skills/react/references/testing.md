@@ -21,7 +21,7 @@ environment.
 - React Compiler does not remove the need to test behavior. Run tests with the project's actual compiler and lint
   configuration.
 
-```tsx
+```ts fragmentx
 import { StrictMode, useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
@@ -58,7 +58,7 @@ its helpers (manual stores, timers, promise resolution in a custom hook). Prefer
 synchronous `act` hides missed async updates. Configure the global `IS_REACT_ACT_ENVIRONMENT` flag when testing outside
 Testing Library's renderer.
 
-```tsx
+```ts fragmentx
 import { act, renderHook } from '@testing-library/react'
 import { useEffect, useState } from 'react'
 import { expect, test } from 'vitest'

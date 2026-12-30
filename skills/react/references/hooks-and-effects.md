@@ -27,7 +27,7 @@ Cleanup must be complete and idempotent: Strict Mode runs setup, cleanup, and se
 during hydration in React 19.3. Guard against stale responses with `AbortController`, and clear timers or listeners
 explicitly.
 
-```tsx
+```ts fragmentx
 import { useEffect, useState } from 'react'
 
 interface User {
@@ -82,7 +82,7 @@ Use `useEffectEvent` for non-reactive logic read inside an Effect that needs the
 re-running the subscription. Declare the event beside its Effect, call it only from that Effect or event handlers
 created by it, and never add it to the dependency array. It is not a way to silence dependency warnings.
 
-```tsx
+```ts fragmentx
 import { useEffect, useEffectEvent } from 'react'
 
 interface RoomProps {
@@ -132,7 +132,7 @@ function openRoom(roomId: string): { onMessage: (message: string) => void; close
 `getSnapshot` must return a cached, immutable value — creating a new object or array on every call causes an infinite
 render loop. Keep `subscribe` stable, and provide `getServerSnapshot` for SSR/hydration.
 
-```ts
+```ts fragment
 import { useSyncExternalStore } from 'react'
 
 export interface Store<T> {

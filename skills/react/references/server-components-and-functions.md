@@ -19,7 +19,7 @@
   access server-only resources. The framework owns RSC transport/routing/caching; Next.js App Router rules belong to
   `nextjs`.
 
-```tsx
+```ts fragmentx
 // Server Component (default in an RSC environment)
 export default async function InvoicePage({ invoiceId }: { invoiceId: string }) {
   const invoice = await loadInvoice(invoiceId)
@@ -37,7 +37,7 @@ async function loadInvoice(id: string): Promise<{ id: string } | null> {
 }
 ```
 
-```tsx
+```ts fragmentx
 'use client'
 
 import { useState } from 'react'
@@ -107,7 +107,7 @@ Context is created in Client Components (`createContext` lives in client modules
 render a client Context directly as `<UserContext value={...}>`; it cannot call `useContext` or create Context, and
 values must be serializable. Keep providers as deep as possible.
 
-```tsx
+```ts fragmentx
 'use client'
 
 import { createContext, useContext } from 'react'
@@ -126,7 +126,7 @@ export function useViewer(): Viewer {
 }
 ```
 
-```tsx
+```ts fragmentx
 // Server Component can render the client Context provider directly in React 19.3.
 import type { ReactNode } from 'react'
 import { ViewerContext, type Viewer } from './ViewerContext'
@@ -161,7 +161,7 @@ export async function loadProduct(url: string): Promise<unknown> {
 }
 ```
 
-```ts
+```ts fragment
 import { cache } from 'react'
 
 export interface Member {

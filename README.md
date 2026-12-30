@@ -108,6 +108,9 @@ scripts/, tests/                   # TypeScript validators and tests
 - `npm run typecheck` — `tsc --noEmit` over scripts/tests.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
+- `npm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
+  build fixtures.
+- `npx tsx scripts/validate-skills.ts --check-links` — scheduled/non-blocking network source status/fragment check.
 - `npm run lint:md` / `npm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
 - `npx tsx scripts/validate-skills.ts skills/<name>` — validate one skill.
 

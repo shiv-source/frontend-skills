@@ -59,7 +59,7 @@ components should have explicit prop interfaces; avoid `any` and unnecessary typ
 - Keep state minimal and serializable. Avoid storing DOM nodes, functions, or derived collections in state.
 - Use `useId` for generated DOM IDs used by labels and ARIA relationships so server and client output match.
 
-```tsx
+```ts fragmentx
 import { useId, useReducer } from 'react'
 
 type Step = 'idle' | 'validating' | 'ready'
@@ -144,7 +144,7 @@ Use stable, domain-based keys for list items. Array indexes are unsafe for reord
 because React reuses the wrong component state. Do not generate keys during render from random values or timestamps.
 Keys are not props; never rely on `key` inside the child component.
 
-```tsx
+```ts fragmentx
 interface Todo {
   id: string
   title: string

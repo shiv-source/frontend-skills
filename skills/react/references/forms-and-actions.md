@@ -105,7 +105,7 @@ async function saveAccount(account: { email: string; password: string }): Promis
 component rendering the form. Its fields are `pending`, `data`, `method`, and `action`. Use it for reusable submit
 buttons or field sets; read the `useActionState` result to determine whether a specific action succeeded.
 
-```tsx
+```ts fragmentx
 import { useFormStatus } from 'react-dom'
 
 export function SubmitButton({ label }: { label: string }) {

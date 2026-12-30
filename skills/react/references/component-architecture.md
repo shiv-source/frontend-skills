@@ -108,15 +108,29 @@ lib/
 Pages stay thin by delegating:
 
 ```tsx
+// components/home-search-field/HomeSearchField.tsx
+export function HomeSearchField({ onSearch }: { onSearch: (query: string) => void }) {
+  return <input aria-label="Search" onChange={(event) => onSearch(event.target.value)} />
+}
+```
+
+```tsx
+// features/search/components/results-list/ResultsList.tsx
+export function ResultsList() {
+  return <ul aria-label="Results" />
+}
+```
+
+```tsx
 // pages/home/Home.tsx
-import { SearchField } from '../../components/search-field/SearchField'
+import { HomeSearchField } from '../../components/home-search-field/HomeSearchField'
 import { ResultsList } from '../../features/search/components/results-list/ResultsList'
 
 export function Home({ onSearch }: { onSearch: (query: string) => void }) {
   return (
     <main>
       <h1>Search</h1>
-      <SearchField onSearch={onSearch} />
+      <HomeSearchField onSearch={onSearch} />
       <ResultsList />
     </main>
   )

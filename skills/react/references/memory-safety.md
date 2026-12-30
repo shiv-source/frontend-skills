@@ -14,7 +14,7 @@ Whoever creates a resource owns its cleanup. Every Effect that acquires a resour
 releases it; every one-shot helper releases temporary resources in a `finally` block. Cleanup must be idempotent because
 Strict Mode runs setup, cleanup, and setup again in development, and React may unmount while work is in flight.
 
-```tsx
+```ts fragmentx
 useEffect(() => {
   const controller = new AbortController()
   void load(controller.signal)

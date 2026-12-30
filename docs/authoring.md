@@ -175,8 +175,9 @@ scheduled freshness workflow until H22a source repairs land, and it is non-block
   and their exported names, `use<Name>` hook files, camelCase modules, and Next.js route segments for every path-labeled
   `ts`/`tsx` fence.
 - Show cleanup in the same snippet whenever an example acquires a resource (listeners, timers, observers, fetches,
-  sockets, workers, object URLs, subscriptions). Do not demonstrate unbounded module-level caches; show bounded eviction
-  or `WeakMap` when teaching caching.
+  sockets, workers, object URLs, subscriptions); clean up in `finally`/Effect teardown and test unmount cleanup. Do not
+  demonstrate unbounded module-level caches; show bounded eviction or `WeakMap` when teaching caching. `as unknown as`
+  guards for missing DOM-lib typings are allowed only with a narrow feature-detected comment and no `any`.
 - Never put secrets, tokens, or unfiltered user data in client props, RSC props, serialized SSR state, Redux preloaded
   state, RTK Query cache, URLs, or logs.
 - Sanitize untrusted HTML or render it as text; never pass unsanitized input to `dangerouslySetInnerHTML`. Escape
