@@ -6,14 +6,16 @@ contract and editorial rules remain owned by [skill-architecture.md](skill-archi
 
 ## Entry points
 
-The three documented CLI paths stay stable for npm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a
-thin executable bootstrap; each tool's `cli.ts` owns its CLI orchestration. Tests live in `tools/<tool>/tests/`.
+The documented CLI paths stay stable for npm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a thin
+executable bootstrap; each tool's `cli.ts` owns its CLI orchestration. Tests live in `tools/<tool>/tests/`.
 
-| Entry point                      | Command                                          | Calls into `tools/`                           |
-| -------------------------------- | ------------------------------------------------ | --------------------------------------------- |
-| `tools/validate-skills/index.ts` | `npx tsx tools/validate-skills/index.ts [paths]` | `validate-skills/cli.ts` → validation/report  |
-| `tools/validate-docs/index.ts`   | `npx tsx tools/validate-docs/index.ts`           | `validate-docs/cli.ts` → docs validator       |
-| `tools/verify-examples/index.ts` | `npx tsx tools/verify-examples/index.ts`         | `verify-examples/cli.ts` → workspace verifier |
+| Entry point                       | Command                                                   | Calls into `tools/`                           |
+| --------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
+| `tools/validate-skills/index.ts`  | `npx tsx tools/validate-skills/index.ts [paths]`          | `validate-skills/cli.ts` → validation/report  |
+| `tools/validate-docs/index.ts`    | `npx tsx tools/validate-docs/index.ts`                    | `validate-docs/cli.ts` → docs validator       |
+| `tools/version-manifest/index.ts` | `npx tsx tools/version-manifest/index.ts [--write]`       | `version-manifest/cli.ts` → manifest/deps     |
+| `tools/check-releases/index.ts`   | `npx tsx tools/check-releases/index.ts [--create-issues]` | `check-releases/cli.ts` → release checker     |
+| `tools/verify-examples/index.ts`  | `npx tsx tools/verify-examples/index.ts`                  | `verify-examples/cli.ts` → workspace verifier |
 
 ## Module map
 
@@ -79,12 +81,31 @@ tools/
     report.ts                    # final result/report output
     tests/verify-examples.test.ts
     tests/tier3.test.ts
+  version-manifest/
+    index.ts                     # executable bootstrap only
+    cli.ts                       # validation + --write sync orchestration
+    validate.ts                  # schema, semver line, root tooling checks
+    deps.ts                      # generated example deps package/lockfile checks
+    drift.ts                     # version matrix/authoring/skill drift checks
+    tests/
+  check-releases/
+    index.ts                     # executable bootstrap only
+    cli.ts                       # report + --create-issues orchestration
+    analyze.ts                   # in-line and new-line release analysis
+    issues.ts                    # grouped deduplicated issue planning
+    registry.ts                  # npm registry version fetch
+    github.ts                    # GitHub issue/label REST client
+    tests/
   shared/
     cli.ts                       # CliStream, CliOptions, isEntryPoint
     markdown.ts                  # fence scanning (FENCE_RE, extractCodeFences)
     examples.ts                  # example baseline types, loading, and segment extraction
     example-conventions.ts       # path-label/deprecated-API conventions shared by both tools
+    version-manifest.ts          # frontend-skills-lock.json types + loader
 ```
+
+`tools/verify-examples/deps/` is generated from `frontend-skills-lock.json`; do not edit it by hand. The architecture
+and typecheck scans exclude its installed `node_modules`.
 
 Every file has one reason to change. Helpers are kept small and focused, with comments explaining non-obvious behavior,
 ordering, and diagnostics. Entry files contain only bootstrap wiring.
@@ -188,5 +209,9 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 - `npm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
 - `npm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
-- `npm run verify:examples` — strict TypeScript examples, Vitest test fences, Tailwind and Next.js fixtures.
+- `npm run validate:manifest` — validate the lock manifest, generated deps, root tooling, and docs/skill drift.
+- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
+- `npm run check:releases` — report newer in-line and new-line package releases; `--create-issues` opens issues.
+- `npm run verify:examples` — strict TypeScript examples, Vitest test fences, Tailwind and Next.js fixtures against
+  `tools/verify-examples/deps/node_modules`.
 - `npx tsx tools/validate-skills/index.ts --check-links` — opt-in network source status/fragment check.

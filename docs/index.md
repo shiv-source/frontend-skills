@@ -66,6 +66,8 @@ installed into consumer projects.
 
 ```text
 README.md                          # skill catalog, install/usage, maintenance
+frontend-skills-lock.json          # tracked skill package versions (single source of truth)
+schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # eight authored skills
 skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # this documentation map
@@ -90,9 +92,15 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 
 - `npm test` — validator tests.
 - `npm run typecheck` — TypeScript typecheck for tools/.
-- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
+- `npm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
-- `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks.
+- `npm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
+  drift in docs and skills.
+- `npm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.
+- `npm run check:releases` — report newer in-line and new-line package releases from npm; `--create-issues` opens
+  deduplicated GitHub issues.
+- `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks against the
+  generated dependency workspace.
 - `npm run lint:md` / `npm run format:check` — Markdown lint and Prettier check.
 
 ## Evidence and maintenance rules

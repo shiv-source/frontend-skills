@@ -88,6 +88,8 @@ workflows.
 ## Repository layout
 
 ```text
+frontend-skills-lock.json          # tracked skill package versions (single source of truth)
+schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # eight authored skills
 skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # documentation map
@@ -107,10 +109,16 @@ tools/                             # validators, harness, shared modules, co-loc
 
 - `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
 - `npm run typecheck` — `tsc --noEmit` over tools/.
-- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
+- `npm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
-- `npm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
-  build fixtures.
+- `npm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
+  drift in docs and skills.
+- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `npm run check:releases` — report newer in-line and new-line package releases from npm; add `--create-issues` (with
+  `GITHUB_TOKEN` and `GITHUB_REPOSITORY` or `--repo`) to open deduplicated GitHub issues.
+- `npm run verify:examples` — install `tools/verify-examples/deps` once with
+  `npm ci --prefix tools/verify-examples/deps`, then run strict TypeScript examples, Vitest `ts test` fences, Tailwind
+  compile and minimal Next.js build fixtures against those exact versions.
 - `npx tsx tools/validate-skills/index.ts --check-links` — scheduled/non-blocking network source status/fragment check.
 - `npm run lint:md` / `npm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
 - `npx tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
@@ -131,7 +139,10 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
    `npm run validate:all` plus the example verification procedure in [docs/authoring.md](docs/authoring.md).
 5. Refresh this README and [docs/index.md](docs/index.md) when skills, baselines, or commands change; do not edit
    vendored `.agents/skills/` content or `skills-lock.json`.
-6. Track skill runtime tooling versions in `package.json` `devDependencies` and re-check them with the baseline.
+6. Track skill package versions in [`frontend-skills-lock.json`](frontend-skills-lock.json), not root `package.json`.
+   After changing a version, run `npm run sync:example-deps` and `npm run validate:manifest`. The release-watch workflow
+   runs Sundays at 03:00 UTC and opens one deduplicated issue per release group and target version; root `package.json`
+   keeps repository tooling only.
 
 ## Documentation
 

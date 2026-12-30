@@ -541,7 +541,7 @@ git commit -m "ci: schedule weekly release watch workflow" \
 
 **Files:**
 - Modify: `docs/authoring.md` (version gates and maintenance sections),
-  `docs/index.md`, `README.md`, `CLAUDE.md`, `AGENTS.md` if command lists change
+  `docs/index.md`, `docs/scripts.md`, `README.md`, `CLAUDE.md`, `AGENTS.md` if command lists change
 - Test: docs validation only (`npm run validate:docs`, `npm run lint:md`)
 
 **Interfaces:**
@@ -563,7 +563,8 @@ git commit -m "ci: schedule weekly release watch workflow" \
 - [ ] **Step 4: Commit**
 
 ```bash
-git add docs/authoring.md docs/index.md README.md CLAUDE.md AGENTS.md
+git add docs/authoring.md docs/index.md docs/scripts.md README.md CLAUDE.md AGENTS.md \
+  .plan/VERSION-MANIFEST-PLAN.md
 git commit -m "docs: document version manifest and release watch" \
   -m "Explain that frontend-skills-lock.json is the single source of truth for tracked skill versions, document the sync and validate commands, and describe the Sunday release-watch workflow and its issue labels." \
   -m "Validation: npm run validate:all; npm run verify:examples; npm test"

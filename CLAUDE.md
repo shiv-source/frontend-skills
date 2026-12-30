@@ -65,9 +65,14 @@ See [docs/authoring.md](docs/authoring.md) for the validation suite and the exam
 
 - `npm test` — validator tests.
 - `npm run typecheck` — TypeScript typecheck for validator tools.
-- `npm run validate` — typecheck, working-tree documentation, skills, Markdown lint, and formatting checks.
+- `npm run validate` — typecheck, working-tree documentation, manifest checks, skills, Markdown lint, and formatting.
 - `npm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
   formatting.
+- `npm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
+  drift in docs and skills.
+- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `npm run check:releases` — report newer in-line and new-line package versions from npm; `--create-issues` opens
+  deduplicated GitHub issues.
 - `npm run lint:md` — Markdown lint.
 - `npm run format:check` — Prettier format check; `npm run format` fixes files.
 - `npx tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
