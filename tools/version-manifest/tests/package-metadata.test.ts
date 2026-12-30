@@ -43,11 +43,6 @@ test('future verifiedAt fails', () => {
   assert.ok(errors.some((error) => /verifiedAt/.test(error) && /future/.test(error)))
 })
 
-test('verifiedAt later than top-level updatedAt fails', () => {
-  const errors = validateLock(withReactEntry({ verifiedAt: '2026-12-31T00:00:00.000Z' }), schema, ['react'])
-  assert.ok(errors.some((error) => /verifiedAt/.test(error) && /updatedAt/.test(error)))
-})
-
 test('malformed releaseUrl fails', () => {
   const errors = validateLock(withReactEntry({ releaseUrl: 'https://[invalid' }), schema, ['react'])
   assert.ok(errors.some((error) => /releaseUrl/.test(error) && /valid HTTPS URL/.test(error)))

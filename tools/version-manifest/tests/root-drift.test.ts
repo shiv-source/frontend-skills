@@ -6,7 +6,6 @@ import { validateRootTooling } from '../validate.ts'
 const lock: FrontendSkillsLock = {
   schemaVersion: 1,
   description: 'Tracked skill package versions.',
-  updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
     {
       name: 'typescript',

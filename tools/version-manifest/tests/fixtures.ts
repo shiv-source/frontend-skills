@@ -7,7 +7,6 @@ import type { FrontendSkillsLock, LockPackage } from '../../shared/version-manif
 export const testLock: FrontendSkillsLock = {
   schemaVersion: 1,
   description: 'Tracked skill package versions.',
-  updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
     {
       name: 'react',
@@ -34,7 +33,6 @@ export function manifest(packages: LockPackage[] = [testLock.packages[0]]) {
     $schema: './schemas/frontend-skills-lock.schema.json',
     schemaVersion: 1,
     description: 'Tracked skill package versions.',
-    updatedAt: '2026-12-30T00:00:00.000Z',
     packages: Object.fromEntries(entries),
   }
 }

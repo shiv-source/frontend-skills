@@ -1,9 +1,9 @@
 # Frontend Skills Version Manifest Implementation Plan
 
-**Status:** Tasks 1–19 implemented on `feat/version-manifest`, including the manifest
-redesign, review fixes, `updatedAt` timestamp, and top-level `description`. Follow-up tasks
-20–22 below add per-package verification metadata, release URLs, and group consistency;
-awaiting approval.
+**Status:** Tasks 1–22 implemented on `feat/version-manifest`, including the manifest
+redesign, review fixes, top-level `description`, per-package `verifiedAt`/`releaseUrl`, group
+consistency, and release links in issues. Top-level `updatedAt` was removed in favor of
+per-package `verifiedAt`. Task 23 adds per-package `sourceUrl`; awaiting approval.
 
 **Goal:** Make `frontend-skills-lock.json` the single source of truth for the package versions
 skills are written and verified against, keep the root `package.json` limited to repository
@@ -24,21 +24,21 @@ npm, GitHub Actions, GitHub REST API.
 - **Updated manifest shape (Task 12 supersedes the original array):**
   `frontend-skills-lock.json` has `"$schema": "./schemas/frontend-skills-lock.schema.json"`,
   `schemaVersion: 1`, top-level `description` (short purpose statement) right after
-  `schemaVersion`, top-level `updatedAt` ISO 8601 UTC timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`,
-  last revision time), and `packages` as an object keyed by package name. Each package object
-  has `line` (`X.Y.x`, the compatibility line), `verified` (exact stable version), `skills`
+  `schemaVersion`, and `packages` as an object keyed by package name. Each package object has
+  `line` (`X.Y.x`, the compatibility line), `verified` (exact stable version), `skills`
   (dependent skill directory names), `verifiedAt` (ISO timestamp for that package's last
   verification), `releaseUrl` (official HTTPS release-notes/changelog URL, or npm package page
-  when upstream has no per-version release notes), and optional `group` whose members must
-  share `line` and `verified`. Keys stay sorted; no inner `name` field and no per-package
-  description.
+  when upstream has no per-version release notes), `sourceUrl` (official repository or
+  documentation URL), and optional `group` whose members must share `line` and `verified`.
+  Keys stay sorted; no inner `name` field, no per-package description, and no top-level
+  `updatedAt` (per-package `verifiedAt` replaces it).
 - `group` is optional and only for packages released in lockstep: `tailwind`
   (`tailwindcss` plus `@tailwindcss/*`), `next` (`next` + `@next/playwright`), and `axe`
   (`axe-core` + `@axe-core/playwright`). Un-grouped packages are treated as their own
   single-package group. `docs/version-manifest.md` (Task 13) documents the format, fields,
   groups, update workflow, and release-watch behavior in Markdown.
 - `schemas/frontend-skills-lock.schema.json` is JSON Schema draft 2020-12. `verified` must
-  satisfy `line`; `updatedAt` is a valid non-future ISO timestamp; package name properties match
+  satisfy `line`; `verifiedAt` is a valid non-future ISO timestamp; package name properties match
   npm package naming; skill names must exist under `skills/`.
 - The manifest is authoritative. Validation fails when the generated example dependency
   workspace, shared root tooling versions (`typescript`, `@types/node`), the version matrix,
@@ -970,28 +970,26 @@ git commit -m "docs: refresh split test references and tooling counts" \
 
 **Interfaces:**
 - `LockPackage` gains required `verifiedAt: string` and `releaseUrl: string`.
-- Schema package entries require `verifiedAt` matching the same UTC millisecond timestamp
-  pattern as `updatedAt`, and `releaseUrl` as an HTTPS URL string (`^https://`). All 25 package
+- Schema package entries require `verifiedAt` as a UTC millisecond timestamp string, and
+  `releaseUrl` as an HTTPS URL string (`^https://`). All 25 package
   entries in `frontend-skills-lock.json` get a `verifiedAt` (initially `2026-12-30T18:03:07.000Z`)
   and an official release-notes/changelog URL; use `https://www.npmjs.com/package/<name>` only
   where the package has no useful per-version release page (for example `@types/*`).
-- Validation requires each `verifiedAt` to round-trip through `Date.toISOString()`, not be in
-  the future, and not be later than top-level `updatedAt` (manifest last-update time must be at
-  or after every package verification). `releaseUrl` must parse as an HTTPS URL.
-- Docs fields table and example include both fields, with guidance to bump `verifiedAt` and
-  `updatedAt` together when a package is re-verified.
+- Validation requires each `verifiedAt` to round-trip through `Date.toISOString()` and not be
+  in the future. `releaseUrl` must parse as an HTTPS URL. Top-level `updatedAt` was removed.
+- Docs fields table and example include both fields, with guidance to bump `verifiedAt` when a
+  package is re-verified.
 
 - [ ] **Step 1: Write failing tests** split by concern: `schema.test.ts` (missing
   `verifiedAt`/`releaseUrl` fails; non-HTTPS `releaseUrl` fails); `package-metadata.test.ts`
-  (invalid/non-calendar/future `verifiedAt` fails; `verifiedAt` after `updatedAt` fails; valid
-  timestamp and HTTPS URL pass; malformed URL fails); `load.test.ts` (`loadLock` exposes both
-  fields).
+  (invalid/non-calendar/future `verifiedAt` fails; valid timestamp and HTTPS URL pass; malformed
+  URL fails); `load.test.ts` (`loadLock` exposes both fields).
 - [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
   failure.
 - [ ] **Step 3: Update schema/loader/validation** and populate `verifiedAt` and `releaseUrl`
   for every package in the manifest. Update all test lock fixtures to include both fields.
-- [ ] **Step 4: Update `docs/version-manifest.md`** example and field table; mention the
-  `verifiedAt <= updatedAt` invariant and release URL purpose.
+- [ ] **Step 4: Update `docs/version-manifest.md`** example and field table; mention release URL
+  purpose and removal of top-level `updatedAt`.
 - [ ] **Step 5: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts`,
   `npm run validate:manifest`, `npm test`, `npm run typecheck`, `npm run validate:all`.
   Expected: pass.

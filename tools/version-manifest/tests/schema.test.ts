@@ -34,7 +34,7 @@ test('verified version outside the declared line fails naming package and line',
 })
 
 test('missing schemaVersion fails', () => {
-  const errors = validateLock({ updatedAt: '2026-12-30', packages: {} }, schema, ['react'])
+  const errors = validateLock({ packages: {} }, schema, ['react'])
   assert.ok(errors.some((error) => /schemaVersion/.test(error)))
 })
 
@@ -42,7 +42,6 @@ test('array packages fail the object-keyed schema', () => {
   const errors = validateLock(
     {
       schemaVersion: 1,
-      updatedAt: '2026-12-30',
       packages: [
         {
           name: 'react',
@@ -58,6 +57,12 @@ test('array packages fail the object-keyed schema', () => {
     ['react'],
   )
   assert.ok(errors.some((error) => /packages/.test(error)))
+})
+
+test('top-level updatedAt field is rejected', () => {
+  const raw = manifest()
+  const errors = validateLock({ ...raw, updatedAt: '2026-12-30T00:00:00.000Z' }, schema, ['react'])
+  assert.ok(errors.some((entry) => /additional properties/.test(entry)))
 })
 
 test('missing top-level description fails schema', () => {

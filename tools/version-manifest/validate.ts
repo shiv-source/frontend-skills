@@ -95,18 +95,6 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
     }
   }
 
-  let updatedAtMs: number | null = null
-  if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
-    const updatedAt = (data as Record<string, unknown>).updatedAt
-    if (typeof updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(updatedAt)) {
-      if (!isIsoTimestamp(updatedAt)) errors.push(`updatedAt ${updatedAt} is not a valid timestamp`)
-      else {
-        updatedAtMs = Date.parse(updatedAt)
-        if (updatedAtMs > Date.now()) errors.push(`updatedAt ${updatedAt} is in the future`)
-      }
-    }
-  }
-
   const packages = readPackages(data)
   if (packages === null) return errors
 
@@ -121,12 +109,8 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(pkg.verifiedAt)) {
       if (!isIsoTimestamp(pkg.verifiedAt)) {
         errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is not a valid timestamp`)
-      } else {
-        const verifiedAtMs = Date.parse(pkg.verifiedAt)
-        if (verifiedAtMs > Date.now()) errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is in the future`)
-        if (updatedAtMs !== null && verifiedAtMs > updatedAtMs) {
-          errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is later than updatedAt`)
-        }
+      } else if (Date.parse(pkg.verifiedAt) > Date.now()) {
+        errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is in the future`)
       }
     }
     if (!isHttpsUrl(pkg.releaseUrl)) {

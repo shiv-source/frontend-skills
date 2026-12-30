@@ -2,7 +2,6 @@
   "$schema": "./schemas/frontend-skills-lock.schema.json",
   "schemaVersion": 1,
   "description": "Tracks package versions targeted and verified by the frontend engineering skills.",
-  "updatedAt": "2026-12-30T18:03:07.000Z",
   "packages": {
     "@axe-core/playwright": {
       "line": "4.14.x",
