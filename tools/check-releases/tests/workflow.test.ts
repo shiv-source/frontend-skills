@@ -30,6 +30,8 @@ test('release watch checks out without credentials and sets up Node from .nvmrc'
   const steps: Array<Record<string, any>> = workflow.jobs['release-watch'].steps
   const checkout = steps.find((step) => String(step.uses ?? '').startsWith('actions/checkout@'))
   const setupNode = steps.find((step) => String(step.uses ?? '').startsWith('actions/setup-node@'))
+  assert.ok(checkout)
+  assert.ok(setupNode)
   assert.equal(checkout.with['persist-credentials'], false)
   assert.equal(setupNode.with['node-version-file'], '.nvmrc')
   assert.equal(workflow.jobs['release-watch']['timeout-minutes'], 15)
