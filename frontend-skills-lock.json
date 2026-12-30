@@ -37,6 +37,14 @@
       "sourceUrl": "https://github.com/reduxjs/redux-toolkit",
       "skills": ["debugging", "redux-toolkit", "rtk-query"]
     },
+    "@standard-schema/spec": {
+      "line": "1.1.x",
+      "verified": "1.1.0",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/standard-schema/standard-schema/releases",
+      "sourceUrl": "https://github.com/standard-schema/standard-schema",
+      "skills": ["rtk-query"]
+    },
     "@tailwindcss/cli": {
       "line": "4.3.x",
       "verified": "4.3.5",
@@ -204,6 +212,14 @@
       "releaseUrl": "https://github.com/microsoft/TypeScript/releases",
       "sourceUrl": "https://github.com/microsoft/TypeScript",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "vite": {
+      "line": "8.4.x",
+      "verified": "8.4.6",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/vitejs/vite/releases",
+      "sourceUrl": "https://github.com/vitejs/vite",
+      "skills": ["tailwind-css"]
     },
     "vitest": {
       "line": "5.1.x",

@@ -88,9 +88,9 @@ Do not add `group` to packages that release independently; a one-package group a
 4. Run `pnpm run validate:manifest`, then `pnpm test` and `pnpm run verify:examples`.
 
 `pnpm run validate:manifest` checks the schema, package semver lines and `verifiedAt` timestamps, skill references,
-release URLs, exact generated dependency files, shared root tooling versions, and drift in the version matrix, authoring
-table, and skill version lines. Root `package.json` may only list repository tooling; a tracked skill package in root
-devDependencies fails.
+release URLs, exact generated dependency files and root `pnpm-lock.yaml` importer, shared root tooling versions, and
+drift in the version matrix, authoring table, skill version lines, and reference version lines. Root `package.json` may
+only list repository tooling; a tracked skill package in root devDependencies fails.
 
 ## Generated example dependencies
 

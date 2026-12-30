@@ -1,11 +1,13 @@
 {
   "name": "frontend-skills-example-deps",
+  "version": "0.0.0",
   "private": true,
   "dependencies": {
     "@axe-core/playwright": "4.14.1",
     "@next/playwright": "16.5.3",
     "@playwright/test": "1.66.1",
     "@reduxjs/toolkit": "2.17.0",
+    "@standard-schema/spec": "1.1.0",
     "@tailwindcss/cli": "4.3.5",
     "@tailwindcss/postcss": "4.3.5",
     "@tailwindcss/turbopack": "4.3.5",
@@ -26,6 +28,7 @@
     "react-redux": "9.3.3",
     "tailwindcss": "4.3.5",
     "typescript": "7.1.2",
+    "vite": "8.4.6",
     "vitest": "5.1.2",
     "web-vitals": "6.2.3"
   }

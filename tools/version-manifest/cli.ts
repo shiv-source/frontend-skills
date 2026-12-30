@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { CliOptions, CliStream } from '../shared/cli.ts'
 import { loadLock, type FrontendSkillsLock } from '../shared/version-manifest.ts'
-import { expectedDepsPackageJson, validateDepsWorkspace } from './deps.ts'
+import { expectedDepsPackageJson, validateDepsWorkspace, validateRootLockfile } from './deps.ts'
 import { validateDocDrift } from './drift.ts'
 import { validateLock, validateRootTooling } from './validate.ts'
 
@@ -95,11 +95,13 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
   let schema: unknown
   let rootPackage: unknown
   let rawLock: unknown
+  let pnpmLockText: string
   try {
     lock = loadLock(cwd)
     schema = JSON.parse(fs.readFileSync(path.join(cwd, 'schemas/frontend-skills-lock.schema.json'), 'utf8'))
     rootPackage = JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8'))
     rawLock = JSON.parse(fs.readFileSync(path.join(cwd, 'frontend-skills-lock.json'), 'utf8'))
+    pnpmLockText = fs.readFileSync(path.join(cwd, 'pnpm-lock.yaml'), 'utf8')
   } catch (error) {
     stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
     return 1
@@ -115,6 +117,7 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     ...validateLock(rawLock, schema, skillNames),
     ...validateDepsWorkspace(cwd, lock),
     ...validateRootTooling(rootPackage, lock),
+    ...validateRootLockfile(rootPackage, pnpmLockText),
     ...validateDocDrift(cwd, lock),
   ]
   if (errors.length > 0) {

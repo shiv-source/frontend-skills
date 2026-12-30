@@ -8,6 +8,7 @@ test('expected deps package uses exact manifest versions sorted by name', () => 
   assert.deepEqual(pkg.dependencies, { '@types/react': '19.3.4', react: '19.3.1' })
   assert.deepEqual(Object.keys(pkg.dependencies), ['@types/react', 'react'])
   assert.equal(pkg.private, true)
+  assert.equal(pkg.version, '0.0.0')
 })
 
 test('missing package in generated package.json reports drift', (t) => {
@@ -32,6 +33,14 @@ test('private false in generated package.json is rejected', (t) => {
   const root = depsWorkspace(t, pkg, expectedLockfile(good.dependencies))
   const errors = validateDepsWorkspace(root, testLock)
   assert.ok(errors.some((error) => /private/.test(error)))
+})
+
+test('wrong package version in generated package.json is rejected', (t) => {
+  const good = expectedDepsPackageJson(testLock)
+  const pkg = { ...good, version: '1.0.0' }
+  const root = depsWorkspace(t, pkg, expectedLockfile(good.dependencies))
+  const errors = validateDepsWorkspace(root, testLock)
+  assert.ok(errors.some((error) => /version/.test(error)))
 })
 
 test('wrong package name in generated package.json is rejected', (t) => {
