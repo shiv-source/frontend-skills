@@ -68,7 +68,7 @@ Remediate the findings in `SKILLS-HARDENING-REPORT.md` (183 findings: 6 critical
 | H21 | 1 | Debugging coverage + new references | DBG-04, 15–17, 19, 23–24; missing topics 1–7 | Complete |
 | H22a | 1 | Sources and research corrections | §2.5; all per-skill Source audits; research contradictions | Complete |
 | H22b | 1 | Docs, contract, ownership, README reconciliation | §2.6–2.7; docs/authoring/architecture/README/index | Complete |
-| H23 | 2 | Final verification and release gate | All tasks and all 183 finding IDs | Pending |
+| H23 | 2 | Final verification and release gate | All tasks and all 183 finding IDs | Complete |
 
 ## 4. Phase 0 — Foundation and blockers (H00–H12)
 

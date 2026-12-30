@@ -299,6 +299,8 @@ Global Git safety:
 
 ## Hardening follow-up
 
+Closure matrix: [SKILLS-HARDENING-CLOSURE.md](SKILLS-HARDENING-CLOSURE.md) (H23).
+
 The skills hardening audit ([SKILLS-HARDENING-REPORT.md](SKILLS-HARDENING-REPORT.md)) and its remediation
 plan ([SKILLS-HARDENING-PLAN.md](SKILLS-HARDENING-PLAN.md)) are registered here as follow-up tasks H00–H23. The
 hardening plan owns task scope, work items, Files lists, acceptance criteria, and the closure matrix; this section is
@@ -332,7 +334,7 @@ task's update or backfilled at H23.
 | H21 | 1 | Debugging coverage + new references | Complete |
 | H22a | 1 | Sources and research corrections | Complete |
 | H22b | 1 | Docs, contract, ownership, README reconciliation | Complete |
-| H23 | 2 | Final verification and release gate | Pending |
+| H23 | 2 | Final verification and release gate | Complete |
 
 ---
 
