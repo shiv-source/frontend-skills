@@ -189,5 +189,7 @@ export function ProductJsonLd({ product }: { product: { name: string; price: str
   2026-12-30).
 - [Next.js sitemap and robots](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) and
   [`cacheLife`](https://nextjs.org/docs/app/api-reference/functions/cacheLife) (accessed 2026-12-30).
-- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components) (accessed
-  2026-12-30).
+- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components),
+  [JSON-LD guide](https://nextjs.org/docs/app/guides/json-ld),
+  [`generateImageMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-image-metadata), and
+  [`manifest`](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest) (accessed 2026-12-30).

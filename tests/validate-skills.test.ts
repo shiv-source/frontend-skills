@@ -231,6 +231,7 @@ test('primary source allowlist requires https, WHATWG HTML, and allowlisted GitH
   assert.equal(isPrimarySourceUrl('https://html.spec.whatwg.org/multipage/'), true)
   assert.equal(isPrimarySourceUrl('https://react-redux.js.org/api/hooks'), true)
   assert.equal(isPrimarySourceUrl('https://firefox-source-docs.mozilla.org/devtools-user/'), true)
+  assert.equal(isPrimarySourceUrl('https://source.firefox.dev/docs/devtools-user/'), true)
   assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/releases/tag/v2.17.0'), true)
   assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/blob/main/README.md'), true)
   assert.equal(isPrimarySourceUrl('https://github.com/tailwindlabs/tailwindcss/tree/main/packages'), true)

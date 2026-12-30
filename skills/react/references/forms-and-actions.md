@@ -178,7 +178,7 @@ function Form() {
 
 ## Sources
 
-- [React `useActionState` and Actions](https://react.dev/reference/react/useActionState) (accessed 2026-12-30).
+- [React `useActionState`](https://react.dev/reference/react/useActionState) (accessed 2026-12-30).
 - [useFormStatus](https://react.dev/reference/react-dom/hooks/useFormStatus) and
   [useOptimistic](https://react.dev/reference/react/useOptimistic) (accessed 2026-12-30).
 - [requestFormReset](https://react.dev/reference/react-dom/requestFormReset) (accessed 2026-12-30).

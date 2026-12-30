@@ -62,8 +62,9 @@ from the official guide; never present the old model as default for new work. Do
 
 ## Sources
 
-- [`cacheHandlers`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheHandlers) (accessed
-  2026-12-30).
+- [`cacheHandlers`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheHandlers),
+  [Next.js 16.4 release notes](https://nextjs.org/blog/next-16-4), and
+  [`io`](https://nextjs.org/docs/app/api-reference/functions/io) (accessed 2026-12-30).
 - [`use cache: remote`](https://nextjs.org/docs/app/api-reference/directives/use-cache-remote) and
   [`use cache: private`](https://nextjs.org/docs/app/api-reference/directives/use-cache-private) (accessed 2026-12-30).
 - [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components),

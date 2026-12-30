@@ -128,6 +128,7 @@ The validator accepts these hosts (with or without `www.` where applicable):
 - `developer.chrome.com`
 - `react-redux.js.org`
 - `firefox-source-docs.mozilla.org`
+- `source.firefox.dev`
 - `typescriptlang.org`
 - `npmjs.com`
 - `agentskills.io`

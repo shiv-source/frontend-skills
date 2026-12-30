@@ -141,11 +141,11 @@ module caches as client-only (`'use client'` in RSC apps) and never share tenant
 
 ## Sources
 
-- [React: Cleaning up an Effect](https://react.dev/reference/react/useEffect#cleaning-up-an-effect),
+- [React: Cleaning up an Effect](https://react.dev/reference/react/useEffect),
   [useEffectEvent](https://react.dev/reference/react/useEffectEvent), and
   [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) (accessed 2026-12-30).
 - [MDN: AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController),
-  [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL), and
+  [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static), and
   [WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) (accessed
   2026-12-30).
 - [MDN: Worker.terminate](https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate),

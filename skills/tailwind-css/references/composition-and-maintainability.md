@@ -146,8 +146,5 @@ Do not use `@apply` to build a parallel component library or to replicate utilit
 
 - [Tailwind CSS adding custom styles](https://tailwindcss.com/docs/adding-custom-styles) and
   [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities) (accessed 2026-12-30).
-- [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) for `--default()` and function utility
-  values (accessed 2026-12-30).
-- [Tailwind CSS reuse patterns](https://tailwindcss.com/docs/styling-with-utility-classes) (accessed 2026-12-30).
-- [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) (covering v4.2 additions) for logical
-  properties and deprecated `start-*`/`end-*` (accessed 2026-12-30).
+- [Tailwind CSS reuse patterns](https://tailwindcss.com/docs/styling-with-utility-classes) and
+  [`tailwind-merge` 3.7.3](https://www.npmjs.com/package/tailwind-merge) (accessed 2026-12-30).

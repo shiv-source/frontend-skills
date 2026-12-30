@@ -3,7 +3,7 @@
 Evidence base for the eight frontend engineering skills. Facts were verified on
 **2026-12-30** from official documentation, release notes, and npm package
 metadata. This directory is research input, not an installed skill and not the
-final operating guidance. The skills under `skills/` will own the instructions.
+final operating guidance. The eight authored skills under `skills/` own the instructions.
 
 ## Read this first
 
@@ -58,7 +58,7 @@ Detailed versions, minimums, and deprecations are in
 5. **Do not assume framework recipes compose.** Next.js, React, and Redux
    publish independent guidance; conflicts are called out in the topic files.
 
-## Open items to resolve during authoring
+## Authoring resolutions
 
 - The Redux "Usage with Next.js" guide still includes
   `export const dynamic = 'force-dynamic'`. Under Next.js 16 Cache Components,
@@ -70,11 +70,11 @@ Detailed versions, minimums, and deprecations are in
   inventing one.
 - Next.js 16.5 ships experimental Go Route Handlers, Go Proxy, offline
   behavior, and image-optimization safe mode. These are not baseline guidance.
-- Git was initialized on branch `main` during planning. The existing scaffold
-  was committed as the baseline before this research was published; no authored
-  skills have been implemented yet.
+- Git was initialized on branch `main` during planning. The eight skills are
+  authored and hardened on `feat/frontend-skills-hardening`; research notes are
+  evidence input and owning skills hold the current instructions.
 - No compile-fixture workspace is committed. The plan requires representative
   runnable examples to be typechecked and Tailwind output compiled in a
   temporary workspace outside the repository against the exact versions in the
-  version matrix, with results recorded in task commits. The validator enforces
-  the machine-checkable skill and documentation contract.
+  version matrix, with results recorded in task commits. The validator and `npm run verify:examples` enforce
+  the machine-checkable skill/documentation contract and runnable examples.

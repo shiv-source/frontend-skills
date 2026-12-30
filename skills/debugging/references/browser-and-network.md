@@ -143,4 +143,4 @@ const dispose = observeEventTiming((timing) => console.debug(timing))
 - [MDN: PerformanceObserver](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver) and
   [Event Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming) (accessed 2026-12-30).
 - [Chrome DevTools Performance panel](https://developer.chrome.com/docs/devtools/performance) (accessed 2026-12-30).
-- [Firefox Developer Tools](https://firefox-source-docs.mozilla.org/devtools-user/) (accessed 2026-12-30).
+- [Firefox Developer Tools](https://source.firefox.dev/docs/devtools-user/) (accessed 2026-12-30).

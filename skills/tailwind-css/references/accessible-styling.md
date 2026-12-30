@@ -132,5 +132,4 @@ message) as shown.
   2026-12-30).
 - [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) and
   [forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) (accessed 2026-12-30).
-- [Tailwind CSS outline-style](https://tailwindcss.com/docs/outline-style) and
-  [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) (accessed 2026-12-30).
+- [Tailwind CSS outline-style](https://tailwindcss.com/docs/outline-style) (accessed 2026-12-30).

@@ -122,5 +122,5 @@ export function useResizeReporter(onWidth: (width: number) => void): (node: HTML
   [Fix memory problems](https://developer.chrome.com/docs/devtools/memory-problems) (accessed 2026-12-30).
 - [Chrome DevTools allocation instrumentation](https://developer.chrome.com/docs/devtools/memory-problems/allocation-profiler)
   (accessed 2026-12-30).
-- [React useEffect cleanup](https://react.dev/reference/react/useEffect#cleaning-up-an-effect) (accessed 2026-12-30).
+- [React useEffect cleanup](https://react.dev/reference/react/useEffect) (accessed 2026-12-30).
 - [RTK Query streaming updates](https://redux.js.org/toolkit/rtk-query/usage/streaming-updates) (accessed 2026-12-30).
