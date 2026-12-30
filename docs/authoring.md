@@ -246,6 +246,9 @@ or edit entries by hand. The final hardening gate (H23) requires the baseline to
 
 ## Validation commands
 
+On a fresh clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` first; tests and example verification
+need the generated dependency workspace.
+
 Run these before every task commit:
 
 - `npx tsx tools/validate-skills/index.ts skills/<name>` — skill contract.

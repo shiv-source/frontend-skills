@@ -44,6 +44,8 @@ the hardening plan's mirror).
 
 ## Validation
 
+On a fresh clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` before tests or example verification.
+
 - `npm test` — validator unit tests.
 - `npm run validate` — docs links, manifest checks, existing skills, Markdown lint, formatting.
 - `npm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.

@@ -31,12 +31,12 @@ jobs:
       # Vitest, Next.js, and the example harness; the lockfile is trusted and jobs are read-only.
       - name: Install dev dependencies
         run: npm ci
+      - name: Install example dependencies
+        run: npm ci --prefix tools/verify-examples/deps
       - name: Run tests
         run: npm test
       - name: Validate skills and documentation
         run: npm run validate:all
-      - name: Install example dependencies
-        run: npm ci --prefix tools/verify-examples/deps
       - name: Verify runnable examples
         run: npm run verify:examples
 
@@ -55,12 +55,12 @@ jobs:
           cache: npm
       - name: Install dev dependencies
         run: npm ci
+      - name: Install example dependencies
+        run: npm ci --prefix tools/verify-examples/deps
       - name: Run tests
         run: npm test
       - name: Validate skills and documentation
         run: npm run validate:all
-      - name: Install example dependencies
-        run: npm ci --prefix tools/verify-examples/deps
       - name: Verify runnable examples
         run: npm run verify:examples
 

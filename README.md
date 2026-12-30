@@ -107,6 +107,9 @@ tools/                             # validators, harness, shared modules, co-loc
 
 ## Validation
 
+On a fresh clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` before the commands below; tests and
+example verification need the generated dependency workspace.
+
 - `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
 - `npm run typecheck` — `tsc --noEmit` over tools/.
 - `npm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.

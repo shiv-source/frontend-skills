@@ -61,7 +61,8 @@ ignored local scratch and must not be committed.
 
 ## Commands
 
-See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure.
+See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure. On a fresh
+clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` before tests or example verification.
 
 - `npm test` — validator tests.
 - `npm run typecheck` — TypeScript typecheck for validator tools.
