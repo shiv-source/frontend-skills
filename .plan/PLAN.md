@@ -58,6 +58,10 @@ their research notes; no skill files have been implemented yet.
   Vitals. Older APIs appear only as migration notes or anti-patterns.
 - **Evidence first.** Every reference ends with primary sources. Every task is
   validated before commit; research docs record the verification date.
+- **Formatted and linted.** Authored Markdown is formatted with Prettier
+  (`printWidth` 120) and passes `markdownlint-cli2` using the repository's
+  `.markdownlint-cli2.jsonc`; both tools are dev dependencies wired into
+  `npm run validate`. Diagrams use Mermaid fenced blocks, never ASCII art.
 - **Small, ordered commits.** One skill or one infrastructure concern per
   commit. No amend, no force-push, no push unless explicitly requested, and no
   unrelated files.
@@ -147,6 +151,20 @@ APIs may appear only in clearly labeled migration/anti-pattern notes, never as a
 preferred example. Each skill must cover the current-surface items and traps in
 its matching `docs/research/` topic or explicitly justify an exclusion.
 
+### Formatting and diagrams
+
+- `.prettierrc` sets `printWidth` to **120** (with Markdown prose wrapping) and
+  `.markdownlint-cli2.jsonc` configures Markdown linting; both are dev
+  dependencies in `package.json`, not product dependencies.
+- Every authored skill file and repository guide passes `npm run lint:md` and
+  `npm run format:check`. `npm run validate` and `npm run validate:all` include
+  both checks.
+- Any diagram in a skill, guide, or README uses a Mermaid fenced code block
+  (for example `flowchart` or `sequenceDiagram`) rather than ASCII art.
+- The vendored `.agents/` skill, `docs/research/`, and `.plan/PLAN.md` are
+  excluded from formatting and linting so pre-existing research and vendor
+  content stay intact.
+
 ## Common skill definition of done
 
 Every skill task (T04–T11) includes these acceptance criteria in addition to its
@@ -181,6 +199,9 @@ task-specific criteria:
    depth lives in references rather than `SKILL.md`. Type guidance lives beside
    the API or workflow it types; do not create standalone TypeScript-only
    references unless the user explicitly asks for one.
+9. **Formatted.** `npm run lint:md` and `npm run format:check` pass for the
+   changed skill and guides; any diagram is a Mermaid fenced block, not ASCII
+   art.
 
 ## Example verification procedure
 
@@ -259,18 +280,18 @@ Global Git safety:
 | --- | --- | --- |
 | T00 | Initialize Git baseline | Complete |
 | T01 | Publish research and documentation index | Complete |
-| T02 | Repository architecture and authoring contract | Pending |
-| T03 | Skill and documentation validation tooling | Pending |
-| T04 | React skill | Pending |
-| T05 | Next.js skill | Pending |
-| T06 | Accessibility skill | Pending |
-| T07 | Web performance skill | Pending |
-| T08 | Redux Toolkit skill | Pending |
-| T09 | RTK Query skill | Pending |
-| T10 | Tailwind CSS skill | Pending |
-| T11 | Debugging skill | Pending |
-| T12 | README and integration recipes | Pending |
-| T13 | CI validation workflow | Pending |
+| T02 | Repository architecture and authoring contract | Complete |
+| T03 | Skill and documentation validation tooling | Complete |
+| T04 | React skill | Complete |
+| T05 | Next.js skill | Complete |
+| T06 | Accessibility skill | Complete |
+| T07 | Web performance skill | Complete |
+| T08 | Redux Toolkit skill | Complete |
+| T09 | RTK Query skill | Complete |
+| T10 | Tailwind CSS skill | Complete |
+| T11 | Debugging skill | Complete |
+| T12 | README and integration recipes | Complete |
+| T13 | CI validation workflow | Complete |
 
 ---
 
@@ -417,6 +438,10 @@ all skills existing.
   terminology, minimal snippets, preferred pattern first, labeled
   anti-patterns, explicit when-not-to-use boundaries, no duplicated prose, and
   one- or two-reference routing.
+- Formatting standards are explicit: Prettier `printWidth` 120 and
+  `markdownlint-cli2` using `.markdownlint-cli2.jsonc`; diagrams use Mermaid
+  fenced blocks instead of ASCII art; both tools are dev dependencies wired into
+  `npm run validate` and `npm run validate:all`.
 - Version gates and outdated-version behavior are defined.
 - TypeScript, security, SSR serialization, cleanup, and the example
   verification procedure are explicit.
@@ -460,27 +485,39 @@ docs(architecture): define skill ownership and authoring contract
 
 ## T03 — Skill and documentation validation tooling
 
-**Objective:** Add a dependency-free quality gate that enforces the skill
-contract, exact membership, isolation, Markdown link integrity, and context
-budgets.
+**Objective:** Add a quality gate that enforces the skill contract, exact
+membership, isolation, Markdown link integrity, context budgets, and Markdown
+formatting/linting.
 
-**Scope:** Add Node-based validation scripts and tests. Validation must not
-require installing React, Next.js, or other product dependencies.
+**Scope:** Add TypeScript validation scripts and tests (executed with `tsx` and
+checked by a strict `tsconfig.json` typecheck), the dependency-free validator
+implementation, and the Markdown quality tooling: `markdownlint-cli2` and
+`prettier` as `devDependencies` with `.markdownlint-cli2.jsonc`, `.prettierrc`
+(`printWidth` 120), `.prettierignore`, and `package-lock.json`.
+The skill baseline packages are also pinned as `devDependencies` for version
+tracking, but validation scripts must not import them and must not require
+installing React, Next.js, or other product dependencies to validate the
+repository.
 
 **Expected files:**
 
 - `package.json`
-- `scripts/validate-skills.mjs`
-- `scripts/validate-docs.mjs`
-- `tests/validate-skills.test.mjs`
-- `tests/validate-docs.test.mjs`
+- `package-lock.json`
+- `tsconfig.json`
+- `.markdownlint-cli2.jsonc`
+- `.prettierrc`
+- `.prettierignore`
+- `scripts/validate-skills.ts`
+- `scripts/validate-docs.ts`
+- `tests/validate-skills.test.ts`
+- `tests/validate-docs.test.ts`
 
 **Dependencies:** T02.
 
 **Acceptance criteria:**
 
 - CLI interface:
-  - `node scripts/validate-skills.mjs [skill-path ...] [--require-all]
+  - `npx tsx scripts/validate-skills.ts [skill-path ...] [--require-all]
     [--isolation]` accepts zero, one, or many paths; no paths means all
     `skills/*` directories.
   - `--require-all` enforces the exact eight manifest names (`react`, `nextjs`,
@@ -491,10 +528,23 @@ require installing React, Next.js, or other product dependencies.
     directory and validates it there, proving no sibling files are required.
   - Unknown flags, missing explicit paths, and paths outside `skills/` fail.
     Exit `1` on any validation failure and `0` on success.
-- Package scripts: `npm test` runs Node tests; `npm run validate` checks
-  working-tree docs and all existing skills (zero skills is valid before
-  skills exist); `npm run validate:all` checks docs, runs `--require-all`, and
-  runs `--isolation`.
+- Package scripts: `npm test` runs Node tests; `npm run typecheck` runs
+  `tsc --noEmit` on the TypeScript scripts/tests; `npm run validate` checks
+  working-tree docs, all existing skills (zero skills is valid before skills
+  exist), Markdown lint (`npm run lint:md`), and Prettier formatting
+  (`npm run format:check`); `npm run validate:all` checks docs, runs
+  `--require-all`, runs `--isolation`, and runs both formatting checks.
+- Formatting and lint tooling:
+  - `markdownlint-cli2`, `prettier`, `tsx`, and the pinned skill baseline packages
+    are `devDependencies` for tooling/version tracking (`package-lock.json` is
+    committed); no production dependencies are declared.
+  - `.prettierrc` sets `printWidth` to 120 with Markdown prose wrapping;
+    `.markdownlint-cli2.jsonc` configures lint rules and excludes `.agents/`,
+    `.claude/`, `.plans/`, `node_modules/`, `docs/research/`, and `.plan/`.
+  - `.prettierignore` excludes the same vendored, research, plan, and lockfile
+    paths so existing research/vendor content is not rewritten.
+  - `npm run lint:md` and `npm run format:check` pass for the repository guides
+    and all authored skills.
 - Skill validator checks:
   - skill directory and `SKILL.md` existence;
   - frontmatter allowlist (`name`, `description`, `license`, `compatibility`,
@@ -528,7 +578,7 @@ require installing React, Next.js, or other product dependencies.
     accessibility prose;
   - no link to another skill, no reference-to-reference chaining, and no
     relative link leaving the skill.
-- `scripts/validate-docs.mjs` checks relative Markdown links in existing
+- `scripts/validate-docs.ts` checks relative Markdown links in existing
   working-tree documentation scoped to `README.md`, `CLAUDE.md`, `AGENTS.md`,
   `docs/**/*.md`, and `.plan/PLAN.md`, including files not yet staged. Files
   that do not exist yet (such as `README.md` before T12 or `AGENTS.md` before
@@ -544,12 +594,17 @@ require installing React, Next.js, or other product dependencies.
 - `npm test` and `npm run validate` succeed before any product skill exists.
   `npm run validate:all` is expected to fail until all eight skills exist and
   is used from T12 onward.
-- No external dependencies or lockfile churn.
+- No production dependencies; `devDependencies` contain `markdownlint-cli2`,
+  `prettier`, `tsx`, and the pinned skill baseline packages for version tracking,
+  with a committed lockfile.
 
 **Validation steps:**
 
 - `npm test`
+- `npm run typecheck`
 - `npm run validate`
+- `npm run lint:md`
+- `npm run format:check`
 - Confirm `npm run validate:all` fails while skills are missing, then passes
   once all eight exist.
 - Run deliberate broken fixtures through the validator and confirm failures
@@ -580,8 +635,11 @@ listed under T05's exclusions are intentionally not covered.
 
 | Surface | Reference |
 | --- | --- |
+| Component decomposition, one component per file, folder/file layout, pages/features/hooks placement, naming | `component-architecture.md` |
 | Component model, props/children, state composition, Context, refs, keys, TypeScript patterns | `components-and-state.md` |
-| Full current hook set (`useState`, `useReducer`, `useContext`, `useRef`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useId`, `useSyncExternalStore`, `useImperativeHandle`, `useDebugValue`, `useEffectEvent`, custom hooks), Rules of Hooks, cleanup | `hooks-and-effects.md` |
+| Full current hook set (`useState`, `useReducer`, `useContext`, `useRef`, `useEffect`, `useLayoutEffect`, `useInsertionEffect`, `useId`, `useSyncExternalStore`, `useImperativeHandle`, `useDebugValue`, `useEffectEvent`), Rules of Hooks, cleanup | `hooks-and-effects.md` |
+| Custom hook extraction, design, return types, placement, cleanup, testing | `custom-hooks.md` |
+| Memory safety: cleanup by resource type, cancellation, stale responses, bounded caches, SSR/module state | `memory-safety.md` |
 | Actions, forms, `useActionState`, `useFormStatus`, `useOptimistic`, `requestFormReset`, progressive enhancement, client/server validation boundaries | `forms-and-actions.md` |
 | Rendering purity, keys/lists, `lazy`, Suspense, `use`, `startTransition`/`useTransition`, `useDeferredValue`, `Activity`, `ViewTransition`, `addTransitionType`, Fragment refs, `<Profiler>`/StrictMode semantics | `rendering-and-transitions.md` |
 | React Compiler 1.0 configuration/adoption/gating/directives/debugging, manual-memo policy, current `eslint-plugin-react-hooks` Rules-of-React coverage | `compiler-and-lint.md` |
@@ -624,8 +682,11 @@ integration, caching, routing, or framework Server Action security.
 **Expected files:**
 
 - `skills/react/SKILL.md`
+- `skills/react/references/component-architecture.md`
 - `skills/react/references/components-and-state.md`
 - `skills/react/references/hooks-and-effects.md`
+- `skills/react/references/custom-hooks.md`
+- `skills/react/references/memory-safety.md`
 - `skills/react/references/forms-and-actions.md`
 - `skills/react/references/rendering-and-transitions.md`
 - `skills/react/references/compiler-and-lint.md`
@@ -677,7 +738,7 @@ integration, caching, routing, or framework Server Action security.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/react`
+- `npx tsx scripts/validate-skills.ts skills/react`
 - `npm test`
 - Compare every version-sensitive claim with the expanded
   `docs/research/react.md` and the cited official React/React DOM pages.
@@ -811,7 +872,7 @@ re-teach React fundamentals or React API semantics.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/nextjs`
+- `npx tsx scripts/validate-skills.ts skills/nextjs`
 - `npm test`
 - Compare against the expanded `docs/research/nextjs.md` and the cited Next.js
   16.5 getting-started/guides/API docs.
@@ -892,7 +953,7 @@ ARIA/APG widgets, perception/motion, and manual/automated testing.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/accessibility`
+- `npx tsx scripts/validate-skills.ts skills/accessibility`
 - `npm test`
 - Verify success-criterion names/levels and thresholds against the W3C WCAG
   2.2 page and APG.
@@ -953,7 +1014,7 @@ impact, and verification. Leave framework API rules to React and Next.js.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/web-performance`
+- `npx tsx scripts/validate-skills.ts skills/web-performance`
 - `npm test`
 - Cross-check thresholds and recommendations against
   `docs/research/web-performance.md` and web.dev pages.
@@ -1028,7 +1089,7 @@ Router client boundary, and testing. Server-state caching is out of scope.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/redux-toolkit`
+- `npx tsx scripts/validate-skills.ts skills/redux-toolkit`
 - `npm test`
 - Verify against `docs/research/redux-toolkit.md` and official Redux docs for
   2.17/Next/SSR.
@@ -1110,7 +1171,7 @@ testing. Do not design general app state.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/rtk-query`
+- `npx tsx scripts/validate-skills.ts skills/rtk-query`
 - `npm test`
 - Verify against `docs/research/rtk-query.md`, RTK 2.14–2.17 release notes, and
   current Redux RTK Query docs.
@@ -1191,7 +1252,7 @@ owning skills.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/tailwind-css`
+- `npx tsx scripts/validate-skills.ts skills/tailwind-css`
 - `npm test`
 - Verify setup and feature claims against Tailwind v4.3 install, Next.js 16.5
   CSS docs, Tailwind's Next.js guide, and v4.3 release notes; record the
@@ -1268,7 +1329,7 @@ issues, production diagnostics, and privacy/security.
 
 **Validation steps:**
 
-- `node scripts/validate-skills.mjs skills/debugging`
+- `npx tsx scripts/validate-skills.ts skills/debugging`
 - `npm test`
 - Verify tools and flags against `docs/research/debugging.md` and current React
   and Next.js docs.
@@ -1372,29 +1433,30 @@ docs(readme): document frontend skill catalog and usage
 **Objective:** Run the repository quality gates automatically on pushes and pull
 requests.
 
-**Scope:** Add a minimal GitHub Actions workflow using the repository's
-dependency-free Node checks. Pin Node.js 26 (verified locally) and action major
-versions verified against official tags before commit. Do not add deployment or
-publishing steps.
+**Scope:** Add a minimal GitHub Actions workflow using the repository's Node
+checks. Pin Node.js 26 (verified locally) and action major versions verified
+against official tags before commit. Do not add deployment or publishing steps.
 
 **Expected files:**
 
-- `.github/workflows/validate.yml`
+- `.github/workflows/ci.yaml`
 
 **Dependencies:** T03, T12.
 
 **Acceptance criteria:**
 
 - Workflow triggers on pushes and pull requests.
-- Uses Node.js 26 via `actions/setup-node` and runs `npm test` and
-  `npm run validate:all`.
+- Uses Node.js 26 via `actions/setup-node`, installs the dev dependencies with
+  `npm ci`, and runs `npm test` and `npm run validate:all` (including
+  `lint:md` and `format:check`).
 - Action major versions are checked against official release tags and recorded
   in the commit body before commit; no unverified floating major is used.
 - Workflow YAML parses with a real YAML parser; the exact check command is
   recorded in the commit body (for example
-  `ruby -ryaml -e 'YAML.load_file(".github/workflows/validate.yml")'`).
-- No secrets, product dependency installation, or network access beyond the
-  verified GitHub actions.
+  `ruby -ryaml -e 'YAML.load_file(".github/workflows/ci.yaml")'`).
+- No secrets or separate product dependency installation beyond `npm ci`
+  installing the committed devDependencies; network access is limited to the
+  verified GitHub actions and the npm registry for `npm ci`.
 - No release, publish, or deployment behavior.
 
 **Validation steps:**
@@ -1424,8 +1486,11 @@ ci: validate skill contracts and documentation
 After T13, verify without creating extra commits unless a fix is required:
 
 - `npm test`
+- `npm run typecheck`
 - `npm run validate:all` (strict eight-skill manifest, isolation smoke check,
-  and documentation links)
+  documentation links, Markdown lint, and Prettier formatting)
+- `npm run lint:md` and `npm run format:check` pass across authored skills and
+  guides; diagrams use Mermaid, not ASCII art.
 - All eight directories exist under `skills/` and validate individually.
 - Each skill passes when copied alone into a temporary location; every file its
   `SKILL.md` links to is inside its directory.

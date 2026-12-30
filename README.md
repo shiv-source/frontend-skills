@@ -1,0 +1,140 @@
+# Frontend Skills
+
+Eight standalone, version-gated Agent Skills for frontend engineering: React, Next.js, accessibility, web performance,
+Redux Toolkit, RTK Query, Tailwind CSS, and debugging. Each skill is self-contained, uses progressive disclosure (a
+concise `SKILL.md` plus focused references loaded on demand), and cites primary sources with a verified baseline date.
+
+**Verified baseline (2026-12-30):** React/React DOM 19.3.1, React Compiler 1.0.0, Next.js 16.5.3, Redux Toolkit 2.17.0,
+React Redux 9.3.3, Tailwind CSS 4.3.5, TypeScript 7.1.2, WCAG 2.2 AA, WAI-ARIA 1.2, stable Core Web Vitals. See
+[docs/research/version-matrix.md](docs/research/version-matrix.md).
+
+## Skill catalog
+
+| Skill                                                | Baseline                                                             | Primary use cases                                                                                                                                                                                                             | Files                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| [`react`](skills/react/SKILL.md)                     | React 19.3.1, React DOM 19.3.1, React Compiler 1.0.0                 | Component architecture/file layout, custom hooks, memory safety, components/state, hooks/Effects, Actions/forms, transitions/Suspense, compiler/lint, error boundaries, RSC/Server Function semantics, React DOM/SSR, testing | `SKILL.md` + 12 references |
+| [`nextjs`](skills/nextjs/SKILL.md)                   | Next.js 16.5.3 App Router, React 19.3.1                              | Routing/boundaries, data fetching/streaming, Cache Components, navigation/prefetching, Server Actions/forms, Route Handlers/Proxy, errors, auth/security, metadata, styling, assets, production, tooling                      | `SKILL.md` + 13 references |
+| [`accessibility`](skills/accessibility/SKILL.md)     | WCAG 2.2 AA, WAI-ARIA 1.2, axe-core 4.14.1                           | Semantics/names/forms, keyboard/focus, ARIA/APG widgets, contrast/zoom/reflow/motion, manual + automated testing                                                                                                              | `SKILL.md` + 5 references  |
+| [`web-performance`](skills/web-performance/SKILL.md) | Stable Core Web Vitals (LCP/INP/CLS)                                 | Field/lab measurement, budgets, LCP, INP, CLS, resource delivery, third-party impact, verification                                                                                                                            | `SKILL.md` + 5 references  |
+| [`redux-toolkit`](skills/redux-toolkit/SKILL.md)     | Redux Toolkit 2.17.0, React Redux 9.3.3                              | Store/slices, selectors/entities, thunks/listeners, React bindings, per-request SSR, Next.js client-store boundary, testing                                                                                                   | `SKILL.md` + 6 references  |
+| [`rtk-query`](skills/rtk-query/SKILL.md)             | RTK Query in Redux Toolkit 2.17.0                                    | Endpoints/base queries, cache lifecycle, mutations/optimistic updates/streaming, React/Next.js integration, SSR limits, testing                                                                                               | `SKILL.md` + 6 references  |
+| [`tailwind-css`](skills/tailwind-css/SKILL.md)       | Tailwind CSS 4.3.5 and matching `@tailwindcss/*` packages            | Setup/build integrations, source scanning, theme tokens, responsive/container variants, composition, accessible styling syntax, build output                                                                                  | `SKILL.md` + 6 references  |
+| [`debugging`](skills/debugging/SKILL.md)             | React 19.3.1, Next.js 16.5.3, Redux Toolkit 2.17.0, current DevTools | Investigation workflow, browser/network tools, React/Next.js diagnostics, Redux/RTK Query state, memory leaks, production reporting                                                                                           | `SKILL.md` + 7 references  |
+
+## How skills work
+
+Each skill follows the portable Agent Skills layout:
+
+- `skills/<name>/SKILL.md` is the compact judgment layer: frontmatter (`name`, `description`), verified `**Version:**`,
+  project check, task route table, scope/fallback, and validation guidance.
+- `skills/<name>/references/*.md` hold focused, one-concern depth loaded only when routed. References never chain to
+  other references or skills; only `SKILL.md` routes.
+- No skill requires a sibling. Optional handoffs name a companion skill and include a self-contained fallback.
+- Ownership is explicit (React owns React; Next.js owns framework behavior; Redux Toolkit owns client state; RTK Query
+  owns server-state cache; cross-cutting skills own criteria/method). See
+  [docs/skill-architecture.md](docs/skill-architecture.md).
+
+## Installation and consumption
+
+Authoring source lives in `skills/`. Locally installed/vendored skills live in `.agents/skills/` (currently the vendored
+`modern-web-guidance` skill); installed copies are not the authoring source.
+
+Install with the Agent Skills CLI (Node.js ≥ 22.20):
+
+```bash
+# Interactive install into the current project (pick the skills you want)
+npx skills add shiv-source/frontend-skills
+
+# Install specific skills for a specific agent
+npx skills add shiv-source/frontend-skills --skill react -a claude-code
+npx skills add shiv-source/frontend-skills --skill nextjs --skill accessibility -a claude-code
+
+# User-wide/global install
+npx skills add shiv-source/frontend-skills -g
+
+# List installed skills
+npx skills list
+```
+
+Repository URL: <https://github.com/shiv-source/frontend-skills>. You can also copy a single `skills/<name>/` directory
+into your agent's skills location; because every skill is self-contained, it works without the others.
+
+## Usage prompts
+
+Copy a prompt and let the agent load the routed skill/references:
+
+- **React only:** "Use the react skill to refactor this component's form handling with React 19 `useActionState`, add
+  `useOptimistic` pending UI, strict TypeScript types, and tests with Testing Library."
+- **Next.js only:** "Use the nextjs skill to build this App Router page with Cache Components (`cacheComponents: true`,
+  `partialPrefetching: true`), Suspense streaming for request data, typed route props, and metadata."
+- **Redux + RTK Query:** "Use redux-toolkit and rtk-query to wire a per-request store for this Next.js App Router app,
+  pass serializable seed data from a Server Component to the client store provider (which seeds the RTK Query cache
+  during client store creation), and invalidate Next.js cache tags plus client cache after a Server Action mutation."
+- **Tailwind:** "Use tailwind-css to migrate this v3 config to CSS-first `@theme` tokens and fix dynamically constructed
+  class names; follow the project's actual bundler integration."
+- **Accessibility:** "Use accessibility to audit this dialog and form against WCAG 2.2 AA: focus management, accessible
+  names/errors, keyboard path, live regions, and manual + automated test evidence."
+- **Performance:** "Use web-performance to diagnose this route's LCP and INP using field data, reproduce the bottleneck,
+  change one cause, and prove improvement with before/after measurements."
+- **Debugging:** "Use debugging to reproduce this hydration mismatch with evidence, isolate whether it is server render
+  or client render, fix the owning layer, and add a regression test."
+
+## Integration recipes
+
+See [docs/integration-recipes.md](docs/integration-recipes.md) for standalone React SPA/SSR, React + Redux/RTK Query,
+standalone Next.js, Next.js + Redux + RTK Query, and cross-cutting Tailwind/accessibility/performance/debugging
+workflows.
+
+## Repository layout
+
+```text
+skills/<name>/SKILL.md             # eight authored skills
+skills/<name>/references/*.md      # focused, on-demand references
+docs/index.md                      # documentation map
+docs/skill-architecture.md         # normative ownership and skill contract
+docs/authoring.md                  # normative editorial/source/verification rules
+docs/integration-recipes.md        # cross-skill recipes
+docs/research/                     # dated, source-backed research
+.plan/PLAN.md                      # task breakdown and progress
+.github/                           # CI validation workflow and PR template
+AGENTS.md, CLAUDE.md               # repository policy and agent pointers
+.agents/skills/                    # installed/vendored skills (left intact)
+scripts/, tests/                   # TypeScript validators and tests
+```
+
+## Validation
+
+- `npm test` — validator tests (`tsx --test tests/*.test.ts`).
+- `npm run typecheck` — `tsc --noEmit` over scripts/tests.
+- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
+- `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
+- `npm run lint:md` / `npm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
+- `npx tsx scripts/validate-skills.ts skills/<name>` — validate one skill.
+
+Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint-cli2` via `.markdownlint-cli2.jsonc` /
+`.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.plan/PLAN.md`, `.agents/`, and
+`.claude/` are excluded from lint/format.
+
+## Maintenance and refresh
+
+1. Re-check official release notes/docs before refreshing a skill; the verified baseline date is 2026-12-30.
+2. Update affected `**Version:**` lines and `Accessed YYYY-MM-DD` source dates; replace stale guidance rather than
+   appending a second version.
+3. Keep [docs/research/version-matrix.md](docs/research/version-matrix.md) and
+   [docs/research/index.md](docs/research/index.md) current; correct research notes when official sources contradict
+   them.
+4. Keep skill routing/ownership aligned with [docs/skill-architecture.md](docs/skill-architecture.md) and run
+   `npm run validate:all` plus the example verification procedure in [docs/authoring.md](docs/authoring.md).
+5. Refresh this README and [docs/index.md](docs/index.md) when skills, baselines, or commands change; do not edit
+   vendored `.agents/skills/` content or `skills-lock.json`.
+6. Track skill runtime tooling versions in `package.json` `devDependencies` and re-check them with the baseline.
+
+## Documentation
+
+- [Documentation index](docs/index.md)
+- [Research index](docs/research/index.md)
+- [Version matrix](docs/research/version-matrix.md)
+- [Skill architecture](docs/skill-architecture.md)
+- [Authoring guide](docs/authoring.md)
+- [Integration recipes](docs/integration-recipes.md)
+- [Implementation plan](.plan/PLAN.md)

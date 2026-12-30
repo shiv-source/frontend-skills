@@ -1,0 +1,146 @@
+# Selectors and Entities
+
+**Version:** Redux Toolkit 2.17.0 (Reselect 5.4.x, Immer 11.2.x), TypeScript 7.1.2 (strict).
+
+## Read this when
+
+- Writing selectors, memoizing derived data, normalizing collections, or using entity adapters.
+- Fixing re-render loops from unstable selector results.
+
+## Selectors
+
+A selector is a pure function from `RootState` to derived data. Keep selectors pure and stable; return the smallest
+piece of state a component needs.
+
+- Select primitives or existing references directly when possible; select entire slices only when needed.
+- Use `createSelector` (re-exported Reselect) for derived/filtered/sorted collections that would otherwise create a new
+  reference on every render.
+- Input selectors should be stable and return stable references; output selectors memoize on input results.
+- Avoid inline object/array literals in `useSelector` and avoid `state => ({ ... })` without a shallow-equality
+  comparison. Move selectors to named functions.
+- Type selectors explicitly using `RootState`; avoid `any` in selector parameters and return types.
+
+```ts
+// app/features/cart/selectors.ts
+import { createSelector } from '@reduxjs/toolkit'
+import type { RootState } from '../../store/store'
+import type { CartItem } from './cartSlice'
+
+export const selectCartItems = (state: RootState): readonly CartItem[] => state.cart.items
+
+export const selectCartCount = createSelector([selectCartItems], (items) =>
+  items.reduce((total, item) => total + item.quantity, 0),
+)
+
+export const selectItemById = createSelector([selectCartItems, (_state: RootState, id: string) => id], (items, id) =>
+  items.find((item) => item.id === id),
+)
+```
+
+For selectors that return a payload, type the second argument explicitly (for example `(_state, id: string) => id`) and
+avoid capturing component scope in the selector factory.
+
+## Memoization rules
+
+- Reselect imports from RTK's `createSelector`; do not create a new selector instance per render.
+- Parameterized selectors: `selectItemById(state, id)` works because the memoized output selector has a max cache size;
+  for many dynamic IDs create a selector factory or use `createSelectorCreator` with the cache size you need.
+- Do not put derived state in the store purely to avoid memoization; derive with selectors.
+- React's compiler does not remove the need for stable selector results; avoid new object/array references on every call
+  unless the component uses an appropriate equality function.
+
+## Entity adapters
+
+Use `createEntityAdapter` for normalized collections with lookup by ID, sorting, and predictable CRUD operations. It
+generates `addOne`, `addMany`, `setAll`, `updateOne`, `upsertOne`, `removeOne`, `removeMany`, `selectById`,
+`selectByIds`, and `selectAll`/`selectTotal` selectors.
+
+RTK 2.14–2.17 improvements:
+
+- `removeMany({ where })` removes entities matching a partial field match (not a predicate function).
+- `selectByIds(state, ids)` selects a set of entities by ID.
+- Entity adapter internals were optimized in 2.17; use the adapter's generated reducers/selectors instead of
+  manipulating state shape.
+
+```ts
+// app/features/products/productsSlice.ts
+import { createEntityAdapter, createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import type { RootState } from '../../store/store'
+
+export interface Product {
+  id: string
+  name: string
+  category: string
+  inStock: boolean
+}
+
+const productsAdapter = createEntityAdapter<Product>({
+  sortComparer: (a, b) => a.name.localeCompare(b.name),
+})
+
+interface ProductsState extends ReturnType<typeof productsAdapter.getInitialState> {
+  selectedId: string | null
+}
+
+const initialState: ProductsState = productsAdapter.getInitialState({ selectedId: null })
+
+const productsSlice = createSlice({
+  name: 'products',
+  initialState,
+  reducers: {
+    productsLoaded: productsAdapter.setAll,
+    productUpserted: productsAdapter.upsertOne,
+    productsByCategoryRemoved(state, action: PayloadAction<string>) {
+      productsAdapter.removeMany(state, { where: { category: action.payload } })
+    },
+    productRemoved: productsAdapter.removeOne,
+  },
+})
+
+export const { productsLoaded, productUpserted, productsByCategoryRemoved, productRemoved } = productsSlice.actions
+export const productsReducer = productsSlice.reducer
+
+const productSelectors = productsAdapter.getSelectors((state: RootState) => state.products)
+export const selectAllProducts = productSelectors.selectAll
+export const selectProductById = productSelectors.selectById
+export const selectProductsByIds = productSelectors.selectByIds
+```
+
+Combine these selectors in components with the typed `useAppSelector` hook (see the React integration reference) instead
+of reading large slices through the hook directly.
+
+## Entity adapter selectors
+
+- `adapter.getSelectors(selectSlice)` returns memoized `selectAll`, `selectTotal`, `selectById`, and `selectByIds`; use
+  them instead of mapping `state.ids` manually.
+- Combine adapter selectors with `createSelector` for filtered lists; avoid re-sorting in components.
+- Keep `sortComparer` stable and pure; it affects stored `ids` order and memoization.
+
+## Anti-patterns
+
+- Inline selectors returning new objects/arrays on every call without an equality check.
+- Creating `createSelector` instances inside components or event handlers.
+- Storing normalized collections as deeply nested objects/arrays instead of an entity adapter.
+- Writing reducers that mutate entity state directly instead of using adapter methods.
+- Selecting whole slices into every component and filtering in render.
+- Using `removeMany` by manually filtering IDs when `{ where }` expresses the intent.
+- Importing Immer's types directly instead of RTK's public types (`Draft` from `@reduxjs/toolkit`; cache-update `Patch`
+  from `@reduxjs/toolkit/query`).
+
+## Validation
+
+- Test selectors directly: derived counts/filters, parameterized selectors, entity adapter `removeMany({ where })`, and
+  `selectByIds` behavior.
+- Assert selector referential stability: same inputs return the same reference; changed inputs recompute.
+- Check components do not re-render on unrelated state changes (React DevTools/Profiler) rather than guessing.
+- `npx tsc --noEmit` passes with typed selectors and no `any`.
+- Verify entity state shape and sorting after add/upsert/remove operations.
+
+## Sources
+
+- [Redux Toolkit selectors and entity adapters](https://redux.js.org/usage/deriving-data-selectors) and
+  [entities guide](https://redux.js.org/toolkit/api/createEntityAdapter) (accessed 2026-12-30).
+- [Reselect](https://redux.js.org/usage/deriving-data-selectors) (accessed 2026-12-30).
+- [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14–2.17 changes (accessed
+  2026-12-30).
+- [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).

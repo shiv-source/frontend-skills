@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { test } from 'node:test'
+import type { TestContext } from 'node:test'
+import { runCli, validateDocs } from '../scripts/validate-docs.ts'
+
+function createTempRepo(t: TestContext): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-validator-test-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  return root
+}
+
+test('missing documentation files are skipped', (t) => {
+  const root = createTempRepo(t)
+  const { files, errors } = validateDocs(root)
+  assert.deepEqual(files, [])
+  assert.deepEqual(errors, [])
+})
+
+test('existing documentation with resolving links passes', (t) => {
+  const root = createTempRepo(t)
+  fs.mkdirSync(path.join(root, 'docs'))
+  fs.writeFileSync(path.join(root, 'CLAUDE.md'), '# Claude\n\nSee [docs](docs/index.md).\n')
+  fs.writeFileSync(path.join(root, 'docs', 'index.md'), '# Docs\n\nSee [home](../CLAUDE.md).\n')
+  const { errors } = validateDocs(root)
+  assert.deepEqual(errors, [])
+})
+
+test('broken documentation links fail with file and rule', (t) => {
+  const root = createTempRepo(t)
+  fs.mkdirSync(path.join(root, 'docs'))
+  fs.writeFileSync(path.join(root, 'docs', 'index.md'), '# Docs\n\nSee [missing](missing.md).\n')
+  const { errors } = validateDocs(root)
+  assert.equal(errors.length, 1)
+  assert.equal(errors[0].rule, 'docs-link')
+  assert.match(errors[0].message, /missing\.md/)
+})
+
+test('links inside code fences and inline code are ignored', (t) => {
+  const root = createTempRepo(t)
+  fs.mkdirSync(path.join(root, 'docs'))
+  fs.writeFileSync(
+    path.join(root, 'docs', 'index.md'),
+    '# Docs\n\nUse `[link](missing.md)` syntax.\n\n```md\n[example](missing.md)\n```\n',
+  )
+  const { errors } = validateDocs(root)
+  assert.deepEqual(errors, [])
+})
+
+test('excluded directories are not scanned', (t) => {
+  const root = createTempRepo(t)
+  for (const dir of ['.agents/skills', '.claude', '.plans', 'node_modules/pkg']) {
+    fs.mkdirSync(path.join(root, dir), { recursive: true })
+    fs.writeFileSync(path.join(root, dir, 'README.md'), '# Broken\n\nSee [missing](nope.md).\n')
+  }
+  const { errors } = validateDocs(root)
+  assert.deepEqual(errors, [])
+})
+
+test('CLI exits 1 on broken links and 0 on clean docs', (t) => {
+  const root = createTempRepo(t)
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), '# Agents\n\nSee [missing](nope.md).\n')
+  let stderr = ''
+  const code = runCli([], {
+    cwd: root,
+    stdout: { write() {} },
+    stderr: {
+      write(chunk: string) {
+        stderr += chunk
+      },
+    },
+  })
+  assert.equal(code, 1)
+  assert.match(stderr, /AGENTS\.md: \[docs-link\]/)
+
+  fs.writeFileSync(path.join(root, 'AGENTS.md'), '# Agents\n')
+  assert.equal(runCli([], { cwd: root, stdout: { write() {} }, stderr: { write() {} } }), 0)
+})

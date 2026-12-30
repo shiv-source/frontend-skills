@@ -169,10 +169,12 @@ only as upgrade notes.
   Tailwind syntax/utility guidance stays in the Tailwind skill.
 - `next/image`: cover local/static imports, dynamic import in Server Components
   for width/height/blur metadata, remote images with `images.remotePatterns`,
-  `images.localPatterns`, `sizes`, `fill`, `priority`, `placeholder`,
-  `quality`, and Next 16 defaults (`qualities`, `minimumCacheTTL`,
-  `imageSizes`, redirects, local IP restrictions). Never use `images.domains`.
-  Image optimization is not static at build time for remote images.
+  `images.localPatterns`, `sizes`, `fill`, `preload` (16; `priority` is
+  deprecated in favor of `preload`, or `loading="eager"` to only disable lazy
+  loading), `placeholder`, `quality`, and Next 16 defaults (`qualities`,
+  `minimumCacheTTL`, `imageSizes`, redirects, local IP restrictions). Never use
+  `images.domains`. Image optimization is not static at build time for remote
+  images.
 - `next/font`: cover `next/font/google` and `next/font/local`, self-hosting,
   variable fonts, `subsets`, `weight`, `display`, `preload`, CSS variables, and
   root-layout application. Combine with layout-shift and FOUC guidance.
