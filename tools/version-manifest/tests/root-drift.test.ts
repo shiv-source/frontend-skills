@@ -69,3 +69,14 @@ test('manifest-owned example packages are rejected in root devDependencies', () 
   const errors = validateRootTooling(rootPackage({ ...allowedTooling, react: '19.3.1' }), lock)
   assert.ok(errors.some((error) => /react/.test(error) && /root devDependencies/.test(error)))
 })
+
+test('root dependencies, optionalDependencies, and peerDependencies must be empty', () => {
+  for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+    const root = { ...rootPackage(allowedTooling), [field]: { react: '19.3.1' } }
+    const errors = validateRootTooling(root, lock)
+    assert.ok(
+      errors.some((error) => error.includes('react') && error.includes(field)),
+      `${field} entry should be rejected`,
+    )
+  }
+})

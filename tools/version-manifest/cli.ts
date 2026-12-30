@@ -12,7 +12,7 @@ interface ParsedArgs {
   help: boolean
 }
 
-const USAGE = `Usage: npm run validate:manifest -- [--write]
+const USAGE = `Usage: pnpm run validate:manifest -- [--write]
 
 Options:
   --write   Regenerate tools/verify-examples/deps/ from frontend-skills-lock.json
@@ -44,10 +44,10 @@ export interface CommandResult {
 
 export type CommandRunner = (args: string[], cwd: string) => CommandResult
 
-/** Run npm with the given arguments using the platform executable. */
-function runNpm(args: string[], cwd: string): CommandResult {
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const result = spawnSync(npm, args, { cwd, encoding: 'utf8' })
+/** Run pnpm with the given arguments using the platform executable. */
+function runPnpm(args: string[], cwd: string): CommandResult {
+  const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+  const result = spawnSync(pnpm, args, { cwd, encoding: 'utf8' })
   return { status: result.status, stdout: result.stdout, stderr: result.stderr ?? result.error?.message }
 }
 
@@ -56,7 +56,7 @@ export function writeDepsWorkspace(
   cwd: string,
   lock: FrontendSkillsLock,
   stderr: CliStream,
-  run: CommandRunner = runNpm,
+  run: CommandRunner = runPnpm,
 ): boolean {
   const dir = path.join(cwd, 'tools/verify-examples/deps')
   fs.mkdirSync(dir, { recursive: true })
@@ -64,12 +64,12 @@ export function writeDepsWorkspace(
   const installs: Array<{ label: string; args: string[] }> = [
     {
       label: 'refresh example dependency lockfile',
-      args: ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'],
+      args: ['install', '--lockfile-only', '--ignore-scripts', '--no-frozen-lockfile'],
     },
-    { label: 'install example dependencies', args: ['ci', '--no-audit', '--no-fund'] },
+    { label: 'install example dependencies', args: ['install', '--frozen-lockfile'] },
   ]
   for (const { label, args } of installs) {
-    const result = run(args, dir)
+    const result = run(args, cwd)
     if (result.status !== 0) {
       const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim()
       stderr.write(`Failed to ${label}: ${detail || 'unknown error'}\n`)

@@ -187,6 +187,41 @@ test('existing issue marker still suppresses creation when label was removed', a
   assert.match(io.result().out, /No new issues/)
 })
 
+test('dry-run registry failure message does not mention creating issues', async (t) => {
+  const root = fixtureRepo(t)
+  const io = outputs()
+  const { fetchImpl, calls } = fakeFetch(() => jsonResponse({ error: 'down' }, 500))
+  const code = await runCli([], { cwd: root, ...io, env: {}, fetchImpl })
+  assert.equal(code, 1)
+  assert.match(io.result().err, /Release check failed/)
+  assert.doesNotMatch(io.result().err, /creating issues/)
+  assert.equal(calls.length, 1)
+})
+
+test('GitHub timeout while creating an issue exits 1 without leaking the token', async (t) => {
+  const root = fixtureRepo(t)
+  const io = outputs()
+  const base = githubHandler()
+  const { fetchImpl } = fakeFetch((call) => {
+    if (call.method === 'POST' && call.url.endsWith('/issues')) {
+      return new Promise<Response>((_resolve, reject) => {
+        call.signal?.addEventListener('abort', () => reject(new Error('issue timed out')))
+      })
+    }
+    return base(call)
+  })
+  const code = await runCli(['--create-issues'], {
+    cwd: root,
+    ...io,
+    env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    fetchImpl,
+    timeoutMs: 1,
+  })
+  assert.equal(code, 1)
+  assert.match(io.result().err, /issue timed out/)
+  assert.equal(io.result().err.includes('secret-token'), false)
+})
+
 test('registry timeout exits 1 and creates zero issues', async (t) => {
   const root = fixtureRepo(t)
   const io = outputs()

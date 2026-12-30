@@ -44,16 +44,17 @@ the hardening plan's mirror).
 
 ## Validation
 
-On a fresh clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` before tests or example verification.
+On a fresh clone, run `pnpm install --frozen-lockfile` before tests or example verification.
 
-- `npm test` — validator unit tests.
-- `npm run validate` — docs links, manifest checks, existing skills, Markdown lint, formatting.
-- `npm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.
-- `npm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
+- `pnpm test` — validator unit tests.
+- `pnpm run validate` — docs links, manifest checks, existing skills, Markdown lint, formatting.
+- `pnpm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.
+- `pnpm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
   drift in docs and skills.
-- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
-- `npm run check:releases` — report newer package versions from npm; `--create-issues` opens deduplicated GitHub issues.
-- `npx tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `pnpm run check:releases` — report newer package versions from npm; `--create-issues` opens deduplicated GitHub
+  issues.
+- `pnpm exec tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
 - Run the example verification procedure in [docs/authoring.md](docs/authoring.md) for code-bearing skill tasks and
   record results in the commit body.
 

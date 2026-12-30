@@ -155,7 +155,7 @@ sequenceDiagram
 
 ## Verification checklist for composed work
 
-- Run `npm run validate:all` in this repository when editing skills or guides.
+- Run `pnpm run validate:all` in this repository when editing skills or guides.
 - Run each task's own validation (typecheck, tests, build, Playwright/lint) in the consuming project.
 - Confirm no skill duplicated another skill's ownership or required a missing companion; verify the fallback floor
   applies when a companion is unavailable.

@@ -42,6 +42,18 @@ export function validateRootTooling(rootPackage: unknown, lock: FrontendSkillsLo
       )
     }
   }
+  const rootRecord = rootPackage as Record<string, unknown>
+  for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+    const map = rootRecord[field]
+    if (map === undefined) continue
+    if (typeof map !== 'object' || map === null || Array.isArray(map)) {
+      errors.push(`package.json ${field} must be an empty object`)
+      continue
+    }
+    for (const name of Object.keys(map)) {
+      errors.push(`${name}: not allowed in root ${field}; use devDependencies for repository tooling`)
+    }
+  }
   return errors
 }
 

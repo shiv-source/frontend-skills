@@ -17,7 +17,7 @@ interface ParsedArgs {
   repo?: string
 }
 
-const USAGE = `Usage: npm run check:releases -- [--create-issues] [--repo owner/name]
+const USAGE = `Usage: pnpm run check:releases -- [--create-issues] [--repo owner/name]
 
 Options:
   --create-issues   Open deduplicated GitHub issues for detected updates
@@ -103,9 +103,8 @@ export async function runCli(argv: string[], options: CheckReleasesOptions = {})
       updates.push(...analyzePackage(pkg, versionLists[index]))
     })
   } catch (error) {
-    stderr.write(
-      `Release check failed before creating issues: ${error instanceof Error ? error.message : String(error)}\n`,
-    )
+    const prefix = args.createIssues ? 'Release check failed before creating issues' : 'Release check failed'
+    stderr.write(`${prefix}: ${error instanceof Error ? error.message : String(error)}\n`)
     return 1
   }
 

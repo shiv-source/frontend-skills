@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type { TestContext } from 'node:test'
+import { stringify } from 'yaml'
 import type { FrontendSkillsLock, LockPackage } from '../../shared/version-manifest.ts'
 
 export const testLock: FrontendSkillsLock = {
@@ -46,14 +47,20 @@ export function depsWorkspace(t: TestContext, packageJson: unknown, lockfile: un
   const dir = path.join(root, 'tools/verify-examples/deps')
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n')
-  fs.writeFileSync(path.join(dir, 'package-lock.json'), JSON.stringify(lockfile, null, 2) + '\n')
+  fs.writeFileSync(path.join(root, 'pnpm-lock.yaml'), stringify(lockfile))
   return root
 }
 
 export function expectedLockfile(dependencies: Record<string, string>) {
-  const packages: Record<string, unknown> = {
-    '': { name: 'frontend-skills-example-deps', dependencies },
+  return {
+    lockfileVersion: '9.0',
+    importers: {
+      '.': { devDependencies: {} },
+      'tools/verify-examples/deps': {
+        dependencies: Object.fromEntries(
+          Object.entries(dependencies).map(([name, version]) => [name, { specifier: version, version }]),
+        ),
+      },
+    },
   }
-  for (const [name, version] of Object.entries(dependencies)) packages[`node_modules/${name}`] = { version }
-  return { name: 'frontend-skills-example-deps', lockfileVersion: 3, packages }
 }

@@ -62,18 +62,18 @@ ignored local scratch and must not be committed.
 ## Commands
 
 See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure. On a fresh
-clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` before tests or example verification.
+clone, run `pnpm install --frozen-lockfile` before tests or example verification.
 
-- `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for validator tools.
-- `npm run validate` — typecheck, working-tree documentation, manifest checks, skills, Markdown lint, and formatting.
-- `npm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
+- `pnpm test` — validator tests.
+- `pnpm run typecheck` — TypeScript typecheck for validator tools.
+- `pnpm run validate` — typecheck, working-tree documentation, manifest checks, skills, Markdown lint, and formatting.
+- `pnpm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
   formatting.
-- `npm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
+- `pnpm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
   drift in docs and skills.
-- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
-- `npm run check:releases` — report newer in-line and new-line package versions from npm; `--create-issues` opens
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `pnpm run check:releases` — report newer in-line and new-line package versions from npm; `--create-issues` opens
   deduplicated GitHub issues.
-- `npm run lint:md` — Markdown lint.
-- `npm run format:check` — Prettier format check; `npm run format` fixes files.
-- `npx tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
+- `pnpm run lint:md` — Markdown lint.
+- `pnpm run format:check` — Prettier format check; `pnpm run format` fixes files.
+- `pnpm exec tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.

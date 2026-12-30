@@ -149,8 +149,8 @@ reference or to another skill; only `SKILL.md` routes. All relative links must r
 
 - Authored Markdown is formatted with Prettier using `.prettierrc` (`printWidth` 120, Markdown prose wrapping) and
   linted with `markdownlint-cli2` using `.markdownlint-cli2.jsonc`. Both tools are dev dependencies wired into
-  `npm run validate` and `npm run validate:all`.
-- Every authored skill file passes `npm run lint:md` and `npm run format:check`.
+  `pnpm run validate` and `pnpm run validate:all`.
+- Every authored skill file passes `pnpm run lint:md` and `pnpm run format:check`.
 - Diagrams use Mermaid fenced code blocks (for example `flowchart` or `sequenceDiagram`), never ASCII art.
 - `docs/research/`, `.plan/PLAN.md`, `.agents/`, and `.claude/` are excluded from linting and formatting so existing
   research and vendor content stay intact.
@@ -160,7 +160,7 @@ reference or to another skill; only `SKILL.md` routes. All relative links must r
 1. **Machine checks:** validator rules for frontmatter and naming, description length, file-size limits, one-level
    references, every reference routed, relative links resolve, no cross-skill links, no forbidden markers, code-fence
    balance, required reference headers/version/Sources, primary sources, and access dates.
-2. **Formatting checks:** `npm run lint:md` and `npm run format:check`.
+2. **Formatting checks:** `pnpm run lint:md` and `pnpm run format:check`.
 3. **Source audit:** every technical claim checked against the official sources recorded in `docs/research/`; examples
    checked against current TypeScript types and release notes.
 4. **Independence smoke test:** the validator's `--isolation` mode copies each skill directory alone into a temporary

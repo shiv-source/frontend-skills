@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { parseAllDocuments } from 'yaml'
 import type { FrontendSkillsLock } from '../shared/version-manifest.ts'
 
 export interface DepsPackageJson {
@@ -23,16 +24,32 @@ function dependencyMap(value: unknown): Record<string, unknown> | null {
   return value as Record<string, unknown>
 }
 
-/** Validate generated example dependency package and lockfile against the manifest. */
+/** Parse pnpm-lock.yaml importers across all documents in the lockfile. */
+function parsePnpmImporters(text: string): Record<string, unknown> | null {
+  try {
+    const importers: Record<string, unknown> = {}
+    for (const doc of parseAllDocuments(text)) {
+      const value: unknown = doc.toJS()
+      if (typeof value !== 'object' || value === null || Array.isArray(value)) continue
+      const docImporters = dependencyMap((value as Record<string, unknown>).importers)
+      if (docImporters !== null) Object.assign(importers, docImporters)
+    }
+    return importers
+  } catch {
+    return null
+  }
+}
+
+/** Validate generated example dependency package and pnpm workspace lockfile against the manifest. */
 export function validateDepsWorkspace(root: string, lock: FrontendSkillsLock): string[] {
   const dir = path.join(root, 'tools/verify-examples/deps')
   const expected = expectedDepsPackageJson(lock)
   const errors: string[] = []
   let packageJson: unknown
-  let lockfile: unknown
+  let lockText: string
   try {
     packageJson = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
-    lockfile = JSON.parse(fs.readFileSync(path.join(dir, 'package-lock.json'), 'utf8'))
+    lockText = fs.readFileSync(path.join(root, 'pnpm-lock.yaml'), 'utf8')
   } catch (error) {
     return [`Generated example deps are unreadable: ${error instanceof Error ? error.message : String(error)}`]
   }
@@ -69,34 +86,32 @@ export function validateDepsWorkspace(root: string, lock: FrontendSkillsLock): s
     }
   }
 
-  const lockRecord = dependencyMap(lockfile)
-  const packages = lockRecord === null ? null : dependencyMap(lockRecord.packages)
-  const rootPackage = packages === null ? null : dependencyMap(packages[''])
-  const rootDeps = rootPackage === null ? null : dependencyMap(rootPackage.dependencies)
-  if (packages === null || rootDeps === null) {
-    errors.push('tools/verify-examples/deps/package-lock.json has no root dependencies map')
+  const importers = parsePnpmImporters(lockText)
+  const importer = importers === null ? null : dependencyMap(importers['tools/verify-examples/deps'])
+  const rootDeps = importer === null ? null : dependencyMap(importer.dependencies)
+  if (importer === null || rootDeps === null) {
+    errors.push('pnpm-lock.yaml has no dependencies map for tools/verify-examples/deps')
     return errors
   }
-  for (const key of Object.keys(rootPackage ?? {})) {
-    if (key !== 'name' && key !== 'dependencies') {
-      errors.push(`${key}: unexpected field on lockfile root package entry`)
-    }
-  }
-  if (rootPackage?.name !== expected.name) {
-    errors.push(`name: lockfile root package expected ${expected.name}, found ${String(rootPackage?.name)}`)
+  for (const key of Object.keys(importer)) {
+    if (key !== 'dependencies') errors.push(`${key}: unexpected field on pnpm workspace importer`)
   }
   for (const [name, version] of Object.entries(expected.dependencies)) {
-    if (rootDeps[name] !== version) {
-      errors.push(`${name}: lockfile root dependency expected ${version}, found ${String(rootDeps[name])}`)
+    const entry = dependencyMap(rootDeps[name])
+    if (entry === null) {
+      errors.push(`${name}: missing from pnpm-lock.yaml importer`)
+      continue
     }
-    const entry = dependencyMap(packages[`node_modules/${name}`])
-    if (entry === null) errors.push(`${name}: missing from lockfile packages`)
-    else if (entry.version !== version) {
-      errors.push(`${name}: lockfile package expected ${version}, found ${String(entry.version)}`)
+    if (entry.specifier !== version) {
+      errors.push(`${name}: pnpm lock specifier expected ${version}, found ${String(entry.specifier)}`)
+    }
+    const resolved = entry.version
+    if (typeof resolved !== 'string' || (resolved !== version && !resolved.startsWith(`${version}(`))) {
+      errors.push(`${name}: pnpm lock dependency expected ${version}, found ${String(resolved)}`)
     }
   }
   for (const name of Object.keys(rootDeps)) {
-    if (!(name in expected.dependencies)) errors.push(`${name}: unexpected lockfile root dependency`)
+    if (!(name in expected.dependencies)) errors.push(`${name}: unexpected pnpm lock dependency`)
   }
   return errors
 }

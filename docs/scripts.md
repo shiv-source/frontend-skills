@@ -9,13 +9,13 @@ contract and editorial rules remain owned by [skill-architecture.md](skill-archi
 The documented CLI paths stay stable for npm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a thin
 executable bootstrap; each tool's `cli.ts` owns its CLI orchestration. Tests live in `tools/<tool>/tests/`.
 
-| Entry point                       | Command                                                   | Calls into `tools/`                           |
-| --------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| `tools/validate-skills/index.ts`  | `npx tsx tools/validate-skills/index.ts [paths]`          | `validate-skills/cli.ts` → validation/report  |
-| `tools/validate-docs/index.ts`    | `npx tsx tools/validate-docs/index.ts`                    | `validate-docs/cli.ts` → docs validator       |
-| `tools/version-manifest/index.ts` | `npx tsx tools/version-manifest/index.ts [--write]`       | `version-manifest/cli.ts` → manifest/deps     |
-| `tools/check-releases/index.ts`   | `npx tsx tools/check-releases/index.ts [--create-issues]` | `check-releases/cli.ts` → release checker     |
-| `tools/verify-examples/index.ts`  | `npx tsx tools/verify-examples/index.ts`                  | `verify-examples/cli.ts` → workspace verifier |
+| Entry point                       | Command                                                         | Calls into `tools/`                           |
+| --------------------------------- | --------------------------------------------------------------- | --------------------------------------------- |
+| `tools/validate-skills/index.ts`  | `pnpm exec tsx tools/validate-skills/index.ts [paths]`          | `validate-skills/cli.ts` → validation/report  |
+| `tools/validate-docs/index.ts`    | `pnpm exec tsx tools/validate-docs/index.ts`                    | `validate-docs/cli.ts` → docs validator       |
+| `tools/version-manifest/index.ts` | `pnpm exec tsx tools/version-manifest/index.ts [--write]`       | `version-manifest/cli.ts` → manifest/deps     |
+| `tools/check-releases/index.ts`   | `pnpm exec tsx tools/check-releases/index.ts [--create-issues]` | `check-releases/cli.ts` → release checker     |
+| `tools/verify-examples/index.ts`  | `pnpm exec tsx tools/verify-examples/index.ts`                  | `verify-examples/cli.ts` → workspace verifier |
 
 ## Module map
 
@@ -163,7 +163,7 @@ Rules enforced by `tools/architecture.test.ts` and review:
    `reference-structure.ts`, `reference-sources.ts`, or `reference-file.ts`.
 4. Add or update the focused test file under `tools/validate-skills/tests/` (`frontmatter`, `structure`, `sources`,
    `code-examples`, or `cli`) before changing behavior.
-5. Run `npx tsx --test tools/validate-skills/tests/*.test.ts && npm run typecheck`.
+5. Run `pnpm exec tsx --test tools/validate-skills/tests/*.test.ts && pnpm run typecheck`.
 
 ### Change example extraction or verification
 
@@ -177,13 +177,13 @@ Rules enforced by `tools/architecture.test.ts` and review:
   `baseline.ts`, and final reporting in `report.ts`.
 - The canonical checked-in baseline path is `tools/verify-examples/verify-examples-baseline.json`; keep its JSON schema
   unchanged.
-- Run `npx tsx --test tools/verify-examples/tests/*.test.ts`, then `npm run verify:examples`.
+- Run `pnpm exec tsx --test tools/verify-examples/tests/*.test.ts`, then `pnpm run verify:examples`.
 
 ### Change documentation link validation
 
 Edit `tools/validate-docs/validator.ts`, `markdown.ts`, or `discover.ts`; keep them dependency-free beyond Node
 built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
-`npx tsx --test tools/validate-docs/tests/validate-docs.test.ts && npm run validate:docs`.
+`pnpm exec tsx --test tools/validate-docs/tests/validate-docs.test.ts && pnpm run validate:docs`.
 
 ### Add a new tool module
 
@@ -199,20 +199,20 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 | ------------------------------------------------- | ------------------------------------------------------------------------ |
 | `tools/validate-skills/tests/*.test.ts`           | Split frontmatter, structure, sources, code examples, and CLI suites     |
 | `tools/validate-docs/tests/validate-docs.test.ts` | Relative links, anchors, excluded directories, docs CLI behavior         |
-| `tools/verify-examples/tests/*.test.ts`           | Split baseline, integration, Tier 3 SSR, and runtime regression suites   |
+| `tools/verify-examples/tests/*.test.ts`           | Baseline, integration, CI workflow, Tier 3 SSR/runtime regression suites |
 | `tools/version-manifest/tests/*.test.ts`          | Manifest schema, references, loading, deps drift, root drift, docs drift |
 | `tools/check-releases/tests/*.test.ts`            | Release analysis, issue planning, registry/GitHub clients, CLI, workflow |
 | `tools/architecture.test.ts`                      | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
 
 ## Commands
 
-- `npm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/tests/*.test.ts`.
-- `npm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
-- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
-- `npm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
-- `npm run validate:manifest` — validate the lock manifest, generated deps, root tooling, and docs/skill drift.
-- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
-- `npm run check:releases` — report newer in-line and new-line package releases; `--create-issues` opens issues.
-- `npm run verify:examples` — strict TypeScript examples, Vitest test fences, Tailwind and Next.js fixtures against
+- `pnpm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/tests/*.test.ts`.
+- `pnpm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
+- `pnpm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
+- `pnpm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
+- `pnpm run validate:manifest` — validate the lock manifest, generated deps, root tooling, and docs/skill drift.
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
+- `pnpm run check:releases` — report newer in-line and new-line package releases; `--create-issues` opens issues.
+- `pnpm run verify:examples` — strict TypeScript examples, Vitest test fences, Tailwind and Next.js fixtures against
   `tools/verify-examples/deps/node_modules`.
-- `npx tsx tools/validate-skills/index.ts --check-links` — opt-in network source status/fragment check.
+- `pnpm exec tsx tools/validate-skills/index.ts --check-links` — opt-in network source status/fragment check.

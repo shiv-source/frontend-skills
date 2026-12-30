@@ -32,7 +32,7 @@
 
 <!-- Delete items that do not apply. -->
 
-- `package-lock.json` when only dependency metadata changed
+- `pnpm-lock.yaml` when only dependency metadata changed
 - Generated files and vendored skills that were not edited
 
 ### Suggested review order
@@ -61,14 +61,14 @@
 
 <!-- Paste commands and outcomes. If a check is not applicable or was not run, explain why instead of checking it. -->
 
-- [ ] `npm test`
-- [ ] `npm run validate:all` (typecheck, docs links, strict eight-skill manifest, isolation, lint, format)
-- [ ] `npx tsx tools/validate-skills/index.ts skills/<name>` for changed skills while iterating (optional subset)
+- [ ] `pnpm test`
+- [ ] `pnpm run validate:all` (typecheck, docs links, strict eight-skill manifest, isolation, lint, format)
+- [ ] `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` for changed skills while iterating (optional subset)
 - [ ] Example verification procedure completed and recorded in the commit body (code-bearing skill tasks)
 
 ```bash
-npm test
-npm run validate:all
+pnpm test
+pnpm run validate:all
 ```
 
 ## Repository checks

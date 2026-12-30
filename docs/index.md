@@ -81,7 +81,8 @@ docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
 tools/                             # validators, harness, shared modules, co-located tests
-package.json, tsconfig.json        # npm scripts, pinned tooling versions
+package.json, pnpm-workspace.yaml  # pnpm scripts, workspace, pinned tooling
+pnpm-lock.yaml, tsconfig.json      # workspace lockfile and TypeScript config
 .markdownlint-cli2.jsonc           # Markdown lint configuration
 .prettierrc                        # Prettier formatting (printWidth 120)
 .agents/skills/                    # installed/local skills (left intact)
@@ -92,18 +93,18 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 
 ## Validation
 
-- `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for tools/.
-- `npm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
-- `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
-- `npm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
+- `pnpm test` — validator tests.
+- `pnpm run typecheck` — TypeScript typecheck for tools/.
+- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
+- `pnpm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
   drift in docs and skills.
-- `npm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.
-- `npm run check:releases` — report newer in-line and new-line package releases from npm; `--create-issues` opens
+- `pnpm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.
+- `pnpm run check:releases` — report newer in-line and new-line package releases from npm; `--create-issues` opens
   deduplicated GitHub issues.
-- `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks against the
+- `pnpm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks against the
   generated dependency workspace.
-- `npm run lint:md` / `npm run format:check` — Markdown lint and Prettier check.
+- `pnpm run lint:md` / `pnpm run format:check` — Markdown lint and Prettier check.
 
 ## Evidence and maintenance rules
 

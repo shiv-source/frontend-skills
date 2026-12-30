@@ -22,23 +22,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - name: Set up Node.js from .nvmrc
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: npm
-      # Keep npm lifecycle scripts enabled: esbuild/@parcel watcher install scripts provide native binaries used by
-      # Vitest, Next.js, and the example harness; the lockfile is trusted and jobs are read-only.
-      - name: Install dev dependencies
-        run: npm ci
-      - name: Install example dependencies
-        run: npm ci --prefix tools/verify-examples/deps
+          cache: pnpm
+      # pnpm-workspace.yaml allows build scripts only for esbuild/@parcel watcher/fsevents, which provide native
+      # binaries used by Vitest, Next.js, and the example harness; the lockfile is trusted and jobs are read-only.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Run tests
-        run: npm test
+        run: pnpm test
       - name: Validate skills and documentation
-        run: npm run validate:all
+        run: pnpm run validate:all
       - name: Verify runnable examples
-        run: npm run verify:examples
+        run: pnpm run verify:examples
 
   validate-min-node:
     runs-on: ubuntu-latest
@@ -48,21 +48,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
       - name: Set up Node.js 22.20.0 minimum
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.20.0'
-          cache: npm
-      - name: Install dev dependencies
-        run: npm ci
-      - name: Install example dependencies
-        run: npm ci --prefix tools/verify-examples/deps
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Run tests
-        run: npm test
+        run: pnpm test
       - name: Validate skills and documentation
-        run: npm run validate:all
+        run: pnpm run validate:all
       - name: Verify runnable examples
-        run: npm run verify:examples
+        run: pnpm run verify:examples
 
   workflow-static-analysis:
     runs-on: ubuntu-latest

@@ -26,7 +26,7 @@ TypeScript and security rules, the example verification procedure, and maintenan
 
 - Authored Markdown must be formatted with Prettier using `.prettierrc` (`printWidth` 120, prose wrapped) and must pass
   `markdownlint-cli2` with `.markdownlint-cli2.jsonc`.
-- Run `npm run format` before validation and `npm run format:check` and `npm run lint:md` before every commit.
+- Run `pnpm run format` before validation and `pnpm run format:check` and `pnpm run lint:md` before every commit.
 - Fenced code blocks always declare a language (`text`, `ts`, `tsx`, `js`, `css`, `html`, `json`, `mermaid`, and so on).
 - Every `ts`/`tsx` fence starts with a file-path comment (`// components/button/Button.tsx`) or carries `fragment` in
   its info string (` ```ts fragment `). A fence that shows multiple files introduces each file with its own path
@@ -153,9 +153,9 @@ allowlisted primary source remains. `unpkg.com` is audit-only and is rejected in
 `npmjs.com` or official GitHub links instead. Access dates must be valid ISO `YYYY-MM-DD` values and must not be in the
 future. The validator prints a freshness report (dated references, oldest/newest date, references stale after 180 days)
 and lists files above the **8,800-character working target** as non-failing `Budget target warning` lines; the 9,500
-hard cap still fails. Default validation is offline; `npx tsx tools/validate-skills/index.ts --check-links` is an opt-in
-network mode (HTTP status plus `#fragment` check, tolerant of transient network/5xx/403/429 failures) reserved for the
-scheduled freshness workflow until H22a source repairs land, and it is non-blocking there.
+hard cap still fails. Default validation is offline; `pnpm exec tsx tools/validate-skills/index.ts --check-links` is an
+opt-in network mode (HTTP status plus `#fragment` check, tolerant of transient network/5xx/403/429 failures) reserved
+for the scheduled freshness workflow until H22a source repairs land, and it is non-blocking there.
 
 ## TypeScript and safety rules
 
@@ -216,9 +216,9 @@ If a fixture workflow is introduced locally later, add `node_modules/` to `.giti
 
 ### Example verification harness
 
-`npm run verify:examples` runs the checked-in harness (`tools/verify-examples/`) against every runnable `ts`/`tsx` fence
-in `skills/`. It extracts fences that are not labeled `anti-pattern`, `migration`, `fragment`, or `text`, assembles
-path-labeled multi-file examples into temporary workspaces **outside the repository** (symlinking the pinned
+`pnpm run verify:examples` runs the checked-in harness (`tools/verify-examples/`) against every runnable `ts`/`tsx`
+fence in `skills/`. It extracts fences that are not labeled `anti-pattern`, `migration`, `fragment`, or `text`,
+assembles path-labeled multi-file examples into temporary workspaces **outside the repository** (symlinking the pinned
 `node_modules`), and runs strict `tsc --noEmit` (TypeScript 7.1.2) with `jsx: react-jsx`, `skipLibCheck`, and the Node,
 DOM, and CSS-module type environment. For the `nextjs` skill it runs `next typegen` in the workspace first so generated
 route types (`PageProps`, `LayoutProps`, `RouteContext`) are checked. Temporary workspaces are deleted after each run.
@@ -240,31 +240,32 @@ The harness reads the checked-in known-failure baseline `tools/verify-examples/v
 Every baseline entry is reported visibly in the harness output; entries not in the baseline fail the run, and stale
 baseline entries fail the run so the baseline only ratchets down. Every task that adds, renames, removes, or fixes a
 path-labeled example, unlabeled fence, or deprecated-API fence updates its baseline entries in the same commit. Maintain
-the file with `npx tsx tools/verify-examples/index.ts --update-baseline` (review the diff, then run `npm run format`),
-or edit entries by hand. The final hardening gate (H23) requires the baseline to be empty and removed, and
-`npm run verify:examples` is a separate script — it is not folded into `npm run validate:all`.
+the file with `pnpm exec tsx tools/verify-examples/index.ts --update-baseline` (review the diff, then run
+`pnpm run format`), or edit entries by hand. The final hardening gate (H23) requires the baseline to be empty and
+removed, and `pnpm run verify:examples` is a separate script — it is not folded into `pnpm run validate:all`.
 
 ## Validation commands
 
-On a fresh clone, run `npm ci` and `npm ci --prefix tools/verify-examples/deps` first; tests and example verification
-need the generated dependency workspace.
+On a fresh clone, run `pnpm install --frozen-lockfile` first; the pnpm workspace installs both repository tooling and
+the generated example dependency workspace.
 
 Run these before every task commit:
 
-- `npx tsx tools/validate-skills/index.ts skills/<name>` — skill contract.
-- `npm test` — TypeScript validator and harness tests executed with `tsx`.
-- `npm run typecheck` — strict `tsc --noEmit` over `tools/`.
-- `npm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
-- `npm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in CI).
-- `npm run validate:manifest` — schema, semver lines, skill references, generated example deps, root tooling drift, and
+- `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` — skill contract.
+- `pnpm test` — TypeScript validator and harness tests executed with `tsx`.
+- `pnpm run typecheck` — strict `tsc --noEmit` over `tools/`.
+- `pnpm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
+- `pnpm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in
+  CI).
+- `pnpm run validate:manifest` — schema, semver lines, skill references, generated example deps, root tooling drift, and
   version drift in docs and skills.
-- `npm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
-- `npm run check:releases` — report newer in-line and new-line package versions from npm; `--create-issues` opens
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
+- `pnpm run check:releases` — report newer in-line and new-line package versions from npm; `--create-issues` opens
   deduplicated GitHub issues.
-- `npm run verify:examples` — strict example verification harness with Tier 2/3 checks (baseline-aware; empty baseline
+- `pnpm run verify:examples` — strict example verification harness with Tier 2/3 checks (baseline-aware; empty baseline
   at H23).
-- `npx tsx tools/validate-skills/index.ts --check-links` — opt-in network source-status/fragment check for the scheduled
-  freshness workflow (non-blocking on transient failures; not part of PR validation).
+- `pnpm exec tsx tools/validate-skills/index.ts --check-links` — opt-in network source-status/fragment check for the
+  scheduled freshness workflow (non-blocking on transient failures; not part of PR validation).
 - Task-specific source checks and the example verification procedure.
 
 ## Maintenance

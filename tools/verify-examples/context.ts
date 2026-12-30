@@ -46,7 +46,7 @@ export function loadVerifierContext(root: string, stderr: CliStream): VerifierCo
   const tscBin = path.join(nodeModules, 'typescript', 'bin', 'tsc')
   const nextBin = path.join(nodeModules, 'next', 'dist', 'bin', 'next')
   if (!fs.existsSync(tscBin)) {
-    stderr.write(`Missing TypeScript installation at ${tscBin}; run npm ci --prefix tools/verify-examples/deps first\n`)
+    stderr.write(`Missing TypeScript installation at ${tscBin}; run pnpm install --frozen-lockfile first\n`)
     return null
   }
   let baseline: ExampleBaseline

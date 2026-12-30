@@ -4,6 +4,6 @@
 .superpowers/
 node_modules/
 tools/verify-examples/deps/node_modules/
-package-lock.json
+pnpm-lock.yaml
 docs/research/
 .plan/

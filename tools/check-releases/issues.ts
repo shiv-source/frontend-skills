@@ -29,28 +29,36 @@ function groupKey(update: PackageUpdate): string {
   return update.group === undefined ? `pkg:${update.name}` : `group:${update.group}`
 }
 
-/** Build an issue body with affected packages, checklist, and dedupe marker. */
+/** Escape a Markdown table cell value so pipes and newlines cannot break the table. */
+function tableCell(value: string): string {
+  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+}
+
+/** Build an issue body with an affected-package table, checklist, and dedupe marker. */
 function issueBody(marker: string, updates: PackageUpdate[], titleName: string): string {
-  const kinds = [...new Set(updates.map((update) => kindLabel(update.kind)))]
+  const tableRows = updates.map((update) => {
+    const skills = update.skills.map((skill) => `\`skills/${tableCell(skill)}\``).join(', ')
+    const kind = update.kind
+    return `| \`${tableCell(update.name)}\` | \`${update.line}\` | \`${update.verified}\` | \`${update.targetVersion}\` | \`${kind}\` | ${skills} | [release notes](${update.releaseUrl}) |`
+  })
   const lines = [
     `Tracked version update for **${titleName}**.`,
     '',
-    `Kinds: ${kinds.join('; ')}`,
-    '',
     '### Affected packages',
     '',
-    ...updates.map(
-      (update) =>
-        `- \`${update.name}\`: tracked \`${update.line}\`, verified \`${update.verified}\`, target \`${update.targetVersion}\` — skills: ${update.skills.map((skill) => `skills/${skill}`).join(', ')} — [release notes](${update.releaseUrl})`,
-    ),
+    '| Package | Line | Verified | Target | Kind | Skills | Release links |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...tableRows,
+    '',
+    `Kind summary: ${[...new Set(updates.map((update) => kindLabel(update.kind)))].join('; ')}.`,
     '',
     '### Checklist',
     '',
     '- [ ] Verify affected skills against the target version using official release notes and docs.',
     '- [ ] Update `frontend-skills-lock.json` (and the compatibility line if this is a new line).',
-    '- [ ] Run `npm run sync:example-deps`.',
+    '- [ ] Run `pnpm run sync:example-deps`.',
     '- [ ] Update the version matrix, authoring baseline, and affected skill version lines.',
-    '- [ ] Run `npm run validate:all` and `npm run verify:examples`.',
+    '- [ ] Run `pnpm run validate:all` and `pnpm run verify:examples`.',
     '',
     marker,
   ]

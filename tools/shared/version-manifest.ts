@@ -36,15 +36,20 @@ interface RawFrontendSkillsLock {
   packages: Record<string, RawPackageEntry>
 }
 
+const ROOT_KEYS = new Set(['$schema', 'schemaVersion', 'description', 'packages'])
+const PACKAGE_KEYS = new Set(['line', 'verified', 'verifiedAt', 'releaseUrl', 'sourceUrl', 'skills', 'group'])
+
 /** True when a value has the manifest's object-keyed package shape. */
 function isRawLock(value: unknown): value is RawFrontendSkillsLock {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const record = value as Record<string, unknown>
+  if (Object.keys(record).some((key) => !ROOT_KEYS.has(key))) return false
   if (record.schemaVersion !== 1 || typeof record.description !== 'string') return false
   if (typeof record.packages !== 'object' || record.packages === null || Array.isArray(record.packages)) return false
   return Object.values(record.packages as Record<string, unknown>).every((entry) => {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
     const pkg = entry as Record<string, unknown>
+    if (Object.keys(pkg).some((key) => !PACKAGE_KEYS.has(key))) return false
     return (
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
@@ -64,7 +69,7 @@ export function loadLock(root: string): FrontendSkillsLock {
   const value: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
   if (!isRawLock(value)) throw new Error(`${file} does not match the frontend skills lock shape`)
   const packages = Object.entries(value.packages)
-    .map(([name, entry]) => ({ name, ...entry }))
+    .map(([name, entry]) => ({ ...entry, name }))
     .sort((a, b) => a.name.localeCompare(b.name))
   return {
     schemaVersion: value.schemaVersion,

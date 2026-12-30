@@ -7,6 +7,7 @@
   "engines": {
     "node": ">=22.20.0"
   },
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "test": "tsx --test tools/*.test.ts tools/*/tests/*.test.ts",
     "typecheck": "tsc --noEmit",
@@ -17,8 +18,8 @@
     "validate:manifest": "tsx tools/version-manifest/index.ts",
     "sync:example-deps": "tsx tools/version-manifest/index.ts --write",
     "validate:skills": "tsx tools/validate-skills/index.ts",
-    "validate": "npm run typecheck && npm run validate:docs && npm run validate:manifest && npm run validate:skills && npm run lint:md && npm run format:check",
-    "validate:all": "npm run typecheck && npm run validate:docs && npm run validate:manifest && tsx tools/validate-skills/index.ts --require-all && tsx tools/validate-skills/index.ts --require-all --isolation && npm run lint:md && npm run format:check",
+    "validate": "pnpm run typecheck && pnpm run validate:docs && pnpm run validate:manifest && pnpm run validate:skills && pnpm run lint:md && pnpm run format:check",
+    "validate:all": "pnpm run typecheck && pnpm run validate:docs && pnpm run validate:manifest && tsx tools/validate-skills/index.ts --require-all && tsx tools/validate-skills/index.ts --require-all --isolation && pnpm run lint:md && pnpm run format:check",
     "verify:examples": "tsx tools/verify-examples/index.ts",
     "check:releases": "tsx tools/check-releases/index.ts"
   },

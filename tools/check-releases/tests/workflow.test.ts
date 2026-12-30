@@ -40,11 +40,16 @@ test('release watch checks out without credentials and sets up Node from .nvmrc'
 test('release watch installs and invokes check:releases with the workflow token', () => {
   const workflow = loadWorkflow()
   const steps: Array<Record<string, any>> = workflow.jobs['release-watch'].steps
-  const install = steps.find((step) => step.run === 'npm ci')
-  const check = steps.find((step) => step.run === 'npm run check:releases -- --create-issues')
+  assert.ok(steps.some((step) => String(step.uses ?? '').startsWith('pnpm/action-setup@')))
+  const install = steps.find((step) => step.run === 'pnpm install --frozen-lockfile')
+  const check = steps.find((step) => step.run === 'pnpm run check:releases -- --create-issues')
   assert.ok(install)
   assert.ok(check)
   assert.equal(check.env.GITHUB_TOKEN, '${{ secrets.GITHUB_TOKEN }}')
+  assert.equal(
+    steps.some((step) => /\bnpm (?:ci|install|run|test)/.test(String(step.run ?? ''))),
+    false,
+  )
 })
 
 test('all workflow actions are pinned to full commit SHAs with version comments', () => {

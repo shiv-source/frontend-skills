@@ -54,6 +54,44 @@ test('listExistingIssues rejects when the request timeout aborts', async () => {
   assert.equal(sawSignal, true)
 })
 
+test('listExistingIssues rejects pagination links outside the GitHub API origin', async () => {
+  const { fetchImpl, calls } = fakeFetch(() =>
+    jsonResponse([], 200, {
+      link: '<https://evil.example/repos/owner/repo/issues?page=2>; rel="next"',
+    }),
+  )
+  await assert.rejects(listExistingIssues('owner/repo', 'secret-token', fetchImpl), /Unexpected GitHub pagination URL/)
+  assert.equal(calls.length, 1)
+  assert.equal(
+    calls.some((call) => call.url.includes('evil.example')),
+    false,
+  )
+})
+
+test('listExistingIssues rejects pagination loops', async () => {
+  const first = 'https://api.github.com/repos/owner/repo/issues?state=all&per_page=100'
+  const second = `${first}&page=2`
+  const { fetchImpl, calls } = fakeFetch((call) =>
+    jsonResponse([], 200, {
+      link: call.url === first ? `<${second}>; rel="next"` : `<${first}>; rel="next"`,
+    }),
+  )
+  await assert.rejects(listExistingIssues('owner/repo', 'secret-token', fetchImpl), /pagination loop/)
+  assert.equal(calls.length, 2)
+})
+
+test('listExistingIssues skips pull requests and accepts null bodies', async () => {
+  const { fetchImpl } = fakeFetch(() =>
+    jsonResponse([
+      { number: 1, state: 'open', body: null },
+      { number: 2, state: 'open', body: 'pr body', pull_request: {} },
+    ]),
+  )
+  assert.deepEqual(await listExistingIssues('owner/repo', 'token', fetchImpl), [
+    { number: 1, state: 'open', body: null },
+  ])
+})
+
 test('ensureLabel creates the version-watch label when absent', async () => {
   const { fetchImpl, calls } = fakeFetch((call) => {
     if (call.method === 'GET') return jsonResponse({ message: 'Not Found' }, 404)

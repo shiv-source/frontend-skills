@@ -9,18 +9,22 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const workflow = parse(fs.readFileSync(path.join(root, '.github/workflows/ci.yaml'), 'utf8')) as Record<string, any>
 
 for (const jobName of ['validate', 'validate-min-node']) {
-  test(`${jobName} installs example dependencies before tests`, () => {
-    const steps: Array<{ run?: string }> = workflow.jobs[jobName].steps
+  test(`${jobName} installs the pnpm workspace before tests`, () => {
+    const steps: Array<{ uses?: string; run?: string }> = workflow.jobs[jobName].steps
+    const setup = steps.find((step) => String(step.uses ?? '').startsWith('pnpm/action-setup@'))
+    assert.ok(setup, 'missing pnpm/action-setup step')
     const runs = steps.map((step) => step.run).filter((run): run is string => typeof run === 'string')
-    const rootInstall = runs.indexOf('npm ci')
-    const depsInstall = runs.indexOf('npm ci --prefix tools/verify-examples/deps')
-    assert.ok(rootInstall >= 0, 'missing root npm ci')
-    assert.ok(depsInstall >= 0, 'missing example deps npm ci')
-    assert.ok(depsInstall > rootInstall, 'example deps must install after root npm ci')
-    for (const command of ['npm test', 'npm run validate:all', 'npm run verify:examples']) {
+    const install = runs.indexOf('pnpm install --frozen-lockfile')
+    assert.ok(install >= 0, 'missing pnpm install')
+    for (const command of ['pnpm test', 'pnpm run validate:all', 'pnpm run verify:examples']) {
       const index = runs.indexOf(command)
       assert.ok(index >= 0, `missing ${command}`)
-      assert.ok(depsInstall < index, `${command} must run after example deps install`)
+      assert.ok(install < index, `${command} must run after pnpm install`)
     }
+    assert.equal(
+      runs.some((run) => /\bnpm (?:ci|install|run|test)/.test(run)),
+      false,
+      'CI must not invoke npm',
+    )
   })
 }

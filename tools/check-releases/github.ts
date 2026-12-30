@@ -42,8 +42,11 @@ export async function listExistingIssues(
   timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<ExistingIssue[]> {
   const issues: ExistingIssue[] = []
+  const seen = new Set<string>()
   let url: string | null = `${API_BASE}/repos/${repo}/issues?state=all&per_page=100`
   while (url !== null) {
+    if (seen.has(url)) throw new Error('GitHub issue pagination loop detected')
+    seen.add(url)
     const response = await fetchImpl(url, {
       headers: githubHeaders(token),
       signal: timeoutSignal(timeoutMs),
@@ -55,7 +58,11 @@ export async function listExistingIssues(
       const issue = parseIssue(value)
       if (issue !== null) issues.push(issue)
     }
-    url = nextLink(response.headers.get('link'))
+    const next = nextLink(response.headers.get('link'))
+    if (next !== null && !next.startsWith(`${API_BASE}/`)) {
+      throw new Error(`Unexpected GitHub pagination URL: ${next}`)
+    }
+    url = next
   }
   return issues
 }

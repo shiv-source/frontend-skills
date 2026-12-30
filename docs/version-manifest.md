@@ -81,31 +81,31 @@ Do not add `group` to packages that release independently; a one-package group a
 
 1. Verify the change against official release notes and docs, then update the package's `line`, `verified`, and
    `verifiedAt` values in `frontend-skills-lock.json`.
-2. Run `npm run sync:example-deps` to regenerate `tools/verify-examples/deps/package.json`, refresh its lockfile, and
+2. Run `pnpm run sync:example-deps` to regenerate `tools/verify-examples/deps/package.json`, refresh its lockfile, and
    reinstall the generated workspace so local tests use the new versions.
 3. Update the matching rows in `docs/research/version-matrix.md`, the baseline table in `docs/authoring.md`, and the
    affected skill `**Version:**` lines.
-4. Run `npm run validate:manifest`, then `npm test` and `npm run verify:examples`.
+4. Run `pnpm run validate:manifest`, then `pnpm test` and `pnpm run verify:examples`.
 
-`npm run validate:manifest` checks the schema, package semver lines and `verifiedAt` timestamps, skill references,
+`pnpm run validate:manifest` checks the schema, package semver lines and `verifiedAt` timestamps, skill references,
 release URLs, exact generated dependency files, shared root tooling versions, and drift in the version matrix, authoring
 table, and skill version lines. Root `package.json` may only list repository tooling; a tracked skill package in root
 devDependencies fails.
 
 ## Generated example dependencies
 
-`tools/verify-examples/deps/package.json` and `tools/verify-examples/deps/package-lock.json` are generated from the
-manifest. Do not edit them by hand; validation fails on extra fields, scripts, metadata, or mismatched versions. Install
-the workspace on a fresh clone before tests or example verification:
+`tools/verify-examples/deps/package.json` is the generated pnpm workspace package, and the root `pnpm-lock.yaml` records
+its exact resolved versions under the `tools/verify-examples/deps` importer. Do not edit them by hand; validation fails
+on extra fields, scripts, metadata, or mismatched versions. Install the workspace on a fresh clone before tests or
+example verification:
 
 ```bash
-npm ci
-npm ci --prefix tools/verify-examples/deps
+pnpm install --frozen-lockfile
 ```
 
 ## Release watch
 
-`npm run check:releases` reads every published version for each tracked package from npm and ignores prereleases, build
+`pnpm run check:releases` reads every published version for each tracked package from npm and ignores prereleases, build
 metadata, and malformed versions. For each package it reports:
 
 - **In-line update:** a newer stable version inside `line` (for example `19.3.1` to `19.3.2`), including backport
@@ -118,14 +118,14 @@ The `Release Watch` workflow runs every Sunday at 03:00 UTC and on manual dispat
 one issue per group or ungrouped package and target version. Each issue body ends with a hidden marker such as
 `<!-- version-watch:pkg:react@19.3.2 -->` or `<!-- version-watch:group:tailwind@4.3.6 -->`; an existing open or closed
 issue with that marker suppresses a duplicate, so closing an issue means "seen or decided". A newer target version still
-opens a new issue. Issues carry the `version-watch` label, and each affected package line links its manifest
-`releaseUrl` for upstream release notes.
+opens a new issue. Issues carry the `version-watch` label and render affected packages as a Markdown table with each
+package's manifest `releaseUrl` linked for upstream release notes.
 
 ## Commands
 
-| Command                                     | Purpose                                                                                        |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `npm run validate:manifest`                 | Validate the manifest, schema, generated deps, root tooling, and docs/skill drift.             |
-| `npm run sync:example-deps`                 | Regenerate the pinned example dependency workspace from the manifest.                          |
-| `npm run check:releases`                    | Report newer in-line and new-line package versions without changing GitHub.                    |
-| `npm run check:releases -- --create-issues` | Open deduplicated issues; needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY` or `--repo owner/name`. |
+| Command                                      | Purpose                                                                                        |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `pnpm run validate:manifest`                 | Validate the manifest, schema, generated deps, root tooling, and docs/skill drift.             |
+| `pnpm run sync:example-deps`                 | Regenerate the pinned example dependency workspace from the manifest.                          |
+| `pnpm run check:releases`                    | Report newer in-line and new-line package versions without changing GitHub.                    |
+| `pnpm run check:releases -- --create-issues` | Open deduplicated issues; needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY` or `--repo owner/name`. |

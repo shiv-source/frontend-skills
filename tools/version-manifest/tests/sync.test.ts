@@ -28,18 +28,21 @@ test('writeDepsWorkspace regenerates files, lockfile, then installs the workspac
   })
   assert.equal(ok, true)
   assert.equal(calls.length, 2)
-  assert.deepEqual(calls[0].args.slice(0, 2), ['install', '--package-lock-only'])
-  assert.deepEqual(calls[1].args.slice(0, 1), ['ci'])
-  assert.equal(calls[0].cwd, path.join(root, 'tools/verify-examples/deps'))
-  assert.equal(calls[1].cwd, calls[0].cwd)
-  assert.match(fs.readFileSync(path.join(calls[0].cwd, 'package.json'), 'utf8'), /frontend-skills-example-deps/)
+  assert.deepEqual(calls[0].args.slice(0, 2), ['install', '--lockfile-only'])
+  assert.deepEqual(calls[1].args, ['install', '--frozen-lockfile'])
+  assert.equal(calls[0].cwd, root)
+  assert.equal(calls[1].cwd, root)
+  assert.match(
+    fs.readFileSync(path.join(root, 'tools/verify-examples/deps/package.json'), 'utf8'),
+    /frontend-skills-example-deps/,
+  )
 })
 
 test('writeDepsWorkspace reports install failure', (t) => {
   const root = tempRoot(t)
   const stderr = sink()
   const ok = writeDepsWorkspace(root, testLock, stderr, (args) => {
-    if (args[0] === 'ci') return { status: 1, stderr: 'network down' }
+    if (args.includes('--frozen-lockfile')) return { status: 1, stderr: 'network down' }
     return { status: 0 }
   })
   assert.equal(ok, false)
