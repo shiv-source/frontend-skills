@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { sha256Short } from '../../shared/examples.ts'
 import type { ExampleBaseline } from '../../shared/examples.ts'
-import { parseFrontmatter } from '../../shared/markdown.ts'
+import { parseFrontmatter } from '../markdown.ts'
 import { isPrimarySourceUrl } from '../skill-contract.ts'
 import { runCli } from '../cli.ts'
 import { validateSkillDir } from '../skill-validation.ts'
@@ -632,7 +632,14 @@ test('baseline suppresses known unlabeled fences and reports stale entries', (t)
   )
   const errors = validateSkillDir(dir, { baseline }).errors
   assert.ok(errors.some((e) => e.rule === 'path-label'))
-  assert.ok(errors.some((e) => e.rule === 'baseline' && /Stale baseline entry/.test(e.message)))
+  assert.ok(
+    errors.some(
+      (e) =>
+        e.rule === 'baseline' &&
+        /Stale baseline entry/.test(e.message) &&
+        /tools\/verify-examples\/verify-examples-baseline\.json/.test(e.message),
+    ),
+  )
 })
 
 test('deprecated APIs require anti-pattern or migration labels', (t) => {

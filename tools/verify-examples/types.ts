@@ -1,4 +1,4 @@
-import type { ExampleSegment } from '../shared/examples.ts'
+import type { BaselineDeprecatedEntry, BaselineUnlabeledEntry, ExampleSegment } from '../shared/examples.ts'
 
 /** A labeled example segment together with the Markdown location it came from. */
 export interface ExampleRecord {
@@ -21,4 +21,10 @@ export interface WorkspaceFailure {
 export interface WorkspaceIssue {
   label: string
   detail: string
+}
+
+/** Current convention debt found across all skill Markdown files. */
+export interface ConventionDebt {
+  unlabeledFences: BaselineUnlabeledEntry[]
+  deprecatedApiFences: BaselineDeprecatedEntry[]
 }

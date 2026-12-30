@@ -1,4 +1,4 @@
-import type { Heading } from '../shared/markdown.ts'
+import type { Heading } from './markdown.ts'
 import type { ValidationError } from './skill-contract.ts'
 
 /** Validate reference title, version line, `Read this when`, and Sources placement. */

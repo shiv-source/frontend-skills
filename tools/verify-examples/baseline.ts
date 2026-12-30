@@ -5,11 +5,10 @@ import type {
   BaselineDeprecatedEntry,
   BaselineFailureEntry,
   BaselineUnlabeledEntry,
-  ConventionDebt,
   ExampleBaseline,
 } from '../shared/examples.ts'
 import { deprecatedKey, failureKey, sortFailures, unlabeledKey } from './baseline-keys.ts'
-import type { WorkspaceFailure, WorkspaceIssue } from './types.ts'
+import type { ConventionDebt, WorkspaceFailure, WorkspaceIssue } from './types.ts'
 
 /** Keyed views of current and baselined convention debt. */
 export interface BaselineMaps {

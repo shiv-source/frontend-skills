@@ -1,4 +1,4 @@
-import { extractMarkdownLinksWithText } from '../shared/markdown.ts'
+import { extractMarkdownLinksWithText } from './markdown.ts'
 import { isAllowedSourceLink, isPrimarySourceUrl, isValidIsoDate, type ValidationError } from './skill-contract.ts'
 
 /** Validate access dates and source URLs in a reference file. */

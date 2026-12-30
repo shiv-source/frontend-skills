@@ -1,4 +1,4 @@
-import { isExternalOrAnchor, LINK_RE, type Heading } from '../shared/markdown.ts'
+import { isExternalOrAnchor, LINK_RE, type Heading } from './markdown.ts'
 import type { ValidationError } from './skill-contract.ts'
 
 /** Parse one Markdown table row, skipping header separator rows. */

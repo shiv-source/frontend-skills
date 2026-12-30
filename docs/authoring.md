@@ -245,7 +245,7 @@ Run these before every task commit:
 
 - `npx tsx tools/validate-skills/index.ts skills/<name>` — skill contract.
 - `npm test` — TypeScript validator and harness tests executed with `tsx`.
-- `npm run typecheck` — strict `tsc --noEmit` over the validator scripts and tests.
+- `npm run typecheck` — strict `tsc --noEmit` over `tools/`.
 - `npm run validate` — typecheck, docs links, all existing skills, Markdown lint, and formatting.
 - `npm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in CI).
 - `npm run verify:examples` — strict example verification harness with Tier 2/3 checks (baseline-aware; empty baseline

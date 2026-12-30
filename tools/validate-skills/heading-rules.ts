@@ -1,4 +1,4 @@
-import type { Heading } from '../shared/markdown.ts'
+import type { Heading } from './markdown.ts'
 import { GENERIC_HEADING_RE, type ValidationError } from './skill-contract.ts'
 
 /** Reject vague headings such as "Notes" or "Misc". */

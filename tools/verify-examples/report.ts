@@ -1,7 +1,7 @@
 import type { CliStream } from '../shared/cli.ts'
-import type { ConventionDebt, ExampleBaseline } from '../shared/examples.ts'
+import type { ExampleBaseline } from '../shared/examples.ts'
 import { buildBaselineMaps, collectVerificationIssues } from './baseline.ts'
-import type { ExampleRecord, WorkspaceFailure, WorkspaceIssue } from './types.ts'
+import type { ConventionDebt, ExampleRecord, WorkspaceFailure, WorkspaceIssue } from './types.ts'
 
 /** Print baseline/diagnostic results and return the verification exit code. */
 export function reportVerificationResult(params: {

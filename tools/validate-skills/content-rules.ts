@@ -1,4 +1,5 @@
-import type { CodeFence, Heading } from '../shared/markdown.ts'
+import type { CodeFence } from '../shared/markdown.ts'
+import type { Heading } from './markdown.ts'
 import type { ValidationError } from './skill-contract.ts'
 import { validateDiagramRules } from './diagram-rules.ts'
 import { validateDeprecatedApis, validateExamplePaths } from './example-rules.ts'

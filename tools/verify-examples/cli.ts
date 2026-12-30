@@ -1,5 +1,5 @@
 import type { CliStream } from '../shared/cli.ts'
-import { collectConventionDebt } from '../shared/examples.ts'
+import { collectConventionDebt } from './convention-debt.ts'
 import { parseVerifyCliArgs } from './args.ts'
 import { sortWorkspaceFailures, updateBaselineOrFail } from './baseline.ts'
 import { loadVerifierContext } from './context.ts'

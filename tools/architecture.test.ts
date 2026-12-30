@@ -30,10 +30,49 @@ function readToolModules(): Array<{ name: string; content: string }> {
     }))
 }
 
+/** Extract static and dynamic import specifiers from a TypeScript file. */
+function extractImportSpecifiers(content: string): string[] {
+  const specifiers: string[] = []
+  const pattern = /(?:from\s+|import\s*\(\s*)['"]([^'"]+)['"]/g
+  let match: RegExpExecArray | null
+  while ((match = pattern.exec(content)) !== null) specifiers.push(match[1])
+  return specifiers
+}
+
+/** List tool directories (excluding shared and non-tool folders). */
+function listToolNames(): string[] {
+  return fs
+    .readdirSync(toolsDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && entry.name !== 'shared' && entry.name !== 'tests')
+    .map((entry) => entry.name)
+    .filter((name) => fs.existsSync(path.join(toolsDir, name, 'index.ts')))
+    .sort()
+}
+
 test('tool modules never import CLI entry files', () => {
   const importPattern = /(?:from\s+|import\s*\(\s*)['"][^'"]*\/index\.ts['"]/
   for (const { name, content } of readToolModules()) {
     assert.doesNotMatch(content, importPattern, `${name} must import shared modules, not a CLI entry point`)
+  }
+})
+
+test('tool modules only import same-tool, shared, or external modules', () => {
+  for (const tool of listToolNames()) {
+    for (const fullPath of walkTypeScriptFiles(path.join(toolsDir, tool))) {
+      if (fullPath.endsWith('.test.ts')) continue
+      const name = path.relative(projectRoot, fullPath).split(path.sep).join('/')
+      const content = fs.readFileSync(fullPath, 'utf8')
+      for (const specifier of extractImportSpecifiers(content)) {
+        if (!specifier.startsWith('.')) continue
+        const resolved = path.resolve(path.dirname(fullPath), specifier)
+        const relativeToTools = path.relative(toolsDir, resolved).split(path.sep)
+        const topLevel = relativeToTools[0]
+        assert.ok(
+          topLevel === tool || topLevel === 'shared',
+          `${name} imports ${specifier} outside ${tool}/ and shared/`,
+        )
+      }
+    }
   }
 })
 
@@ -44,6 +83,12 @@ test('shared modules never import tool modules', () => {
     const content = fs.readFileSync(fullPath, 'utf8')
     const name = path.relative(projectRoot, fullPath).split(path.sep).join('/')
     assert.doesNotMatch(content, parentImportPattern, `${name} must not import tool modules`)
+    for (const specifier of extractImportSpecifiers(content)) {
+      if (!specifier.startsWith('.')) continue
+      const resolved = path.resolve(path.dirname(fullPath), specifier)
+      const relativeToTools = path.relative(toolsDir, resolved).split(path.sep)
+      assert.equal(relativeToTools[0], 'shared', `${name} imports ${specifier} outside shared/`)
+    }
   }
 })
 

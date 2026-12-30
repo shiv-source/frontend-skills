@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { extractRelativeLinkOccurrences, type CodeFence, type Heading } from '../shared/markdown.ts'
+import type { CodeFence } from '../shared/markdown.ts'
+import { extractRelativeLinkOccurrences, type Heading } from './markdown.ts'
 import type { ValidationError } from './skill-contract.ts'
 import { validateCommonContent } from './content-rules.ts'
 import { validateRouteTable } from './route-table.ts'

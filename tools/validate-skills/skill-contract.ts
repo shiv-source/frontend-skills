@@ -1,4 +1,4 @@
-import { extractMarkdownLinksWithText, type MarkdownLink } from '../shared/markdown.ts'
+import { extractMarkdownLinksWithText, type MarkdownLink } from './markdown.ts'
 
 /** One rule violation reported against a skill file. */
 export interface ValidationError {

@@ -1,4 +1,4 @@
-import { parseFrontmatter, type Heading } from '../shared/markdown.ts'
+import { parseFrontmatter, type Heading } from './markdown.ts'
 import { MAX_CHARS, MAX_LINES, REQUIRED_SECTIONS, type ValidationError } from './skill-contract.ts'
 import { validateFrontmatter } from './frontmatter.ts'
 

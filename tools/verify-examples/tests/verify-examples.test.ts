@@ -142,6 +142,7 @@ test('verify-examples fails on unbaselined failures, unlabeled fences, and stale
   const staleResult = run(root)
   assert.equal(staleResult.code, 1)
   assert.match(staleResult.err, /Stale baseline entry: example failure/)
+  assert.match(staleResult.err, /tools\/verify-examples\/verify-examples-baseline\.json/)
   assert.match(staleResult.err, /Unbaselined example failure: .*lib\/broken\.ts/)
 })
 

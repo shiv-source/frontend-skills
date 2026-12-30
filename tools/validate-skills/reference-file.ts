@@ -1,4 +1,5 @@
-import { extractMarkdownLinks, isExternalOrAnchor, type CodeFence, type Heading } from '../shared/markdown.ts'
+import type { CodeFence } from '../shared/markdown.ts'
+import { extractMarkdownLinks, isExternalOrAnchor, type Heading } from './markdown.ts'
 import type { ValidationError } from './skill-contract.ts'
 import { validateCommonContent } from './content-rules.ts'
 import { validateReferenceSources } from './reference-sources.ts'

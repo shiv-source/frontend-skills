@@ -36,6 +36,7 @@ tools/
     execution.ts                 # direct/isolated validation + error reporting
     reporting.ts                 # budget/freshness summaries + link-check dispatch
     skill-contract.ts            # skill manifest, allowlists, budgets, naming, source rules
+    markdown.ts                  # frontmatter, headings, Markdown links, relative-link occurrences
     types.ts                     # baseline usage + skill result/option types
     content-rules.ts             # content check orchestrator
     typescript-fences.ts         # TypeScript safety + use-server export checks
@@ -74,13 +75,14 @@ tools/
     optional-fixtures.ts         # fixture orchestration for present skills
     baseline.ts                  # baseline maps, issue collection, update writing
     baseline-keys.ts             # stable baseline keys/sorting
+    convention-debt.ts           # unlabeled/deprecated fence debt scanning for baseline comparisons
     report.ts                    # final result/report output
     tests/verify-examples.test.ts
     tests/tier3.test.ts
   shared/
     cli.ts                       # CliStream, CliOptions, isEntryPoint
-    markdown.ts                  # generic Markdown fence/frontmatter/link/heading parsing
-    examples.ts                  # example baselines/segments + convention debt
+    markdown.ts                  # fence scanning (FENCE_RE, extractCodeFences)
+    examples.ts                  # example baseline types, loading, and segment extraction
     example-conventions.ts       # path-label/deprecated-API conventions shared by both tools
 ```
 
@@ -92,14 +94,15 @@ ordering, and diagnostics. Entry files contain only bootstrap wiring.
 `tools/shared/` contains only primitives genuinely used by multiple tools:
 
 - `cli.ts` — CLI stream/options types and `isEntryPoint`, used by all three tools.
-- `markdown.ts` — generic Markdown parsing shared by `validate-skills` and `verify-examples`.
-- `examples.ts` — example baseline/segment extraction and convention debt shared by `validate-skills` and
+- `markdown.ts` — fence scanning (`FENCE_RE`, `extractCodeFences`) shared by `validate-skills` and `verify-examples`.
+- `examples.ts` — baseline types/loading and path-labeled segment extraction shared by `validate-skills` and
   `verify-examples`.
 - `example-conventions.ts` — path-label, fence-label, and deprecated-API conventions shared by `validate-skills` and
   `verify-examples`.
 
-Skill-specific contract rules, example path naming, validation rules, reports, workspace orchestration, and fixtures
-stay inside their owning tool. `validate-docs` owns its doc-specific Markdown parsing under `validate-docs/markdown.ts`.
+Skill-specific contract rules, frontmatter/heading/link parsing, example path naming, validation rules, reports,
+workspace orchestration, and fixtures stay inside their owning tool. `validate-docs` owns its doc-specific Markdown
+parsing under `validate-docs/markdown.ts`.
 
 ## Dependency direction
 
@@ -121,6 +124,7 @@ flowchart TD
 
 Rules enforced by `tools/architecture.test.ts` and review:
 
+- Tool modules may import only their own tool, `tools/shared/`, Node built-ins, and external packages.
 - Non-entry tool modules never import another tool's `index.ts`; entry points are composition roots only.
 - `verify-examples` imports shared primitives from `tools/shared/`; it never imports from `validate-skills/`.
 - `tools/shared/` modules never import from a tool directory.
@@ -141,15 +145,16 @@ Rules enforced by `tools/architecture.test.ts` and review:
 
 ### Change example extraction or verification
 
-- Markdown fence parsing lives in `tools/shared/markdown.ts`; path-labeled segment extraction and baselines live in
-  `tools/shared/examples.ts`; path-label/deprecated-API conventions live in `tools/shared/example-conventions.ts`.
+- Markdown fence parsing lives in `tools/shared/markdown.ts`; baseline loading/types and path-labeled segment extraction
+  live in `tools/shared/examples.ts`; conventions live in `tools/shared/example-conventions.ts`; debt scanning lives in
+  `tools/verify-examples/convention-debt.ts`.
 - Workspace setup and file writing live in `tools/verify-examples/workspace.ts`; tsconfig helpers live in
   `workspace-config.ts`; Next typegen/tsc attribution lives in `typecheck.ts`; Vitest handling lives in `vitest.ts`.
 - Tailwind/Next fixture runners live in `fixtures.ts`; `optional-fixtures.ts` orchestrates them.
 - CLI parsing lives in `args.ts`, setup in `context.ts`, workspace orchestration in `runner.ts`, baselines in
   `baseline.ts`, and final reporting in `report.ts`.
-- Keep the checked-in baseline path and JSON schema unchanged; the harness reads
-  `tools/verify-examples/verify-examples-baseline.json`.
+- The canonical checked-in baseline path is `tools/verify-examples/verify-examples-baseline.json`; keep its JSON schema
+  unchanged.
 - Run `npx tsx --test tools/verify-examples/tests/verify-examples.test.ts` and
   `npx tsx --test tools/verify-examples/tests/tier3.test.ts`, then `npm run verify:examples`.
 
