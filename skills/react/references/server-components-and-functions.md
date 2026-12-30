@@ -141,10 +141,25 @@ export function Shell({ viewer, children }: { viewer: Viewer; children: ReactNod
 - `cache(fn)` memoizes for one server render/request; it is not a persistent cache and does not work in Client
   Components. Define memoized functions at module scope so Server Components share them.
 - Keys use shallow `Object.is` comparison; pass primitives or stable references. Errors are cached too.
-- In RSC environments, `cacheSignal()` returns an `AbortSignal` while rendering (and `null` outside rendering). Pass it
-  to `fetch` and use `cacheSignal()?.aborted` to ignore cancellation errors. Current `@types/react` declares the return
-  as an opaque `CacheSignal | null`; verify against installed types before calling `AbortSignal` members.
+- In RSC environments, `cacheSignal()` returns a `CacheSignal` while rendering and `null` outside rendering or in Client
+  Components. With both `@types/react` and `@types/react-dom` installed, `CacheSignal extends AbortSignal`, so pass it
+  directly to `fetch` and use `.aborted`; work started outside rendering is not aborted.
 - `cache()` and `cacheSignal()` are render-scoped deduplication/cancellation tools, not a framework data cache.
+
+```ts
+// app/products/loadProduct.ts
+import type {} from 'react-dom' // loads @types/react-dom CacheSignal augmentation
+import { cacheSignal } from 'react'
+
+export async function loadProduct(url: string): Promise<unknown> {
+  const signal = cacheSignal()
+  // cacheSignal() is null outside RSC rendering; pass it when present.
+  const response = signal ? await fetch(url, { signal }) : await fetch(url)
+  if (!response.ok) throw new Error(`Request failed (${response.status})`)
+  const data: unknown = await response.json()
+  return data
+}
+```
 
 ```ts
 import { cache } from 'react'

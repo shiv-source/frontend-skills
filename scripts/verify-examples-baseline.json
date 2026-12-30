@@ -105,46 +105,22 @@
       "hash": "5c00172c70af"
     },
     {
-      "file": "skills/react/references/compiler-and-lint.md",
-      "line": 75,
-      "info": "tsx",
-      "hash": "ac8444606676"
-    },
-    {
       "file": "skills/react/references/components-and-state.md",
-      "line": 25,
-      "info": "tsx",
-      "hash": "3b4273e1e90e"
-    },
-    {
-      "file": "skills/react/references/components-and-state.md",
-      "line": 60,
+      "line": 62,
       "info": "tsx",
       "hash": "171f9a086fb8"
     },
     {
       "file": "skills/react/references/components-and-state.md",
-      "line": 144,
+      "line": 147,
       "info": "tsx",
       "hash": "57f34a8ff5ad"
     },
     {
       "file": "skills/react/references/forms-and-actions.md",
-      "line": 26,
-      "info": "tsx",
-      "hash": "ab39e64fcb51"
-    },
-    {
-      "file": "skills/react/references/forms-and-actions.md",
-      "line": 105,
+      "line": 108,
       "info": "tsx",
       "hash": "489fe693cb2f"
-    },
-    {
-      "file": "skills/react/references/forms-and-actions.md",
-      "line": 124,
-      "info": "tsx",
-      "hash": "c8e423583199"
     },
     {
       "file": "skills/react/references/hooks-and-effects.md",
@@ -163,12 +139,6 @@
       "line": 135,
       "info": "ts",
       "hash": "b33ca438b3ae"
-    },
-    {
-      "file": "skills/react/references/hooks-and-effects.md",
-      "line": 157,
-      "info": "tsx",
-      "hash": "fd61f5032f60"
     },
     {
       "file": "skills/react/references/memory-safety.md",
@@ -202,7 +172,7 @@
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 149,
+      "line": 165,
       "info": "ts",
       "hash": "0cfc5776f30a"
     },

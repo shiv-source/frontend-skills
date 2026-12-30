@@ -103,6 +103,8 @@ after unmount.
   manually only when a non-React consumer requires identity stability, or profiling proves a need in an uncompiled
   component.
 - Never suppress `eslint-plugin-react-hooks` rules; fix the dependency, purity, or cleanup problem instead.
+- For full examples, see the async hooks reference (discriminated async state with `AbortController`) and the
+  external-store hooks reference (`useSyncExternalStore` subscriptions with server snapshots).
 
 ## Testing hooks
 

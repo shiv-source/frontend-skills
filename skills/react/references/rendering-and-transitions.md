@@ -42,8 +42,12 @@ export function Dashboard({ showChart }: { showChart: boolean }) {
 
 `use()` reads a Promise or Context. Prefer passing promises from a Server Component or loader to a Client Component and
 reading them with `use()` inside Suspense. Create and cache the promise outside render — starting one during render
-replays Suspense. Validate untrusted JSON before resolving. Wrap async work in Suspense and an error boundary for
-rejected promises; calling `use()` outside component render warns.
+replays Suspense. Validate untrusted JSON before resolving; wrap async work in Suspense and an error boundary.
+
+**Allowed and disallowed `use()` call sites:** `use()` may be called conditionally and inside loops (`if`/`for`), unlike
+other hooks, but it must still run during component render (or a hook called during render). Do not call it
+conditionally based on a promise's internal `status` field, never call it inside `try`/`catch` (catch errors at an error
+boundary), and `use(Context)` is unsupported in Server Components. Calling `use()` outside render warns.
 
 ```tsx
 // components/user-name/UserName.tsx
@@ -159,8 +163,10 @@ export function FilterableList({ items }: { items: readonly string[] }) {
 ## `Activity`
 
 `<Activity mode="hidden">` hides its children, unmounts their Effects, and defers updates while preserving component
-state. Use it to pre-render background UI or preserve hidden panel state. It is not a CSS hide/show replacement: choose
-`hidden`, `display: none`, or conditional rendering based on whether state, Effects, and pre-rendering should persist.
+state. Hidden DOM remains mounted but hidden; Effects that manage media/animations (for example `matchMedia` or video
+playback) must clean up and reinitialize when toggled, and `useLayoutEffect` still runs on visible re-entry. Use it to
+pre-render background UI or preserve hidden panel state. It is not a CSS hide/show replacement: choose `hidden`,
+`display: none`, or conditional rendering based on whether state, Effects, and pre-rendering should persist.
 
 ```tsx
 // components/panels/Panels.tsx

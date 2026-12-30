@@ -98,7 +98,9 @@ export function DiffView() {
 ## Fragment refs
 
 React 19.3 stabilizes fragment refs. Attach a ref to a Fragment to receive a `FragmentInstance` for focusing, observing,
-or listening across a group of children without a wrapper element.
+or listening across a group of children without a wrapper element. Instance methods include `focus()`, `blur()`,
+`observeUsing(observer)`, and `unobserveUsing(observer)`; always pair observation with `unobserveUsing`/observer cleanup
+so hidden or unmounted groups do not retain nodes.
 
 ```tsx
 // components/grouped-fields/GroupedFields.tsx

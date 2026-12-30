@@ -24,6 +24,7 @@ enhancement; the framework owns Server Function transport and authorization (Rea
 and the form data (or a dispatched payload); it must be stable or declared outside the component.
 
 ```tsx
+// app/features/auth/SignUpForm.tsx
 import { useActionState, useId } from 'react'
 
 interface FormState {
@@ -35,8 +36,10 @@ interface FormState {
 const initialState: FormState = { ok: false, errors: {}, message: '' }
 
 export async function signUpAction(previous: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get('email') ?? '')
-  const password = String(formData.get('password') ?? '')
+  const emailValue = formData.get('email')
+  const passwordValue = formData.get('password')
+  const email = typeof emailValue === 'string' ? emailValue : ''
+  const password = typeof passwordValue === 'string' ? passwordValue : ''
   const errors: FormState['errors'] = {}
 
   if (!email.includes('@')) errors.email = 'Enter a valid email address.'
@@ -115,58 +118,6 @@ export function SubmitButton({ label }: { label: string }) {
 }
 ```
 
-## `useOptimistic`
-
-`useOptimistic` renders a temporary state while an action is pending. It must be called from a component that performs
-the action, and optimistic updates are reverted when the action settles. Never treat optimistic state as validation or
-authorization.
-
-```tsx
-import { useOptimistic, useTransition } from 'react'
-
-interface Message {
-  id: string
-  text: string
-  sending?: boolean
-}
-
-interface MessageListProps {
-  messages: readonly Message[]
-  sendMessage: (text: string) => Promise<void>
-}
-
-export function MessageList({ messages, sendMessage }: MessageListProps) {
-  const [optimisticMessages, addOptimisticMessage] = useOptimistic(
-    messages,
-    (current: readonly Message[], message: Message): readonly Message[] => [...current, message],
-  )
-  const [isPending, startTransition] = useTransition()
-
-  function handleSend(text: string) {
-    const optimisticMessage: Message = { id: crypto.randomUUID(), text, sending: true }
-    startTransition(async () => {
-      addOptimisticMessage(optimisticMessage)
-      await sendMessage(text)
-    })
-  }
-
-  return (
-    <div>
-      {optimisticMessages.map((message) => (
-        <p key={message.id} aria-busy={message.sending}>
-          {message.text}
-        </p>
-      ))}
-      <button type="button" disabled={isPending} onClick={() => handleSend('Hello')}>
-        Send
-      </button>
-    </div>
-  )
-}
-```
-
-Generate optimistic ids once in the event handler (`crypto.randomUUID()`), not during render.
-
 ## Progressive enhancement and reset
 
 - Use `<form action={...}>` with a real server endpoint/action so the form can submit without client JavaScript where
@@ -203,15 +154,6 @@ export function SearchForm({ search }: { search: (query: string) => Promise<void
 }
 ```
 
-## Validation boundaries
-
-- Validate format and usability on the client; validate trust, permissions, uniqueness, and business rules on the
-  server.
-- Return field-level errors in action state, bound with `aria-invalid` and `aria-describedby`; never rely on color
-  alone.
-- Treat external payloads as `unknown` and parse them before use.
-- Redact sensitive failures; never echo passwords, tokens, or internal stack traces into form state.
-
 ## Anti-patterns
 
 ```tsx anti-pattern
@@ -236,7 +178,7 @@ function Form() {
 
 ## Sources
 
-- [React docs: Actions](https://react.dev/reference/react/useActionState) (accessed 2026-12-30).
+- [React `useActionState` and Actions](https://react.dev/reference/react/useActionState) (accessed 2026-12-30).
 - [useFormStatus](https://react.dev/reference/react-dom/hooks/useFormStatus) and
   [useOptimistic](https://react.dev/reference/react/useOptimistic) (accessed 2026-12-30).
 - [requestFormReset](https://react.dev/reference/react-dom/requestFormReset) (accessed 2026-12-30).

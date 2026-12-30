@@ -83,10 +83,10 @@ strict CSP:
 | `preloadModule(href, { as, ... })`                | Preload an ES module                                                          |
 | `preinitModule(href, { ... })`                    | Load and initialize an ES module                                              |
 
-Place calls in component render, Effects, or event handlers, not in module scope: in browser-only code module scope can
-run, but during SSR and Server Components calls outside rendering are ignored and emit nothing. React deduplicates
-identical calls and emits them in SSR output. Do not duplicate framework asset pipelines such as Next.js
-`next/font`/`next/script`; those belong to the `nextjs` skill.
+Prefer component render, Effects, or event handlers. Browser-only module-scope calls are allowed, but during SSR and
+Server Components calls outside rendering are ignored and emit nothing, so keep resource hints in rendered context.
+React deduplicates identical calls and emits them in SSR output. Do not duplicate framework asset pipelines such as
+Next.js `next/font`/`next/script`; those belong to the `nextjs` skill.
 
 ```tsx
 // components/critical-fonts/CriticalFonts.tsx
@@ -104,14 +104,11 @@ export function CriticalFonts() {
 }
 ```
 
-## Security, CSP, and Trusted Types
+## Security and CSP integration
 
-- Never pass unsanitized user input to `dangerouslySetInnerHTML`. Prefer text rendering or a maintained sanitizer. React
-  19.3 passes `TrustedHTML`/`TrustedScript`/`TrustedScriptURL` values through unchanged so browser Trusted Types
-  policies can validate sinks; use Trusted Types under `require-trusted-types-for 'script'` when the app enables it.
-- Provide `nonce` values for scripts and styles under strict CSP, including hoisted resources and preload APIs that
-  accept `nonce`.
-- Do not put secrets or unfiltered personal data in client props, serialized SSR state, URLs, or error logs.
+Never pass unsanitized HTML to `dangerouslySetInnerHTML`; provide `nonce` values for scripts/styles under strict CSP
+including hoisted resources; keep secrets/PII out of client props, SSR state, URLs, and logs. See the security and CSP
+reference for sanitization, Trusted Types, and SSR escaping.
 
 ## Anti-patterns
 

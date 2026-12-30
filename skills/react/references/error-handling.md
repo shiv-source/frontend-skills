@@ -16,9 +16,12 @@ catches errors thrown during render, lifecycle methods, and constructors in its 
 - errors in async callbacks that are not scheduled by React (timers, unawaited promises outside a transition);
 - errors thrown in the boundary itself.
 
-Handle event-handler errors with explicit `try`/`catch` and surface a safe message or state. Errors thrown inside a
-transition (`startTransition`/`useTransition`) bubble to the nearest error boundary. Error boundaries catch promise
-rejections rendered through `use()` only when the promise is read inside a Suspense subtree wrapped by the boundary.
+Handle event-handler errors with explicit `try`/`catch` and surface a safe message or state. The `startTransition`
+returned by `useTransition` is associated with the component, so throws inside it reach the nearest error boundary. The
+standalone `startTransition` import is not associated with a component: throws/rejected promises are reported with
+`reportError` rather than an error boundary, so catch them explicitly or use `useTransition`/actions. Error boundaries
+catch promise rejections rendered through `use()` only when the promise is read inside a Suspense subtree wrapped by the
+boundary.
 
 ```tsx
 // components/error-boundary/ErrorBoundary.tsx
@@ -43,9 +46,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    if (this.state.error === null) {
-      this.setState({ error })
-    }
+    // getDerivedStateFromError owns fallback state; report here only.
     this.props.onError?.(error, info.componentStack ?? '')
   }
 
@@ -98,7 +99,8 @@ hydrateRoot(container, <App />, {
 - `onUncaughtError` fires for errors not handled by a boundary.
 - `onCaughtError` fires for errors handled by an error boundary, which is useful for telemetry.
 - `onRecoverableError` fires for recoverable hydration errors. React re-renders on the client, but the mismatch still
-  needs a root-cause fix.
+  needs a root-cause fix. Pass a `resetKeys`-style prop or key to the boundary/subtree when route/entity identity
+  changes so stale error state is discarded.
 
 ## Hydration recovery
 
@@ -112,7 +114,8 @@ differences only (for example a local timestamp); never use it to hide a real mi
   (`'use client'` in RSC apps); without a boundary the server render fails. Do not patch mismatches after mount with an
   Effect or `typeof window` branching.
 - Do not generate random IDs during render; use `useId`.
-- Report hydration mismatches in development and production with `onRecoverableError`; do not silence them.
+- Report hydration mismatches in development and production with `onRecoverableError`; test that the callback does not
+  fire after the fix and do not silence mismatches.
 
 ## `captureOwnerStack`
 

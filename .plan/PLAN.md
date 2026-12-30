@@ -323,7 +323,7 @@ task's update or backfilled at H23.
 | H12 | 0 | Debugging correctness + Next.js server debugging | Complete |
 | H13 | 1 | Validator completion + harness Tier 2/3 + budget report | Complete |
 | H14 | 1 | CI hardening | Complete |
-| H15 | 1 | React coverage + new references | Pending |
+| H15 | 1 | React coverage + new references | Complete |
 | H16 | 1 | Next.js coverage + new references | Pending |
 | H17 | 1 | Web performance coverage/expansions | Pending |
 | H18 | 1 | Redux Toolkit coverage + new references | Pending |

@@ -134,13 +134,69 @@ test('shows a fallback while suspending then resolves', async () => {
 For actions, render the form, use `userEvent` to submit, and assert pending, field-error, optimistic, and success states
 with `findByRole`/`findByText`. Mock the server action at the module boundary and restore the mock after each test.
 
+## Actions, optimistic UI, error boundaries, and hydration
+
+```tsx
+// app/features/messages/MessageList.test.tsx
+import { useOptimistic, useTransition } from 'react'
+import { render, screen } from '@testing-library/react'
+import { userEvent } from '@testing-library/user-event'
+import { expect, test } from 'vitest'
+
+type Message = { id: string; text: string }
+
+function MessageList({ messages, send }: { messages: readonly Message[]; send: (text: string) => Promise<void> }) {
+  const [optimistic, addOptimistic] = useOptimistic(messages, (current: readonly Message[], text: string) => [
+    ...current,
+    { id: crypto.randomUUID(), text },
+  ])
+  const [isPending, startTransition] = useTransition()
+  return (
+    <div>
+      {optimistic.map((message) => (
+        <p key={message.id}>{message.text}</p>
+      ))}
+      <button
+        type="button"
+        disabled={isPending}
+        onClick={() =>
+          startTransition(async () => {
+            addOptimistic('Hello')
+            await send('Hello')
+          })
+        }
+      >
+        Send
+      </button>
+    </div>
+  )
+}
+
+test('shows an optimistic message', async () => {
+  const user = userEvent.setup()
+  let resolveSend: (() => void) | undefined
+  const send = (): Promise<void> =>
+    new Promise((resolve) => {
+      resolveSend = resolve
+    })
+  render(<MessageList messages={[]} send={send} />)
+  await user.click(screen.getByRole('button', { name: /send/i }))
+  expect(await screen.findByText('Hello')).toBeDefined()
+  resolveSend?.()
+})
+```
+
+For error-boundary tests, render a component that throws inside the boundary, assert fallback/reset UI, and spy on
+`console.error` for expected throws; restore the spy in `afterEach`. For root callbacks use a real `createRoot`
+container and assert `onCaughtError`/`onUncaughtError` receive the handled/unhandled errors. For hydration, render
+server HTML then `hydrateRoot` with `onRecoverableError` and assert it is not called after the fix; keep `StrictMode`
+wrappers consistent across tests and production/dev runs.
+
 ## Compiler-enabled tests and `<Profiler>`
 
-- Run the test suite with the same React Compiler configuration as the app so compiled and skipped components are both
-  covered.
-- Use `<Profiler>` in a test or profiling build to assert render behavior or record render duration; do not assert exact
-  millisecond thresholds in CI because machines vary.
-- Do not disable `eslint-plugin-react-hooks` rules in test files to make failing components pass.
+- Run tests with the app's React Compiler config so compiled/skipped components are covered.
+- Use `<Profiler>` to assert render behavior or record duration; never assert exact milliseconds in CI.
+- Do not disable `eslint-plugin-react-hooks` rules in tests to make failing components pass.
 
 ## Anti-patterns
 
@@ -148,8 +204,7 @@ with `findByRole`/`findByText`. Mock the server action at the module boundary an
 - Using `fireEvent` when `user-event` models the interaction more realistically.
 - Wrapping everything in synchronous `act` and ignoring pending promises.
 - Leaving `vi.useFakeTimers()` or a mocked `fetch` active for later tests.
-- Testing only happy paths; omit pending, error, empty, retry, and cleanup cases.
-- Adding `data-testid` to every element instead of accessible role/name queries.
+- Testing only happy paths; omitting pending/error/empty/retry/cleanup cases or using `data-testid` everywhere.
 
 ## Validation
 
