@@ -48,7 +48,7 @@ description: Use when testing the validator with a minimal ${name} skill.
 
 **Version:** Demo 1.0.1.
 
-Apply the core principle.
+Apply the core principle. Upgrade older projects before following current guidance.
 
 ## Project check
 
@@ -705,4 +705,115 @@ test('ASCII diagrams, generic headings, and empty Read this when fail', (t) => {
       writeSkill(root, 'demo5', { skillMd: defaultSkillMd('demo5'), reference: emptyReadWhen }),
     ).errors.some((e) => e.rule === 'structure' && /must not be empty/.test(e.message)),
   )
+})
+
+test('sources require valid non-future dates and Supplemental prefix for non-primary links', (t) => {
+  const root = createTempRepo(t)
+  const future = defaultReference({
+    sources: '## Sources\n\n- [React docs](https://react.dev/docs) (accessed 2999-01-01).',
+  })
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo', { reference: future })).errors.some(
+      (e) => e.rule === 'sources' && /in the future/.test(e.message),
+    ),
+  )
+
+  const invalid = defaultReference({
+    sources: '## Sources\n\n- [React docs](https://react.dev/docs) (accessed 2026-13-40).',
+  })
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: invalid })).errors.some(
+      (e) => e.rule === 'sources' && /Invalid Accessed date/.test(e.message),
+    ),
+  )
+
+  const supplemental = defaultReference({
+    sources:
+      '## Sources\n\n- [React docs](https://react.dev/docs) and [Supplemental: Blog](https://example.com/blog) (accessed 2026-12-30).',
+  })
+  assert.deepEqual(
+    validateSkillDir(writeSkill(root, 'demo3', { skillMd: defaultSkillMd('demo3'), reference: supplemental })).errors,
+    [],
+  )
+
+  const unlabeledBlog = defaultReference({
+    sources:
+      '## Sources\n\n- [React docs](https://react.dev/docs) and [Blog](https://example.com/blog) (accessed 2026-12-30).',
+  })
+  assert.ok(
+    validateSkillDir(
+      writeSkill(root, 'demo4', { skillMd: defaultSkillMd('demo4'), reference: unlabeledBlog }),
+    ).errors.some((e) => e.rule === 'sources' && /Supplemental:/.test(e.message)),
+  )
+})
+
+test('forbidden markers are prose-only except placeholders in code', (t) => {
+  const root = createTempRepo(t)
+  const codeMarker = defaultReference({
+    body: '## Guidance\n\n```ts\n// lib/todo.ts\n// TODO: example inside code\nexport const value = 1\n```',
+  })
+  const codeErrors = validateSkillDir(writeSkill(root, 'demo', { reference: codeMarker })).errors
+  assert.equal(
+    codeErrors.some((e) => e.rule === 'forbidden-marker'),
+    false,
+  )
+
+  const codePlaceholder = defaultReference({
+    body: '## Guidance\n\n```ts\n// lib/demo.ts\nexport const x = "{{ value }}"\n```',
+  })
+  assert.ok(
+    validateSkillDir(
+      writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: codePlaceholder }),
+    ).errors.some((e) => e.rule === 'forbidden-marker'),
+  )
+})
+
+test('description triggers and upgrade path cue are required', (t) => {
+  const root = createTempRepo(t)
+  const weakDescription = defaultSkillMd('demo').replace(
+    'description: Use when testing the validator with a minimal demo skill.',
+    'description: Use when x',
+  )
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo', { skillMd: weakDescription })).errors.some(
+      (e) => e.rule === 'frontmatter' && /trigger keywords/.test(e.message),
+    ),
+  )
+
+  const noUpgrade = defaultSkillMd('demo2')
+    .replace(
+      'Apply the core principle. Upgrade older projects before following current guidance.',
+      'Apply the core principle.',
+    )
+    .replace(/upgrade|migrat|below|older|stay on|version gate|floor/gi, '')
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: noUpgrade })).errors.some((e) => e.rule === 'upgrade-path'),
+  )
+})
+
+test('CLI reports budget target warnings, freshness, and accepts --check-links', (t) => {
+  const root = createTempRepo(t)
+  const bigReference = defaultReference({ body: `## Guidance\n\n${'x'.repeat(8700)}` })
+  writeSkill(root, 'demo', { reference: bigReference })
+  let out = ''
+  const sink = {
+    write(chunk: string) {
+      out += chunk
+    },
+  }
+  const code = runCli([], { cwd: root, stdout: sink, stderr: sink })
+  assert.equal(code, 0, out)
+  assert.match(out, /Budget target warning: skills\/demo\/references\/guide\.md/)
+  assert.match(out, /Freshness: 1\/1 reference\(s\) dated/)
+
+  const emptyRoot = createTempRepo(t)
+  fs.mkdirSync(path.join(emptyRoot, 'skills'), { recursive: true })
+  let linkOut = ''
+  const linkSink = {
+    write(chunk: string) {
+      linkOut += chunk
+    },
+  }
+  assert.equal(runCli(['--check-links'], { cwd: emptyRoot, stdout: linkSink, stderr: linkSink }), 0)
+  assert.match(linkOut, /Checked 0 source URL\(s\) in network mode/)
 })

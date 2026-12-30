@@ -78,3 +78,26 @@ test('CLI exits 1 on broken links and 0 on clean docs', (t) => {
   fs.writeFileSync(path.join(root, 'AGENTS.md'), '# Agents\n')
   assert.equal(runCli([], { cwd: root, stdout: { write() {} }, stderr: { write() {} } }), 0)
 })
+
+test('root Markdown docs are discovered dynamically', (t) => {
+  const root = createTempRepo(t)
+  fs.writeFileSync(path.join(root, 'CONTRIBUTING.md'), '# Contributing\n\nSee [missing](missing.md).\n')
+  const { files, errors } = validateDocs(root)
+  assert.ok(files.some((file) => file.endsWith('CONTRIBUTING.md')))
+  assert.ok(errors.some((error) => error.rule === 'docs-link' && /missing\.md/.test(error.message)))
+})
+
+test('broken and valid fragment anchors are validated', (t) => {
+  const root = createTempRepo(t)
+  fs.mkdirSync(path.join(root, 'docs'))
+  fs.writeFileSync(
+    path.join(root, 'docs', 'index.md'),
+    '# Docs\n\n## Route the task\n\nSee [good](#route-the-task), [same file](index.md#route-the-task), and [bad](#missing-anchor).\n',
+  )
+  const { errors } = validateDocs(root)
+  assert.ok(errors.some((error) => error.rule === 'docs-anchor' && /missing-anchor/.test(error.message)))
+  assert.equal(
+    errors.some((error) => /route-the-task/.test(error.message)),
+    false,
+  )
+})

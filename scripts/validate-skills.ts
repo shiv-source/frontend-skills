@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -96,6 +97,7 @@ export interface ConventionDebt {
 export interface ValidateSkillOptions {
   baseline?: ExampleBaseline
   skillPath?: string
+  now?: Date
 }
 
 export const SKILL_MANIFEST: readonly string[] = Object.freeze([
@@ -153,6 +155,7 @@ const REQUIRED_SECTIONS = ['Project check', 'Route the task', 'Scope and fallbac
 
 const MAX_CHARS = 9500
 const MAX_LINES = 500
+export const TARGET_CHARS = 8800
 const MAX_DESCRIPTION = 1024
 const MAX_COMPATIBILITY = 500
 
@@ -286,6 +289,44 @@ export function isPrimarySourceUrl(rawUrl: string): boolean {
     return true
   }
   return PRIMARY_SOURCE_HOSTS.includes(host)
+}
+
+export const SUPPLEMENTAL_SOURCE_RE = /^Supplemental:/i
+
+export interface MarkdownLink {
+  text: string
+  target: string
+}
+
+const LINK_WITH_TEXT_RE = /\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
+
+export function extractMarkdownLinksWithText(content: string): MarkdownLink[] {
+  const links: MarkdownLink[] = []
+  LINK_WITH_TEXT_RE.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = LINK_WITH_TEXT_RE.exec(content)) !== null) {
+    links.push({ text: match[1], target: match[2] })
+  }
+  return links
+}
+
+export function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(`${value}T00:00:00Z`)
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+}
+
+export function isAllowedSourceLink(link: MarkdownLink): boolean {
+  return isPrimarySourceUrl(link.target) || SUPPLEMENTAL_SOURCE_RE.test(link.text.trim())
+}
+
+export function collectSourceUrls(content: string): string[] {
+  const index = content.lastIndexOf('\n## Sources')
+  if (index === -1) return []
+  const sources = content.slice(index)
+  return extractMarkdownLinksWithText(sources)
+    .map((link) => link.target)
+    .filter((target) => /^https?:\/\//i.test(target))
 }
 
 export function parseFrontmatter(raw: string): ParsedFrontmatter {
@@ -696,15 +737,40 @@ function validateDeprecatedApis(
 
 function validateMarkerRules(file: string, content: string): ValidationError[] {
   const errors: ValidationError[] = []
-  const rules: Array<[RegExp, string]> = [
+  const proseRules: Array<[RegExp, string]> = [
     [/\bTODO:/, 'Contains forbidden marker "TODO:"'],
     [/\bTBD\b/, 'Contains forbidden marker "TBD"'],
     [/\bFIXME\b/, 'Contains forbidden marker "FIXME"'],
     [/\[PLACEHOLDER\]/, 'Contains forbidden marker "[PLACEHOLDER]"'],
     [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden marker "{{...}}"'],
   ]
-  for (const [pattern, message] of rules) {
-    if (pattern.test(content)) errors.push({ file, rule: 'forbidden-marker', message })
+  const codeRules: Array<[RegExp, string]> = [
+    [/\[PLACEHOLDER\]/, 'Contains forbidden marker "[PLACEHOLDER]"'],
+    [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden marker "{{...}}"'],
+  ]
+  const lines = content.split(/\r?\n/)
+  let fence: { char: string; length: number } | null = null
+  const reported = new Set<string>()
+  for (const line of lines) {
+    const fenceMatch = FENCE_RE.exec(line)
+    if (fenceMatch) {
+      const marker = fenceMatch[2]
+      if (!fence) {
+        fence = { char: marker[0], length: marker.length }
+        continue
+      }
+      if (marker[0] === fence.char && marker.length >= fence.length && fenceMatch[3].trim() === '') {
+        fence = null
+        continue
+      }
+    }
+    const rules = fence ? codeRules : proseRules
+    for (const [pattern, message] of rules) {
+      if (pattern.test(line) && !reported.has(message)) {
+        errors.push({ file, rule: 'forbidden-marker', message })
+        reported.add(message)
+      }
+    }
   }
   return errors
 }
@@ -843,6 +909,16 @@ function validateFrontmatter(skillDir: string, data: Record<string, unknown>, er
     }
     if (!/^Use when(?:\s|$)/.test(data.description)) {
       errors.push({ file: 'SKILL.md', rule: 'frontmatter', message: '"description" must start with "Use when"' })
+    } else {
+      const triggers = data.description.replace(/^Use when\s*/i, '').trim()
+      const triggerWords = triggers.split(/\s+/).filter((word) => /[A-Za-z0-9]/.test(word))
+      if (triggers.length < 10 || triggerWords.length < 2) {
+        errors.push({
+          file: 'SKILL.md',
+          rule: 'frontmatter',
+          message: '"description" must name concrete trigger keywords after "Use when"',
+        })
+      }
     }
   }
   if (data.license !== undefined && typeof data.license !== 'string') {
@@ -1091,6 +1167,14 @@ function validateSkillFile(
       errors.push({ file, rule: 'structure', message: `Required section "## ${section}" must not be empty` })
     }
   }
+  if (!/upgrade|migrat|below|older|stay on|version gate|floor/i.test(content)) {
+    errors.push({
+      file,
+      rule: 'upgrade-path',
+      message:
+        'SKILL.md must document a version gate/upgrade path (for example below-gate guidance or migration notes)',
+    })
+  }
 
   const referencesDir = path.join(skillDir, 'references')
   const referenceFiles = fs.existsSync(referencesDir)
@@ -1137,6 +1221,7 @@ function validateReferenceFile(
   usage: BaselineUsage,
   fences: CodeFence[],
   headings: Array<{ level: number; text: string; lineIndex: number }>,
+  now: Date,
 ): void {
   const file = `references/${name}`
   validateSize(file, content, errors)
@@ -1176,11 +1261,43 @@ function validateReferenceFile(
 
   const sourcesIndex = content.lastIndexOf('\n## Sources')
   const sourcesText = sourcesIndex === -1 ? '' : content.slice(sourcesIndex)
-  if (!/accessed\s+\d{4}-\d{2}-\d{2}/i.test(sourcesText)) {
+  const accessDates = [...sourcesText.matchAll(/\baccessed\s+(\d{4}-\d{2}-\d{2})/gi)].map((match) => match[1])
+  if (accessDates.length === 0) {
     errors.push({ file, rule: 'sources', message: 'Sources section must include an "Accessed YYYY-MM-DD" date' })
   }
-  const sourceLinks = extractMarkdownLinks(sourcesText)
-  if (!sourceLinks.some((target) => isPrimarySourceUrl(target))) {
+  const today = now.toISOString().slice(0, 10)
+  for (const date of accessDates) {
+    if (!isValidIsoDate(date)) {
+      errors.push({ file, rule: 'sources', message: `Invalid Accessed date "${date}" (expected valid YYYY-MM-DD)` })
+    } else if (date > today) {
+      errors.push({ file, rule: 'sources', message: `Accessed date "${date}" is in the future (today: ${today})` })
+    }
+  }
+  const sourceLinks = extractMarkdownLinksWithText(sourcesText)
+  for (const link of sourceLinks) {
+    if (!/^https:\/\//i.test(link.target)) {
+      errors.push({
+        file,
+        rule: 'sources',
+        message: `Sources link "${link.target}" must use https`,
+      })
+    }
+    if (/^https?:\/\/(?:www\.)?unpkg\.com\//i.test(link.target)) {
+      errors.push({
+        file,
+        rule: 'sources',
+        message: `Sources link "${link.target}" uses audit-only unpkg.com; cite npmjs.com or official GitHub instead`,
+      })
+    }
+    if (!isAllowedSourceLink(link) && /^https?:\/\//i.test(link.target)) {
+      errors.push({
+        file,
+        rule: 'sources',
+        message: `Non-primary source "${link.target}" must be labeled "Supplemental:" (link text) or replaced with an allowlisted primary source`,
+      })
+    }
+  }
+  if (!sourceLinks.some((link) => isPrimarySourceUrl(link.target))) {
     errors.push({
       file,
       rule: 'sources',
@@ -1280,7 +1397,15 @@ export function validateSkillDir(skillDir: string, options: ValidateSkillOptions
       for (const fenceError of referenceFenceErrors) {
         errors.push({ file: `references/${name}`, rule: fenceError.rule, message: fenceError.message })
       }
-      validateReferenceFile(name, referenceContent, errors, usage, referenceFences, extractHeadings(referenceContent))
+      validateReferenceFile(
+        name,
+        referenceContent,
+        errors,
+        usage,
+        referenceFences,
+        extractHeadings(referenceContent),
+        options.now ?? new Date(),
+      )
     }
   }
   validateStaleBaseline(skillDir, usage, errors)
@@ -1300,6 +1425,155 @@ function copyDir(src: string, dest: string): void {
   fs.cpSync(src, dest, { recursive: true })
 }
 
+export interface BudgetTargetWarning {
+  file: string
+  chars: number
+}
+
+export function collectBudgetTargetWarnings(cwd: string, skillDirs: string[]): BudgetTargetWarning[] {
+  const warnings: BudgetTargetWarning[] = []
+  for (const dir of skillDirs) {
+    const skillFile = path.join(dir, 'SKILL.md')
+    if (fs.existsSync(skillFile)) {
+      const chars = fs.readFileSync(skillFile, 'utf8').length
+      if (chars > TARGET_CHARS) {
+        warnings.push({ file: path.relative(cwd, skillFile).split(path.sep).join('/'), chars })
+      }
+    }
+    const referencesDir = path.join(dir, 'references')
+    if (!fs.existsSync(referencesDir)) continue
+    for (const name of fs
+      .readdirSync(referencesDir)
+      .filter((entry) => entry.endsWith('.md'))
+      .sort()) {
+      const full = path.join(referencesDir, name)
+      if (!fs.statSync(full).isFile()) continue
+      const chars = fs.readFileSync(full, 'utf8').length
+      if (chars > TARGET_CHARS) {
+        warnings.push({ file: path.relative(cwd, full).split(path.sep).join('/'), chars })
+      }
+    }
+  }
+  return warnings.sort((a, b) => b.chars - a.chars || a.file.localeCompare(b.file))
+}
+
+export interface SourceFreshnessReport {
+  references: number
+  datedReferences: number
+  oldest?: string
+  newest?: string
+  stale: number
+}
+
+export function collectSourceFreshness(
+  skillDirs: string[],
+  now: Date = new Date(),
+  maxAgeDays = 180,
+): SourceFreshnessReport {
+  const cutoff = new Date(now.getTime() - maxAgeDays * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  const dates: string[] = []
+  let references = 0
+  let datedReferences = 0
+  let stale = 0
+  for (const dir of skillDirs) {
+    const referencesDir = path.join(dir, 'references')
+    if (!fs.existsSync(referencesDir)) continue
+    for (const name of fs
+      .readdirSync(referencesDir)
+      .filter((entry) => entry.endsWith('.md'))
+      .sort()) {
+      const full = path.join(referencesDir, name)
+      if (!fs.statSync(full).isFile()) continue
+      references += 1
+      const content = fs.readFileSync(full, 'utf8')
+      const index = content.lastIndexOf('\n## Sources')
+      const sources = index === -1 ? '' : content.slice(index)
+      const refDates = [...sources.matchAll(/\baccessed\s+(\d{4}-\d{2}-\d{2})/gi)]
+        .map((match) => match[1])
+        .filter(isValidIsoDate)
+      if (refDates.length === 0) continue
+      datedReferences += 1
+      dates.push(...refDates)
+      const latest = refDates.sort()[refDates.length - 1]
+      if (latest < cutoff) stale += 1
+    }
+  }
+  dates.sort()
+  return {
+    references,
+    datedReferences,
+    oldest: dates[0],
+    newest: dates[dates.length - 1],
+    stale,
+  }
+}
+
+export interface SourceLinkCheckResult {
+  checked: number
+  errors: string[]
+  warnings: string[]
+}
+
+function checkUrlWithCurl(args: string[]): { status: number; body: string } {
+  const result = spawnSync('curl', args, { encoding: 'utf8', timeout: 20_000, maxBuffer: 20 * 1024 * 1024 })
+  return { status: result.status ?? 0, body: result.stdout ?? '' }
+}
+
+export function checkSourceLinks(skillDirs: string[]): SourceLinkCheckResult {
+  const urls = new Set<string>()
+  for (const dir of skillDirs) {
+    const referencesDir = path.join(dir, 'references')
+    if (!fs.existsSync(referencesDir)) continue
+    for (const name of fs.readdirSync(referencesDir).filter((entry) => entry.endsWith('.md'))) {
+      const full = path.join(referencesDir, name)
+      if (!fs.statSync(full).isFile()) continue
+      for (const url of collectSourceUrls(fs.readFileSync(full, 'utf8'))) urls.add(url)
+    }
+  }
+  const errors: string[] = []
+  const warnings: string[] = []
+  let checked = 0
+  for (const rawUrl of [...urls].sort()) {
+    let parsed: URL
+    try {
+      parsed = new URL(rawUrl)
+    } catch {
+      errors.push(`${rawUrl}: invalid URL`)
+      continue
+    }
+    checked += 1
+    const response = spawnSync(
+      'curl',
+      ['-sS', '-L', '--max-time', '15', '-o', '/dev/null', '-w', '%{http_code}', rawUrl],
+      { encoding: 'utf8', timeout: 20_000 },
+    )
+    const code = (response.stdout ?? '').trim()
+    if (response.error || response.status !== 0 || !/^\d{3}$/.test(code)) {
+      warnings.push(`${rawUrl}: transient network error (${response.error?.message ?? (code || 'no response')})`)
+      continue
+    }
+    const numeric = Number(code)
+    if (numeric === 404 || numeric === 410) {
+      errors.push(`${rawUrl}: HTTP ${numeric}`)
+      continue
+    }
+    if (numeric >= 400) {
+      warnings.push(`${rawUrl}: HTTP ${numeric} (tolerated as transient/blocked)`)
+      continue
+    }
+    if (parsed.hash.length > 1) {
+      const fragment = decodeURIComponent(parsed.hash.slice(1))
+      const body = checkUrlWithCurl(['-sS', '-L', '--max-time', '15', rawUrl]).body
+      const escaped = fragment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const idPattern = new RegExp(`(?:id|name)=["']${escaped}["']`)
+      if (!idPattern.test(body)) {
+        warnings.push(`${rawUrl}: fragment "#${fragment}" not found in response`)
+      }
+    }
+  }
+  return { checked, errors, warnings }
+}
+
 export function runCli(argv: string[], options: CliOptions = {}): number {
   const cwd = options.cwd ?? process.cwd()
   const stdout = options.stdout ?? process.stdout
@@ -1308,11 +1582,14 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
   const paths: string[] = []
   let requireAll = false
   let isolation = false
+  let checkLinks = false
   for (const arg of argv) {
     if (arg === '--require-all') {
       requireAll = true
     } else if (arg === '--isolation') {
       isolation = true
+    } else if (arg === '--check-links') {
+      checkLinks = true
     } else if (arg.startsWith('-')) {
       stderr.write(`Unknown flag: ${arg}\n`)
       return 1
@@ -1411,6 +1688,25 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     }
   }
 
+  for (const warning of collectBudgetTargetWarnings(cwd, skillDirs)) {
+    stdout.write(`Budget target warning: ${warning.file} is ${warning.chars} chars (target <= ${TARGET_CHARS})\n`)
+  }
+  const freshness = collectSourceFreshness(skillDirs)
+  if (freshness.datedReferences > 0) {
+    stdout.write(
+      `Freshness: ${freshness.datedReferences}/${freshness.references} reference(s) dated; oldest ${freshness.oldest}; newest ${freshness.newest}; ${freshness.stale} stale (>180 days)\n`,
+    )
+  }
+  if (checkLinks && !failed) {
+    const links = checkSourceLinks(skillDirs)
+    for (const warning of links.warnings) stderr.write(`Link check warning: ${warning}\n`)
+    for (const error of links.errors) {
+      stderr.write(`Link check error: ${error}\n`)
+      errorCount += 1
+      failed = true
+    }
+    stdout.write(`Checked ${links.checked} source URL(s) in network mode\n`)
+  }
   if (!failed) {
     stdout.write(`Validated ${skillDirs.length} skill(s): no issues\n`)
   } else {
