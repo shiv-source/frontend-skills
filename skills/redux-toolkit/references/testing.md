@@ -37,11 +37,11 @@ import { itemAdded, itemRemoved, cartReducer } from './cartSlice'
 import { setupStore } from '../../store/testUtils'
 
 describe('cartSlice', () => {
-  test('adds items and merges duplicates', () => {
+  test('accumulates quantities for duplicate items', () => {
     let state = cartReducer(undefined, { type: '' })
     state = cartReducer(state, itemAdded({ id: 'a', name: 'Mug', quantity: 1 }))
     state = cartReducer(state, itemAdded({ id: 'a', name: 'Mug', quantity: 2 }))
-    expect(state.items).toEqual([{ id: 'a', name: 'Mug', quantity: 2 }])
+    expect(state.items).toEqual([{ id: 'a', name: 'Mug', quantity: 3 }])
   })
 
   test('removes items through a fresh store', () => {
@@ -62,6 +62,7 @@ describe('cartSlice', () => {
 - Do not mock `createSelector`; test real memoization behavior.
 
 ```ts
+// app/features/cart/selectors.test.ts
 import { expect, test } from 'vitest'
 import { selectCartCount } from './selectors'
 import { setupStore } from '../../store/testUtils'
@@ -81,20 +82,87 @@ test('selector derives total quantity', () => {
 - Assert `pending`/`fulfilled`/`rejected` state transitions and typed `rejectWithValue` errors.
 - Test AbortSignal cancellation/stale-response behavior where implemented.
 - For listeners, dispatch the triggering action, wait deterministically (fake timers or `condition`/`take` completion),
-  and assert side-effect calls; verify cancellation and cleanup on unmount/unsubscribe.
+  and assert side-effect calls; verify cancellation, per-store isolation across concurrent stores, and cleanup on
+  unmount/unsubscribe.
 
 ```ts
-import { expect, test, vi } from 'vitest'
+// app/features/cart/cartThunks.test.ts
+import { afterEach, expect, test, vi } from 'vitest'
 import { saveCart } from './cartThunks'
 import { setupStore } from '../../store/testUtils'
 
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 test('saveCart records a rejected error state', async () => {
-  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 500 }))
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 500 }))
   const { store } = setupStore()
   await store.dispatch(saveCart({ items: [] }))
   expect(store.getState().cart.status).toBe('error')
-  expect(fetchMock).toHaveBeenCalled()
-  fetchMock.mockRestore()
+  expect(store.getState().cart.error).toBe('Save failed (500)')
+})
+
+test('saveCart abort restores idle status instead of an error', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) => {
+    return new Promise<Response>((_resolve, reject) => {
+      const signal = init?.signal
+      if (signal?.aborted) {
+        reject(new DOMException('Aborted', 'AbortError'))
+        return
+      }
+      signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')))
+    })
+  })
+  const { store } = setupStore()
+  const request = store.dispatch(saveCart({ items: [] }))
+  request.abort()
+  await request
+  expect(store.getState().cart.status).toBe('idle')
+  expect(store.getState().cart.error).toBeNull()
+})
+```
+
+```ts test
+// app/features/cart/listenerMiddleware.test.ts
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { makeStore } from '../../store/store'
+import { itemAdded } from './cartSlice'
+
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+test('debounces localStorage writes and persists the latest items', async () => {
+  const setItem = vi.fn()
+  vi.stubGlobal('localStorage', { setItem })
+  const store = makeStore()
+  store.dispatch(itemAdded({ id: 'a', name: 'Mug', quantity: 1 }))
+  store.dispatch(itemAdded({ id: 'a', name: 'Mug', quantity: 2 }))
+  await vi.advanceTimersByTimeAsync(299)
+  expect(setItem).not.toHaveBeenCalled()
+  await vi.advanceTimersByTimeAsync(1)
+  expect(setItem).toHaveBeenCalledTimes(1)
+  expect(setItem).toHaveBeenCalledWith('cart', JSON.stringify([{ id: 'a', name: 'Mug', quantity: 3 }]))
+})
+
+test('listener cancellation is isolated per store', async () => {
+  const setItem = vi.fn()
+  vi.stubGlobal('localStorage', { setItem })
+  const storeA = makeStore()
+  const storeB = makeStore()
+  storeA.dispatch(itemAdded({ id: 'a', name: 'Mug', quantity: 1 }))
+  storeB.dispatch(itemAdded({ id: 'b', name: 'Hat', quantity: 1 }))
+  await vi.advanceTimersByTimeAsync(300)
+  expect(setItem).toHaveBeenCalledTimes(2)
+  expect(setItem).toHaveBeenCalledWith('cart', JSON.stringify([{ id: 'a', name: 'Mug', quantity: 1 }]))
+  expect(setItem).toHaveBeenCalledWith('cart', JSON.stringify([{ id: 'b', name: 'Hat', quantity: 1 }]))
 })
 ```
 
@@ -140,7 +208,7 @@ test('removes an item from the cart summary', async () => {
 
 - Run the test suite with fresh stores per test; confirm tests pass in random/repeated order.
 - Assert reducer purity, selector memoization/referential stability, entity `removeMany({ where })`/`selectByIds`, thunk
-  lifecycle/error paths, and listener cancellation.
+  lifecycle/error/abort paths, and listener debounce/cancellation/isolation.
 - Confirm aborted requests do not update state and timers/mocks are restored after each test.
 - `npx tsc --noEmit` covers tests with strict types and no `any`.
 - Check component tests under `StrictMode` where applicable.

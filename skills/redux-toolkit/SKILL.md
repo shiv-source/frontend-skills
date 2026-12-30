@@ -22,7 +22,7 @@ Inspect before applying guidance:
 - **Versions:** `@reduxjs/toolkit` 2.17.x and `react-redux` 9.3.x. RTK 2.x requires TypeScript ≥ 5.4; 7.1 is supported.
   Below the gate, follow the RTK upgrade notes and do not assume current 2.14–2.17 APIs.
 - **Store setup:** check how `configureStore`, root reducer, middleware, and typed hooks are defined; look for
-  module-scope stores (a bug on the server and in Next.js).
+  module-scope stores or module-scope listener middleware (bugs on the server and in Next.js).
 - **Framework target:** standalone React SPA/SSR or Next.js App Router. For Next.js, detect the `'use client'` provider
   boundary and Cache Components (`cacheComponents: true`). RSC never use hooks/store; RTK Query owns API cache if
   present.
@@ -66,7 +66,9 @@ companion is unavailable: use a `makeStore` factory, wrap the app in `<Provider>
   state.
 - Inspect state serializability in development; never disable `serializableCheck` for Dates/Maps/Sets/classes —
   serialize at boundaries instead.
-- Verify SSR creates a store per request and serializes only safe state; scan client payloads for secrets/PII.
+- Verify SSR creates a store and listener middleware per request, deletes `window.__PRELOADED_STATE__` after hydration,
+  and serializes only safe state; scan client payloads for secrets/PII.
+- Run listener debounce/isolation and aborted-thunk tests; aborted requests must not show an error state.
 - In Next.js, confirm no Server Component accesses the store and no `dynamic = 'force-dynamic'` example is copied into
   Cache Components apps.
 - Verify guidance against official Redux Toolkit 2.17 and React Redux 9.3 docs and release notes; record the verified

@@ -317,7 +317,7 @@ task's update or backfilled at H23.
 | H06 | 0 | Accessibility normative/APG corrections | Complete |
 | H07 | 0 | Accessibility coverage + new references | Complete |
 | H08 | 0 | Web performance correctness + measurement references | Complete |
-| H09 | 0 | Redux Toolkit correctness + SSR isolation | Pending |
+| H09 | 0 | Redux Toolkit correctness + SSR isolation | Complete |
 | H10 | 0 | RTK Query correctness + runtime examples | Pending |
 | H11 | 0 | Tailwind correctness + v3 migration reference | Pending |
 | H12 | 0 | Debugging correctness + Next.js server debugging | Pending |

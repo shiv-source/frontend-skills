@@ -14,9 +14,13 @@ leaks one user's state to another. Create a store per request with a factory suc
 
 - Redux's server job is to provide the initial state. Render HTML, serialize `store.getState()`, and pass that state to
   the client store.
+- Create listener middleware per store inside `makeStore` too. Module-scope listener middleware shares active task
+  controllers across stores, so `cancelActiveListeners()` in one request can abort another request's in-flight effect;
+  scope module-scope listeners to client-only stores and add a concurrent-request isolation test.
 - Load required data before rendering (await the fetch/thunk/`initiate` before HTML), not after hydration.
-- On the client, pass the preloaded state directly to `makeStore` and hydrate the root. Do not keep extra references so
-  the state can be garbage collected.
+- On the client, pass `window.__PRELOADED_STATE__` directly to `makeStore`, then `delete window.__PRELOADED_STATE__` so
+  the state can be garbage collected. Declare the `Window` property; validate the shape if the payload crosses a trust
+  boundary. Do not keep extra references.
 - Serialize only safe, minimal state. Escape `<` as `\u003c` when embedding JSON in a `<script>` context and never
   include secrets, tokens, or unfiltered user data. Prefer framework-provided serialization.
 - This minimal example uses `renderToString` to focus on store transfer. Production streaming apps should use Node
@@ -49,12 +53,14 @@ import { Provider } from 'react-redux'
 import { makeStore, type RootState } from './store/store'
 import { App } from './App'
 
-interface PreloadedWindow extends Window {
-  __PRELOADED_STATE__?: RootState
+declare global {
+  interface Window {
+    __PRELOADED_STATE__?: RootState
+  }
 }
 
-const preloadedState = (window as PreloadedWindow).__PRELOADED_STATE__
-const store = makeStore(preloadedState)
+const store = makeStore(window.__PRELOADED_STATE__)
+delete window.__PRELOADED_STATE__
 
 const container = document.getElementById('root')
 if (!container) throw new Error('Missing #root')
@@ -154,8 +160,10 @@ multiple Client Components. Key route-scoped client components by resource ID wh
 
 ## Validation
 
-- Verify two concurrent requests get separate stores and states; no cross-request leakage.
-- Test serialization/deserialization round-trip; confirm HTML escaping (`\u003c`) and that unsafe fields are excluded.
+- Verify two concurrent requests get separate stores and states; no cross-request leakage, including listener
+  cancellation across stores.
+- Test serialization/deserialization round-trip; confirm HTML escaping (`\u003c`), unsafe fields are excluded, and the
+  global is deleted after store creation.
 - In Next.js, confirm Server Components compile without `useSelector`/`Provider`; Client Component hydration shows no
   mismatch warnings; store is created once per client instance.
 - Test route-state reset behavior by navigating between resource IDs and checking state initialization.

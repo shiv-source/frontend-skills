@@ -26,9 +26,34 @@ separately. Defining `RootState` from `combineReducers` avoids a circular type w
 `preloadedState`.
 
 ```ts
+// app/features/ui/uiSlice.ts
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+
+export interface UiState {
+  theme: 'light' | 'dark'
+}
+
+const initialState: UiState = { theme: 'light' }
+
+export const uiSlice = createSlice({
+  name: 'ui',
+  initialState,
+  reducers: {
+    themeChanged(state, action: PayloadAction<UiState['theme']>) {
+      state.theme = action.payload
+    },
+  },
+})
+
+export const { themeChanged } = uiSlice.actions
+export const uiReducer = uiSlice.reducer
+```
+
+```ts
 // app/store/store.ts
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { cartReducer } from '../features/cart/cartSlice'
+import { createCartListenerMiddleware } from '../features/cart/listenerMiddleware'
 import { uiReducer } from '../features/ui/uiSlice'
 
 const rootReducer = combineReducers({
@@ -39,9 +64,11 @@ const rootReducer = combineReducers({
 export type RootState = ReturnType<typeof rootReducer>
 
 export function makeStore(preloadedState?: Partial<RootState>) {
+  const listenerMiddleware = createCartListenerMiddleware()
   return configureStore({
     reducer: rootReducer,
     preloadedState,
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listenerMiddleware.middleware),
   })
 }
 
@@ -70,6 +97,7 @@ Immer's types directly: `Draft` is exported from `@reduxjs/toolkit`, while cache
 // app/features/cart/cartSlice.ts
 import { createSlice, type Draft, type PayloadAction } from '@reduxjs/toolkit'
 import type { RootState } from '../../store/store'
+import { registerCartExtraReducers } from './cartExtraReducers'
 
 export interface CartItem {
   id: string
@@ -80,9 +108,10 @@ export interface CartItem {
 export interface CartState {
   items: CartItem[]
   status: 'idle' | 'saving' | 'error'
+  error: string | null
 }
 
-const initialState: CartState = { items: [], status: 'idle' }
+const initialState: CartState = { items: [], status: 'idle', error: null }
 
 export const cartSlice = createSlice({
   name: 'cart',
@@ -100,6 +129,7 @@ export const cartSlice = createSlice({
       state.status = action.payload
     },
   },
+  extraReducers: registerCartExtraReducers,
 })
 
 export const { itemAdded, itemRemoved, statusChanged } = cartSlice.actions
@@ -153,7 +183,7 @@ If using `combineSlices` with `makeStore`, pass `reducer: rootReducer`; for lazy
 - `npx tsc --noEmit` passes; `RootState`, `AppDispatch`, and action payloads infer without casts/`any`.
 - Test reducers directly with representative actions; assert immutability and expected state transitions.
 - Confirm development `serializableCheck`/immutability checks pass with real state transitions.
-- Verify no module-scope store exists in server/Next.js code (`makeStore` only).
+- Verify no module-scope store or listener middleware exists in server/Next.js code (`makeStore` only).
 - Review slice state to confirm no duplicated server data or derived values are stored.
 
 ## Sources

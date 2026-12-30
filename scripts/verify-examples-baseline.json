@@ -237,38 +237,8 @@
       "hash": "32dde20ea505"
     },
     {
-      "file": "skills/redux-toolkit/references/async-and-side-effects.md",
-      "line": 70,
-      "info": "ts",
-      "hash": "133541144281"
-    },
-    {
-      "file": "skills/redux-toolkit/references/async-and-side-effects.md",
-      "line": 107,
-      "info": "ts",
-      "hash": "4a0d747c8c22"
-    },
-    {
-      "file": "skills/redux-toolkit/references/async-and-side-effects.md",
-      "line": 134,
-      "info": "ts",
-      "hash": "04416c09520b"
-    },
-    {
       "file": "skills/redux-toolkit/references/testing.md",
-      "line": 64,
-      "info": "ts",
-      "hash": "1f8f31bbcf5d"
-    },
-    {
-      "file": "skills/redux-toolkit/references/testing.md",
-      "line": 86,
-      "info": "ts",
-      "hash": "41cbe5f297e3"
-    },
-    {
-      "file": "skills/redux-toolkit/references/testing.md",
-      "line": 107,
+      "line": 175,
       "info": "tsx",
       "hash": "41c294e81955"
     },
@@ -393,38 +363,24 @@
     },
     {
       "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
-      "line": 26,
+      "line": 30,
       "path": "server.tsx",
       "hash": "787025a20c99",
       "reason": "TS2307: Cannot find module './store/store' or its corresponding type declarations."
     },
     {
       "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
-      "line": 46,
+      "line": 50,
       "path": "client.tsx",
-      "hash": "fbddc07f0348",
+      "hash": "88d1562eda47",
       "reason": "TS2307: Cannot find module './store/store' or its corresponding type declarations."
     },
     {
       "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
-      "line": 115,
+      "line": 121,
       "path": "app/cart/page.tsx",
       "hash": "50327d74a6d9",
       "reason": "TS2307: Cannot find module './_components/CartClient' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/redux-toolkit/references/store-and-slices.md",
-      "line": 29,
-      "path": "app/store/store.ts",
-      "hash": "74857d4f2ca6",
-      "reason": "TS2307: Cannot find module '../features/ui/uiSlice' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/redux-toolkit/references/store-and-slices.md",
-      "line": 120,
-      "path": "app/store/rootReducer.ts",
-      "hash": "3d214eb98c4b",
-      "reason": "TS2307: Cannot find module '../features/ui/uiSlice' or its corresponding type declarations."
     },
     {
       "file": "skills/rtk-query/references/framework-integration.md",

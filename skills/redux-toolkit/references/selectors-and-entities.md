@@ -26,13 +26,15 @@ import { createSelector } from '@reduxjs/toolkit'
 import type { RootState } from '../../store/store'
 import type { CartItem } from './cartSlice'
 
+const createAppSelector = createSelector.withTypes<RootState>()
+
 export const selectCartItems = (state: RootState): readonly CartItem[] => state.cart.items
 
-export const selectCartCount = createSelector([selectCartItems], (items) =>
+export const selectCartCount = createAppSelector([selectCartItems], (items) =>
   items.reduce((total, item) => total + item.quantity, 0),
 )
 
-export const selectItemById = createSelector([selectCartItems, (_state: RootState, id: string) => id], (items, id) =>
+export const selectItemById = createAppSelector([selectCartItems, (_state, id: string) => id], (items, id) =>
   items.find((item) => item.id === id),
 )
 ```
@@ -42,9 +44,15 @@ avoid capturing component scope in the selector factory.
 
 ## Memoization rules
 
-- Reselect imports from RTK's `createSelector`; do not create a new selector instance per render.
-- Parameterized selectors: `selectItemById(state, id)` works because the memoized output selector has a max cache size;
-  for many dynamic IDs create a selector factory or use `createSelectorCreator` with the cache size you need.
+- Reselect imports from RTK's `createSelector`; type it once with `createSelector.withTypes<RootState>()` rather than
+  annotating every input selector or casting. Do not create a new selector instance per render.
+- Reselect 5's default memoizer is `weakMapMemoize`; it has **no default max cache size**. It caches per argument set:
+  object arguments are held weakly and released by GC, but primitive arguments (IDs, offsets, timestamps) stay in
+  internal `Map`s until `clearCache` is called or the selector instance is dropped. A shared parameterized
+  `selectItemById(state, id)` is fine for a bounded set of IDs, but unbounded distinct primitive IDs grow memory.
+- For unbounded primitive IDs, create a selector factory per component/instance inside `useMemo`, or bound both the
+  argument cache and result cache with `{ memoizeOptions: { maxSize }, argsMemoizeOptions: { maxSize } }` (Reselect
+  5.3+; `lruMemoize` is also an option). Do not assume the default cache is LRU or bounded.
 - Do not put derived state in the store purely to avoid memoization; derive with selectors.
 - React's compiler does not remove the need for stable selector results; avoid new object/array references on every call
   unless the component uses an appropriate equality function.
@@ -65,7 +73,6 @@ RTK 2.14–2.17 improvements:
 ```ts
 // app/features/products/productsSlice.ts
 import { createEntityAdapter, createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import type { RootState } from '../../store/store'
 
 export interface Product {
   id: string
@@ -100,7 +107,11 @@ const productsSlice = createSlice({
 export const { productsLoaded, productUpserted, productsByCategoryRemoved, productRemoved } = productsSlice.actions
 export const productsReducer = productsSlice.reducer
 
-const productSelectors = productsAdapter.getSelectors((state: RootState) => state.products)
+interface ProductsRootState {
+  products: ProductsState
+}
+
+const productSelectors = productsAdapter.getSelectors((state: ProductsRootState) => state.products)
 export const selectAllProducts = productSelectors.selectAll
 export const selectProductById = productSelectors.selectById
 export const selectProductsByIds = productSelectors.selectByIds
@@ -132,6 +143,7 @@ of reading large slices through the hook directly.
 - Test selectors directly: derived counts/filters, parameterized selectors, entity adapter `removeMany({ where })`, and
   `selectByIds` behavior.
 - Assert selector referential stability: same inputs return the same reference; changed inputs recompute.
+- Test parameterized selectors over many primitive IDs and confirm bounded caching/factory behavior where required.
 - Check components do not re-render on unrelated state changes (React DevTools/Profiler) rather than guessing.
 - `npx tsc --noEmit` passes with typed selectors and no `any`.
 - Verify entity state shape and sorting after add/upsert/remove operations.
