@@ -20,6 +20,7 @@
   `redirects`/`rewrites`/`headers` for static rules; Proxy runs before routes and config matching order matters.
 
 ```tsx
+// components/nav/Nav.tsx
 import Link from 'next/link'
 
 export function Nav() {
@@ -41,6 +42,7 @@ deferred by `navigation()`. Default `<Link>` loads the App Shell under Partial P
 requests URL-specific cached content too.
 
 ```tsx
+// components/search-form/SearchForm.tsx
 import Form from 'next/form'
 
 export function SearchForm() {
@@ -55,6 +57,7 @@ export function SearchForm() {
 ```
 
 ```ts
+// lib/session.ts
 import { redirect } from 'next/navigation'
 
 export async function requireSession(): Promise<void> {
@@ -121,15 +124,17 @@ async function loadComments(slug: string): Promise<readonly { id: string; body: 
 
 - A navigation is instant when the browser renders the static/cached/fallback UI immediately while the server streams
   the rest. Instant Insights and the Navigation Inspector surface navigations that are not instant.
-- View transitions are stable with React 19.3: wrap shared elements in `<ViewTransition name=...>` and use
-  `transitionTypes` on `<Link>` and `useRouter().push()/replace()` for directional motion. Link/router navigations are
-  transitions; browser Back/Forward, history swipes, and `router.back()`/`forward()` are not. CSS and reduced-motion
-  ownership stay with the app/accessibility guidance.
+- View transitions are supported in React 19.3/Next.js (verify the installed React release notes before treating them as
+  stable): wrap shared elements in `<ViewTransition name=...>` and use `transitionTypes` on `<Link>` and
+  `useRouter().push()/replace()` for directional motion. Link/router navigations are transitions; browser Back/Forward,
+  history swipes, and `router.back()`/`forward()` are not. CSS and reduced-motion ownership stay with the
+  app/accessibility guidance.
 - Cache Components preserve component state across navigations using React's `<Activity>`. Effects clean up and re-run,
   but `useState`, form values, and scroll position can persist. Close menus/dialogs explicitly, reset forms on
   navigation, and derive open state from the URL when old unmount behavior was relied on.
 
 ```tsx
+// components/feed-link/FeedLink.tsx
 import Link from 'next/link'
 
 export function FeedLink() {

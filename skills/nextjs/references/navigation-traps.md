@@ -81,6 +81,23 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
+## Link, form, and router traps
+
+- A `<Link>` to a Route Handler does not guarantee a simple navigation: prefetch and clicks may request the handler.
+  Keep GET handlers side-effect-free and cache-safe; use a plain `<a>` (or `download` attribute) for downloads and
+  side-effecting URLs.
+- `Link` supports `onNavigate` to block/confirm client navigation (for example unsaved form changes); it cannot block
+  full-page navigations. Keep the handler synchronous/quick and preserve native browser confirmation behavior.
+- `router.prefetch(href, { kind })` accepts a prefetch kind (`'auto'`, `'full'`, `'viewport'`, `'disabled'` per
+  installed types) and should be reserved for likely next navigations; check the installed Next version's types before
+  using.
+- `<Form>` from `next/form` handles GET navigation/search forms: `onSubmit` with `preventDefault()` overrides the
+  built-in client navigation, `formAction` is not supported for overriding actions, and
+  `method`/`encType`/`target`/`key` have caveats—use a normal `<form>` + Server Action for mutations and verify the
+  installed docs for supported props.
+- `router.push`/`replace`/`refresh` and hooks are Client Component APIs; keep them out of Server Components and test
+  navigation/redirect behavior with real requests where status codes matter.
+
 ## Anti-patterns
 
 - Rendering `useLinkStatus` outside the `<Link>` it should describe.
@@ -100,5 +117,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 - [`usePathname`](https://nextjs.org/docs/app/api-reference/functions/use-pathname),
   [`useSearchParams`](https://nextjs.org/docs/app/api-reference/functions/use-search-params), and
   [`useParams`](https://nextjs.org/docs/app/api-reference/functions/use-params) (accessed 2026-12-30).
-- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components) (accessed
-  2026-12-30).
+- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components),
+  [`<Link>`](https://nextjs.org/docs/app/api-reference/components/link),
+  [`next/form`](https://nextjs.org/docs/app/api-reference/components/form), and
+  [`useRouter`](https://nextjs.org/docs/app/api-reference/functions/use-router) (accessed 2026-12-30).

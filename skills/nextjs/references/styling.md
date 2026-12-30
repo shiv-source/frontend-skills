@@ -31,7 +31,7 @@
 ```
 
 ```css
-/* app/_components/Card.module.css */
+/* components/card/Card.module.css */
 .card {
   border-radius: 0.75rem;
   padding: 1rem;
@@ -53,7 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 ```
 
 ```tsx
-// app/_components/Card.tsx
+// components/card/Card.tsx
 import type { ReactNode } from 'react'
 import styles from './Card.module.css'
 

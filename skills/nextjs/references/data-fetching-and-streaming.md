@@ -42,6 +42,7 @@ export const getProduct = cache(async (id: string): Promise<Product | null> => {
 ```
 
 ```tsx
+// app/dashboard/page.tsx
 export default async function Dashboard() {
   const [profileResult, ordersResult] = await Promise.allSettled([loadProfile(), loadOrders()])
   const profile = profileResult.status === 'fulfilled' ? profileResult.value : null
@@ -154,6 +155,7 @@ async function loadRecommendations(id: string): Promise<readonly string[]> {
 `loading.tsx` example:
 
 ```tsx
+// app/dashboard/loading.tsx
 export default function Loading() {
   return <p role="status">Loading...</p>
 }

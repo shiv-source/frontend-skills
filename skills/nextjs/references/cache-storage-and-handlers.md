@@ -17,12 +17,27 @@
 - The `fetch` Data Cache persists across deployments and serverless instances, unlike default `'use cache'` storage.
 - Configure `cacheHandlers` when multiple instances must share entries or coordinate invalidation.
 
-## Multi-instance caches and handlers
+## `use cache` constraints
 
-`cacheHandlers` configures backends for Cache Functions. A custom handler must store entries where every instance can
-reach them, serialize Next.js entry shapes, bound memory/eviction, index tags, handle storage errors, and coordinate tag
-invalidation across instances (`refreshTags`). Tag invalidation is instance-local unless the handler coordinates tags.
-Prefer durable external storage and bounded eviction; see the production reference for deployment details.
+- Arguments and return values must be serializable; class instances, functions, and pass-through `children`/Server
+  Actions cannot cross the cache boundary. Thrown errors cross a serialization boundary and lose custom properties.
+- `'use cache: remote'` and `'use cache: private'` cannot nest inside each other (remote-in-private and
+  private-in-remote are invalid). Keep a single storage mode per call chain.
+- Short-lived cache profiles are excluded from prerendering: `revalidate: 0` or `expire < 5m`, and `stale < 30s` follow
+  different runtime rules—verify with `cacheLife` docs before relying on them for static shells.
+- Cache keys include the function identity, closure/arguments, build ID (webpack always includes it), and referenced
+  environment inputs; changing captured env values invalidates entries. Import `io` from `next/cache` for request-time
+  signal checks; `'use cache'` cannot be applied to a Route Handler `GET` export itself (call a cached helper instead).
+
+## Cache handler contract
+
+`cacheHandlers` configures backends for Cache Functions. A custom handler implements five methods: `get`, `set`,
+`refreshTags`, `getExpiration`, and `updateTags`. `CacheEntry.value` is a single-use `ReadableStream<Uint8Array>` tied
+to the request: consume it exactly once in `set()`, never retain the stream or its promise, handle partial
+writes/errors, and return a fresh stream wrapping stored bytes from every `get()`. Next.js calls
+`refreshTags`/`updateTags` for coordination; do not call them yourself. Bound in-memory entries/eviction with TTL/LRU
+and tune `cacheMaxMemorySize` for self-hosted server memory limits. Tag invalidation is instance-local unless the
+handler stores and queries tag timestamps across instances. See the production reference for deployment details.
 
 ## Previous-model migration
 
@@ -42,7 +57,8 @@ from the official guide; never present the old model as default for new work. Do
   errors handled.
 - Confirm `'use cache: remote'` entries survive instance restarts and `'use cache: private'` entries do not persist
   across requests.
-- Verify the configured handler serializes Next.js entry shapes and coordinates `refreshTags`.
+- Verify the configured handler implements all five methods, drains each stream once, never retains streams, creates a
+  fresh stream per `get()`, bounds memory/TTL, and coordinates `refreshTags`/`updateTags`.
 
 ## Sources
 
@@ -50,5 +66,7 @@ from the official guide; never present the old model as default for new work. Do
   2026-12-30).
 - [`use cache: remote`](https://nextjs.org/docs/app/api-reference/directives/use-cache-remote) and
   [`use cache: private`](https://nextjs.org/docs/app/api-reference/directives/use-cache-private) (accessed 2026-12-30).
-- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components) (accessed
+- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components),
+  [`io`](https://nextjs.org/docs/app/api-reference/functions/io), and
+  [`cacheMaxMemorySize`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheMaxMemorySize) (accessed
   2026-12-30).

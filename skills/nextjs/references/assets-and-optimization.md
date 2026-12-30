@@ -25,13 +25,13 @@
 - Defer Core Web Vitals metrics/budgets to the `web-performance` skill; Next.js owns component defaults.
 
 ```tsx
+// components/hero/Hero.tsx
 import Image from 'next/image'
-import hero from './hero.jpg'
 
 export function Hero() {
   return (
     <section>
-      <Image src={hero} alt="Team working at a whiteboard" preload fetchPriority="high" sizes="100vw" />
+      <Image src="/hero.jpg" alt="Team working at a whiteboard" preload fetchPriority="high" sizes="100vw" />
       <Image src="https://images.example.com/avatar.png" alt="Member avatar" width={64} height={64} sizes="64px" />
     </section>
   )
@@ -132,6 +132,7 @@ export function AnalyticsScript() {
   `next build --analyze` or `next analyze`.
 
 ```tsx
+// components/chart-panel/ChartPanel.tsx
 'use client'
 
 import dynamic from 'next/dynamic'
@@ -143,6 +144,13 @@ const HeavyChart = dynamic(() => import('./HeavyChart').then((module) => module.
 
 export function ChartPanel() {
   return <HeavyChart />
+}
+```
+
+```tsx
+// components/chart-panel/HeavyChart.tsx
+export function HeavyChart() {
+  return <canvas />
 }
 ```
 

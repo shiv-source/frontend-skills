@@ -42,6 +42,7 @@ Inspect before applying guidance:
 | Durable storage, `'use cache: remote'`/`private`, `cacheHandlers`, multi-instance tags, migration                                       | [cache-storage-and-handlers.md](references/cache-storage-and-handlers.md)             |
 | `Link`, `next/form`, router hooks, redirects, prefetching, `navigation()`/`prefetch()`, instant navigation, view transitions, Activity  | [navigation-and-prefetching.md](references/navigation-and-prefetching.md)             |
 | `useLinkStatus` hints, URL-hook Suspense traps                                                                                          | [navigation-traps.md](references/navigation-traps.md)                                 |
+| Streaming/Suspense boundary choices, `loading.tsx` vs component Suspense, promises to `use()`, accessible fallbacks, proxy streaming    | [streaming-and-suspense-patterns.md](references/streaming-and-suspense-patterns.md)   |
 | Server Actions, validation boundaries, ownership, single-roundtrip updates, revalidation                                                | [server-actions-and-forms.md](references/server-actions-and-forms.md)                 |
 | Form UI, `useActionState`/`useFormStatus`/`useOptimistic`, pending, progressive enhancement, reset                                      | [action-validation-and-optimistic.md](references/action-validation-and-optimistic.md) |
 | Route Handlers, streaming, webhooks, CORS; Proxy runtime, matcher, rewrites/redirects/headers, limits                                   | [route-handlers-and-proxy.md](references/route-handlers-and-proxy.md)                 |
@@ -62,16 +63,20 @@ Route one or two references per task.
 prefetching, Server Actions, Route Handlers, Proxy, error UI, auth/security, metadata/SEO, CSS, assets, deployment, and
 Next tooling.
 
-**Excludes:** React hooks/render semantics (`react`), Redux/RTK Query state, Tailwind syntax (`tailwind-css`), WCAG
-(`accessibility`), Core Web Vitals (`web-performance`), debugging method (`debugging`). Out of scope: Pages Router, MDX,
-PWA/offline, i18n, multi-zone, custom server/webpack, adapter authoring, AI SDK, analytics vendors, video optimization,
-background jobs, platform quickstarts, and experimental 16.5 features (Go route/proxy, `useOffline`, `imgOptSafeMode`,
-Rust compiler, `global-not-found`, auth interrupts).
+**Excludes:** React semantics (`react`), Redux/RTK Query state, Tailwind syntax, WCAG/focus (`accessibility`), Web
+Vitals budgets (`web-performance`), debugging method (`debugging`). Out of scope: Pages Router, MDX, PWA/offline, i18n,
+multi-zone, custom server/webpack, adapters, AI SDK, analytics vendors, video, background jobs, platform quickstarts,
+and experimental 16.5 features (Go route/proxy, `useOffline`, `imgOptSafeMode`, Rust compiler, `global-not-found`, auth
+interrupts).
 
 **Optional companions (named, not required):** `react`, `redux-toolkit`, `rtk-query`, `tailwind-css`, `accessibility`,
-`web-performance`, `debugging`. Fallback floor: follow this skill's React boundary notes, use native accessible
-semantics/labels, measure before optimizing, and reproduce before changing one variable. Tailwind fallback: use the
-project's utility conventions; do not configure Tailwind beyond the documented Next.js integration.
+`web-performance`, `debugging`. Concrete fallback floors when a companion is unavailable:
+
+- `react`: Server Components first, `'use client'` at leaves, clean up Effects and `accessibility`: semantic
+  HTML/labels, keyboard, focus, contrast, reduced motion.
+- `web-performance`: field first; LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1 at p75; `debugging`: reproduce, isolate, verify.
+- `tailwind-css`: follow project utilities; `redux-toolkit`/`rtk-query`: per-client stores in Client Components, server
+  data in RSC/DAL.
 
 ## Validation
 
@@ -80,6 +85,5 @@ project's utility conventions; do not configure Tailwind beyond the documented N
   output are clean.
 - Test Server Components, Server Actions, forms, Route Handlers, and cache invalidation; use Playwright `instant()` for
   instant-navigation regressions.
-- Verify claims against bundled docs in `node_modules/next/dist/docs/` and official Next.js docs; record the verified
-  date in sources.
+- Verify claims against bundled docs in `node_modules/next/dist/docs/` and official docs; record access dates.
 - Do not disable Cache Components validation, type checks, or error boundaries to silence failures.

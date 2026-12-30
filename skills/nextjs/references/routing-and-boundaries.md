@@ -138,6 +138,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   Server Component.
 
 ```tsx
+// components/expandable/Expandable.tsx
 'use client'
 
 import { useState } from 'react'

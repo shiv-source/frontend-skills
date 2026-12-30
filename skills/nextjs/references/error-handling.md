@@ -15,6 +15,7 @@ Forms return typed field errors through `useActionState`; Server Components rend
 Use `notFound()` for missing resources, paired with a `not-found.tsx` file.
 
 ```tsx
+// app/posts/[slug]/page.tsx
 import { notFound } from 'next/navigation'
 
 export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
@@ -105,6 +106,7 @@ behavior and expose `retry()` to re-fetch and re-render Server Components. Use i
 one widget is better than a whole-segment `error.tsx`. `catchError` works from Client Components.
 
 ```tsx
+// components/widget-boundary/WidgetBoundary.tsx
 'use client'
 
 import { catchError, type ErrorInfo } from 'next/error'
@@ -125,10 +127,11 @@ export const WidgetBoundary = catchError(WidgetFallback)
 ```
 
 ```tsx
-import { Suspense } from 'react'
-import { WidgetBoundary } from './widget-boundary'
+// app/dashboard/_components/Sidebar.tsx
+import { Suspense, type ReactNode } from 'react'
+import { WidgetBoundary } from '../../../components/widget-boundary/WidgetBoundary'
 
-export function Sidebar({ children }: { children: React.ReactNode }) {
+export function Sidebar({ children }: { children: ReactNode }) {
   return (
     <WidgetBoundary title="Recommendations">
       <Suspense fallback={<p>Loading recommendations...</p>}>{children}</Suspense>

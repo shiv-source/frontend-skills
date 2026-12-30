@@ -55,9 +55,14 @@ export default nextConfig
   callbacks before exit.
 - `instrumentation.ts` exports `register()` (once per server instance) and `onRequestError` (typed as
   `Instrumentation.onRequestError` from `next`); log `digest` and route context. `instrumentation-client.ts` covers
-  client instrumentation; redact sensitive data from server traces/metrics and never log tokens, cookies, or PII.
-- Monitor memory/cache sizes and bound in-memory eviction; keep production source maps private or uploaded to the error
-  monitor.
+  client register/monitoring; redact data from traces/metrics and never log tokens, cookies, or PII.
+- Inside Server Components, `after()` callbacks cannot read `cookies()`/`headers()`; read them before scheduling and
+  close over safe values. On serverless hosts, Next.js maps `after()` to the platform's `waitUntil` contract—verify the
+  platform supports it before relying on post-response work.
+- Self-hosted `next start --keepAliveTimeout <ms>` tunes idle connections behind proxies; align it with proxy timeouts.
+  Server Action IDs rotate across deployments: stale clients can receive "Failed to find Server Action"; deploy
+  compatibly and show a reload/retry UX. Bound self-hosted in-memory caches with `cacheMaxMemorySize` and monitor
+  memory/eviction; keep production source maps private or uploaded to the error monitor.
 
 ```ts
 // lib/telemetry.ts
@@ -153,24 +158,16 @@ endpoint, and type the `after()` payload.
 
 ## Anti-patterns
 
-- Buffering streaming responses in a reverse proxy or CDN, breaking Suspense streaming.
-- Using in-memory `'use cache'` storage for multi-instance traffic without a durable cache handler.
-- Assuming `revalidateTag` invalidation propagates across instances without tag coordination.
-- Generating per-instance Server Action encryption keys in multi-instance deployments.
-- Relying on `after()` for critical durable jobs or long-running work that survives shutdown.
-- Static export for apps that need Server Actions, Route Handlers, Proxy, or Cache Components.
-- Serving production source maps publicly or logging secrets/PII.
-- Disabling graceful shutdown and dropping in-flight requests on deploy.
+- Buffering streams in proxies/CDNs; in-memory `'use cache'` for multi-instance without durable handlers; assuming tag
+  invalidation propagates across instances; per-instance Server Action encryption keys.
+- Critical work in `after()`; static export with server features; public source maps or secrets/PII in logs; dropping
+  in-flight requests on deploy.
 
 ## Validation
 
-- Run `next build && next start` and verify streaming with a real HTTP client; confirm proxies are not buffering.
-- Test cache handler behavior across two instances: writes visible, tag invalidation propagates (`refreshTags`),
-  eviction bounded, storage failures handled.
-- Test graceful shutdown: send `SIGTERM` during an in-flight request and confirm completion.
-- Verify Server Actions across instances after a rolling restart with a shared encryption key.
-- Check `instrumentation.ts` `register()` runs once and `onRequestError` reports sanitized errors.
-- Validate `output: "standalone"` image contains required assets and starts successfully.
+- Run `next build && next start`; verify streaming behind the proxy, cache handler cross-instance behavior, graceful
+  shutdown on `SIGTERM`, Server Actions across restarts with the shared key, sanitized `onRequestError`/`register()`,
+  and the standalone image contents/startup.
 
 ## Sources
 
@@ -183,4 +180,6 @@ endpoint, and type the `after()` payload.
   [instrumentation](https://nextjs.org/docs/app/guides/instrumentation) (accessed 2026-12-30).
 - [Next.js static exports](https://nextjs.org/docs/app/guides/static-exports) and
   [Next.js 16 release notes](https://nextjs.org/blog/next-16) (accessed 2026-12-30).
-- [Next.js production checklist](https://nextjs.org/docs/app/guides/production-checklist) (accessed 2026-12-30).
+- [Next.js production checklist](https://nextjs.org/docs/app/guides/production-checklist),
+  [`cacheMaxMemorySize`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheMaxMemorySize), and
+  [Next.js CLI `--keepAliveTimeout`](https://nextjs.org/docs/app/api-reference/cli/next) (accessed 2026-12-30).

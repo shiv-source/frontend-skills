@@ -3,108 +3,6 @@
   "generated": "2026-12-30",
   "unlabeledFences": [
     {
-      "file": "skills/nextjs/references/assets-and-optimization.md",
-      "line": 27,
-      "info": "tsx",
-      "hash": "f3432686b97e"
-    },
-    {
-      "file": "skills/nextjs/references/assets-and-optimization.md",
-      "line": 134,
-      "info": "tsx",
-      "hash": "5c7c89bcfb87"
-    },
-    {
-      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
-      "line": 44,
-      "info": "tsx",
-      "hash": "569258cb289d"
-    },
-    {
-      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
-      "line": 156,
-      "info": "tsx",
-      "hash": "811837b2b862"
-    },
-    {
-      "file": "skills/nextjs/references/error-handling.md",
-      "line": 17,
-      "info": "tsx",
-      "hash": "c94a851f4e5c"
-    },
-    {
-      "file": "skills/nextjs/references/error-handling.md",
-      "line": 107,
-      "info": "tsx",
-      "hash": "22f21cc7875d"
-    },
-    {
-      "file": "skills/nextjs/references/error-handling.md",
-      "line": 127,
-      "info": "tsx",
-      "hash": "d8b93b412d0f"
-    },
-    {
-      "file": "skills/nextjs/references/metadata-and-seo.md",
-      "line": 72,
-      "info": "ts",
-      "hash": "72643442ce07"
-    },
-    {
-      "file": "skills/nextjs/references/metadata-and-seo.md",
-      "line": 166,
-      "info": "tsx",
-      "hash": "01bdbd769fec"
-    },
-    {
-      "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 22,
-      "info": "tsx",
-      "hash": "014443c79ee9"
-    },
-    {
-      "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 43,
-      "info": "tsx",
-      "hash": "848b32526990"
-    },
-    {
-      "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 57,
-      "info": "ts",
-      "hash": "9b8730b8577c"
-    },
-    {
-      "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 132,
-      "info": "tsx",
-      "hash": "0aae2bd2ba17"
-    },
-    {
-      "file": "skills/nextjs/references/routing-and-boundaries.md",
-      "line": 140,
-      "info": "tsx",
-      "hash": "80d821144f9b"
-    },
-    {
-      "file": "skills/nextjs/references/testing-and-tooling.md",
-      "line": 19,
-      "info": "tsx",
-      "hash": "5a8c392b034b"
-    },
-    {
-      "file": "skills/nextjs/references/testing-and-tooling.md",
-      "line": 45,
-      "info": "ts",
-      "hash": "2f90e615c277"
-    },
-    {
-      "file": "skills/nextjs/references/testing-and-tooling.md",
-      "line": 102,
-      "info": "tsx",
-      "hash": "5c00172c70af"
-    },
-    {
       "file": "skills/react/references/components-and-state.md",
       "line": 62,
       "info": "tsx",
@@ -172,7 +70,7 @@
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 165,
+      "line": 164,
       "info": "ts",
       "hash": "0cfc5776f30a"
     },

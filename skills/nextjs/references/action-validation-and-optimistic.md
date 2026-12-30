@@ -10,8 +10,8 @@
 ## Action state and validation
 
 Keep shared types and initial state in a neutral module imported by both the action and client form. Treat `FormData`
-and arguments as `unknown`, validate shape and ownership, return typed field errors, and never throw for expected
-validation failures.
+and arguments as `unknown`, validate shape and ownership (use a schema library such as zod/valibot and map issues to
+field errors when validation grows), return typed field errors, and never throw for expected validation failures.
 
 ```ts
 // app/posts/formState.ts

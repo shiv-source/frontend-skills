@@ -64,12 +64,8 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
 }
 ```
 
-Leave page-level `openGraph.images`/`twitter.images` unset when the segment has
-`opengraph-image.tsx`/`twitter-image.tsx`: page metadata overrides the file and drops auto alt/type/size tags
-(`images: []`, `null`, or `undefined` still overrides). A page image replaces layout images only when the page omits
-`images`.
-
 ```ts
+// app/products/[id]/viewport.ts
 import type { Viewport } from 'next'
 
 export const viewport: Viewport = {
@@ -91,6 +87,7 @@ File conventions colocate metadata assets in route folders:
 | `twitter-image.*`                                                | Twitter card image                       |
 | `robots.txt` / `robots.ts`                                       | Crawler rules and sitemap URL            |
 | `sitemap.xml` / `sitemap.ts`                                     | Sitemap entries                          |
+| `manifest.(json\|webmanifest)` / `manifest.ts`                   | Web app manifest metadata                |
 
 Use `ImageResponse` from `next/og` for data-dependent OG images. Keep image generation small and cacheable; do not
 include private user data in alt text or image content. Prefer static files when the image is fixed.
@@ -145,17 +142,7 @@ async function getPublicProductSlugs(): Promise<readonly string[]> {
 Under Cache Components, a sitemap reading `new Date()` must use `'use cache'` + `cacheLife('days')` or it regenerates
 every request with no build error; confirm the `○` static indicator in `next build` output.
 
-```ts
-// app/robots.ts
-import type { MetadataRoute } from 'next'
-
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/account/', '/api/'] },
-    sitemap: 'https://example.com/sitemap.xml',
-  }
-}
-```
+`app/robots.ts` exports `MetadataRoute.Robots` with crawler rules and the sitemap URL.
 
 ## JSON-LD
 
@@ -164,6 +151,7 @@ and escape `<` characters (`\u003c`) when embedding user-provided values to prev
 values from trusted data.
 
 ```tsx
+// components/product-json-ld/ProductJsonLd.tsx
 export function ProductJsonLd({ product }: { product: { name: string; price: string } }) {
   const json = JSON.stringify({
     '@context': 'https://schema.org',
@@ -177,24 +165,16 @@ export function ProductJsonLd({ product }: { product: { name: string; price: str
 
 ## Anti-patterns
 
-- Exporting `metadata` from a Client Component.
-- Fetching the same product twice for `generateMetadata` and the page without `React.cache`/`'use cache'`.
-- Putting private or user-specific data into metadata, OG images, sitemap, or robots output.
-- Forgetting `metadataBase`, producing broken relative canonical/OG URLs.
-- Missing or duplicate `alt`/size/contentType exports on generated image routes.
-- Building large uncached OG images on every request.
-- Injecting unescaped user data into JSON-LD.
-- Expecting streaming metadata behavior for HTML-limited bots without checking `htmlLimitedBots`.
+- Client-Component `metadata`, duplicate fetches, private data in metadata/OG/sitemap/robots, or omitted
+  `metadataBase`/image metadata.
+- Large uncached OG images, unescaped JSON-LD, or ignoring `htmlLimitedBots` streaming rules.
 
 ## Validation
 
-- Inspect rendered HTML `<head>` for title, description, canonical, OG/Twitter tags, viewport, favicon, and robots on
-  static and dynamic routes.
-- Validate generated `opengraph-image`, `sitemap.xml`, and `robots.txt` responses and status codes.
-- Run `npx tsc --noEmit`; confirm `Metadata`, `Viewport`, `MetadataRoute`, and `PageProps` types.
-- Check client bundles and metadata for secrets/PII; review `htmlLimitedBots` behavior with a crawler user agent if
-  configured.
-- Test JSON-LD output for injection when values contain `<` or quotes.
+- Inspect rendered `<head>` for title/description/canonical/OG/Twitter/viewport icons/robots on static and dynamic
+  routes.
+- Validate generated image, manifest, sitemap, and robots responses; run `npx tsc --noEmit` for Metadata/Viewport/
+  MetadataRoute/PageProps types; test JSON-LD escaping and no secrets/PII in client payloads.
 
 ## Sources
 
