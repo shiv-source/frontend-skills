@@ -1,165 +1,142 @@
 {
+  "$schema": "./schemas/frontend-skills-lock.schema.json",
   "schemaVersion": 1,
-  "packages": [
-    {
-      "name": "@axe-core/playwright",
+  "updatedAt": "2026-12-30",
+  "packages": {
+    "@axe-core/playwright": {
       "line": "4.14.x",
       "verified": "4.14.1",
       "skills": ["accessibility"],
       "group": "axe"
     },
-    {
-      "name": "@next/playwright",
+    "@next/playwright": {
       "line": "16.5.x",
       "verified": "16.5.3",
       "skills": ["nextjs"],
       "group": "next"
     },
-    {
-      "name": "@playwright/test",
+    "@playwright/test": {
       "line": "1.66.x",
       "verified": "1.66.1",
       "skills": ["accessibility", "nextjs"]
     },
-    {
-      "name": "@reduxjs/toolkit",
+    "@reduxjs/toolkit": {
       "line": "2.17.x",
       "verified": "2.17.0",
       "skills": ["debugging", "redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "@tailwindcss/cli",
+    "@tailwindcss/cli": {
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
-    {
-      "name": "@tailwindcss/postcss",
+    "@tailwindcss/postcss": {
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css", "nextjs"],
       "group": "tailwind"
     },
-    {
-      "name": "@tailwindcss/turbopack",
+    "@tailwindcss/turbopack": {
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css", "nextjs"],
       "group": "tailwind"
     },
-    {
-      "name": "@tailwindcss/vite",
+    "@tailwindcss/vite": {
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
-    {
-      "name": "@tailwindcss/webpack",
+    "@tailwindcss/webpack": {
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
-    {
-      "name": "@testing-library/react",
+    "@testing-library/react": {
       "line": "16.3.x",
       "verified": "16.3.3",
       "skills": ["react"]
     },
-    {
-      "name": "@testing-library/user-event",
+    "@testing-library/user-event": {
       "line": "14.6.x",
       "verified": "14.6.15",
       "skills": ["react"]
     },
-    {
-      "name": "@types/node",
+    "@types/node": {
       "line": "26.6.x",
       "verified": "26.6.12",
       "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "@types/react",
+    "@types/react": {
       "line": "19.3.x",
       "verified": "19.3.4",
       "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "@types/react-dom",
+    "@types/react-dom": {
       "line": "19.3.x",
       "verified": "19.3.0",
       "skills": ["nextjs", "react"]
     },
-    {
-      "name": "axe-core",
+    "axe-core": {
       "line": "4.14.x",
       "verified": "4.14.1",
       "skills": ["accessibility"],
       "group": "axe"
     },
-    {
-      "name": "babel-plugin-react-compiler",
+    "babel-plugin-react-compiler": {
       "line": "1.0.x",
       "verified": "1.0.0",
       "skills": ["react"]
     },
-    {
-      "name": "next",
+    "next": {
       "line": "16.5.x",
       "verified": "16.5.3",
       "skills": ["nextjs", "rtk-query", "debugging"],
       "group": "next"
     },
-    {
-      "name": "postcss",
+    "postcss": {
       "line": "8.5.x",
       "verified": "8.5.35",
       "skills": ["nextjs", "tailwind-css"]
     },
-    {
-      "name": "react",
+    "react": {
       "line": "19.3.x",
       "verified": "19.3.1",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "react-dom",
+    "react-dom": {
       "line": "19.3.x",
       "verified": "19.3.1",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "react-redux",
+    "react-redux": {
       "line": "9.3.x",
       "verified": "9.3.3",
       "skills": ["redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "tailwindcss",
+    "tailwindcss": {
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["nextjs", "tailwind-css"],
       "group": "tailwind"
     },
-    {
-      "name": "typescript",
+    "typescript": {
       "line": "7.1.x",
       "verified": "7.1.2",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
-    {
-      "name": "vitest",
+    "vitest": {
       "line": "5.1.x",
       "verified": "5.1.2",
       "skills": ["react"]
     },
-    {
-      "name": "web-vitals",
+    "web-vitals": {
       "line": "6.2.x",
       "verified": "6.2.3",
       "skills": ["nextjs", "web-performance"]
     }
-  ]
+  }
 }

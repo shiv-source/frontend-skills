@@ -58,10 +58,12 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
   let lock: FrontendSkillsLock
   let schema: unknown
   let rootPackage: unknown
+  let rawLock: unknown
   try {
     lock = loadLock(cwd)
     schema = JSON.parse(fs.readFileSync(path.join(cwd, 'schemas/frontend-skills-lock.schema.json'), 'utf8'))
     rootPackage = JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8'))
+    rawLock = JSON.parse(fs.readFileSync(path.join(cwd, 'frontend-skills-lock.json'), 'utf8'))
   } catch (error) {
     stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
     return 1
@@ -74,7 +76,7 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
   const errors = [
-    ...validateLock(lock, schema, skillNames),
+    ...validateLock(rawLock, schema, skillNames),
     ...validateDepsWorkspace(cwd, lock),
     ...validateRootTooling(rootPackage, lock),
     ...validateDocDrift(cwd, lock),

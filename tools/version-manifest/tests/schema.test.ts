@@ -25,6 +25,26 @@ test('verified version outside the declared line fails naming package and line',
 })
 
 test('missing schemaVersion fails', () => {
-  const errors = validateLock({ packages: [] }, schema, ['react'])
+  const errors = validateLock({ updatedAt: '2026-12-30', packages: {} }, schema, ['react'])
   assert.ok(errors.some((error) => /schemaVersion/.test(error)))
+})
+
+test('array packages fail the object-keyed schema', () => {
+  const errors = validateLock(
+    {
+      schemaVersion: 1,
+      updatedAt: '2026-12-30',
+      packages: [{ name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] }],
+    },
+    schema,
+    ['react'],
+  )
+  assert.ok(errors.some((error) => /packages/.test(error)))
+})
+
+test('unknown package entry fields fail schema', () => {
+  const raw = manifest()
+  const error = { ...raw, packages: { react: { ...raw.packages.react, name: 'react' } } }
+  const errors = validateLock(error, schema, ['react'])
+  assert.ok(errors.some((entry) => /additional properties/.test(entry)))
 })

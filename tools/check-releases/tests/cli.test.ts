@@ -14,8 +14,10 @@ function fixtureRepo(t: TestContext): string {
   fs.writeFileSync(
     path.join(root, 'frontend-skills-lock.json'),
     JSON.stringify({
+      $schema: './schemas/frontend-skills-lock.schema.json',
       schemaVersion: 1,
-      packages: [{ name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] }],
+      updatedAt: '2026-12-30',
+      packages: { react: { line: '19.3.x', verified: '19.3.1', skills: ['react'] } },
     }),
   )
   return root

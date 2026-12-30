@@ -13,19 +13,33 @@ export interface LockPackage {
 /** Parsed frontend-skills-lock.json manifest. */
 export interface FrontendSkillsLock {
   schemaVersion: 1
+  updatedAt: string
   packages: LockPackage[]
 }
 
-/** True when a value has the manifest's top-level and package shapes. */
-function isLock(value: unknown): value is FrontendSkillsLock {
+interface RawPackageEntry {
+  line: string
+  verified: string
+  skills: string[]
+  group?: string
+}
+
+interface RawFrontendSkillsLock {
+  schemaVersion: 1
+  updatedAt: string
+  packages: Record<string, RawPackageEntry>
+}
+
+/** True when a value has the manifest's object-keyed package shape. */
+function isRawLock(value: unknown): value is RawFrontendSkillsLock {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const record = value as Record<string, unknown>
-  if (record.schemaVersion !== 1 || !Array.isArray(record.packages)) return false
-  return record.packages.every((entry) => {
+  if (record.schemaVersion !== 1 || typeof record.updatedAt !== 'string') return false
+  if (typeof record.packages !== 'object' || record.packages === null || Array.isArray(record.packages)) return false
+  return Object.values(record.packages as Record<string, unknown>).every((entry) => {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
     const pkg = entry as Record<string, unknown>
     return (
-      typeof pkg.name === 'string' &&
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
       Array.isArray(pkg.skills) &&
@@ -35,10 +49,13 @@ function isLock(value: unknown): value is FrontendSkillsLock {
   })
 }
 
-/** Read and shape-check the root manifest. */
+/** Read the root manifest and normalize object-keyed packages into a sorted array. */
 export function loadLock(root: string): FrontendSkillsLock {
   const file = path.join(root, 'frontend-skills-lock.json')
   const value: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
-  if (!isLock(value)) throw new Error(`${file} does not match the frontend skills lock shape`)
-  return value
+  if (!isRawLock(value)) throw new Error(`${file} does not match the frontend skills lock shape`)
+  const packages = Object.entries(value.packages)
+    .map(([name, entry]) => ({ name, ...entry }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return { schemaVersion: value.schemaVersion, updatedAt: value.updatedAt, packages }
 }

@@ -6,8 +6,13 @@ import { loadLock } from '../../shared/version-manifest.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 
-test('loadLock parses the repository manifest', () => {
+test('loadLock parses the repository manifest and normalizes sorted packages', () => {
   const lock = loadLock(root)
   assert.equal(lock.schemaVersion, 1)
+  assert.equal(lock.updatedAt, '2026-12-30')
   assert.ok(lock.packages.some((entry) => entry.name === 'react' && entry.verified === '19.3.1'))
+  assert.deepEqual(
+    lock.packages.map((entry) => entry.name),
+    [...lock.packages.map((entry) => entry.name)].sort(),
+  )
 })
