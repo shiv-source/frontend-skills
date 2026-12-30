@@ -2,8 +2,8 @@
 name: rtk-query
 description:
   Use when designing, reviewing, or integrating RTK Query 2.17 server-state cache — API endpoints, base queries, cache
-  lifecycle, tag invalidation, mutations, optimistic updates, streaming updates, React/Next.js client fetching, or SSR
-  limits.
+  lifecycle, tag invalidation, mutations, optimistic updates, streaming updates, retry/auth-refresh base queries,
+  React/Next.js client fetching, or SSR limits.
 ---
 
 # RTK Query Engineering
@@ -38,12 +38,12 @@ Inspect before applying guidance:
 
 | Task                                                                                                                                                                                  | Reference                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `createApi`, `fetchBaseQuery`, custom base queries, typed endpoint argument/result/error generics, tag types, generated hooks                                                         | [endpoints-and-base-queries.md](references/endpoints-and-base-queries.md)             |
+| `createApi`, `fetchBaseQuery`, custom/retry/auth-refresh base queries, typed endpoint argument/result/error generics, error guards, tag types, generated hooks                        | [endpoints-and-base-queries.md](references/endpoints-and-base-queries.md)             |
 | Cache entry lifecycle, subscriptions, `keepUnusedDataFor`, refetch/polling controls, `initiate()`, `prefetch`, cache selectors, `removeQueryData`, `resetApiState`, per-store runtime | [cache-and-request-lifecycle.md](references/cache-and-request-lifecycle.md)           |
 | Mutations, tag invalidation, optimistic updates with rollback and guarded `undo`, `upsertQueryData`/`upsertQueryEntries`, streaming cleanup, typed hooks/cache updates                | [mutations-and-optimistic-updates.md](references/mutations-and-optimistic-updates.md) |
-| Store reducer/middleware wiring, `setupListeners`, `<ApiProvider>`, React StrictMode, Next.js client-only boundaries, server-action revalidation coordination                         | [framework-integration.md](references/framework-integration.md)                       |
-| Standalone SSR per-request stores/hydration, App Router limits, Pages Router recipe conflict, safe serialization, cache seeding                                                       | [ssr-and-hydration.md](references/ssr-and-hydration.md)                               |
-| Fresh stores per test, `resetApiState`, network-boundary mocks, timers/polling/retention, cancellation/invalidation tests, test types                                                 | [testing.md](references/testing.md)                                                   |
+| Store reducer/middleware wiring, `setupListeners` cleanup, `<ApiProvider>`, React StrictMode, Next.js client-only boundaries, Server Action/client-cache coordination                 | [framework-integration.md](references/framework-integration.md)                       |
+| SSR limits, Pages Router recipe conflict, safe cache seeding, `getRunningQueriesThunk`, `resetApiState`; store/provider/hydration owned by `redux-toolkit`                            | [ssr-and-hydration.md](references/ssr-and-hydration.md)                               |
+| Fresh stores per test, Node/SSR absolute base URLs, `resetApiState`, network-boundary mocks, polling cleanup, error/rollback/cancellation tests                                       | [testing.md](references/testing.md)                                                   |
 
 Route one or two references per task.
 

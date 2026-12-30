@@ -243,90 +243,6 @@
       "hash": "41c294e81955"
     },
     {
-      "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
-      "line": 68,
-      "info": "ts",
-      "hash": "bd0eefb0dc6e"
-    },
-    {
-      "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
-      "line": 99,
-      "info": "ts",
-      "hash": "b683b537dcda"
-    },
-    {
-      "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
-      "line": 115,
-      "info": "ts",
-      "hash": "868f20096cb6"
-    },
-    {
-      "file": "skills/rtk-query/references/endpoints-and-base-queries.md",
-      "line": 76,
-      "info": "ts",
-      "hash": "296323bad7bb"
-    },
-    {
-      "file": "skills/rtk-query/references/endpoints-and-base-queries.md",
-      "line": 126,
-      "info": "ts",
-      "hash": "15132415a490"
-    },
-    {
-      "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 123,
-      "info": "ts",
-      "hash": "aba187b0c248"
-    },
-    {
-      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
-      "line": 21,
-      "info": "ts",
-      "hash": "ac6045cb2d7b"
-    },
-    {
-      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
-      "line": 38,
-      "info": "ts",
-      "hash": "7fd428aa0503"
-    },
-    {
-      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
-      "line": 76,
-      "info": "ts",
-      "hash": "2f33753e7e54"
-    },
-    {
-      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
-      "line": 100,
-      "info": "ts",
-      "hash": "28043846c79c"
-    },
-    {
-      "file": "skills/rtk-query/references/testing.md",
-      "line": 32,
-      "info": "ts",
-      "hash": "acd4793b8195"
-    },
-    {
-      "file": "skills/rtk-query/references/testing.md",
-      "line": 63,
-      "info": "ts",
-      "hash": "1d540ecaead3"
-    },
-    {
-      "file": "skills/rtk-query/references/testing.md",
-      "line": 87,
-      "info": "tsx",
-      "hash": "4e613828fd5e"
-    },
-    {
-      "file": "skills/rtk-query/references/testing.md",
-      "line": 125,
-      "info": "ts",
-      "hash": "b8a79498042a"
-    },
-    {
       "file": "skills/tailwind-css/references/setup-and-sources.md",
       "line": 116,
       "info": "tsx",
@@ -381,34 +297,6 @@
       "path": "app/cart/page.tsx",
       "hash": "50327d74a6d9",
       "reason": "TS2307: Cannot find module './_components/CartClient' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 65,
-      "path": "app/main.tsx",
-      "hash": "49a7490fe1f0",
-      "reason": "TS2307: Cannot find module './App' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 107,
-      "path": "app/providers/seedClientCache.ts",
-      "hash": "f1ac22dd9b98",
-      "reason": "TS2307: Cannot find module '../../store/store' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/rtk-query/references/ssr-and-hydration.md",
-      "line": 41,
-      "path": "app/providers/seedCache.ts",
-      "hash": "629b0d2b1aae",
-      "reason": "TS2307: Cannot find module '../../store/store' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/rtk-query/references/ssr-and-hydration.md",
-      "line": 77,
-      "path": "server-ssr.tsx",
-      "hash": "515c2cfc8441",
-      "reason": "TS2307: Cannot find module './services/productsApi' or its corresponding type declarations."
     }
   ]
 }
