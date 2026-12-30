@@ -133,7 +133,8 @@ but do not document those specific APIs.
 - Animate with `transform` and `opacity` instead of `top`, `left`, width,
   height, or other layout-affecting properties where possible. Composited
   transforms do not count toward CLS.
-- Keep pages eligible for bfcache so back/forward navigation avoids re-fetching
+- Keep pages eligible for bfcache (`pageshow.persisted`, no `unload`/unnecessary `no-store`, DevTools Application
+  blocking reasons) so back/forward navigation avoids re-fetching; web-vitals emits a new metric id after restore
   and repeated shifts.
 - Investigate shifts with DevTools Performance layout-shift entries, the
   Layout shifts track, PerformanceObserver, and `web-vitals` attribution.

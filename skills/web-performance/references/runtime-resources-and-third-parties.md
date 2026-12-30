@@ -17,6 +17,9 @@
 - Compress text responses with Brotli or gzip; serve modern image formats (AVIF/WebP) at correct dimensions.
 - Avoid render-blocking third-party CSS/fonts; inline only tiny critical CSS and keep the rest cacheable.
 - Use HTTP/2 or HTTP/3 multiplexing; reduce the number of critical origins to limit connection setup.
+- Use `stale-while-revalidate` for suitable public assets/responses (serve stale briefly while refreshing in the
+  background) and set `Vary` deliberately (for example `Accept-Encoding`, `Cookie`, or negotiated format) instead of
+  fragmenting caches with `Vary: User-Agent` or per-user cookies. Mark authenticated responses `private, no-store`.
 
 ```http
 Cache-Control: public, max-age=31536000, immutable
@@ -48,9 +51,10 @@ Third parties are a leading cause of INP/CLS/LCP regressions. Audit every script
   embed on interaction.
 - Set explicit dimensions/containers for third-party widgets to avoid CLS; do not let them inject late layout.
 - Self-host or proxy critical third-party assets where practical (fonts, analytics) and constrain origin preconnects.
-- Apply consent/privacy requirements before loading trackers; do not block first paint with consent bundles that can be
-  deferred.
-- Monitor third-party transfer size and main-thread time per release; remove unused tags/duplicate pixels.
+- Apply consent/CMP requirements before loading trackers; load the consent UI without blocking first paint and defer
+  tags until consent is granted. Do not load analytics/pixels before consent or hide consent walls behind slow bundles.
+- Monitor third-party transfer size and main-thread time per release; use LoAF/web-vitals attribution (`scripts` source
+  URLs, `interactionTarget`) to identify which vendor frame/handler causes INP, and remove unused tags/duplicate pixels.
 
 ```html
 <iframe

@@ -1,9 +1,10 @@
 ---
 name: web-performance
 description:
-  Use when measuring, diagnosing, or improving Core Web Vitals and web performance — LCP, INP, CLS, field and lab
-  measurement, CrUX/PageSpeed Insights, RUM/web-vitals instrumentation, soft navigations and SPAs, performance budgets,
-  loading strategy, speculation rules/prerendering, resource delivery, or third-party impact.
+  Use when measuring, diagnosing, or improving Core Web Vitals and web performance — LCP, INP, CLS, TTFB, FCP, field and
+  lab measurement, CrUX/PageSpeed Insights/Lighthouse/web-vitals RUM instrumentation, soft navigations and SPAs,
+  bfcache, preload/resource delivery, performance budgets, loading strategy, speculation rules/prerendering, or
+  third-party impact.
 ---
 
 # Web Performance Engineering
@@ -34,17 +35,17 @@ Before applying guidance:
 
 ## Route the task
 
-| Task                                                                                                                                                          | Reference                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Core Web Vitals definitions/thresholds, field vs lab workflow, budgets/Lighthouse CI, experiment design, regression checks                                    | [measurement-and-budgets.md](references/measurement-and-budgets.md)                         |
-| LCP discovery, TTFB, priority, image/font/CSS/JS delivery, preload/modulepreload/Early Hints, streaming, LCP subparts, loading anti-patterns                  | [loading-and-lcp.md](references/loading-and-lcp.md)                                         |
-| INP input/processing/presentation breakdown, long tasks, yielding, callbacks, rendering cost, DOM size, layout thrashing, LoAF                                | [interactivity-and-inp.md](references/interactivity-and-inp.md)                             |
-| CLS session windows, image/video/embed sizing, font fallback metrics, animation, LayoutShift diagnostics, field vs lab layout shifts                          | [visual-stability-and-cls.md](references/visual-stability-and-cls.md)                       |
-| Caching, compression, HTTP priorities, preconnect discipline, third-party scripts, resource budgets, cleanup                                                  | [runtime-resources-and-third-parties.md](references/runtime-resources-and-third-parties.md) |
-| Hard vs soft navigation series, `reportSoftNavs`, SPA route RUM, `navigationURL`/navigation IDs, Soft Navigation API limits                                   | [soft-navigations-and-spas.md](references/soft-navigations-and-spas.md)                     |
-| CrUX API/History/BigQuery/PSI mechanics, 28-day rolling window, origin vs URL, p75, Chrome-only coverage, SPA/iframe attribution, RUM reconciliation          | [field-data-and-crux.md](references/field-data-and-crux.md)                                 |
-| Speculation Rules, prefetch vs prerender, eagerness/limits/support, `document.prerendering`, `activationStart`, `Sec-Purpose`, analytics guard, metric impact | [speculation-rules-and-prerendering.md](references/speculation-rules-and-prerendering.md)   |
-| web-vitals standard vs attribution imports, `Metric` typing, dedupe/lifecycle, beacon/keepalive/sampling, attribution fields, cleanup                         | [rum-instrumentation.md](references/rum-instrumentation.md)                                 |
+| Task                                                                                                                                                             | Reference                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Core Web Vitals definitions/thresholds, field vs lab workflow, Navigation/Resource Timing, budgets/Lighthouse CI, experiment design, regression checks           | [measurement-and-budgets.md](references/measurement-and-budgets.md)                         |
+| LCP discovery, TTFB, priority, image/font/CSS/JS delivery, preload/modulepreload/Early Hints, streaming, LCP subparts, loading anti-patterns                     | [loading-and-lcp.md](references/loading-and-lcp.md)                                         |
+| INP input/processing/presentation breakdown, long tasks, yielding, callbacks, rendering cost, DOM size, layout thrashing, LoAF                                   | [interactivity-and-inp.md](references/interactivity-and-inp.md)                             |
+| CLS session windows, image/video/embed sizing, font fallback metrics, animation, LayoutShift diagnostics, bfcache/pageshow restore handling, field vs lab shifts | [visual-stability-and-cls.md](references/visual-stability-and-cls.md)                       |
+| Caching, compression, HTTP priorities, preconnect discipline, third-party scripts, resource budgets, cleanup                                                     | [runtime-resources-and-third-parties.md](references/runtime-resources-and-third-parties.md) |
+| Hard vs soft navigation series, `reportSoftNavs`, SPA route RUM, `navigationURL`/navigation IDs, Soft Navigation API limits                                      | [soft-navigations-and-spas.md](references/soft-navigations-and-spas.md)                     |
+| CrUX API/History/BigQuery/PSI mechanics, 28-day rolling window, origin vs URL, p75, Chrome-only coverage, SPA/iframe attribution, RUM reconciliation             | [field-data-and-crux.md](references/field-data-and-crux.md)                                 |
+| Speculation Rules, prefetch vs prerender, eagerness/limits/support, `document.prerendering`, `activationStart`, `Sec-Purpose`, analytics guard, metric impact    | [speculation-rules-and-prerendering.md](references/speculation-rules-and-prerendering.md)   |
+| web-vitals standard vs attribution imports, `Metric` typing, dedupe/lifecycle, beacon/keepalive/sampling, attribution fields, cleanup                            | [rum-instrumentation.md](references/rum-instrumentation.md)                                 |
 
 Route one or two references per task.
 

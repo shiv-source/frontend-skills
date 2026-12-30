@@ -38,8 +38,8 @@ the coverage gap rather than assuming missing entries mean good INP.
 
 - Do as little work as possible in event callbacks. Update UI immediately, then defer nonessential work (analytics,
   validation previews, persistence) until after the next paint.
-- Break long work into smaller tasks and yield between them. Web.dev's cross-browser pattern is
-  `requestAnimationFrame(() => setTimeout(work, 0))` after the UI update, or `setTimeout` to start a new task.
+- Break long work into smaller tasks and yield between them (`requestAnimationFrame` + `setTimeout`, or
+  `scheduler.yield`).
 - `scheduler.yield()` is a convenient yielding API, but it is **limited availability / not Baseline**: Chrome/Edge 129+,
   Firefox 142+, and Safari does not support it. Feature-detect and fall back:
 
@@ -59,16 +59,47 @@ async function yieldToMain(): Promise<void> {
     requestAnimationFrame(() => setTimeout(resolve, 0))
   })
 }
-
-export async function processItems(items: readonly string[], apply: (item: string) => void): Promise<void> {
-  for (const item of items) {
-    apply(item)
-    await yieldToMain()
-  }
-}
 ```
 
 - Break work after rendering feedback: update the UI first, then yield and continue expensive work.
+
+## Passive listeners, postTask, and Web Workers
+
+- Use `{ passive: true }` for scroll/touch/wheel listeners that do not prevent default; keep non-passive listeners rare
+  and remove them on cleanup so scrolling stays compositor-fast.
+- `scheduler.postTask` (where supported) schedules work with priorities such as `user-blocking`, `user-visible`, and
+  `background`; feature-detect and fall back to yielding. Offload CPU-heavy parsing/computation to a Web Worker and
+  terminate it in cleanup; avoid transferring large objects unnecessarily.
+
+```ts
+// lib/scheduleInteractionWork.ts
+interface TaskSchedulerLike {
+  postTask?: (
+    callback: () => void,
+    options?: { priority?: 'user-blocking' | 'user-visible' | 'background' },
+  ) => Promise<void>
+}
+
+export function observeScrollPassive(onScroll: () => void): () => void {
+  // Passive listeners avoid blocking scroll; return cleanup for the same handler.
+  window.addEventListener('scroll', onScroll, { passive: true })
+  return () => window.removeEventListener('scroll', onScroll)
+}
+
+export async function postBackgroundTask(task: () => void): Promise<void> {
+  const scheduler = (globalThis as { scheduler?: TaskSchedulerLike }).scheduler
+  if (scheduler?.postTask) {
+    await scheduler.postTask(task, { priority: 'background' })
+    return
+  }
+  await new Promise<void>((resolve) => {
+    setTimeout(() => {
+      task()
+      resolve()
+    }, 0)
+  })
+}
+```
 
 ## Avoid layout thrashing and reduce rendering cost
 
@@ -132,23 +163,15 @@ measurement and whether the interaction improved.
 
 ## Anti-patterns
 
-- Equating INP with JavaScript execution time and ignoring presentation delay/layout cost.
-- Splitting work into microtasks without yielding to the browser (microtasks don't let rendering/interaction run).
-- One giant event handler or synchronous processing of large lists.
-- Layout thrashing (interleaved read/write) in scroll/resize/input handlers.
-- Treating INP as an average rather than inspecting the slowest interactions.
-- Using `scheduler.yield()` or LoAF without feature detection/fallback.
-- Yielding everywhere without measurement; targeted yielding after feedback is better.
+- Equating INP with JS execution or ignoring presentation delay; splitting into microtasks without yielding to the
+  browser; giant handlers; layout thrashing; treating INP as an average; non-feature-detected `scheduler.yield`/LoAF;
+  yielding everywhere without measurement.
 
 ## Validation
 
-- Reproduce the slow interaction in DevTools Performance; use Event Timing data to verify the slow event type and
-  target.
-- Compare INP attribution before/after: input delay, processing duration, and presentation delay.
-- Test on a throttled mobile CPU and confirm long tasks/long animation frames decrease for the target interaction.
-- Verify yielding fallback works where `scheduler.yield` is unavailable (including Safari).
-- Verify attribution fields map to the slow phase/element and document iframe RUM vs CrUX coverage gaps.
-- Check layout-read/write batching with Performance traces (avoid forced reflow warnings).
+- Reproduce the slow interaction in DevTools; compare INP attribution phases before/after on throttled mobile CPU.
+- Confirm long tasks/LoAF decrease, yielding fallback works without `scheduler.yield`, attribution maps to the slow
+  target, iframe RUM/CrUX gaps are documented, and layout reads/writes are batched (no forced reflow warnings).
 
 ## Sources
 

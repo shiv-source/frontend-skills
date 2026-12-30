@@ -26,7 +26,9 @@ delay, ~40% resource load duration, and <10% element render delay; thresholds ar
 - Make the LCP resource discoverable in the initial HTML: keep image `src`/`srcset` in markup (avoid CSS background
   images for LCP), and preload only what is not discoverable (for example some fonts or late CSS images).
 - Never lazy-load the likely LCP image (`loading="lazy"` or client-side gating) and do not hide it behind JavaScript
-  hydration.
+  hydration. LCP finalizes after the first user input/scroll and ignores elements that are hidden, clipped,
+  `opacity: 0`, or CSS background images; confirm the candidate in DevTools rather than assuming a background hero
+  counts.
 - Set `fetchpriority="high"` on the single likely LCP image, not on every image. Use `fetchpriority="low"` for initially
   invisible or below-the-fold assets.
 - Use `preconnect` for critical third-party origins only; avoid excess origins and preconnect for everything. See the
@@ -88,9 +90,11 @@ Link: <https://cdn.example.com>; rel=preconnect; crossorigin
   image CDN. Only the displayed size should be downloaded.
 - Fonts: preload critical fonts (not every weight), reduce font payload/subset, and use a `font-display` value other
   than `auto`/`block` (`swap` or `optional`) so text stays visible. Match fallback metrics to reduce shift.
-- CSS: remove unused CSS, defer non-critical CSS, and keep critical inline CSS small (large inline blobs lose caching).
+- CSS: remove unused CSS, defer non-critical CSS, and keep critical inline CSS small (large inline blobs lose caching);
+  render-blocking stylesheets and synchronous head scripts delay FCP/LCP, so load third-party scripts asynchronously or
+  after interaction and avoid chained CSS `@import`s.
 - JavaScript: defer non-critical JS, reduce bundle startup work, and avoid long tasks that delay element render even
-  after the resource arrives.
+  after the resource arrives; audit synchronous `<script>` tags in `<head>`.
 
 ## Framework handoffs
 

@@ -129,8 +129,23 @@ export function observeLayoutShifts(onShift: (entry: LayoutShiftEntryLike) => vo
 }
 ```
 
-- Keep pages eligible for bfcache (avoid `Cache-Control: no-store` on document responses unless necessary, avoid unload
-  handlers) so back/forward navigation avoids re-fetching. Check bfcache blocking reasons in DevTools Application panel.
+- Keep pages eligible for bfcache: avoid `unload` handlers, unnecessary `Cache-Control: no-store` on documents (may
+  block eligibility; behavior is evolving), open WebSockets/locks, and `beforeunload`; inspect DevTools Application →
+  Back/forward cache blocking reasons and Lighthouse's bfcache audit.
+- Handle `pageshow` with `event.persisted` to refresh stale UI/analytics after restore, with listener cleanup.
+  web-vitals emits a fresh metric instance/id after a bfcache restore (`navigationType: 'back-forward-cache'`); dedupe
+  by id and do not count the restore as a duplicate or as a hard navigation.
+
+```ts
+// lib/observeBfcache.ts
+export function onBfcacheRestore(onRestore: () => void): () => void {
+  const handler = (event: PageTransitionEvent): void => {
+    if (event.persisted) onRestore()
+  }
+  window.addEventListener('pageshow', handler)
+  return () => window.removeEventListener('pageshow', handler)
+}
+```
 
 ## Framework handoffs
 
