@@ -17,3 +17,27 @@ test('missing package in generated package.json reports drift', (t) => {
   const errors = validateDepsWorkspace(root, testLock)
   assert.ok(errors.some((error) => /@types\/react/.test(error)))
 })
+
+test('extra top-level keys in generated package.json are rejected', (t) => {
+  const good = expectedDepsPackageJson(testLock)
+  const pkg = { ...good, scripts: { postinstall: 'echo unsafe' } }
+  const root = depsWorkspace(t, pkg, expectedLockfile(good.dependencies))
+  const errors = validateDepsWorkspace(root, testLock)
+  assert.ok(errors.some((error) => /scripts/.test(error)))
+})
+
+test('private false in generated package.json is rejected', (t) => {
+  const good = expectedDepsPackageJson(testLock)
+  const pkg = { ...good, private: false }
+  const root = depsWorkspace(t, pkg, expectedLockfile(good.dependencies))
+  const errors = validateDepsWorkspace(root, testLock)
+  assert.ok(errors.some((error) => /private/.test(error)))
+})
+
+test('wrong package name in generated package.json is rejected', (t) => {
+  const good = expectedDepsPackageJson(testLock)
+  const pkg = { ...good, name: 'other-package' }
+  const root = depsWorkspace(t, pkg, expectedLockfile(good.dependencies))
+  const errors = validateDepsWorkspace(root, testLock)
+  assert.ok(errors.some((error) => /name/.test(error)))
+})

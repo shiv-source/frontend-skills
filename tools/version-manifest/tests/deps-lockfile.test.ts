@@ -19,3 +19,13 @@ test('extra top-level lockfile dependency reports drift', (t) => {
   const errors = validateDepsWorkspace(root, testLock)
   assert.ok(errors.some((error) => /next/.test(error)))
 })
+
+test('extra fields on the lockfile root package entry report drift', (t) => {
+  const good = expectedDepsPackageJson(testLock)
+  const lockfile = expectedLockfile(good.dependencies)
+  const rootEntry = lockfile.packages[''] as Record<string, unknown>
+  lockfile.packages[''] = { ...rootEntry, devDependencies: { evil: '1.0.0' } }
+  const root = depsWorkspace(t, good, lockfile)
+  const errors = validateDepsWorkspace(root, testLock)
+  assert.ok(errors.some((error) => /devDependencies|unexpected/.test(error)))
+})

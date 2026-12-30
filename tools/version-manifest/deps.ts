@@ -40,6 +40,23 @@ export function validateDepsWorkspace(root: string, lock: FrontendSkillsLock): s
   const pkgRecord = dependencyMap(packageJson)
   const pkgDeps = pkgRecord === null ? null : dependencyMap(pkgRecord.dependencies)
   if (pkgRecord === null || pkgDeps === null) return ['tools/verify-examples/deps/package.json has no dependencies map']
+  const expectedPkgKeys = ['dependencies', 'name', 'private']
+  for (const key of Object.keys(pkgRecord)) {
+    if (!expectedPkgKeys.includes(key)) {
+      errors.push(`${key}: unexpected top-level field in tools/verify-examples/deps/package.json`)
+    }
+  }
+  for (const key of expectedPkgKeys) {
+    if (!(key in pkgRecord)) errors.push(`${key}: missing from tools/verify-examples/deps/package.json`)
+  }
+  if (pkgRecord.name !== expected.name) {
+    errors.push(
+      `name: expected ${expected.name} in tools/verify-examples/deps/package.json, found ${String(pkgRecord.name)}`,
+    )
+  }
+  if (pkgRecord.private !== true) {
+    errors.push(`private: expected true in tools/verify-examples/deps/package.json, found ${String(pkgRecord.private)}`)
+  }
   for (const [name, version] of Object.entries(expected.dependencies)) {
     if (!(name in pkgDeps)) errors.push(`${name}: missing from tools/verify-examples/deps/package.json`)
     else if (pkgDeps[name] !== version) {
@@ -59,6 +76,14 @@ export function validateDepsWorkspace(root: string, lock: FrontendSkillsLock): s
   if (packages === null || rootDeps === null) {
     errors.push('tools/verify-examples/deps/package-lock.json has no root dependencies map')
     return errors
+  }
+  for (const key of Object.keys(rootPackage ?? {})) {
+    if (key !== 'name' && key !== 'dependencies') {
+      errors.push(`${key}: unexpected field on lockfile root package entry`)
+    }
+  }
+  if (rootPackage?.name !== expected.name) {
+    errors.push(`name: lockfile root package expected ${expected.name}, found ${String(rootPackage?.name)}`)
   }
   for (const [name, version] of Object.entries(expected.dependencies)) {
     if (rootDeps[name] !== version) {
