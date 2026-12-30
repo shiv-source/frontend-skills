@@ -20,6 +20,8 @@ cannot share a route segment with `page.tsx`. Supported methods are `GET`, `POST
   With Cache Components, the `dynamic` export is unsupported: `GET` handlers are request-time by default and prerendered
   when they use no uncached/runtime data, or when the handler calls a `'use cache'` helper — the directive cannot be
   applied to the `GET` export itself.
+- Per-user or cookie-authenticated responses set `Cache-Control: private, no-store` (plus `Vary` where needed). `<Link>`
+  can prefetch `GET` handlers, so `GET` must be side-effect-free and cache-safe.
 - Use async `params` and `cookies()`/`headers()`; `RouteContext<'/path'>` types the context. Return correct status codes
   and `Content-Type`; use `NextResponse.json`/`Response.json` for JSON.
 
@@ -40,15 +42,14 @@ export async function GET(): Promise<Response> {
 }
 ```
 
-- Streaming: return a `Response` with a `ReadableStream` and set `Cache-Control: no-store` for sensitive or per-request
-  streams. Abort server work when `request.signal` aborts, and clear timers/listeners in both abort and `cancel()`
-  paths.
+- Streaming: return a `ReadableStream` response with `Cache-Control: no-store` for sensitive/per-request streams; abort
+  work on `request.signal` and clear timers/listeners in abort and `cancel()`.
 - Webhooks: verify signatures/secrets before parsing payloads, read raw bodies when signature checks require them, and
   respond idempotently.
-- CORS: for cross-origin endpoints, handle `OPTIONS` preflight and set explicit `Access-Control-Allow-Origin`,
-  `Access-Control-Allow-Methods`, and `Access-Control-Allow-Headers`; avoid wildcard origins on authenticated APIs.
-- Redirects: use `NextResponse.redirect` or `redirect()` from `next/navigation` where appropriate; set `Location`
-  explicitly for 3xx responses.
+- CORS: handle `OPTIONS` preflight and set explicit `Access-Control-Allow-*` headers; avoid wildcard origins with
+  credentials.
+- Redirects: use `NextResponse.redirect` or `redirect()` from `next/navigation` where appropriate; set `Location` for
+  3xx.
 
 ```ts
 // app/api/items/[id]/route.ts
@@ -61,7 +62,7 @@ export async function GET(request: Request, context: RouteContext<'/api/items/[i
   const { id } = await context.params
   const item = await findItemForOwner(id, session.userId)
   if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ item }, { status: 200 })
+  return NextResponse.json({ item }, { status: 200, headers: { 'Cache-Control': 'private, no-store' } })
 }
 
 export async function DELETE(request: Request, context: RouteContext<'/api/items/[id]'>): Promise<Response> {
@@ -71,7 +72,7 @@ export async function DELETE(request: Request, context: RouteContext<'/api/items
   const { id } = await context.params
   const deleted = await deleteItemForOwner(id, session.userId)
   if (!deleted) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return new Response(null, { status: 204 })
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } })
 }
 
 async function getSession(request: Request): Promise<{ userId: string } | null> {
@@ -154,9 +155,8 @@ export const config = {
 }
 ```
 
-- Matcher: without `matcher`, Proxy runs on **every request**, including `_next/static`, `_next/image`, and `public/`
-  assets. Use constant matcher values and exclude static paths; dynamic matcher values are ignored.
-- Capabilities: rewrite, redirect, set request/response headers, add cookies, or respond directly with `NextResponse`.
+- Matcher: without it, Proxy runs on **every request**, including `_next/static`, `_next/image`, and `public/` assets;
+  use constant matcher values that exclude static paths (dynamic matcher values are ignored).
 - Execution order: `next.config` `headers` → `next.config` `redirects` → Proxy → `beforeFiles` rewrites, then filesystem
   routes, then `afterFiles` rewrites, then dynamic routes, then fallback rewrites. Match static config rules before
   Proxy behavior.
@@ -164,7 +164,7 @@ export const config = {
   checks (redirecting unauthenticated users); enforce real authorization near the data. `'use cache'` and `'use server'`
   have no effect in Proxy, and `fetch` cache options do not cache responses there.
 - Security headers/CSP can be set from Proxy (for example nonce-based CSP), but verify static optimization and caching
-  behavior; see the security reference.
+  behavior; see the security hardening reference.
 
 ## Anti-patterns
 

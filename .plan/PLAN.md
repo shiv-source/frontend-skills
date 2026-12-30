@@ -313,7 +313,7 @@ task's update or backfilled at H23.
 | H02 | 0 | Cross-skill DevTools sanitizer correction + redaction | Complete |
 | H03 | 0 | React correctness blockers + `dom-and-ssr` split | Complete |
 | H04 | 0 | Next.js example correctness + cache split | Complete |
-| H05 | 0 | Security hardening (Next.js, React, Debugging) | Pending |
+| H05 | 0 | Security hardening (Next.js, React, Debugging) | Complete |
 | H06 | 0 | Accessibility normative/APG corrections | Pending |
 | H07 | 0 | Accessibility coverage + new references | Pending |
 | H08 | 0 | Web performance correctness + measurement references | Pending |

@@ -9,12 +9,6 @@
       "hash": "37eac319cc61"
     },
     {
-      "file": "skills/debugging/references/production-debugging.md",
-      "line": 33,
-      "info": "ts",
-      "hash": "de0ec46854b4"
-    },
-    {
       "file": "skills/debugging/references/react-debugging.md",
       "line": 54,
       "info": "tsx",
@@ -117,12 +111,6 @@
       "hash": "80d821144f9b"
     },
     {
-      "file": "skills/nextjs/references/server-actions-and-forms.md",
-      "line": 168,
-      "info": "ts",
-      "hash": "7fcf6a1b75bc"
-    },
-    {
       "file": "skills/nextjs/references/testing-and-tooling.md",
       "line": 19,
       "info": "tsx",
@@ -214,37 +202,31 @@
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 23,
+      "line": 22,
       "info": "tsx",
       "hash": "d8f49ff2eb6f"
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 41,
+      "line": 40,
       "info": "tsx",
       "hash": "4bbb559f57d1"
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 67,
-      "info": "ts",
-      "hash": "4f8f23df1828"
-    },
-    {
-      "file": "skills/react/references/server-components-and-functions.md",
-      "line": 103,
+      "line": 110,
       "info": "tsx",
       "hash": "9933bf5e4093"
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 122,
+      "line": 129,
       "info": "tsx",
       "hash": "00a029b85102"
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
-      "line": 145,
+      "line": 149,
       "info": "ts",
       "hash": "0cfc5776f30a"
     },

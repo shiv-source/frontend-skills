@@ -9,45 +9,141 @@
 
 ## Source maps and stack traces
 
-- Generate production source maps where error tracking needs readable stacks; map minified client and server stacks back
-  to source before diagnosing.
-- Do not serve source maps publicly if they reveal source code/secrets; upload them to your error monitor or serve them
-  behind authentication. Check `productionBrowserSourceMaps`/server source-map settings and CDN behavior.
-- Correlate minified stacks with release/deployment identifiers so the right source maps apply (Next.js
-  `deploymentId`/build ID, bundler release tags).
+- Generate production source maps where error tracking needs readable stacks; map minified client/server stacks back to
+  source before diagnosing.
+- Do not serve source maps publicly if they reveal source/secrets; upload them to your error monitor or protect them.
+  Check `productionBrowserSourceMaps`/server source-map settings and CDN behavior.
+- Correlate stacks with release/deployment IDs (Next.js `deploymentId`/build ID, bundler release tags).
 
 ## Structured logging and error reporting
 
-- Log structured events (JSON) with route, release/deployment ID, request ID, component/stack context, and error
-  digest/code; avoid free-form strings that are hard to aggregate.
-- Redact tokens, cookies, passwords, authorization headers, raw request bodies, and PII before logs/analytics/error
-  reports leave the app. Treat logs, analytics, and error reports as data egress.
+- Log structured events (JSON) with an allowlisted envelope (`level`, `event`, `timestamp`, optional `route`, `release`,
+  `requestId`, `status`, serialized `error`) and a single nested `fields` object; never spread untrusted fields onto the
+  envelope. Redact secrets and PII recursively before logs/analytics/error reports leave the app; treat logs, analytics,
+  and error reports as data egress.
 - Capture client errors via error boundaries/root error callbacks/RUM and server errors via framework hooks (for example
   Next.js `onRequestError`/instrumentation); correlate client `error.digest` references with server logs.
-- Redux DevTools: `configureStore` enables it by default; set `devTools: process.env.NODE_ENV !== 'production'` so
-  production builds do not expose state or actions (tokens, PII). If production inspection is required, configure custom
-  `devTools.actionSanitizer`/`stateSanitizer` hooks to strip sensitive payloads and cache data before recording or
-  sharing traces; `createApiActionSanitizer(api)` only labels action types and does not redact.
+- Redux DevTools: set `devTools: process.env.NODE_ENV !== 'production'` so production builds do not expose state/actions
+  (tokens, PII). For production inspection, configure custom `devTools.actionSanitizer`/`stateSanitizer` hooks to strip
+  sensitive payloads and cache data; `createApiActionSanitizer(api)` only labels action types and does not redact.
 - Do not paste secrets or raw user data into issues, chat, or AI prompts; use sanitized fixtures.
 
 ```ts
-type LogFields = Record<string, string | number | boolean | null | undefined>
+// lib/log.ts
+type LogLevel = 'info' | 'warn' | 'error'
 
-const SENSITIVE_KEYS = /token|secret|password|cookie|authorization|session/i
+interface SerializedError {
+  name: string
+  message: string
+  digest?: string
+}
 
-function redact(fields: LogFields): LogFields {
-  const safe: LogFields = {}
-  for (const [key, value] of Object.entries(fields)) {
-    safe[key] = SENSITIVE_KEYS.test(key) ? '[redacted]' : value
+interface LogContext {
+  route?: string
+  release?: string
+  requestId?: string
+  status?: number
+  error?: unknown
+  now?: Date
+}
+
+interface LogEvent extends Omit<LogContext, 'error' | 'now'> {
+  level: LogLevel
+  event: string
+  timestamp: string
+  error?: SerializedError
+  fields: Record<string, unknown>
+}
+
+const SENSITIVE_KEY =
+  /token|secret|password|cookie|authorization|session|api[-_]?key|email|phone|address|ssn|\bname\b|\bip\b/i
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function redact(value: unknown, key?: string): unknown {
+  if (key !== undefined && SENSITIVE_KEY.test(key)) return '[redacted]'
+  if (Array.isArray(value)) return value.map((item) => redact(item))
+  if (isRecord(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([nestedKey, nestedValue]) => [nestedKey, redact(nestedValue, nestedKey)]),
+    )
   }
-  return safe
+  return value
 }
 
-export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields: LogFields): void {
-  const payload = JSON.stringify({ level, event, ts: new Date().toISOString(), ...redact(fields) })
-  if (level === 'error') console.error(payload)
-  else console.info(payload)
+export function serializeError(error: unknown): SerializedError {
+  if (error instanceof Error) {
+    const digest = 'digest' in error && typeof error.digest === 'string' ? error.digest : undefined
+    return digest ? { name: error.name, message: error.message, digest } : { name: error.name, message: error.message }
+  }
+  return { name: 'UnknownError', message: typeof error === 'string' ? error : 'Unexpected error' }
 }
+
+export function createLogEvent(
+  level: LogLevel,
+  event: string,
+  fields: Record<string, unknown>,
+  context: LogContext = {},
+): LogEvent {
+  const { error, now, ...meta } = context
+  const safeFields = redact(fields)
+  return {
+    level,
+    event,
+    timestamp: (now ?? new Date()).toISOString(),
+    ...meta,
+    ...(error !== undefined ? { error: serializeError(error) } : {}),
+    fields: isRecord(safeFields) ? safeFields : { value: safeFields },
+  }
+}
+```
+
+```ts test
+// lib/log.test.ts
+import { expect, test } from 'vitest'
+import { createLogEvent, redact, serializeError } from './log'
+
+test('recursively redacts secrets and PII in fields', () => {
+  expect(
+    redact({
+      email: 'ada@example.com',
+      apiKey: 'secret-key',
+      token: 'abc',
+      cookie: 'session=1',
+      nested: { phone: '555-0100', name: 'Ada', safe: 'visible' },
+    }),
+  ).toEqual({
+    email: '[redacted]',
+    apiKey: '[redacted]',
+    token: '[redacted]',
+    cookie: '[redacted]',
+    nested: { phone: '[redacted]', name: '[redacted]', safe: 'visible' },
+  })
+})
+
+test('keeps the log envelope protected from field overrides', () => {
+  const payload = createLogEvent('info', 'request.completed', {
+    level: 'error',
+    event: 'spoofed',
+    timestamp: '1999-01-01',
+    email: 'ada@example.com',
+  })
+  expect(payload.level).toBe('info')
+  expect(payload.event).toBe('request.completed')
+  expect(payload.timestamp).not.toBe('1999-01-01')
+  expect(payload.fields).toMatchObject({ email: '[redacted]' })
+})
+
+test('serializes errors explicitly without stacks', () => {
+  const error = Object.assign(new Error('boom'), { digest: 'abc123' })
+  expect(serializeError(error)).toEqual({ name: 'Error', message: 'boom', digest: 'abc123' })
+  expect(createLogEvent('error', 'request.failed', {}, { error })).toMatchObject({
+    level: 'error',
+    error: { name: 'Error', message: 'boom', digest: 'abc123' },
+  })
+})
 ```
 
 ## Reproducing production issues
@@ -74,6 +170,7 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 - Debugging production issues only in `next dev` or with caching disabled.
 - Serving source maps publicly when they expose source or secrets.
 - Logging full request/response bodies, authorization headers, cookies, or tokens.
+- Spreading untrusted fields at the top level of a log event (envelope override) or serializing raw stacks.
 - Shipping production builds with Redux DevTools enabled by default or sharing unsanitized traces.
 - Reproducing with real user PII instead of sanitized fixtures.
 - Declaring a fix without verifying in a production build and against the real infrastructure behavior.
@@ -82,8 +179,9 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 ## Validation
 
 - Confirm the issue reproduces in production mode and is fixed there, not only in dev.
-- Verify structured logs contain correlation fields and redacted sensitive keys; check error monitor receives expected
-  errors with mapped stacks.
+- Verify structured logs contain correlation fields and redacted secrets/PII with protected envelopes; run the redaction
+  unit test; check the error monitor receives explicit error `name`/`message`/`digest` without stacks.
+- Check error monitor receives expected errors with mapped stacks.
 - Confirm production builds disable Redux DevTools (`devTools: process.env.NODE_ENV !== 'production'`) or apply custom
   sanitizers to payload/meta/state before sharing traces.
 - Confirm source map access is restricted/appropriate and release IDs map stacks correctly.

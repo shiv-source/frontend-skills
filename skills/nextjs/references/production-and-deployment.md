@@ -13,11 +13,11 @@
   Next.js 17.
 - `next start` runs the Node.js server. `output: "standalone"` produces a minimal self-contained server bundle for
   Docker/smaller images; trace required files and keep `public/` and `.next/static` available.
-- Static export (`output: "export"`) cannot support server-only features: Route Handlers, Proxy, Server Actions, image
-  optimization (unless configured with a loader), cookies/headers, Cache Components, and dynamic server rendering. Use
-  it only for fully static sites.
-- Platform adapters and deployment quickstarts are out of scope; verify the platform's support for Cache Components,
-  streaming, and cache handlers before relying on Next.js features.
+- Static export (`output: "export"`) cannot support Route Handlers, Proxy, Server Actions, image optimization (unless
+  configured with a loader), cookies/headers, Cache Components, or dynamic server rendering; use it only for fully
+  static sites.
+- Platform adapters and deployment quickstarts are out of scope; verify platform support for Cache Components,
+  streaming, and cache handlers first.
 
 ```ts
 // next.config.ts
@@ -39,12 +39,9 @@ export default nextConfig
   streaming and Suspense rely on incremental delivery.
 - Configure environment variables on the server; only `NEXT_PUBLIC_` values are inlined at build time. Validate required
   env vars at startup.
-- Default `'use cache'` storage is in-memory per instance. For multi-instance deployments use `'use cache: remote'`,
-  `cacheHandlers`, or platform-provided durable storage. A custom cache handler must serialize Next.js entry shapes,
-  bound memory/eviction, index tags, handle storage errors, and coordinate tag invalidation across instances
-  (`refreshTags`).
-- Tag invalidation (`updateTag`/`revalidateTag`) is instance-local unless the handler coordinates tags. Call
-  `refreshTags`/implement distributed tag coordination as documented for `cacheHandlers`.
+- Default `'use cache'` is in-memory per instance; for multi-instance traffic use `'use cache: remote'`,
+  `cacheHandlers`, or platform durable storage (see the cache storage reference). Tag invalidation is instance-local
+  unless the handler coordinates tags.
 - Set a stable shared `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` across instances so encrypted Server Action references and
   closures stay valid during rolling deployments and multi-instance serving.
 - Version skew: configure `generateBuildId`/`deploymentId` and ensure HTML, RSC payloads, and client assets come from
@@ -52,18 +49,15 @@ export default nextConfig
 
 ## `after()`, graceful shutdown, and instrumentation
 
-- `after()` schedules work after a response finishes (logging, analytics, cache warming, side effects). It is supported
-  by self-hosted `next start` and is best-effort — not a durable background-job queue. Use a real job queue/durable
-  system for critical work.
-- Graceful shutdown: handle `SIGINT`/`SIGTERM`, stop accepting new connections, and drain in-flight requests and
-  `after()` callbacks before exit.
-- `instrumentation.ts` exports `register()` (runs once per server instance) and `onRequestError` (typed as
-  `Instrumentation.onRequestError` from `next`) for server error reporting; include the error `digest` and route context
-  for correlation. `instrumentation-client.ts` covers client instrumentation. OpenTelemetry integration handles server
-  traces/metrics; redact sensitive data and avoid logging tokens, cookies, passwords, or PII.
-- Monitor memory usage and cache sizes; bound eviction on in-memory caches to avoid OOM under traffic.
-- Prefer production source maps for server error reporting; handle them carefully so they are not publicly served if
-  they reveal source.
+- `after()` schedules work after a response finishes (logging, analytics, cache warming) on self-hosted `next start`; it
+  is best-effort, not a durable job queue — use a real queue for critical work.
+- Graceful shutdown: handle `SIGINT`/`SIGTERM`, stop accepting connections, and drain in-flight requests and `after()`
+  callbacks before exit.
+- `instrumentation.ts` exports `register()` (once per server instance) and `onRequestError` (typed as
+  `Instrumentation.onRequestError` from `next`); log `digest` and route context. `instrumentation-client.ts` covers
+  client instrumentation; redact sensitive data from server traces/metrics and never log tokens, cookies, or PII.
+- Monitor memory/cache sizes and bound in-memory eviction; keep production source maps private or uploaded to the error
+  monitor.
 
 ```ts
 // lib/telemetry.ts
@@ -103,25 +97,59 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
 // app/api/audit/route.ts
 import { after } from 'next/server'
 
-export async function POST(request: Request): Promise<Response> {
-  const body: unknown = await request.json()
-  after(() => recordAuditEvent(body))
-  return Response.json({ accepted: true }, { status: 202 })
+interface AuditEvent {
+  action: string
+  resourceId: string
 }
 
-function recordAuditEvent(event: unknown): void {
-  void event
+declare function getSession(request: Request): Promise<{ userId: string } | null>
+declare function checkRateLimit(key: string): Promise<{ allowed: boolean; retryAfterSeconds: number }>
+declare function recordAuditEvent(event: AuditEvent & { userId: string }): void
+
+function parseAuditEvent(value: unknown): AuditEvent | null {
+  if (typeof value !== 'object' || value === null) return null
+  const record = value as Record<string, unknown>
+  return typeof record.action === 'string' && typeof record.resourceId === 'string'
+    ? { action: record.action, resourceId: record.resourceId }
+    : null
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const session = await getSession(request)
+  if (!session) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+
+  let raw: unknown
+  try {
+    raw = await request.json()
+  } catch {
+    return Response.json({ error: 'Invalid JSON' }, { status: 400 })
+  }
+  const event = parseAuditEvent(raw)
+  if (!event) return Response.json({ error: 'Invalid payload' }, { status: 400 })
+
+  const limit = await checkRateLimit(`audit:${session.userId}`)
+  if (!limit.allowed) {
+    return Response.json(
+      { error: 'Too many requests' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+    )
+  }
+
+  after(() => recordAuditEvent({ ...event, userId: session.userId }))
+  return Response.json({ accepted: true }, { status: 202 })
 }
 ```
 
+Validate `request.json()` as `unknown` with a schema, return `400` on malformed input, authenticate/rate-limit the
+endpoint, and type the `after()` payload.
+
 ## CDN, caching, and preview
 
-- Static assets (`.next/static`) are cacheable with long-lived immutable headers. Dynamic App Router responses stream;
-  configure CDN caching only for content that is actually static/cached and never cache per-user responses.
-- Draft Mode and preview flows must require authenticated server access, set secure cookies, and never bypass
-  authorization or expose secrets.
-- Log with structured fields (route, release/deployment ID, request ID) and redact secrets; correlate server and client
-  errors with `deploymentId`/build ID.
+- Static assets (`.next/static`) are cacheable with long-lived immutable headers; dynamic responses stream — cache only
+  static/cached content and never per-user responses.
+- Draft Mode and preview flows require authenticated server access, secure cookies, and no authorization bypass.
+- Log structured fields (route, release/deployment ID, request ID), redact secrets, and correlate client/server errors
+  with `deploymentId`/build ID.
 
 ## Anti-patterns
 
