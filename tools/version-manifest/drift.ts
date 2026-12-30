@@ -86,11 +86,11 @@ export function checkAuthoringVersionGates(text: string, lock: FrontendSkillsLoc
   return errors
 }
 
-/** Check a skill's **Version:** line against manifest packages for that skill. */
-export function checkSkillVersionLine(text: string, skill: string, lock: FrontendSkillsLock): string[] {
+/** Read the **Version:** line, including wrapped continuation lines to a blank line. */
+function readVersionLine(text: string): string | null {
   const lines = text.split(/\r?\n/)
   const start = lines.findIndex((line) => line.trimStart().startsWith('**Version:**'))
-  if (start === -1) return [`${skill}: missing **Version:** line`]
+  if (start === -1) return null
   const collected: string[] = []
   for (let index = start; index < lines.length; index += 1) {
     if (index > start && lines[index].trim() === '') break
@@ -98,15 +98,43 @@ export function checkSkillVersionLine(text: string, skill: string, lock: Fronten
       index === start ? lines[index].slice(lines[index].indexOf('**Version:**') + '**Version:**'.length) : lines[index]
     collected.push(content)
   }
-  const versionLine = collected.join(' ').replace(/\s+/g, ' ')
+  return collected.join(' ').replace(/\s+/g, ' ')
+}
+
+/** Extract stable version tokens, ignoring a Node.js runtime floor mention. */
+function versionTokens(versionLine: string): string[] {
+  const withoutNodeFloor = versionLine.replace(/Node\.js\s*≥\s*\d+\.\d+\.\d+/g, '')
+  return withoutNodeFloor.match(/\b\d+\.\d+\.\d+\b/g) ?? []
+}
+
+/** Check one Version line against manifest verified versions for that skill. */
+function checkVersionLine(text: string, skill: string, lock: FrontendSkillsLock, label: string): string[] {
+  const versionLine = readVersionLine(text)
+  if (versionLine === null) return [`${skill}: missing **Version:** line`]
   const verified = new Set(lock.packages.filter((pkg) => pkg.skills.includes(skill)).map((pkg) => pkg.verified))
   const errors: string[] = []
-  for (const token of versionLine.match(/\b\d+\.\d+\.\d+\b/g) ?? []) {
+  for (const token of versionTokens(versionLine)) {
     if (!verified.has(token)) {
-      errors.push(`${skill}: skill version says ${token}, which is not a manifest verified version for this skill`)
+      errors.push(`${skill}: ${label} says ${token}, which is not a manifest verified version for this skill`)
     }
   }
   return errors
+}
+
+/** Check a skill's **Version:** line against manifest packages for that skill. */
+export function checkSkillVersionLine(text: string, skill: string, lock: FrontendSkillsLock): string[] {
+  return checkVersionLine(text, skill, lock, 'skill version')
+}
+
+/** Check a reference file's **Version:** line against manifest packages for its skill. */
+export function checkReferenceVersionLine(text: string, skill: string, lock: FrontendSkillsLock): string[] {
+  return checkVersionLine(text, skill, lock, 'reference version')
+}
+
+/** List skill directory names not referenced by any manifest package entry. */
+export function missingManifestSkills(skillNames: readonly string[], lock: FrontendSkillsLock): string[] {
+  const mapped = new Set(lock.packages.flatMap((pkg) => pkg.skills))
+  return skillNames.filter((skill) => !mapped.has(skill)).sort()
 }
 
 /** Read docs and skills from disk and return all manifest drift errors. */
@@ -130,14 +158,49 @@ export function validateDocDrift(root: string, lock: FrontendSkillsLock): string
       errors.push(`${file}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
-  const skills = [...new Set(lock.packages.flatMap((pkg) => pkg.skills))].sort()
-  for (const skill of skills) {
-    const file = `skills/${skill}/SKILL.md`
+
+  const skillsRoot = path.join(root, 'skills')
+  let skillDirs: string[] = []
+  try {
+    skillDirs = fs
+      .readdirSync(skillsRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort()
+  } catch (error) {
+    errors.push(`skills: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  for (const skill of missingManifestSkills(skillDirs, lock)) {
+    errors.push(`skills/${skill}: not listed by any manifest package`)
+  }
+
+  for (const skill of skillDirs) {
+    const skillFile = `skills/${skill}/SKILL.md`
     try {
-      const text = fs.readFileSync(path.join(root, file), 'utf8')
-      for (const error of checkSkillVersionLine(text, skill, lock)) errors.push(`${file}: ${error}`)
+      const text = fs.readFileSync(path.join(root, skillFile), 'utf8')
+      for (const error of checkSkillVersionLine(text, skill, lock)) errors.push(`${skillFile}: ${error}`)
     } catch (error) {
-      errors.push(`${file}: ${error instanceof Error ? error.message : String(error)}`)
+      errors.push(`${skillFile}: ${error instanceof Error ? error.message : String(error)}`)
+    }
+
+    const referencesDir = path.join(skillsRoot, skill, 'references')
+    let referenceNames: string[] = []
+    try {
+      referenceNames = fs
+        .readdirSync(referencesDir)
+        .filter((name) => name.endsWith('.md'))
+        .sort()
+    } catch {
+      continue
+    }
+    for (const name of referenceNames) {
+      const referenceFile = `skills/${skill}/references/${name}`
+      try {
+        const text = fs.readFileSync(path.join(referencesDir, name), 'utf8')
+        for (const error of checkReferenceVersionLine(text, skill, lock)) errors.push(`${referenceFile}: ${error}`)
+      } catch (error) {
+        errors.push(`${referenceFile}: ${error instanceof Error ? error.message : String(error)}`)
+      }
     }
   }
   return errors

@@ -56,7 +56,7 @@ package object into a name-sorted array for the TypeScript tools, while validati
 | `packages.<name>.verifiedAt` | Yes      | ISO 8601 UTC timestamp with milliseconds (`YYYY-MM-DDTHH:mm:ss.sssZ`, as produced by `Date.toISOString()`) when this package was last verified; must be a real non-future timestamp. |
 | `packages.<name>.releaseUrl` | Yes      | Official HTTPS release-notes/changelog URL for the package, or its npm package page when upstream has no per-version release page.                                                   |
 | `packages.<name>.sourceUrl`  | Yes      | Official HTTPS repository or documentation URL for the package.                                                                                                                      |
-| `packages.<name>.skills`     | Yes      | Non-empty unique list of skill directory names under `skills/`.                                                                                                                      |
+| `packages.<name>.skills`     | Yes      | Non-empty unique list of skills that reference or depend on this package. Every skill directory must appear in at least one package entry.                                           |
 | `packages.<name>.group`      | No       | Lockstep release group used only for issue grouping.                                                                                                                                 |
 
 `verified` is a single exact version, not a range. Bump that package's `verifiedAt` when you re-verify its version.
@@ -81,7 +81,8 @@ Do not add `group` to packages that release independently; a one-package group a
 
 1. Verify the change against official release notes and docs, then update the package's `line`, `verified`, and
    `verifiedAt` values in `frontend-skills-lock.json`.
-2. Run `npm run sync:example-deps` to regenerate `tools/verify-examples/deps/package.json` and its lockfile.
+2. Run `npm run sync:example-deps` to regenerate `tools/verify-examples/deps/package.json`, refresh its lockfile, and
+   reinstall the generated workspace so local tests use the new versions.
 3. Update the matching rows in `docs/research/version-matrix.md`, the baseline table in `docs/authoring.md`, and the
    affected skill `**Version:**` lines.
 4. Run `npm run validate:manifest`, then `npm test` and `npm run verify:examples`.

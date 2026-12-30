@@ -36,22 +36,45 @@ function parseCliArgs(argv: string[], stderr: CliStream): ParsedArgs | null {
   return parsed
 }
 
-/** Write the generated deps package and refresh its lockfile with npm. */
-function writeDepsWorkspace(cwd: string, lock: FrontendSkillsLock, stderr: CliStream): boolean {
+export interface CommandResult {
+  status: number | null
+  stdout?: string | null
+  stderr?: string | null
+}
+
+export type CommandRunner = (args: string[], cwd: string) => CommandResult
+
+/** Run npm with the given arguments using the platform executable. */
+function runNpm(args: string[], cwd: string): CommandResult {
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+  const result = spawnSync(npm, args, { cwd, encoding: 'utf8' })
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr ?? result.error?.message }
+}
+
+/** Write the generated deps package, refresh its lockfile, and install the workspace. */
+export function writeDepsWorkspace(
+  cwd: string,
+  lock: FrontendSkillsLock,
+  stderr: CliStream,
+  run: CommandRunner = runNpm,
+): boolean {
   const dir = path.join(cwd, 'tools/verify-examples/deps')
   fs.mkdirSync(dir, { recursive: true })
   fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(expectedDepsPackageJson(lock), null, 2)}\n`)
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const result = spawnSync(npm, ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'], {
-    cwd: dir,
-    encoding: 'utf8',
-  })
-  if (result.status !== 0) {
-    const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim()
-    stderr.write(
-      `Failed to refresh example dependency lockfile: ${detail || result.error?.message || 'unknown error'}\n`,
-    )
-    return false
+  const installs: Array<{ label: string; args: string[] }> = [
+    {
+      label: 'refresh example dependency lockfile',
+      args: ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund'],
+    },
+    { label: 'install example dependencies', args: ['ci', '--no-audit', '--no-fund'] },
+  ]
+  for (const { label, args } of installs) {
+    const result = run(args, dir)
+    if (result.status !== 0) {
+      const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim()
+      stderr.write(`Failed to ${label}: ${detail || 'unknown error'}\n`)
+      return false
+    }
   }
   return true
 }
