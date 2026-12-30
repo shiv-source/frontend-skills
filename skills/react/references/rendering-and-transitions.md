@@ -4,9 +4,8 @@
 
 ## Read this when
 
-- Working with Suspense, `use()`, `lazy`, transitions, `useDeferredValue`, `Activity`, `ViewTransition`, or fragment
-  refs.
-- Reviewing render purity, list keys, `Profiler`, or `StrictMode` behavior.
+- Working with Suspense, `use()`, `lazy`, transitions, `useDeferredValue`, `Activity`, or `Profiler`.
+- Reviewing render purity, list keys, or `StrictMode` behavior.
 
 ## Render purity and Strict Mode
 
@@ -18,9 +17,17 @@ Use stable keys for list items. `lazy(() => import('./Chart'))` loads a componen
 a `<Suspense>` boundary with a fallback.
 
 ```tsx
+// components/chart/Chart.tsx
+export default function Chart() {
+  return <canvas />
+}
+```
+
+```tsx
+// components/dashboard/Dashboard.tsx
 import { lazy, Suspense } from 'react'
 
-const Chart = lazy(() => import('./Chart'))
+const Chart = lazy(() => import('../chart/Chart'))
 
 export function Dashboard({ showChart }: { showChart: boolean }) {
   return showChart ? (
@@ -76,6 +83,7 @@ Transitions interrupt and restart; they do not make work faster. `useTransition`
 wrap state updates that are safe to interrupt; keep controlled input state updates urgent.
 
 ```tsx
+// components/search-results/SearchResults.tsx
 import { useEffect, useRef, useState, useTransition } from 'react'
 
 export function SearchResults() {
@@ -95,9 +103,11 @@ export function SearchResults() {
         if (!response.ok) throw new Error('Search failed')
         const data: unknown = await response.json()
         if (controller.signal.aborted) return
-        if (Array.isArray(data) && data.every((item): item is string => typeof item === 'string')) setResults(data)
+        if (Array.isArray(data) && data.every((item): item is string => typeof item === 'string')) {
+          startTransition(() => setResults(data))
+        }
       } catch {
-        if (!controller.signal.aborted) setResults([])
+        if (!controller.signal.aborted) startTransition(() => setResults([]))
       }
     })
   }
@@ -116,12 +126,16 @@ export function SearchResults() {
 }
 ```
 
+State updates after an `await` inside `startTransition` are not automatically Transition updates; wrap each post-await
+update in another `startTransition` (a known React limitation). `isPending` still tracks the async transition.
+
 ### `useDeferredValue`
 
 Use `useDeferredValue` to defer an expensive subtree while the input updates immediately; prefer `useTransition` when
 you own the state update and need pending feedback.
 
 ```tsx
+// components/filterable-list/FilterableList.tsx
 import { useDeferredValue, useState } from 'react'
 
 export function FilterableList({ items }: { items: readonly string[] }) {
@@ -149,6 +163,7 @@ state. Use it to pre-render background UI or preserve hidden panel state. It is 
 `hidden`, `display: none`, or conditional rendering based on whether state, Effects, and pre-rendering should persist.
 
 ```tsx
+// components/panels/Panels.tsx
 import { Activity, useState } from 'react'
 
 export function Panels({ panels }: { panels: readonly { id: string; content: string }[] }) {
@@ -166,68 +181,6 @@ export function Panels({ panels }: { panels: readonly { id: string; content: str
         </Activity>
       ))}
     </div>
-  )
-}
-```
-
-## View transitions and transition types
-
-In React 19.3, `<ViewTransition>` is stable and animates updates marked as transitions, Suspense reveals, or deferred
-updates. Use `addTransitionType` to label the cause of a transition so enter and exit animations can differ. Respect
-`prefers-reduced-motion` in CSS; motion policy belongs to the `accessibility` skill.
-
-```tsx
-import { ViewTransition, addTransitionType, useState, useTransition } from 'react'
-
-export function DiffView() {
-  const [showNew, setShowNew] = useState(true)
-  const [, startTransition] = useTransition()
-
-  function toggle() {
-    startTransition(() => {
-      addTransitionType(showNew ? 'to-old' : 'to-new')
-      setShowNew((value) => !value)
-    })
-  }
-
-  return (
-    <div>
-      <button type="button" onClick={toggle}>
-        Toggle
-      </button>
-      <ViewTransition enter="fade-in" exit="fade-out">
-        {showNew ? <p key="new">New content</p> : <p key="old">Old content</p>}
-      </ViewTransition>
-    </div>
-  )
-}
-```
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none;
-  }
-}
-```
-
-## Fragment refs
-
-React 19.3 stabilizes fragment refs. Attach a ref to a Fragment to receive a `FragmentInstance` for focusing, observing,
-or listening across a group of children without a wrapper element.
-
-```tsx
-import { Fragment, useRef } from 'react'
-import type { FragmentInstance } from 'react'
-
-export function GroupedFields() {
-  const groupRef = useRef<FragmentInstance>(null)
-  return (
-    <Fragment ref={groupRef}>
-      <input aria-label="First name" />
-      <input aria-label="Last name" />
-    </Fragment>
   )
 }
 ```
@@ -255,7 +208,6 @@ startTransition(() => setInputValue(next))
 - Typecheck with `tsc --noEmit`; pass explicit `Promise<T>` types to `use()` rather than trusting `response.json()`.
 - Test pending UI, interruption, error-boundary fallback, and reveal states under `StrictMode`.
 - Test rapid input and unmount during requests; assert stale responses are ignored.
-- Verify View Transition CSS includes reduced-motion handling and controls stay usable during transitions.
 - Use `<Profiler>` or React DevTools Performance Tracks to confirm render costs rather than guessing.
 
 ## Sources
@@ -264,7 +216,7 @@ startTransition(() => setInputValue(next))
   [React 19.2 release notes](https://react.dev/blog/2025/10/01/react-19-2) (accessed 2026-12-30).
 - [use](https://react.dev/reference/react/use), [useTransition](https://react.dev/reference/react/useTransition), and
   [useDeferredValue](https://react.dev/reference/react/useDeferredValue) (accessed 2026-12-30).
-- [Suspense](https://react.dev/reference/react/Suspense), [Activity](https://react.dev/reference/react/Activity), and
-  [ViewTransition](https://react.dev/reference/react/ViewTransition) (accessed 2026-12-30).
-- [addTransitionType](https://react.dev/reference/react/addTransitionType) and
-  [Profiler](https://react.dev/reference/react/Profiler) (accessed 2026-12-30).
+- [startTransition](https://react.dev/reference/react/startTransition) and
+  [Suspense](https://react.dev/reference/react/Suspense) (accessed 2026-12-30).
+- [Activity](https://react.dev/reference/react/Activity) and [Profiler](https://react.dev/reference/react/Profiler)
+  (accessed 2026-12-30).

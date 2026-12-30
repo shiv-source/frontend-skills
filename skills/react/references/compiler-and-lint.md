@@ -5,15 +5,14 @@ TypeScript 7.1.2.
 
 ## Read this when
 
-- Enabling or configuring React Compiler, deciding on manual `useMemo`/`useCallback`/`React.memo`, or debugging skipped
-  compilations.
+- Configuring React Compiler, choosing manual `useMemo`/`useCallback`/`React.memo`, or debugging skips.
 - Setting up `eslint-plugin-react-hooks` flat config and fixing Rules-of-React violations.
 
 ## React Compiler 1.0
 
 React Compiler is a build-time Babel plugin (`babel-plugin-react-compiler` 1.0.0). It inserts memoization automatically,
 reducing the need for manual `useMemo`, `useCallback`, and `React.memo`. It is not part of the React runtime and is not
-enabled by default. Detect the project's build configuration before assuming components are compiled.
+enabled by default.
 
 - Correctness depends on pure components and the Rules of React. Fix rule violations instead of disabling diagnostics.
 - Do not assume compilation: if a component is skipped (unsupported syntax, rule violation, or excluded source), it runs
@@ -25,15 +24,15 @@ enabled by default. Detect the project's build configuration before assuming com
 
 ### Configuration options
 
-| Option            | Purpose                                                                    |
-| ----------------- | -------------------------------------------------------------------------- |
-| `target`          | React major runtime target (`'17'`, `'18'`, `'19'`)                        |
-| `compilationMode` | `'infer'` (default), `'annotation'` (`'use memo'`), `'syntax'`, or `'all'` |
-| `gating`          | External function that decides whether to use compiled code at runtime     |
-| `panicThreshold`  | Bail-out behavior: `'none'`, `'critical_errors'`, or `'all_errors'`        |
-| `logger`          | Callback receiving compile events, skips, errors, and timing               |
-| `sources`         | Include or exclude files from compilation                                  |
-| `dynamicGating`   | Gate compilation through an external module evaluated at build time        |
+| Option            | Purpose                                                                                   |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `target`          | React major runtime target (`'17'`, `'18'`, `'19'`)                                       |
+| `compilationMode` | `'infer'` (default), `'annotation'` (`'use memo'`), `'syntax'`, or `'all'`                |
+| `gating`          | External function that decides whether to use compiled code at runtime                    |
+| `panicThreshold`  | Bail-out behavior: `'none'` (default; production), `'critical_errors'`, or `'all_errors'` |
+| `logger`          | Callback receiving compile events, skips, errors, and timing                              |
+| `sources`         | Include or exclude files from compilation                                                 |
+| `dynamicGating`   | Gate compilation through an external module evaluated at build time                       |
 
 ```js
 // babel.config.mjs
@@ -44,7 +43,7 @@ export default {
       {
         target: '19',
         compilationMode: 'infer',
-        panicThreshold: 'critical_errors',
+        panicThreshold: 'none',
         logger: {
           logEvent(filename, event) {
             if (event.kind === 'CompileSkip' || event.kind === 'CompileError') {
@@ -57,6 +56,10 @@ export default {
   ],
 }
 ```
+
+Use `panicThreshold: 'none'` (default) in production. Stricter thresholds are temporary development debugging aids; gate
+them to development (for example `panicThreshold: process.env.NODE_ENV === 'development' ? 'critical_errors' : 'none'`)
+because build failures prevent shipping.
 
 ### Directives and incremental adoption
 
@@ -126,25 +129,24 @@ reports rather than disabling rules; a lint failure usually indicates a real ren
 ```js
 // eslint.config.mjs
 import js from '@eslint/js'
-import tseslint from 'typescript-eslint'
+import { defineConfig } from 'eslint/config'
 import reactHooks from 'eslint-plugin-react-hooks'
+import tseslint from 'typescript-eslint'
 
-export default tseslint.config(
-  js.configs.recommended,
-  ...tseslint.configs.recommended,
-  reactHooks.configs.flat.recommended,
-  {
-    rules: {
-      'react-hooks/exhaustive-deps': 'error',
-    },
+export default defineConfig(js.configs.recommended, tseslint.configs.recommended, reactHooks.configs.flat.recommended, {
+  rules: {
+    'react-hooks/exhaustive-deps': 'error',
   },
-)
+})
 ```
 
 - Install `typescript-eslint` alongside ESLint so TypeScript/TSX files parse with the TypeScript-aware parser; ESLint's
   default parser cannot parse TS/TSX. Check `typescript-eslint`'s peer ranges against the installed TypeScript and
   ESLint majors before upgrading — published peer ranges can lag the newest majors.
-- Keep `eslint-plugin-react-hooks` current (7.1.1) so rule names and configs match the installed React docs.
+- `typescript-eslint` 8.79.0 declares `typescript: >=4.8.4 <6.1.0` and throws under TypeScript 7.1.2. On a TS 7.1.2
+  project, run lint with TypeScript 6.0.3 (or a TS 7-compatible parser once published) while app typechecking stays on
+  7.1.2. Verified: ESLint 10.17.0, `@eslint/js` 10.0.1, `eslint-plugin-react-hooks` 7.1.1, `typescript-eslint` 8.79.0,
+  TypeScript 6.0.3. Keep `eslint-plugin-react-hooks` current (7.1.1) so rule names and configs match React docs.
 - Do not run tests or type checks with lint rules disabled to make examples pass. If a third-party API triggers a false
   positive, add a narrow suppression with a comment explaining the invariant.
 - `recommended-latest` tracks the newest rules; `recommended` is the stable preset. Prefer `configs.flat.recommended`
@@ -153,16 +155,14 @@ export default tseslint.config(
 ## Validation
 
 - Run `npx tsc --noEmit` and `npx eslint .`; both must pass without adding suppressions.
-- Inspect compiler `logger` output in a build and confirm expected components compile; record skipped components and why
-  they are acceptable.
+- Inspect compiler `logger` output in a build; record skipped components and why they are acceptable.
 - Test compiled behavior (render output, effects, memoized props) in development and production builds.
-- If changing compiler options, compare bundle output and behavior before and after with a measured benchmark; do not
-  assume a performance win.
+- Compare bundle output and behavior before and after option changes; never assume a performance win.
 
 ## Antipatterns
 
 - Assuming the compiler is enabled because React 19 is installed.
-- Adding `useMemo`/`useCallback` everywhere while the compiler already memoizes the component.
+- Adding `useMemo`/`useCallback` everywhere when the compiler already memoizes.
 - Adding `'use no memo'` or disabling `react-hooks` rules to silence a real Rules-of-React violation.
 - Relying on compiler memoization for correctness; mutation and referential requirements still matter.
 - Configuring `target` for a React major that differs from the installed runtime.
@@ -171,6 +171,7 @@ export default tseslint.config(
 
 - [React Compiler](https://react.dev/learn/react-compiler) and
   [React Compiler configuration](https://react.dev/reference/react-compiler/configuration) (accessed 2026-12-30).
+- [React Compiler panicThreshold](https://react.dev/reference/react-compiler/panicThreshold) (accessed 2026-12-30).
 - [ESLint plugin react-hooks](https://react.dev/reference/eslint-plugin-react-hooks) and
   [eslint-plugin-react-hooks on npm](https://www.npmjs.com/package/eslint-plugin-react-hooks) (accessed 2026-12-30).
 - [babel-plugin-react-compiler on npm](https://www.npmjs.com/package/babel-plugin-react-compiler) (accessed 2026-12-30).

@@ -178,7 +178,7 @@
     },
     {
       "file": "skills/react/references/compiler-and-lint.md",
-      "line": 72,
+      "line": 75,
       "info": "tsx",
       "hash": "ac8444606676"
     },
@@ -201,70 +201,22 @@
       "hash": "57f34a8ff5ad"
     },
     {
-      "file": "skills/react/references/dom-and-ssr.md",
-      "line": 21,
-      "info": "tsx",
-      "hash": "11a6275588c9"
-    },
-    {
-      "file": "skills/react/references/dom-and-ssr.md",
-      "line": 43,
-      "info": "tsx",
-      "hash": "121cacbee4df"
-    },
-    {
-      "file": "skills/react/references/dom-and-ssr.md",
-      "line": 72,
-      "info": "tsx",
-      "hash": "f1bd7fcf07af"
-    },
-    {
-      "file": "skills/react/references/dom-and-ssr.md",
-      "line": 108,
-      "info": "tsx",
-      "hash": "e25146f61ad8"
-    },
-    {
-      "file": "skills/react/references/dom-and-ssr.md",
-      "line": 141,
-      "info": "tsx",
-      "hash": "5b0e3e81e68d"
-    },
-    {
-      "file": "skills/react/references/error-handling.md",
-      "line": 23,
-      "info": "tsx",
-      "hash": "1effee02ad5e"
-    },
-    {
-      "file": "skills/react/references/error-handling.md",
-      "line": 73,
-      "info": "tsx",
-      "hash": "ec2318942554"
-    },
-    {
       "file": "skills/react/references/forms-and-actions.md",
-      "line": 29,
+      "line": 26,
       "info": "tsx",
       "hash": "ab39e64fcb51"
     },
     {
       "file": "skills/react/references/forms-and-actions.md",
-      "line": 108,
+      "line": 105,
       "info": "tsx",
       "hash": "489fe693cb2f"
     },
     {
       "file": "skills/react/references/forms-and-actions.md",
-      "line": 130,
+      "line": 124,
       "info": "tsx",
       "hash": "c8e423583199"
-    },
-    {
-      "file": "skills/react/references/forms-and-actions.md",
-      "line": 187,
-      "info": "tsx",
-      "hash": "42fcf4e0808a"
     },
     {
       "file": "skills/react/references/hooks-and-effects.md",
@@ -295,42 +247,6 @@
       "line": 17,
       "info": "tsx",
       "hash": "480254998022"
-    },
-    {
-      "file": "skills/react/references/rendering-and-transitions.md",
-      "line": 20,
-      "info": "tsx",
-      "hash": "0183af3a78e0"
-    },
-    {
-      "file": "skills/react/references/rendering-and-transitions.md",
-      "line": 78,
-      "info": "tsx",
-      "hash": "f9d4415601aa"
-    },
-    {
-      "file": "skills/react/references/rendering-and-transitions.md",
-      "line": 124,
-      "info": "tsx",
-      "hash": "047fc24582e2"
-    },
-    {
-      "file": "skills/react/references/rendering-and-transitions.md",
-      "line": 151,
-      "info": "tsx",
-      "hash": "e4f4e174b8bc"
-    },
-    {
-      "file": "skills/react/references/rendering-and-transitions.md",
-      "line": 179,
-      "info": "tsx",
-      "hash": "ee3f8fda2af4"
-    },
-    {
-      "file": "skills/react/references/rendering-and-transitions.md",
-      "line": 220,
-      "info": "tsx",
-      "hash": "1fc29a90e16f"
     },
     {
       "file": "skills/react/references/server-components-and-functions.md",
@@ -379,12 +295,6 @@
       "line": 61,
       "info": "tsx",
       "hash": "32dde20ea505"
-    },
-    {
-      "file": "skills/react/references/testing.md",
-      "line": 102,
-      "info": "tsx",
-      "hash": "0e61b00f4903"
     },
     {
       "file": "skills/redux-toolkit/references/async-and-side-effects.md",
@@ -555,14 +465,7 @@
       "hash": "1c792e2a3a00"
     }
   ],
-  "deprecatedApiFences": [
-    {
-      "file": "skills/react/references/compiler-and-lint.md",
-      "line": 126,
-      "pattern": "tseslint-config-helper",
-      "hash": "a5a8d1481a47"
-    }
-  ],
+  "deprecatedApiFences": [],
   "exampleFailures": [
     {
       "file": "skills/nextjs/references/data-fetching-and-streaming.md",

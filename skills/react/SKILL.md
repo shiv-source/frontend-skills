@@ -33,20 +33,22 @@ Inspect the project before applying guidance:
 
 ## Route the task
 
-| Task                                                                                                                                                        | Reference                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Component decomposition, one component per file, folder/file layout, pages, features, hooks placement, naming                                               | [component-architecture.md](references/component-architecture.md)                   |
-| Component design, props/children, state composition, Context, refs, keys, TypeScript props                                                                  | [components-and-state.md](references/components-and-state.md)                       |
-| Full hook set, Rules of Hooks, Effects and cleanup, `useEffectEvent`, external stores                                                                       | [hooks-and-effects.md](references/hooks-and-effects.md)                             |
-| Custom hook extraction, design, return types, placement, cleanup, testing                                                                                   | [custom-hooks.md](references/custom-hooks.md)                                       |
-| Memory safety, cleanup by resource type, cancellation, stale responses, bounded caches, SSR/module state                                                    | [memory-safety.md](references/memory-safety.md)                                     |
-| Forms and Actions, `useActionState`, `useFormStatus`, `useOptimistic`, `requestFormReset`, validation boundaries                                            | [forms-and-actions.md](references/forms-and-actions.md)                             |
-| Rendering purity, lists, `lazy`, Suspense, `use`, transitions, `useDeferredValue`, `Activity`, `ViewTransition`, fragment refs, `Profiler`, `StrictMode`    | [rendering-and-transitions.md](references/rendering-and-transitions.md)             |
-| React Compiler 1.0 adoption and configuration, manual memo policy, `eslint-plugin-react-hooks` Rules of React                                               | [compiler-and-lint.md](references/compiler-and-lint.md)                             |
-| Error boundaries, root error callbacks, hydration recovery, `captureOwnerStack`, event and async errors                                                     | [error-handling.md](references/error-handling.md)                                   |
-| Server Components and Server Functions, directives, serialization, Context, `cache`/`cacheSignal`, taint caveats                                            | [server-components-and-functions.md](references/server-components-and-functions.md) |
-| React DOM client roots, portals, `flushSync`, server/static rendering, Node Streams, `browser()`, metadata hoisting, preload APIs, standalone SSR/hydration | [dom-and-ssr.md](references/dom-and-ssr.md)                                         |
-| Testing Library, `user-event`, async `act`, Strict Mode, Suspense/actions/errors/hydration, compiler-enabled tests                                          | [testing.md](references/testing.md)                                                 |
+| Task                                                                                                                    | Reference                                                                                 |
+| ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Component decomposition, one component per file, folder/file layout, pages, features, hooks placement, naming           | [component-architecture.md](references/component-architecture.md)                         |
+| Component design, props/children, state composition, Context, refs, keys, TypeScript props                              | [components-and-state.md](references/components-and-state.md)                             |
+| Full hook set, Rules of Hooks, Effects and cleanup, `useEffectEvent`, external stores                                   | [hooks-and-effects.md](references/hooks-and-effects.md)                                   |
+| Custom hook extraction, design, return types, placement, cleanup, testing                                               | [custom-hooks.md](references/custom-hooks.md)                                             |
+| Memory safety, cleanup by resource type, cancellation, stale responses, bounded caches, SSR/module state                | [memory-safety.md](references/memory-safety.md)                                           |
+| Forms and Actions, `useActionState`, `useFormStatus`, `useOptimistic`, `requestFormReset`, validation boundaries        | [forms-and-actions.md](references/forms-and-actions.md)                                   |
+| Rendering purity, lists, `lazy`, Suspense, `use`, transitions, `useDeferredValue`, `Activity`, `Profiler`, `StrictMode` | [rendering-and-transitions.md](references/rendering-and-transitions.md)                   |
+| View transitions, `addTransitionType`, transition types, fragment refs, `FragmentInstance`                              | [view-transitions-and-fragment-refs.md](references/view-transitions-and-fragment-refs.md) |
+| React Compiler 1.0 adoption and configuration, manual memo policy, `eslint-plugin-react-hooks` Rules of React           | [compiler-and-lint.md](references/compiler-and-lint.md)                                   |
+| Error boundaries, root error callbacks, hydration recovery, `captureOwnerStack`, event and async errors                 | [error-handling.md](references/error-handling.md)                                         |
+| Server Components and Server Functions, directives, serialization, Context, `cache`/`cacheSignal`, taint caveats        | [server-components-and-functions.md](references/server-components-and-functions.md)       |
+| React DOM client roots, portals, `flushSync`, metadata hoisting, preload APIs, CSP and Trusted Types                    | [dom-client-and-resources.md](references/dom-client-and-resources.md)                     |
+| Standalone SSR/hydration, server/static rendering, Node/Web Streams, `bootstrapScripts`, `browser()`                    | [ssr-and-hydration.md](references/ssr-and-hydration.md)                                   |
+| Testing Library, `user-event`, async `act`, Strict Mode, Suspense/actions/errors/hydration, compiler-enabled tests      | [testing.md](references/testing.md)                                                       |
 
 Route one or two references per task. Do not load every reference "just in case".
 

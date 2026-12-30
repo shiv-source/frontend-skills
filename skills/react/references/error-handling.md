@@ -21,12 +21,12 @@ transition (`startTransition`/`useTransition`) bubble to the nearest error bound
 rejections rendered through `use()` only when the promise is read inside a Suspense subtree wrapped by the boundary.
 
 ```tsx
-import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { captureOwnerStack } from 'react'
+// components/error-boundary/ErrorBoundary.tsx
+import * as React from 'react'
 
 interface ErrorBoundaryProps {
-  children: ReactNode
-  fallback: (reset: () => void) => ReactNode
+  children: React.ReactNode
+  fallback: (reset: () => void) => React.ReactNode
   onError?: (error: Error, componentStack: string) => void
 }
 
@@ -35,26 +35,25 @@ interface ErrorBoundaryState {
   resetKey: number
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = { error: null, resetKey: 0 }
 
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return { error }
   }
 
-  componentDidCatch(error: Error, info: ErrorInfo): void {
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
     if (this.state.error === null) {
       this.setState({ error })
     }
-    const ownerStack = captureOwnerStack() ?? ''
-    this.props.onError?.(error, info.componentStack ? `${info.componentStack}\n${ownerStack}` : ownerStack)
+    this.props.onError?.(error, info.componentStack ?? '')
   }
 
   private reset = (): void => {
     this.setState((state) => ({ error: null, resetKey: state.resetKey + 1 }))
   }
 
-  render(): ReactNode {
+  render(): React.ReactNode {
     if (this.state.error) return this.props.fallback(this.reset)
     return <div key={this.state.resetKey}>{this.props.children}</div>
   }
@@ -71,18 +70,28 @@ show raw internal error messages or stack traces to users.
 errors consistently to your telemetry sink without swallowing React's recovery path.
 
 ```tsx
+// main.tsx
+import * as React from 'react'
 import { hydrateRoot } from 'react-dom/client'
-import { App } from './App'
 
-function report(error: unknown, context: string): void {
-  const message = error instanceof Error ? error.message : 'Unknown error'
-  console.error(`[${context}] ${message}`)
+function App() {
+  return <main>Hello</main>
 }
 
-hydrateRoot(document.getElementById('root')!, <App />, {
-  onUncaughtError: (error, errorInfo) => report(error, 'uncaught'),
-  onCaughtError: (error, errorInfo) => report(error, 'caught'),
-  onRecoverableError: (error, errorInfo) => report(error, 'recoverable'),
+function report(error: unknown, context: string, componentStack?: string): void {
+  const message = error instanceof Error ? error.message : 'Unknown error'
+  const ownerStack = process.env.NODE_ENV !== 'production' ? (React.captureOwnerStack?.() ?? '') : ''
+  const stack = [componentStack, ownerStack].filter(Boolean).join('\n')
+  console.error(`[${context}] ${message}`, stack)
+}
+
+const container = document.getElementById('root')
+if (!container) throw new Error('Missing #root container')
+
+hydrateRoot(container, <App />, {
+  onUncaughtError: (error, errorInfo) => report(error, 'uncaught', errorInfo.componentStack),
+  onCaughtError: (error, errorInfo) => report(error, 'caught', errorInfo.componentStack),
+  onRecoverableError: (error, errorInfo) => report(error, 'recoverable', errorInfo.componentStack),
 })
 ```
 
@@ -98,18 +107,22 @@ Hydration mismatches mean the server and client rendered different output: time 
 or attribute and fix its source. `suppressHydrationWarning` is a one-level escape hatch for known intentional
 differences only (for example a local timestamp); never use it to hide a real mismatch.
 
-- Derive locale/timezone consistently on server and client, or render the difference after mount inside an Effect with a
-  stable placeholder.
+- Derive locale/timezone consistently on server and client, or render browser-only values with `use(browser())` from
+  `react-dom` inside a `<Suspense>` boundary with a server fallback. `use(browser())` must run in a Client Component
+  (`'use client'` in RSC apps); without a boundary the server render fails. Do not patch mismatches after mount with an
+  Effect or `typeof window` branching.
 - Do not generate random IDs during render; use `useId`.
-- Use `use(browser())` with `browser` from `react-dom` to opt browser-only render paths out of server rendering instead
-  of `typeof window` branching that breaks hydration.
 - Report hydration mismatches in development and production with `onRecoverableError`; do not silence them.
 
 ## `captureOwnerStack`
 
-`captureOwnerStack()` returns the owner component stack for the currently executing component render; call it inside
-`componentDidCatch` or an error handler to attribute the error to the nearest component owner. Strip component stacks in
-production logs when they expose implementation details, file paths, or sensitive data.
+`captureOwnerStack()` returns the owner component stack for the currently executing React context. It is
+development-only: it is exported only in development builds (`undefined` in production) and returns `null` outside
+component render, Effects, React event handlers, and root error callbacks
+(`onCaughtError`/`onRecoverableError`/`onUncaughtError`). Use a namespace import and guard with
+`process.env.NODE_ENV !== 'production'` so production bundles never call it; prefer capturing it in root error callbacks
+over `componentDidCatch`, which is not a documented call site. Strip component stacks in production logs when they
+expose implementation details, file paths, or sensitive data.
 
 ## Event and async errors
 
@@ -135,6 +148,8 @@ production logs when they expose implementation details, file paths, or sensitiv
 - Test event-handler failures and async rejections separately from render errors.
 - Verify `onUncaughtError`, `onCaughtError`, and `onRecoverableError` receive the expected errors in a test or
   development console.
+- Exercise guarded `captureOwnerStack` from root error callbacks in development; confirm production builds do not call
+  it.
 - Reproduce a hydration mismatch intentionally and confirm `onRecoverableError` reports it without
   `suppressHydrationWarning`.
 - Run `tsc --noEmit`; type error payloads and `error`/`errorInfo` callbacks without `any`.

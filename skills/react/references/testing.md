@@ -90,8 +90,9 @@ test('updates a custom hook asynchronously', async () => {
 
 - **Forms/actions:** use `userEvent` to type and submit; assert pending state, field errors, status messages, and
   optimistic updates. Test `useActionState` with a client action or mock the server action.
-- **Suspense:** render under a Suspense boundary with a controllable promise. Assert the fallback appears, then resolve
-  the promise and assert the revealed content with `findBy...`.
+- **Suspense:** render under a Suspense boundary with a controllable promise. Wrap the initial Suspense render in
+  `await act(async () => { ... })`, assert the fallback, resolve the promise inside another awaited `act`, and assert
+  the revealed content with `findBy...` so the suspended update settles inside `act`.
 - **Error boundaries:** render a component that throws inside the boundary and assert the fallback and reset path. Spy
   on console errors for expected throws and restore the spy afterward.
 - **Hydration:** test server render plus `hydrateRoot` in a DOM environment when the project supports it, or cover the
@@ -100,8 +101,9 @@ test('updates a custom hook asynchronously', async () => {
   afterward.
 
 ```tsx
+// components/reader/Reader.test.tsx
 import { Suspense, use } from 'react'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 
 test('shows a fallback while suspending then resolves', async () => {
@@ -114,13 +116,17 @@ test('shows a fallback while suspending then resolves', async () => {
     return <p>{use(data)}</p>
   }
 
-  render(
-    <Suspense fallback={<p>Loading</p>}>
-      <Reader data={promise} />
-    </Suspense>,
-  )
+  await act(async () => {
+    render(
+      <Suspense fallback={<p>Loading</p>}>
+        <Reader data={promise} />
+      </Suspense>,
+    )
+  })
   expect(screen.getByText('Loading')).toBeDefined()
-  resolveData('Ready')
+  await act(async () => {
+    resolveData('Ready')
+  })
   expect(await screen.findByText('Ready')).toBeDefined()
 })
 ```
