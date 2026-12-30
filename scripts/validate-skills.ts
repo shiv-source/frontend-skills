@@ -10,34 +10,21 @@ import {
   extractMarkdownLinks,
   extractMarkdownLinksWithText,
   extractRelativeLinkOccurrences,
-  FENCE_RE,
   isExternalOrAnchor,
   LINK_RE,
   parseFrontmatter,
   type CodeFence,
 } from './lib/markdown.ts'
-import {
-  createEmptyBaseline,
-  extractExampleSegments,
-  loadBaseline,
-  sha256Short,
-  validateExamplePath,
-  type ExampleBaseline,
-} from './lib/examples.ts'
+import { validateCommonContent, validateStaleBaseline, type BaselineUsage } from './lib/content-rules.ts'
+import { createEmptyBaseline, loadBaseline, type ExampleBaseline } from './lib/examples.ts'
 import {
   ALLOWED_FRONTMATTER_KEYS,
-  ASCII_DIAGRAM_RE,
-  BOX_DRAWING_RE,
-  DEPRECATED_API_PATTERNS,
-  EXEMPT_FENCE_INFO_RE,
-  GENERIC_HEADING_RE,
   MAX_CHARS,
   MAX_COMPATIBILITY,
   MAX_DESCRIPTION,
   MAX_LINES,
   REQUIRED_SECTIONS,
   SKILL_MANIFEST,
-  SKIP_EXTRACTION_INFO_RE,
   TARGET_CHARS,
   collectSourceUrls,
   isAllowedSourceLink,
@@ -71,246 +58,6 @@ function countLines(content: string): number {
   if (content.length === 0) return 0
   const lines = content.split(/\r?\n/)
   return content.endsWith('\n') ? lines.length - 1 : lines.length
-}
-
-function validateTypeScriptFences(file: string, fences: CodeFence[]): ValidationError[] {
-  const errors: ValidationError[] = []
-  for (const fence of fences) {
-    const tokens = fence.info.split(/\s+/)
-    const language = (tokens[0] ?? '').toLowerCase()
-    if (!['ts', 'tsx', 'typescript'].includes(language)) continue
-    if (/anti-pattern|migration/i.test(fence.info)) continue
-    const body = fence.body.join('\n')
-    const checks: Array<[RegExp, string]> = [
-      [/:\s*any\b/, 'TypeScript fence uses ": any"'],
-      [/\bas\s+any\b/, 'TypeScript fence uses "as any"'],
-      [/<any>/, 'TypeScript fence uses "<any>"'],
-      [/@ts-ignore\b/, 'TypeScript fence uses "@ts-ignore"'],
-      [/@ts-expect-error\b/, 'TypeScript fence uses "@ts-expect-error"'],
-    ]
-    for (const [pattern, message] of checks) {
-      if (pattern.test(body)) {
-        errors.push({ file, rule: 'typescript-safety', message: `${message} at line ${fence.startLine}` })
-      }
-    }
-
-    const isUseServer = fence.body.some((line) => /^\s*['"]use server['"]\s*;?\s*$/.test(line))
-    if (isUseServer) {
-      for (const [index, line] of fence.body.entries()) {
-        if (!/^\s*export\b/.test(line)) continue
-        if (/^\s*export\s+(?:type|interface|async\s+function)\b/.test(line)) continue
-        errors.push({
-          file,
-          rule: 'use-server-safety',
-          message: `'use server' module exports a non-async value at line ${fence.startLine + index + 1}`,
-        })
-      }
-    }
-  }
-  return errors
-}
-
-interface BaselineUsage {
-  skillPath: string
-  baseline: ExampleBaseline
-  usedUnlabeled: Set<string>
-  usedDeprecated: Set<string>
-}
-
-function validateExamplePaths(
-  file: string,
-  fences: CodeFence[],
-  errors: ValidationError[],
-  usage: BaselineUsage,
-): void {
-  const fullFile = `${usage.skillPath}/${file}`
-  for (const fence of fences) {
-    const language = (fence.info.split(/\s+/)[0] ?? '').toLowerCase()
-    if (!['ts', 'tsx', 'typescript'].includes(language)) continue
-    if (SKIP_EXTRACTION_INFO_RE.test(fence.info)) continue
-    const parsed = extractExampleSegments(fence)
-    if (!parsed.labeled) {
-      const key = `${fullFile}|${parsed.contentHash}`
-      const baselined = usage.baseline.unlabeledFences.some(
-        (entry) => entry.file === fullFile && entry.hash === parsed.contentHash,
-      )
-      if (baselined) {
-        usage.usedUnlabeled.add(key)
-      } else {
-        errors.push({
-          file,
-          rule: 'path-label',
-          message: `TS/TSX fence at line ${fence.startLine} is missing a leading path comment (// path/to/File.tsx) or an explicit fragment marker`,
-        })
-      }
-      continue
-    }
-    for (const segment of parsed.segments) {
-      for (const message of validateExamplePath(segment)) {
-        errors.push({ file, rule: 'path-label', message: `${message} (fence at line ${fence.startLine})` })
-      }
-    }
-  }
-}
-
-function validateDeprecatedApis(
-  file: string,
-  fences: CodeFence[],
-  errors: ValidationError[],
-  usage: BaselineUsage,
-): void {
-  const fullFile = `${usage.skillPath}/${file}`
-  for (const fence of fences) {
-    if (EXEMPT_FENCE_INFO_RE.test(fence.info)) continue
-    const body = fence.body.join('\n')
-    const contentHash = sha256Short(body)
-    for (const { id, pattern } of DEPRECATED_API_PATTERNS) {
-      if (!pattern.test(body)) continue
-      const key = `${fullFile}|${id}|${contentHash}`
-      const baselined = usage.baseline.deprecatedApiFences.some(
-        (entry) => entry.file === fullFile && entry.pattern === id && entry.hash === contentHash,
-      )
-      if (baselined) {
-        usage.usedDeprecated.add(key)
-      } else {
-        errors.push({
-          file,
-          rule: 'deprecated-api',
-          message: `Deprecated or removed API pattern "${id}" appears in a code fence at line ${fence.startLine}; label the fence with anti-pattern or migration`,
-        })
-      }
-    }
-  }
-}
-
-function validateMarkerRules(file: string, content: string): ValidationError[] {
-  const errors: ValidationError[] = []
-  const proseRules: Array<[RegExp, string]> = [
-    [/\bTODO:/, 'Contains forbidden marker "TODO:"'],
-    [/\bTBD\b/, 'Contains forbidden marker "TBD"'],
-    [/\bFIXME\b/, 'Contains forbidden marker "FIXME"'],
-    [/\[PLACEHOLDER\]/, 'Contains forbidden marker "[PLACEHOLDER]"'],
-    [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden marker "{{...}}"'],
-  ]
-  const codeRules: Array<[RegExp, string]> = [
-    [/\[PLACEHOLDER\]/, 'Contains forbidden marker "[PLACEHOLDER]"'],
-    [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden marker "{{...}}"'],
-  ]
-  const lines = content.split(/\r?\n/)
-  let fence: { char: string; length: number } | null = null
-  const reported = new Set<string>()
-  for (const line of lines) {
-    const fenceMatch = FENCE_RE.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[2]
-      if (!fence) {
-        fence = { char: marker[0], length: marker.length }
-        continue
-      }
-      if (marker[0] === fence.char && marker.length >= fence.length && fenceMatch[3].trim() === '') {
-        fence = null
-        continue
-      }
-    }
-    const rules = fence ? codeRules : proseRules
-    for (const [pattern, message] of rules) {
-      if (pattern.test(line) && !reported.has(message)) {
-        errors.push({ file, rule: 'forbidden-marker', message })
-        reported.add(message)
-      }
-    }
-  }
-  return errors
-}
-
-function stripHtmlCommentsAndInlineCode(line: string): string {
-  return line.replace(/<!--[\s\S]*?-->/g, '').replace(/`[^`]*`/g, '')
-}
-
-function isAsciiDiagramLine(line: string): boolean {
-  if (BOX_DRAWING_RE.test(line)) return true
-  const cleaned = stripHtmlCommentsAndInlineCode(line)
-  return ASCII_DIAGRAM_RE.test(cleaned)
-}
-
-function validateDiagramRules(file: string, content: string, fences: CodeFence[], errors: ValidationError[]): void {
-  const lines = content.split(/\r?\n/)
-  const fenceLineSet = new Set<number>()
-  for (const fence of fences) {
-    const language = (fence.info.split(/\s+/)[0] ?? '').toLowerCase()
-    if (language === 'mermaid') continue
-    for (let index = 0; index < fence.body.length; index += 1) {
-      const lineNumber = fence.startLine + index + 1
-      fenceLineSet.add(lineNumber)
-      if (isAsciiDiagramLine(fence.body[index])) {
-        errors.push({
-          file,
-          rule: 'diagram',
-          message: `ASCII-art diagram content in a "${language || 'fenced'}" fence at line ${lineNumber}; use a Mermaid fence instead`,
-        })
-      }
-    }
-  }
-  let inFence = false
-  let fenceChar = ''
-  let fenceLength = 0
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]
-    const fenceMatch = FENCE_RE.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[2]
-      if (!inFence) {
-        inFence = true
-        fenceChar = marker[0]
-        fenceLength = marker.length
-        continue
-      }
-      if (marker[0] === fenceChar && marker.length >= fenceLength && fenceMatch[3].trim() === '') {
-        inFence = false
-        continue
-      }
-    }
-    if (inFence || fenceLineSet.has(index + 1)) continue
-    if (isAsciiDiagramLine(line)) {
-      errors.push({
-        file,
-        rule: 'diagram',
-        message: `ASCII-art diagram content at line ${index + 1}; use a Mermaid fence instead`,
-      })
-    }
-  }
-}
-
-function validateGenericHeadings(file: string, headings: Array<{ level: number; text: string }>): ValidationError[] {
-  const errors: ValidationError[] = []
-  for (const heading of headings) {
-    if (heading.level < 2 || heading.level > 4) continue
-    const normalized = heading.text.replace(/[:\d.]+$/g, '').trim()
-    if (GENERIC_HEADING_RE.test(normalized)) {
-      errors.push({
-        file,
-        rule: 'heading',
-        message: `Generic heading "## ${heading.text}" must describe a user task or concept`,
-      })
-    }
-  }
-  return errors
-}
-
-function validateCommonContent(
-  file: string,
-  content: string,
-  errors: ValidationError[],
-  usage: BaselineUsage,
-  fences: CodeFence[],
-  headings: Array<{ level: number; text: string }>,
-): void {
-  errors.push(...validateTypeScriptFences(file, fences))
-  validateExamplePaths(file, fences, errors, usage)
-  validateDeprecatedApis(file, fences, errors, usage)
-  errors.push(...validateMarkerRules(file, content))
-  validateDiagramRules(file, content, fences, errors)
-  errors.push(...validateGenericHeadings(file, headings))
 }
 
 function validateFrontmatter(skillDir: string, data: Record<string, unknown>, errors: ValidationError[]): void {
@@ -722,35 +469,6 @@ function validateReferenceFile(
       message: `References must not link to other files or skills ("${target}")`,
     })
   }
-}
-
-function validateStaleBaseline(skillDir: string, usage: BaselineUsage, errors: ValidationError[]): void {
-  const prefix = `${usage.skillPath}/`
-  const displayFile = (fullFile: string): string =>
-    fullFile.startsWith(prefix) ? fullFile.slice(prefix.length) : fullFile
-  for (const entry of usage.baseline.unlabeledFences) {
-    if (!entry.file.startsWith(prefix)) continue
-    const key = `${entry.file}|${entry.hash}`
-    if (!usage.usedUnlabeled.has(key)) {
-      errors.push({
-        file: displayFile(entry.file),
-        rule: 'baseline',
-        message: `Stale baseline entry for fence at line ${entry.line} (${entry.hash}); the fence changed or was fixed — remove or update scripts/verify-examples-baseline.json`,
-      })
-    }
-  }
-  for (const entry of usage.baseline.deprecatedApiFences) {
-    if (!entry.file.startsWith(prefix)) continue
-    const key = `${entry.file}|${entry.pattern}|${entry.hash}`
-    if (!usage.usedDeprecated.has(key)) {
-      errors.push({
-        file: displayFile(entry.file),
-        rule: 'baseline',
-        message: `Stale deprecated-API baseline entry "${entry.pattern}" for fence at line ${entry.line} (${entry.hash}); remove or update scripts/verify-examples-baseline.json`,
-      })
-    }
-  }
-  void skillDir
 }
 
 export function validateSkillDir(skillDir: string, options: ValidateSkillOptions = {}): SkillValidationResult {
