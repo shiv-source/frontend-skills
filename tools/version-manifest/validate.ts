@@ -1,8 +1,49 @@
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import semver from 'semver'
-import type { LockPackage } from '../shared/version-manifest.ts'
+import type { FrontendSkillsLock, LockPackage } from '../shared/version-manifest.ts'
 
 export type { LockPackage } from '../shared/version-manifest.ts'
+
+/** Repository tooling allowed in the root package.json devDependencies. */
+export const ROOT_TOOLING = new Set([
+  'ajv',
+  'semver',
+  '@types/semver',
+  'typescript',
+  'tsx',
+  'prettier',
+  'markdownlint-cli2',
+  'yaml',
+  '@types/node',
+])
+
+/** Validate root tooling allowlist and versions shared with the manifest. */
+export function validateRootTooling(rootPackage: unknown, lock: FrontendSkillsLock): string[] {
+  const errors: string[] = []
+  if (typeof rootPackage !== 'object' || rootPackage === null || Array.isArray(rootPackage)) {
+    return ['package.json must be a JSON object']
+  }
+  const devDependencies = (rootPackage as Record<string, unknown>).devDependencies
+  if (typeof devDependencies !== 'object' || devDependencies === null || Array.isArray(devDependencies)) {
+    return ['package.json has no devDependencies map']
+  }
+  const manifest = new Map(lock.packages.map((pkg) => [pkg.name, pkg]))
+  for (const [name, version] of Object.entries(devDependencies as Record<string, unknown>)) {
+    if (!ROOT_TOOLING.has(name)) {
+      errors.push(
+        `${name}: not allowed in root devDependencies; tracked skill packages belong in frontend-skills-lock.json`,
+      )
+      continue
+    }
+    const tracked = manifest.get(name)
+    if (tracked !== undefined && version !== tracked.verified) {
+      errors.push(
+        `${name}: root devDependencies version ${String(version)} does not match manifest verified ${tracked.verified}`,
+      )
+    }
+  }
+  return errors
+}
 
 /** Return the manifest packages when the value has the minimal package shape. */
 function readPackages(data: unknown): LockPackage[] | null {

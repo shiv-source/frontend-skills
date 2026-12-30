@@ -4,7 +4,7 @@ import path from 'node:path'
 import type { CliOptions, CliStream } from '../shared/cli.ts'
 import { loadLock, type FrontendSkillsLock } from '../shared/version-manifest.ts'
 import { expectedDepsPackageJson, validateDepsWorkspace } from './deps.ts'
-import { validateLock } from './validate.ts'
+import { validateLock, validateRootTooling } from './validate.ts'
 
 interface ParsedArgs {
   write: boolean
@@ -56,9 +56,11 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
 
   let lock: FrontendSkillsLock
   let schema: unknown
+  let rootPackage: unknown
   try {
     lock = loadLock(cwd)
     schema = JSON.parse(fs.readFileSync(path.join(cwd, 'schemas/frontend-skills-lock.schema.json'), 'utf8'))
+    rootPackage = JSON.parse(fs.readFileSync(path.join(cwd, 'package.json'), 'utf8'))
   } catch (error) {
     stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
     return 1
@@ -70,7 +72,11 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     .readdirSync(skillsRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-  const errors = [...validateLock(lock, schema, skillNames), ...validateDepsWorkspace(cwd, lock)]
+  const errors = [
+    ...validateLock(lock, schema, skillNames),
+    ...validateDepsWorkspace(cwd, lock),
+    ...validateRootTooling(rootPackage, lock),
+  ]
   if (errors.length > 0) {
     for (const error of errors) stderr.write(`${error}\n`)
     stdout.write(`Manifest validation failed with ${errors.length} error(s)\n`)

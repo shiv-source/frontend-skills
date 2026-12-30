@@ -108,6 +108,7 @@ test('CLI entry points execute when invoked directly', () => {
   for (const entry of [
     'tools/validate-skills/index.ts',
     'tools/validate-docs/index.ts',
+    'tools/version-manifest/index.ts',
     'tools/verify-examples/index.ts',
   ]) {
     const result = spawnSync(tsxBin, [entry, '--unknown-flag'], {

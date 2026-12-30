@@ -198,7 +198,8 @@ git commit -m "feat(verify-examples): generate pinned deps workspace from manife
   `tools/verify-examples/tests/tier3.test.ts`
 - Modify: `.github/workflows/ci.yaml` (install generated deps workspace before verification)
 - Modify: `tsconfig.json`, `tools/architecture.test.ts` (exclude the generated deps
-  `node_modules` from typecheck and architecture scans)
+  `node_modules` from typecheck and architecture scans); `.markdownlint-cli2.jsonc`,
+  `.prettierignore` (ignore generated deps `node_modules` and `.superpowers` scratch)
 
 **Interfaces:**
 - Consumes: generated `tools/verify-examples/deps/node_modules` from Task 2.
@@ -225,8 +226,10 @@ git commit -m "feat(verify-examples): generate pinned deps workspace from manife
   the new missing-install message, then run `npm ci --prefix tools/verify-examples/deps` and
   confirm `npm run verify:examples` passes.
 - [ ] **Step 4: Exclude generated deps** from repository scans: skip `node_modules`
-  directories in `walkTypeScriptFiles` (`tools/architecture.test.ts`) and add
-  `"exclude": ["node_modules", "tools/**/node_modules"]` to `tsconfig.json`.
+  directories in `walkTypeScriptFiles` (`tools/architecture.test.ts`), add
+  `"exclude": ["node_modules", "tools/**/node_modules"]` to `tsconfig.json`, and ignore
+  `tools/verify-examples/deps/node_modules/**` in `.markdownlint-cli2.jsonc` and
+  `.prettierignore` (plus `.superpowers/**` scratch in both).
 - [ ] **Step 5: Update CI** in both `validate` and `validate-min-node` jobs: after root
   `npm ci`, run `npm ci --prefix tools/verify-examples/deps` before `npm run verify:examples`.
 - [ ] **Step 6: Run** `npm test`, `npm run validate:all`, `npm run verify:examples`. Expected:

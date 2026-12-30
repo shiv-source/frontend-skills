@@ -17,5 +17,14 @@
     "MD041": true
   },
   "globs": ["**/*.md"],
-  "ignores": [".agents/**", ".claude/**", ".plans/**", "node_modules/**", "docs/research/**", ".plan/**"]
+  "ignores": [
+    ".agents/**",
+    ".claude/**",
+    ".plans/**",
+    ".superpowers/**",
+    "node_modules/**",
+    "tools/verify-examples/deps/node_modules/**",
+    "docs/research/**",
+    ".plan/**"
+  ]
 }
