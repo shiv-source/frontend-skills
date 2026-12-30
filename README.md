@@ -139,14 +139,14 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
    `npm run validate:all` plus the example verification procedure in [docs/authoring.md](docs/authoring.md).
 5. Refresh this README and [docs/index.md](docs/index.md) when skills, baselines, or commands change; do not edit
    vendored `.agents/skills/` content or `skills-lock.json`.
-6. Track skill package versions in [`frontend-skills-lock.json`](frontend-skills-lock.json), not root `package.json`.
-   After changing a version, run `npm run sync:example-deps` and `npm run validate:manifest`. The release-watch workflow
-   runs Sundays at 03:00 UTC and opens one deduplicated issue per release group and target version; root `package.json`
-   keeps repository tooling only.
+6. Track skill package versions in [`frontend-skills-lock.json`](frontend-skills-lock.json), not root `package.json`;
+   see the [version manifest guide](docs/version-manifest.md) for fields, lockstep groups, update workflow, and
+   release-watch behavior.
 
 ## Documentation
 
 - [Documentation index](docs/index.md)
+- [Version manifest](docs/version-manifest.md)
 - [Research index](docs/research/index.md)
 - [Version matrix](docs/research/version-matrix.md)
 - [Skill architecture](docs/skill-architecture.md)

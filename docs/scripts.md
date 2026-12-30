@@ -105,7 +105,8 @@ tools/
 ```
 
 `tools/verify-examples/deps/` is generated from `frontend-skills-lock.json`; do not edit it by hand. The architecture
-and typecheck scans exclude its installed `node_modules`.
+and typecheck scans exclude its installed `node_modules`. See the [version manifest guide](version-manifest.md) for the
+manifest fields, lockstep groups, and update workflow.
 
 Every file has one reason to change. Helpers are kept small and focused, with comments explaining non-obvious behavior,
 ordering, and diagnostics. Entry files contain only bootstrap wiring.

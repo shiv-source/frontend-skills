@@ -69,12 +69,9 @@ flowchart LR
 ## Version gates
 
 [`frontend-skills-lock.json`](../frontend-skills-lock.json) is the single source of truth for tracked package versions.
-Each entry records a compatibility line (`19.3.x`), the exact verified version (`19.3.1`), dependent skills, and an
-optional lockstep `group`. Root `package.json` keeps repository tooling only; example verification installs
-`tools/verify-examples/deps/` generated from the manifest. Change a tracked version in the manifest, run
-`npm run sync:example-deps`, update the matching docs and skill lines, then run `npm run validate:manifest`.
-`npm run check:releases` reports newer in-line and new-line releases; the `release-watch` workflow runs Sundays at 03:00
-UTC and opens one deduplicated issue per release group and target version (open or closed issues count).
+Root `package.json` keeps repository tooling only, and example verification installs the generated
+`tools/verify-examples/deps/` workspace. See the [version manifest guide](version-manifest.md) for the manifest shape,
+field meanings, lockstep groups, update workflow, and release-watch issue behavior before changing a version.
 
 Every skill states its verified baseline in `**Version:**` and checks the project before applying guidance.
 
