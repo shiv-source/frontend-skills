@@ -1,6 +1,7 @@
 # Frontend Skills Version Manifest Implementation Plan
 
-**Status:** Awaiting approval — do not start.
+**Status:** Tasks 1–11 implemented on `feat/version-manifest` (review completed). Follow-up
+tasks 12–19 below incorporate the manifest redesign and review fixes; awaiting approval.
 
 **Goal:** Make `frontend-skills-lock.json` the single source of truth for the package versions
 skills are written and verified against, keep the root `package.json` limited to repository
@@ -18,12 +19,21 @@ npm, GitHub Actions, GitHub REST API.
 
 ## Design summary
 
-- Root `frontend-skills-lock.json` has `schemaVersion: 1` and a `packages` array. Each entry:
-  `name`, `line` (`X.Y.x`, the compatibility line), `verified` (exact stable version),
-  `skills` (dependent skill directory names), and optional `group` for packages released in
-  lockstep (the Tailwind packages).
+- **Updated manifest shape (Task 12 supersedes the original array):**
+  `frontend-skills-lock.json` has `"$schema": "./schemas/frontend-skills-lock.schema.json"`,
+  `schemaVersion: 1`, top-level `updatedAt: "YYYY-MM-DD"` (last revision date), and
+  `packages` as an object keyed by package name. Each package object has `line`
+  (`X.Y.x`, the compatibility line), `verified` (exact stable version), `skills`
+  (dependent skill directory names), and optional `group`. Keys stay sorted; no inner `name`
+  field.
+- `group` is optional and only for packages released in lockstep: `tailwind`
+  (`tailwindcss` plus `@tailwindcss/*`), `next` (`next` + `@next/playwright`), and `axe`
+  (`axe-core` + `@axe-core/playwright`). Un-grouped packages are treated as their own
+  single-package group. `docs/version-manifest.md` (Task 13) documents the format, fields,
+  groups, update workflow, and release-watch behavior in Markdown.
 - `schemas/frontend-skills-lock.schema.json` is JSON Schema draft 2020-12. `verified` must
-  satisfy `line`; package names are unique; skill names must exist under `skills/`.
+  satisfy `line`; `updatedAt` is a valid non-future ISO date; package name properties match
+  npm package naming; skill names must exist under `skills/`.
 - The manifest is authoritative. Validation fails when the generated example dependency
   workspace, shared root tooling versions (`typescript`, `@types/node`), the version matrix,
   the authoring baseline table, or a skill's `**Version:**` line disagrees with it.
@@ -621,4 +631,314 @@ git add tools/validate-skills/tests tools/verify-examples/tests docs/scripts.md 
 git commit -m "refactor(tests): split monolithic tool tests by concern" \
   -m "Split the validate-skills and verify-examples test suites into focused files with shared local helpers, preserving every existing test name and assertion so failures remain easy to locate." \
   -m "Validation: npm test; npm run typecheck; npm run validate:all"
+```
+
+---
+
+## Follow-up tasks (manifest redesign + review fixes)
+
+The branch review found one Critical, four Important, and three Minor issues. Tasks 12–19
+cover the approved manifest improvement (object keyed by package name, `updatedAt`, `$schema`,
+`group` semantics, dedicated Markdown documentation) plus all review fixes. Do not start
+until this updated plan is approved.
+
+### Task 12: Key manifest packages by name and add `updatedAt`
+
+**Files:**
+- Modify: `frontend-skills-lock.json`, `schemas/frontend-skills-lock.schema.json`,
+  `tools/shared/version-manifest.ts`, `tools/version-manifest/validate.ts`
+- Test: `tools/version-manifest/tests/schema.test.ts`,
+  `tools/version-manifest/tests/references.test.ts`,
+  `tools/version-manifest/tests/load.test.ts`,
+  `tools/version-manifest/tests/metadata.test.ts`,
+  `tools/version-manifest/tests/fixtures.ts`
+- Modify test fixtures that build a lock object: `tools/version-manifest/tests/root-drift.test.ts`,
+  `tools/version-manifest/tests/deps-*.test.ts`, `tools/version-manifest/tests/drift-*.test.ts`
+
+**Interfaces:**
+- Manifest shape:
+  ```json
+  {
+    "$schema": "./schemas/frontend-skills-lock.schema.json",
+    "schemaVersion": 1,
+    "updatedAt": "2026-12-30",
+    "packages": {
+      "react": { "line": "19.3.x", "verified": "19.3.1", "skills": ["react"] }
+    }
+  }
+  ```
+- `FrontendSkillsLock` gains `updatedAt: string`; `LockPackage` keeps `name` (synthesized
+  from the object key). `loadLock(root)` normalizes `packages` object entries into a
+  `LockPackage[]` sorted by name, so downstream tools keep iterating arrays.
+- Schema: `packages` is an object with `minProperties: 1`, `propertyNames` matching npm
+  package names, and `additionalProperties` being the package entry schema (no inner `name`,
+  `additionalProperties: false`). Root requires `schemaVersion`, `updatedAt`, `packages`;
+  optional `$schema` string. `updatedAt` matches `^\d{4}-\d{2}-\d{2}$`.
+- `validateLock` checks `updatedAt` is a real calendar date not in the future (compare to the
+  current UTC date), keeps semver-line and unknown-skill checks, and drops the duplicate-name
+  check because object keys already prevent duplicates.
+
+- [ ] **Step 1: Write failing tests** split by concern: `schema.test.ts` (object-keyed
+  manifest passes; array `packages` fails schema; unknown entry field fails); `metadata.test.ts`
+  (missing/invalid/future `updatedAt` fails; valid date passes); `load.test.ts` (`loadLock`
+  returns sorted packages with synthesized `name` and `updatedAt`); keep/adapt
+  `references.test.ts` unknown-skill test.
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
+  failure.
+- [ ] **Step 3: Update the manifest and schema**, converting all 25 array entries into object
+  keys in sorted order, removing inner `name`, and adding `$schema` and `updatedAt`
+  (`2026-12-30`). Keep the existing `group` values exactly (`tailwind`, `next`, `axe`) and
+  omit `group` where absent.
+- [ ] **Step 4: Update loader/validator and fixtures** so downstream tools compile unchanged;
+  update all test lock fixtures to include `updatedAt` and the object shape (in-memory
+  `FrontendSkillsLock` fixtures may keep the normalized `packages` array).
+- [ ] **Step 5: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts`, `npm run
+  validate:manifest`, `npm test`, `npm run typecheck`. Expected: all pass.
+- [ ] **Step 6: Commit**
+
+```bash
+git add frontend-skills-lock.json schemas/frontend-skills-lock.schema.json \
+  tools/shared/version-manifest.ts tools/version-manifest tools/verify-examples
+git commit -m "refactor(manifest): key packages by name and add updatedAt" \
+  -m "Change packages from an array to an object keyed by package name so duplicate packages are structurally impossible, remove redundant inner name fields, add $schema and updatedAt metadata, and normalize entries to a sorted array in loadLock for existing tools." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npm run validate:manifest; npm test; npm run typecheck"
+```
+
+---
+
+### Task 13: Add dedicated manifest documentation in Markdown
+
+**Files:**
+- Create: `docs/version-manifest.md`
+- Modify: `docs/index.md`, `docs/authoring.md`, `docs/scripts.md`, `README.md`
+
+**Interfaces:**
+- Consumes: final manifest shape and commands from Tasks 1–12 and existing release-watch
+  behavior.
+
+- [ ] **Step 1: Write `docs/version-manifest.md`** covering: purpose and single-source-of-truth
+  rule; annotated full-shape example; field table for `$schema`, `schemaVersion`, `updatedAt`,
+  `packages.<name>.line`, `.verified`, `.skills`, `.group`; what `group` means with the exact
+  `tailwind`/`next`/`axe` sets and the rule that ungrouped packages are their own group;
+  update workflow (`edit manifest → npm run sync:example-deps → update docs/skills → npm run
+  validate:manifest → npm test → npm run verify:examples`); generated deps workspace rule (do
+  not hand-edit); release-watch in-line vs new-line issue behavior and dedupe across open and
+  closed issues; commands (`validate:manifest`, `sync:example-deps`, `check:releases`).
+- [ ] **Step 2: Link the page** from `docs/index.md` (Project guides table and repository
+  layout), `README.md` (Documentation and maintenance), `docs/authoring.md` (Version gates),
+  and `docs/scripts.md` (module map). Keep existing normative docs concise by linking rather
+  than duplicating the field tables; ensure relative links resolve and headings follow lint.
+- [ ] **Step 3: Run** `npm run validate:docs`, `npm run lint:md`, `npm run format:check`.
+  Expected: pass.
+- [ ] **Step 4: Commit**
+
+```bash
+git add docs/version-manifest.md docs/index.md docs/authoring.md docs/scripts.md \
+  README.md .plan/VERSION-MANIFEST-PLAN.md
+git commit -m "docs: document frontend skills version manifest" \
+  -m "Add docs/version-manifest.md describing the manifest shape, updatedAt metadata, package entries, lockstep groups, update workflow, generated example deps, and release-watch issue behavior, and link it from the documentation map and maintenance guides." \
+  -m "Validation: npm run validate:docs; npm run lint:md; npm run format:check"
+```
+
+---
+
+### Task 14: Install example dependencies before tests in CI
+
+**Files:**
+- Modify: `.github/workflows/ci.yaml`, `README.md`, `AGENTS.md`, `CLAUDE.md`,
+  `docs/authoring.md`
+- Test: `tools/verify-examples/tests/ci-workflow.test.ts` (reads `ci.yaml` with `yaml`)
+
+**Interfaces:**
+- Consumes: existing `ci.yaml` jobs `validate` and `validate-min-node`; example deps command
+  `npm ci --prefix tools/verify-examples/deps`.
+
+- [ ] **Step 1: Write failing test** reading `.github/workflows/ci.yaml` and asserting, for
+  both `validate` and `validate-min-node`, that the step running `npm ci --prefix
+  tools/verify-examples/deps` appears after root `npm ci` and before `npm test`,
+  `npm run validate:all`, and `npm run verify:examples`.
+- [ ] **Step 2: Run** `npx tsx --test tools/verify-examples/tests/ci-workflow.test.ts` and
+  confirm failure.
+- [ ] **Step 3: Reorder CI steps** in both jobs: root `npm ci`, then
+  `npm ci --prefix tools/verify-examples/deps`, then tests/validation. Update contributor
+  command docs (`README.md`, `docs/authoring.md`, `CLAUDE.md`, `AGENTS.md`) to state that a
+  fresh clone must install `tools/verify-examples/deps` before `npm test` or `verify:examples`.
+- [ ] **Step 4: Run** test, `npm test`, `npm run validate:all`. Expected: pass.
+- [ ] **Step 5: Commit**
+
+```bash
+git add .github/workflows/ci.yaml tools/verify-examples/tests/ci-workflow.test.ts \
+  README.md AGENTS.md CLAUDE.md docs/authoring.md
+git commit -m "fix(ci): install example dependencies before running tests" \
+  -m "Move the generated example dependency install immediately after root npm ci in both CI jobs so clean checkouts can run npm test and validate before verify:examples, and document the local prerequisite." \
+  -m "Validation: npx tsx --test tools/verify-examples/tests/ci-workflow.test.ts; npm test; npm run validate:all"
+```
+
+---
+
+### Task 15: Fix wrapped skill version parsing and scope drift tables
+
+**Files:**
+- Modify: `tools/version-manifest/drift.ts`
+- Test: `tools/version-manifest/tests/drift-skill-version.test.ts`,
+  `tools/version-manifest/tests/drift-version-matrix.test.ts`,
+  `tools/version-manifest/tests/drift-authoring.test.ts`
+
+**Interfaces:**
+- `checkSkillVersionLine` reads from the `**Version:**` marker through the next blank line
+  (line-walk or regex that stops only at blank line/end of string, not end of first line).
+- `parseVersionMatrix` only reads tables under `## Runtime and framework baseline` and
+  `## Testing and quality tooling observed`. `parseAuthoringVersionGates` only reads the table
+  under `## Version gates`. Other sections are ignored.
+
+- [ ] **Step 1: Write failing tests:** a continuation-line stale version
+  (`**Version:** React 19.3.1,\nTypeScript 7.0.0 (strict).\n`) fails; a backticked version row
+  in an unrelated table in version matrix or authoring fixtures is ignored; existing matching
+  and standards tests remain green.
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/drift-*.test.ts` and confirm
+  the new tests fail.
+- [ ] **Step 3: Implement** blank-line-terminated version-line parsing and heading-tracked
+  table parsing with the exact section names above.
+- [ ] **Step 4: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and `npm run
+  validate:manifest`. Expected: pass, including real `accessibility` and `web-performance`
+  continuation versions.
+- [ ] **Step 5: Commit**
+
+```bash
+git add tools/version-manifest/drift.ts \
+  tools/version-manifest/tests/drift-skill-version.test.ts \
+  tools/version-manifest/tests/drift-version-matrix.test.ts \
+  tools/version-manifest/tests/drift-authoring.test.ts
+git commit -m "fix(manifest): catch wrapped skill versions and scope drift tables" \
+  -m "Parse a skill's Version line through its wrapped continuation lines so stale versions like axe-core and web-vitals are caught, and restrict table drift checks to the named version-matrix and authoring sections." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npm run validate:manifest"
+```
+
+---
+
+### Task 16: Reject hand-edited generated dependency files
+
+**Files:**
+- Modify: `tools/version-manifest/deps.ts`
+- Test: `tools/version-manifest/tests/deps-package.test.ts`,
+  `tools/version-manifest/tests/deps-lockfile.test.ts`
+
+**Interfaces:**
+- `validateDepsWorkspace(root, lock)` requires the parsed generated `package.json` to deep-equal
+  `expectedDepsPackageJson(lock)` exactly (no extra top-level keys, no scripts, `private: true`,
+  exact name/dependencies). The lockfile root entry `packages[""]` must contain only `name`
+  and `dependencies` (no extra devDependencies/scripts/overrides), with exact dependency map;
+  package-lock metadata otherwise remains npm-generated.
+
+- [ ] **Step 1: Write failing tests:** generated `package.json` with an extra `scripts` key
+  fails; `private: false` fails; wrong `name` fails; lockfile root entry with extra
+  `devDependencies` or script fields fails.
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/deps-*.test.ts` and confirm
+  failure.
+- [ ] **Step 3: Implement** exact package equality and root-entry key allowlist checks.
+- [ ] **Step 4: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and `npm run
+  validate:manifest`; regenerate deps with `npm run sync:example-deps` if the real lockfile
+  root shape needs normalization (review the diff). Expected: pass.
+- [ ] **Step 5: Commit**
+
+```bash
+git add tools/version-manifest/deps.ts \
+  tools/version-manifest/tests/deps-package.test.ts \
+  tools/version-manifest/tests/deps-lockfile.test.ts \
+  tools/verify-examples/deps/package-lock.json
+git commit -m "fix(verify-examples): reject hand-edited generated dependency files" \
+  -m "Validate the generated example dependency package and lockfile root entry exactly against the manifest, closing gaps where extra scripts, metadata, or top-level fields could pass validation." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npm run validate:manifest"
+```
+
+---
+
+### Task 17: Add request timeouts and remaining release-check tests
+
+**Files:**
+- Modify: `tools/check-releases/registry.ts`, `tools/check-releases/github.ts`,
+  `tools/check-releases/cli.ts`
+- Test: `tools/check-releases/tests/registry.test.ts`,
+  `tools/check-releases/tests/github.test.ts`,
+  `tools/check-releases/tests/cli.test.ts`
+
+**Interfaces:**
+- Every registry/GitHub `fetchImpl` call passes `signal: AbortSignal.timeout(timeoutMs)` using
+  a shared injectable timeout constant/helper (default e.g. 30_000 ms; tests can construct
+  fast abort signals or use an injectable `timeoutMs`).
+- CLI catches timeout/abort errors like other failures and exits 1; in `--create-issues`, a
+  registry timeout happens before any GitHub call; a GitHub timeout during issue creation
+  exits 1 without logging the token.
+
+- [ ] **Step 1: Write failing tests:** a fetch that rejects on `AbortSignal` timeout causes
+  registry rejection; CLI with registry timeout exits 1 with zero GitHub requests; label-removed
+  existing issue marker still suppresses creation; `GITHUB_TOKEN` present but missing
+  repository exits 1 with zero network calls.
+- [ ] **Step 2: Run** `npx tsx --test tools/check-releases/tests/*.test.ts` and confirm failure.
+- [ ] **Step 3: Implement** timeout signals in registry and GitHub clients, keeping injected
+  `fetchImpl` signatures compatible; add the missing repository and label-removed tests.
+- [ ] **Step 4: Run** `npx tsx --test tools/check-releases/tests/*.test.ts`, `npm test`,
+  `npm run typecheck`. Expected: pass.
+- [ ] **Step 5: Commit**
+
+```bash
+git add tools/check-releases
+git commit -m "fix(release-check): time out registry and GitHub requests" \
+  -m "Apply request timeouts to npm registry and GitHub API calls so hung connections fail promptly without creating partial issues, and cover missing repository and label-removed dedupe scenarios." \
+  -m "Validation: npx tsx --test tools/check-releases/tests/*.test.ts; npm test; npm run typecheck"
+```
+
+---
+
+### Task 18: Add `--help` to the new CLIs
+
+**Files:**
+- Modify: `tools/version-manifest/cli.ts`, `tools/check-releases/cli.ts`
+- Test: `tools/version-manifest/tests/cli.test.ts`,
+  `tools/check-releases/tests/cli.test.ts`
+
+**Interfaces:**
+- Both CLIs accept `--help`: print usage (flags and examples) to stdout and return 0 without
+  reading the manifest or making network calls. Unknown flags still print `Unknown flag: ...`
+  and return 1.
+
+- [ ] **Step 1: Write failing tests** for `--help` on both CLIs asserting exit 0, usage output
+  naming the flags, and zero network calls for `check:releases --help`.
+- [ ] **Step 2: Run** the two test files and confirm failure.
+- [ ] **Step 3: Implement** help flag parsing before other validation in both CLIs.
+- [ ] **Step 4: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts &&
+  npx tsx --test tools/check-releases/tests/*.test.ts`, `npm test`, `npm run typecheck`.
+- [ ] **Step 5: Commit**
+
+```bash
+git add tools/version-manifest/cli.ts tools/check-releases/cli.ts \
+  tools/version-manifest/tests/cli.test.ts tools/check-releases/tests/cli.test.ts
+git commit -m "feat(tools): add --help to manifest and release CLIs" \
+  -m "Support --help on version-manifest and check-releases with usage output and exit 0, matching the planned CLI contract while keeping unknown flags failing." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npx tsx --test tools/check-releases/tests/*.test.ts; npm test; npm run typecheck"
+```
+
+---
+
+### Task 19: Refresh stale docs references and run final verification
+
+**Files:**
+- Modify: `docs/scripts.md`, `docs/authoring.md`, `README.md` as needed
+- Test: docs validation and full suite
+
+- [ ] **Step 1: Update `docs/scripts.md`** module map test entries to the split files
+  (`baseline.test.ts`, `integration.test.ts`, `tier3-ssr.test.ts`, `tier3-runtime.test.ts`)
+  and change "all three tools" wording to cover all current CLIs. Update
+  `docs/authoring.md` Tier 3 test path references from `tier3.test.ts` to the split files.
+- [ ] **Step 2: Run final verification:** `npm test`, `npm run typecheck`, `npm run
+  validate:all`, `npm run verify:examples` (after installing `tools/verify-examples/deps`),
+  `npm run check:releases` dry run, and `actionlint .github/workflows/*.yaml` if available.
+  Expected: all pass.
+- [ ] **Step 3: Commit**
+
+```bash
+git add docs/scripts.md docs/authoring.md README.md
+git commit -m "docs: refresh split test references and tooling counts" \
+  -m "Update tooling documentation to point at the split validate-skills and verify-examples test files, the five current CLIs, and refreshed validation commands after the manifest work." \
+  -m "Validation: npm test; npm run validate:all; npm run verify:examples; actionlint"
 ```
