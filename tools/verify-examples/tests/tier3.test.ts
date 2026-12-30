@@ -1,22 +1,39 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import React from 'react'
-import { renderToString } from 'react-dom/server'
 import { runVerifyExamples } from '../cli.ts'
 
 const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
-const REPO_NODE_MODULES = path.join(REPO_ROOT, 'node_modules')
+const REPO_DEPS_NODE_MODULES = path.join(REPO_ROOT, 'tools/verify-examples/deps/node_modules')
+const depsRequire = createRequire(path.join(REPO_DEPS_NODE_MODULES, 'package.json'))
+const React = depsRequire('react') as {
+  createElement: (type: string, props: Record<string, string> | null, ...children: unknown[]) => unknown
+}
+const { renderToString } = depsRequire('react-dom/server') as { renderToString: (node: unknown) => string }
+
+function createDepsWorkspace(root: string): void {
+  const depsDir = path.join(root, 'tools', 'verify-examples', 'deps')
+  fs.mkdirSync(depsDir, { recursive: true })
+  fs.symlinkSync(
+    REPO_DEPS_NODE_MODULES,
+    path.join(depsDir, 'node_modules'),
+    process.platform === 'win32' ? 'junction' : 'dir',
+  )
+  fs.writeFileSync(
+    path.join(depsDir, 'package.json'),
+    JSON.stringify({ name: 'frontend-skills-example-deps', private: true, dependencies: { typescript: '7.1.2' } }),
+  )
+}
 
 function createRepo(t: TestContext, guide: string, skill = 'demo'): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tier3-fixture-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  fs.symlinkSync(REPO_NODE_MODULES, path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ devDependencies: { typescript: '7.1.2' } }))
+  createDepsWorkspace(root)
   const full = path.join(root, 'skills', skill, 'references', 'guide.md')
   fs.mkdirSync(path.dirname(full), { recursive: true })
   fs.writeFileSync(full, guide)

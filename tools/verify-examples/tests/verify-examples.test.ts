@@ -8,13 +8,26 @@ import { fileURLToPath } from 'node:url'
 import { sha256Short } from '../../shared/examples.ts'
 import { runVerifyExamples } from '../cli.ts'
 
-const REPO_NODE_MODULES = fileURLToPath(new URL('../../../node_modules', import.meta.url))
+const REPO_DEPS_NODE_MODULES = fileURLToPath(new URL('../deps/node_modules', import.meta.url))
+
+function createDepsWorkspace(root: string): void {
+  const depsDir = path.join(root, 'tools', 'verify-examples', 'deps')
+  fs.mkdirSync(depsDir, { recursive: true })
+  fs.symlinkSync(
+    REPO_DEPS_NODE_MODULES,
+    path.join(depsDir, 'node_modules'),
+    process.platform === 'win32' ? 'junction' : 'dir',
+  )
+  fs.writeFileSync(
+    path.join(depsDir, 'package.json'),
+    JSON.stringify({ name: 'frontend-skills-example-deps', private: true, dependencies: { typescript: '7.1.2' } }),
+  )
+}
 
 function createRepo(t: TestContext, files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-examples-test-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  fs.symlinkSync(REPO_NODE_MODULES, path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ devDependencies: { typescript: '7.1.2' } }))
+  createDepsWorkspace(root)
   for (const [relativePath, content] of Object.entries(files)) {
     const full = path.join(root, relativePath)
     fs.mkdirSync(path.dirname(full), { recursive: true })

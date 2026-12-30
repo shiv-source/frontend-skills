@@ -2,10 +2,11 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { exampleNodeModules } from './context.ts'
 
 /** Run the Tailwind CLI fixture and return an error message, or null on success. */
 export function runTailwindFixture(root: string): string | null {
-  const nodeModules = path.join(root, 'node_modules')
+  const nodeModules = exampleNodeModules(root)
   const cli = path.join(nodeModules, '@tailwindcss', 'cli', 'dist', 'index.mjs')
   if (!fs.existsSync(cli)) return null
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-tailwind-'))
@@ -49,7 +50,7 @@ export function runTailwindFixture(root: string): string | null {
 
 /** Build a minimal Next.js app with webpack and return an error message, or null. */
 export function runNextFixture(root: string): string | null {
-  const nodeModules = path.join(root, 'node_modules')
+  const nodeModules = exampleNodeModules(root)
   const nextBin = path.join(nodeModules, 'next', 'dist', 'bin', 'next')
   if (!fs.existsSync(nextBin)) return null
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-next-fixture-'))
@@ -109,17 +110,18 @@ export function runNextFixture(root: string): string | null {
   }
 }
 
-/** True when package.json devDependencies include Next.js. */
+/** True when the generated example deps package includes Next.js. */
 export function hasNextDependency(root: string): boolean {
   try {
-    const pkg: unknown = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+    const file = path.join(root, 'tools', 'verify-examples', 'deps', 'package.json')
+    const pkg: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
     if (typeof pkg !== 'object' || pkg === null || Array.isArray(pkg)) return false
-    const devDependencies = (pkg as Record<string, unknown>).devDependencies
+    const dependencies = (pkg as Record<string, unknown>).dependencies
     return (
-      typeof devDependencies === 'object' &&
-      devDependencies !== null &&
-      !Array.isArray(devDependencies) &&
-      typeof (devDependencies as Record<string, unknown>).next === 'string'
+      typeof dependencies === 'object' &&
+      dependencies !== null &&
+      !Array.isArray(dependencies) &&
+      typeof (dependencies as Record<string, unknown>).next === 'string'
     )
   } catch {
     return false

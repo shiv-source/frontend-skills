@@ -84,7 +84,7 @@ export function runWorkspaceTests(
   if (!fs.existsSync(vitestBin)) {
     workspaceIssues.push({
       label: records[0].mdFile,
-      detail: `Missing Vitest installation at ${vitestBin}; run npm ci first`,
+      detail: `Missing Vitest installation at ${vitestBin}; run npm ci --prefix tools/verify-examples/deps first`,
     })
     return
   }

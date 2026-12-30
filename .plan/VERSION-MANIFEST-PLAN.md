@@ -197,6 +197,8 @@ git commit -m "feat(verify-examples): generate pinned deps workspace from manife
   `tools/verify-examples/vitest.ts`, `tools/verify-examples/tests/verify-examples.test.ts`,
   `tools/verify-examples/tests/tier3.test.ts`
 - Modify: `.github/workflows/ci.yaml` (install generated deps workspace before verification)
+- Modify: `tsconfig.json`, `tools/architecture.test.ts` (exclude the generated deps
+  `node_modules` from typecheck and architecture scans)
 
 **Interfaces:**
 - Consumes: generated `tools/verify-examples/deps/node_modules` from Task 2.
@@ -222,17 +224,21 @@ git commit -m "feat(verify-examples): generate pinned deps workspace from manife
 - [ ] **Step 3: Run** `npm run verify:examples` before installing the deps workspace to confirm
   the new missing-install message, then run `npm ci --prefix tools/verify-examples/deps` and
   confirm `npm run verify:examples` passes.
-- [ ] **Step 4: Update CI** in both `validate` and `validate-min-node` jobs: after root
+- [ ] **Step 4: Exclude generated deps** from repository scans: skip `node_modules`
+  directories in `walkTypeScriptFiles` (`tools/architecture.test.ts`) and add
+  `"exclude": ["node_modules", "tools/**/node_modules"]` to `tsconfig.json`.
+- [ ] **Step 5: Update CI** in both `validate` and `validate-min-node` jobs: after root
   `npm ci`, run `npm ci --prefix tools/verify-examples/deps` before `npm run verify:examples`.
-- [ ] **Step 5: Run** `npm test`, `npm run validate:all`, `npm run verify:examples`. Expected:
+- [ ] **Step 6: Run** `npm test`, `npm run validate:all`, `npm run verify:examples`. Expected:
   all pass.
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
 git add tools/verify-examples/context.ts tools/verify-examples/fixtures.ts \
   tools/verify-examples/workspace.ts tools/verify-examples/typecheck.ts \
   tools/verify-examples/vitest.ts tools/verify-examples/tests/verify-examples.test.ts \
-  tools/verify-examples/tests/tier3.test.ts .github/workflows/ci.yaml
+  tools/verify-examples/tests/tier3.test.ts .github/workflows/ci.yaml tsconfig.json \
+  tools/architecture.test.ts .plan/VERSION-MANIFEST-PLAN.md
 git commit -m "refactor(verify-examples): use manifest deps workspace for examples" \
   -m "Resolve example workspaces, tool binaries, and dependency metadata from tools/verify-examples/deps instead of root node_modules, including Next.js fixture gating and the Tier 3 React SSR tests, and install that workspace in CI." \
   -m "Validation: npm test; npm run validate:all; npm run verify:examples"

@@ -14,8 +14,10 @@ function walkTypeScriptFiles(dir: string): string[] {
   const files: string[] = []
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) files.push(...walkTypeScriptFiles(fullPath))
-    else if (entry.isFile() && entry.name.endsWith('.ts')) files.push(fullPath)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue
+      files.push(...walkTypeScriptFiles(fullPath))
+    } else if (entry.isFile() && entry.name.endsWith('.ts')) files.push(fullPath)
   }
   return files.sort()
 }

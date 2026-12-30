@@ -54,7 +54,7 @@ export function prepareNextTypegen(
   if (!fs.existsSync(nextBin)) {
     workspaceIssues.push({
       label: records[0].mdFile,
-      detail: `Missing Next.js installation at ${nextBin}; run npm ci first`,
+      detail: `Missing Next.js installation at ${nextBin}; run npm ci --prefix tools/verify-examples/deps first`,
     })
   } else {
     try {
