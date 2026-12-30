@@ -1,0 +1,672 @@
+{
+  "version": 1,
+  "generated": "2026-12-30",
+  "unlabeledFences": [
+    {
+      "file": "skills/accessibility/references/testing-and-audit.md",
+      "line": 21,
+      "info": "ts",
+      "hash": "37eac319cc61"
+    },
+    {
+      "file": "skills/debugging/references/production-debugging.md",
+      "line": 29,
+      "info": "ts",
+      "hash": "de0ec46854b4"
+    },
+    {
+      "file": "skills/debugging/references/react-debugging.md",
+      "line": 54,
+      "info": "tsx",
+      "hash": "722af42e8903"
+    },
+    {
+      "file": "skills/debugging/references/state-debugging.md",
+      "line": 62,
+      "info": "ts",
+      "hash": "34aaba99780b"
+    },
+    {
+      "file": "skills/debugging/references/state-debugging.md",
+      "line": 78,
+      "info": "ts",
+      "hash": "2f8c5923c238"
+    },
+    {
+      "file": "skills/nextjs/references/assets-and-optimization.md",
+      "line": 27,
+      "info": "tsx",
+      "hash": "f3432686b97e"
+    },
+    {
+      "file": "skills/nextjs/references/assets-and-optimization.md",
+      "line": 101,
+      "info": "tsx",
+      "hash": "d969631ef3f0"
+    },
+    {
+      "file": "skills/nextjs/references/assets-and-optimization.md",
+      "line": 129,
+      "info": "tsx",
+      "hash": "5c7c89bcfb87"
+    },
+    {
+      "file": "skills/nextjs/references/cache-components.md",
+      "line": 53,
+      "info": "ts",
+      "hash": "40faa336cab0"
+    },
+    {
+      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
+      "line": 24,
+      "info": "tsx",
+      "hash": "321bc8023a53"
+    },
+    {
+      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
+      "line": 44,
+      "info": "tsx",
+      "hash": "569258cb289d"
+    },
+    {
+      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
+      "line": 152,
+      "info": "tsx",
+      "hash": "811837b2b862"
+    },
+    {
+      "file": "skills/nextjs/references/error-handling.md",
+      "line": 17,
+      "info": "tsx",
+      "hash": "c94a851f4e5c"
+    },
+    {
+      "file": "skills/nextjs/references/error-handling.md",
+      "line": 107,
+      "info": "tsx",
+      "hash": "22f21cc7875d"
+    },
+    {
+      "file": "skills/nextjs/references/error-handling.md",
+      "line": 127,
+      "info": "tsx",
+      "hash": "d8b93b412d0f"
+    },
+    {
+      "file": "skills/nextjs/references/metadata-and-seo.md",
+      "line": 28,
+      "info": "tsx",
+      "hash": "8c22913615b5"
+    },
+    {
+      "file": "skills/nextjs/references/metadata-and-seo.md",
+      "line": 71,
+      "info": "ts",
+      "hash": "72643442ce07"
+    },
+    {
+      "file": "skills/nextjs/references/metadata-and-seo.md",
+      "line": 159,
+      "info": "tsx",
+      "hash": "01bdbd769fec"
+    },
+    {
+      "file": "skills/nextjs/references/navigation-and-prefetching.md",
+      "line": 22,
+      "info": "tsx",
+      "hash": "014443c79ee9"
+    },
+    {
+      "file": "skills/nextjs/references/navigation-and-prefetching.md",
+      "line": 43,
+      "info": "tsx",
+      "hash": "1a4e1ecfcbbd"
+    },
+    {
+      "file": "skills/nextjs/references/navigation-and-prefetching.md",
+      "line": 54,
+      "info": "tsx",
+      "hash": "848b32526990"
+    },
+    {
+      "file": "skills/nextjs/references/navigation-and-prefetching.md",
+      "line": 68,
+      "info": "ts",
+      "hash": "9b8730b8577c"
+    },
+    {
+      "file": "skills/nextjs/references/navigation-and-prefetching.md",
+      "line": 143,
+      "info": "tsx",
+      "hash": "0aae2bd2ba17"
+    },
+    {
+      "file": "skills/nextjs/references/navigation-and-prefetching.md",
+      "line": 155,
+      "info": "tsx",
+      "hash": "10cdb637709e"
+    },
+    {
+      "file": "skills/nextjs/references/routing-and-boundaries.md",
+      "line": 138,
+      "info": "tsx",
+      "hash": "80d821144f9b"
+    },
+    {
+      "file": "skills/nextjs/references/server-actions-and-forms.md",
+      "line": 168,
+      "info": "ts",
+      "hash": "7fcf6a1b75bc"
+    },
+    {
+      "file": "skills/nextjs/references/testing-and-tooling.md",
+      "line": 19,
+      "info": "tsx",
+      "hash": "5a8c392b034b"
+    },
+    {
+      "file": "skills/nextjs/references/testing-and-tooling.md",
+      "line": 45,
+      "info": "ts",
+      "hash": "2f90e615c277"
+    },
+    {
+      "file": "skills/nextjs/references/testing-and-tooling.md",
+      "line": 102,
+      "info": "tsx",
+      "hash": "5c00172c70af"
+    },
+    {
+      "file": "skills/react/references/compiler-and-lint.md",
+      "line": 72,
+      "info": "tsx",
+      "hash": "ac8444606676"
+    },
+    {
+      "file": "skills/react/references/components-and-state.md",
+      "line": 25,
+      "info": "tsx",
+      "hash": "3b4273e1e90e"
+    },
+    {
+      "file": "skills/react/references/components-and-state.md",
+      "line": 60,
+      "info": "tsx",
+      "hash": "171f9a086fb8"
+    },
+    {
+      "file": "skills/react/references/components-and-state.md",
+      "line": 144,
+      "info": "tsx",
+      "hash": "57f34a8ff5ad"
+    },
+    {
+      "file": "skills/react/references/dom-and-ssr.md",
+      "line": 21,
+      "info": "tsx",
+      "hash": "11a6275588c9"
+    },
+    {
+      "file": "skills/react/references/dom-and-ssr.md",
+      "line": 43,
+      "info": "tsx",
+      "hash": "121cacbee4df"
+    },
+    {
+      "file": "skills/react/references/dom-and-ssr.md",
+      "line": 72,
+      "info": "tsx",
+      "hash": "f1bd7fcf07af"
+    },
+    {
+      "file": "skills/react/references/dom-and-ssr.md",
+      "line": 108,
+      "info": "tsx",
+      "hash": "e25146f61ad8"
+    },
+    {
+      "file": "skills/react/references/dom-and-ssr.md",
+      "line": 141,
+      "info": "tsx",
+      "hash": "5b0e3e81e68d"
+    },
+    {
+      "file": "skills/react/references/error-handling.md",
+      "line": 23,
+      "info": "tsx",
+      "hash": "1effee02ad5e"
+    },
+    {
+      "file": "skills/react/references/error-handling.md",
+      "line": 73,
+      "info": "tsx",
+      "hash": "ec2318942554"
+    },
+    {
+      "file": "skills/react/references/forms-and-actions.md",
+      "line": 29,
+      "info": "tsx",
+      "hash": "ab39e64fcb51"
+    },
+    {
+      "file": "skills/react/references/forms-and-actions.md",
+      "line": 108,
+      "info": "tsx",
+      "hash": "489fe693cb2f"
+    },
+    {
+      "file": "skills/react/references/forms-and-actions.md",
+      "line": 130,
+      "info": "tsx",
+      "hash": "c8e423583199"
+    },
+    {
+      "file": "skills/react/references/forms-and-actions.md",
+      "line": 187,
+      "info": "tsx",
+      "hash": "42fcf4e0808a"
+    },
+    {
+      "file": "skills/react/references/hooks-and-effects.md",
+      "line": 30,
+      "info": "tsx",
+      "hash": "8e278a76b870"
+    },
+    {
+      "file": "skills/react/references/hooks-and-effects.md",
+      "line": 85,
+      "info": "tsx",
+      "hash": "a075e8d398b4"
+    },
+    {
+      "file": "skills/react/references/hooks-and-effects.md",
+      "line": 135,
+      "info": "ts",
+      "hash": "b33ca438b3ae"
+    },
+    {
+      "file": "skills/react/references/hooks-and-effects.md",
+      "line": 157,
+      "info": "tsx",
+      "hash": "fd61f5032f60"
+    },
+    {
+      "file": "skills/react/references/memory-safety.md",
+      "line": 17,
+      "info": "tsx",
+      "hash": "480254998022"
+    },
+    {
+      "file": "skills/react/references/rendering-and-transitions.md",
+      "line": 20,
+      "info": "tsx",
+      "hash": "0183af3a78e0"
+    },
+    {
+      "file": "skills/react/references/rendering-and-transitions.md",
+      "line": 78,
+      "info": "tsx",
+      "hash": "f9d4415601aa"
+    },
+    {
+      "file": "skills/react/references/rendering-and-transitions.md",
+      "line": 124,
+      "info": "tsx",
+      "hash": "047fc24582e2"
+    },
+    {
+      "file": "skills/react/references/rendering-and-transitions.md",
+      "line": 151,
+      "info": "tsx",
+      "hash": "e4f4e174b8bc"
+    },
+    {
+      "file": "skills/react/references/rendering-and-transitions.md",
+      "line": 179,
+      "info": "tsx",
+      "hash": "ee3f8fda2af4"
+    },
+    {
+      "file": "skills/react/references/rendering-and-transitions.md",
+      "line": 220,
+      "info": "tsx",
+      "hash": "1fc29a90e16f"
+    },
+    {
+      "file": "skills/react/references/server-components-and-functions.md",
+      "line": 23,
+      "info": "tsx",
+      "hash": "d8f49ff2eb6f"
+    },
+    {
+      "file": "skills/react/references/server-components-and-functions.md",
+      "line": 41,
+      "info": "tsx",
+      "hash": "4bbb559f57d1"
+    },
+    {
+      "file": "skills/react/references/server-components-and-functions.md",
+      "line": 67,
+      "info": "ts",
+      "hash": "4f8f23df1828"
+    },
+    {
+      "file": "skills/react/references/server-components-and-functions.md",
+      "line": 103,
+      "info": "tsx",
+      "hash": "9933bf5e4093"
+    },
+    {
+      "file": "skills/react/references/server-components-and-functions.md",
+      "line": 122,
+      "info": "tsx",
+      "hash": "00a029b85102"
+    },
+    {
+      "file": "skills/react/references/server-components-and-functions.md",
+      "line": 145,
+      "info": "ts",
+      "hash": "0cfc5776f30a"
+    },
+    {
+      "file": "skills/react/references/testing.md",
+      "line": 24,
+      "info": "tsx",
+      "hash": "255efc55dee5"
+    },
+    {
+      "file": "skills/react/references/testing.md",
+      "line": 61,
+      "info": "tsx",
+      "hash": "32dde20ea505"
+    },
+    {
+      "file": "skills/react/references/testing.md",
+      "line": 102,
+      "info": "tsx",
+      "hash": "0e61b00f4903"
+    },
+    {
+      "file": "skills/redux-toolkit/references/async-and-side-effects.md",
+      "line": 70,
+      "info": "ts",
+      "hash": "133541144281"
+    },
+    {
+      "file": "skills/redux-toolkit/references/async-and-side-effects.md",
+      "line": 107,
+      "info": "ts",
+      "hash": "4a0d747c8c22"
+    },
+    {
+      "file": "skills/redux-toolkit/references/async-and-side-effects.md",
+      "line": 134,
+      "info": "ts",
+      "hash": "04416c09520b"
+    },
+    {
+      "file": "skills/redux-toolkit/references/testing.md",
+      "line": 64,
+      "info": "ts",
+      "hash": "1f8f31bbcf5d"
+    },
+    {
+      "file": "skills/redux-toolkit/references/testing.md",
+      "line": 86,
+      "info": "ts",
+      "hash": "41cbe5f297e3"
+    },
+    {
+      "file": "skills/redux-toolkit/references/testing.md",
+      "line": 107,
+      "info": "tsx",
+      "hash": "41c294e81955"
+    },
+    {
+      "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
+      "line": 72,
+      "info": "ts",
+      "hash": "bd0eefb0dc6e"
+    },
+    {
+      "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
+      "line": 104,
+      "info": "ts",
+      "hash": "b683b537dcda"
+    },
+    {
+      "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
+      "line": 120,
+      "info": "ts",
+      "hash": "868f20096cb6"
+    },
+    {
+      "file": "skills/rtk-query/references/endpoints-and-base-queries.md",
+      "line": 76,
+      "info": "ts",
+      "hash": "296323bad7bb"
+    },
+    {
+      "file": "skills/rtk-query/references/endpoints-and-base-queries.md",
+      "line": 126,
+      "info": "ts",
+      "hash": "15132415a490"
+    },
+    {
+      "file": "skills/rtk-query/references/framework-integration.md",
+      "line": 52,
+      "info": "ts",
+      "hash": "15370140b3b8"
+    },
+    {
+      "file": "skills/rtk-query/references/framework-integration.md",
+      "line": 134,
+      "info": "ts",
+      "hash": "aba187b0c248"
+    },
+    {
+      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
+      "line": 21,
+      "info": "ts",
+      "hash": "ac6045cb2d7b"
+    },
+    {
+      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
+      "line": 38,
+      "info": "ts",
+      "hash": "7fd428aa0503"
+    },
+    {
+      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
+      "line": 76,
+      "info": "ts",
+      "hash": "2f33753e7e54"
+    },
+    {
+      "file": "skills/rtk-query/references/mutations-and-optimistic-updates.md",
+      "line": 100,
+      "info": "ts",
+      "hash": "28043846c79c"
+    },
+    {
+      "file": "skills/rtk-query/references/testing.md",
+      "line": 32,
+      "info": "ts",
+      "hash": "acd4793b8195"
+    },
+    {
+      "file": "skills/rtk-query/references/testing.md",
+      "line": 63,
+      "info": "ts",
+      "hash": "1d540ecaead3"
+    },
+    {
+      "file": "skills/rtk-query/references/testing.md",
+      "line": 87,
+      "info": "tsx",
+      "hash": "4e613828fd5e"
+    },
+    {
+      "file": "skills/rtk-query/references/testing.md",
+      "line": 125,
+      "info": "ts",
+      "hash": "b8a79498042a"
+    },
+    {
+      "file": "skills/tailwind-css/references/setup-and-sources.md",
+      "line": 116,
+      "info": "tsx",
+      "hash": "8ee89c35b69f"
+    },
+    {
+      "file": "skills/tailwind-css/references/setup-and-sources.md",
+      "line": 129,
+      "info": "tsx",
+      "hash": "563c238e21bc"
+    },
+    {
+      "file": "skills/tailwind-css/references/theme-and-tokens.md",
+      "line": 54,
+      "info": "tsx",
+      "hash": "a3cd645a4e8b"
+    },
+    {
+      "file": "skills/web-performance/references/interactivity-and-inp.md",
+      "line": 42,
+      "info": "ts",
+      "hash": "6399d869a4ca"
+    },
+    {
+      "file": "skills/web-performance/references/interactivity-and-inp.md",
+      "line": 79,
+      "info": "ts",
+      "hash": "b2f0c9f99251"
+    },
+    {
+      "file": "skills/web-performance/references/interactivity-and-inp.md",
+      "line": 97,
+      "info": "ts",
+      "hash": "e7c11781ae3d"
+    },
+    {
+      "file": "skills/web-performance/references/measurement-and-budgets.md",
+      "line": 48,
+      "info": "ts",
+      "hash": "a164ae1c368b"
+    },
+    {
+      "file": "skills/web-performance/references/visual-stability-and-cls.md",
+      "line": 80,
+      "info": "ts",
+      "hash": "1c792e2a3a00"
+    }
+  ],
+  "deprecatedApiFences": [
+    {
+      "file": "skills/react/references/compiler-and-lint.md",
+      "line": 126,
+      "pattern": "tseslint-config-helper",
+      "hash": "a5a8d1481a47"
+    }
+  ],
+  "exampleFailures": [
+    {
+      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
+      "line": 72,
+      "path": "app/posts/[id]/page.tsx",
+      "hash": "e56c02e134e1",
+      "reason": "TS2304: Cannot find name 'getProduct'."
+    },
+    {
+      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
+      "line": 88,
+      "path": "app/posts/[id]/_components/ProductDetails.tsx",
+      "hash": "a8fa88d024fb",
+      "reason": "TS2552: Cannot find name 'getProduct'. Did you mean 'product'?"
+    },
+    {
+      "file": "skills/nextjs/references/production-and-deployment.md",
+      "line": 68,
+      "path": "instrumentation.ts",
+      "hash": "c6401f6d588f",
+      "reason": "TS2307: Cannot find module './lib/telemetry' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/react/references/component-architecture.md",
+      "line": 111,
+      "path": "pages/home/Home.tsx",
+      "hash": "5b66424435dc",
+      "reason": "TS2307: Cannot find module '../../features/search/components/results-list/ResultsList' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/redux-toolkit/references/react-integration.md",
+      "line": 26,
+      "path": "app/main.tsx",
+      "hash": "e3da4f2f637c",
+      "reason": "TS2307: Cannot find module './App' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
+      "line": 26,
+      "path": "server.tsx",
+      "hash": "787025a20c99",
+      "reason": "TS2307: Cannot find module './store/store' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
+      "line": 46,
+      "path": "client.tsx",
+      "hash": "fbddc07f0348",
+      "reason": "TS2307: Cannot find module './store/store' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
+      "line": 115,
+      "path": "app/cart/page.tsx",
+      "hash": "50327d74a6d9",
+      "reason": "TS2307: Cannot find module './_components/CartClient' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/redux-toolkit/references/store-and-slices.md",
+      "line": 29,
+      "path": "app/store/store.ts",
+      "hash": "74857d4f2ca6",
+      "reason": "TS2307: Cannot find module '../features/ui/uiSlice' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/redux-toolkit/references/store-and-slices.md",
+      "line": 120,
+      "path": "app/store/rootReducer.ts",
+      "hash": "3d214eb98c4b",
+      "reason": "TS2307: Cannot find module '../features/ui/uiSlice' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/rtk-query/references/framework-integration.md",
+      "line": 76,
+      "path": "app/main.tsx",
+      "hash": "49a7490fe1f0",
+      "reason": "TS2307: Cannot find module './App' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/rtk-query/references/framework-integration.md",
+      "line": 118,
+      "path": "app/providers/seedClientCache.ts",
+      "hash": "f1ac22dd9b98",
+      "reason": "TS2307: Cannot find module '../../store/store' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/rtk-query/references/ssr-and-hydration.md",
+      "line": 41,
+      "path": "app/providers/seedCache.ts",
+      "hash": "629b0d2b1aae",
+      "reason": "TS2307: Cannot find module '../../store/store' or its corresponding type declarations."
+    },
+    {
+      "file": "skills/rtk-query/references/ssr-and-hydration.md",
+      "line": 77,
+      "path": "server-ssr.tsx",
+      "hash": "515c2cfc8441",
+      "reason": "TS2307: Cannot find module './services/productsApi' or its corresponding type declarations."
+    }
+  ]
+}

@@ -309,7 +309,7 @@ task's update or backfilled at H23.
 | Task | Phase | Scope | Status |
 | --- | --- | --- | --- |
 | H00 | 0 | Plan registration and progress governance | Complete |
-| H01 | 0 | Example verification harness + static validator rules | Pending |
+| H01 | 0 | Example verification harness + static validator rules | Complete |
 | H02 | 0 | Cross-skill DevTools sanitizer correction + redaction | Pending |
 | H03 | 0 | React correctness blockers + `dom-and-ssr` split | Pending |
 | H04 | 0 | Next.js example correctness + cache split | Pending |

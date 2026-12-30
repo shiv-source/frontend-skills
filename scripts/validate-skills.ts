@@ -1,8 +1,10 @@
 #!/usr/bin/env node
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parseDocument } from 'yaml'
 
 export interface ValidationError {
   file: string
@@ -43,6 +45,59 @@ export interface CliOptions {
   stderr?: CliStream
 }
 
+export interface BaselineUnlabeledEntry {
+  file: string
+  line: number
+  info?: string
+  hash: string
+}
+
+export interface BaselineDeprecatedEntry {
+  file: string
+  line: number
+  pattern: string
+  hash: string
+}
+
+export interface BaselineFailureEntry {
+  file: string
+  line: number
+  path: string
+  hash: string
+  reason?: string
+}
+
+export interface ExampleBaseline {
+  version: number
+  generated?: string
+  unlabeledFences: BaselineUnlabeledEntry[]
+  deprecatedApiFences: BaselineDeprecatedEntry[]
+  exampleFailures: BaselineFailureEntry[]
+}
+
+export interface ExampleSegment {
+  path: string
+  body: string
+  hash: string
+  pathLine: number
+}
+
+export interface ParsedExampleFence {
+  labeled: boolean
+  segments: ExampleSegment[]
+  contentHash: string
+}
+
+export interface ConventionDebt {
+  unlabeledFences: BaselineUnlabeledEntry[]
+  deprecatedApiFences: BaselineDeprecatedEntry[]
+}
+
+export interface ValidateSkillOptions {
+  baseline?: ExampleBaseline
+  skillPath?: string
+}
+
 export const SKILL_MANIFEST: readonly string[] = Object.freeze([
   'react',
   'nextjs',
@@ -60,6 +115,8 @@ export const PRIMARY_SOURCE_HOSTS: readonly string[] = Object.freeze([
   'redux.js.org',
   'tailwindcss.com',
   'w3.org',
+  'whatwg.org',
+  'html.spec.whatwg.org',
   'web.dev',
   'testing-library.com',
   'vitest.dev',
@@ -72,6 +129,15 @@ export const PRIMARY_SOURCE_HOSTS: readonly string[] = Object.freeze([
   'typescriptlang.org',
   'npmjs.com',
   'agentskills.io',
+])
+
+export const OFFICIAL_GITHUB_REPOS: readonly string[] = Object.freeze([
+  'react/react',
+  'vercel/next.js',
+  'reduxjs/redux-toolkit',
+  'reduxjs/redux-devtools',
+  'dequelabs/axe-core',
+  'tailwindlabs/tailwindcss',
 ])
 
 const ALLOWED_FRONTMATTER_KEYS = new Set([
@@ -92,6 +158,113 @@ const MAX_COMPATIBILITY = 500
 
 const LINK_RE = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
 const FENCE_RE = /^(\s*)(`{3,}|~{3,})(.*)$/
+const PATH_LABEL_RE = /^\/\/\s+([A-Za-z0-9_@()[\]\-./]+\.(?:tsx?))(?:\s+.*)?$/
+
+const KEBAB_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const PASCAL_RE = /^[A-Z][A-Za-z0-9]*$/
+const CAMEL_RE = /^[a-z][A-Za-z0-9]*$/
+const HOOK_RE = /^use[A-Z][A-Za-z0-9]*$/
+const CONFIG_MODULE_RE = /^[a-z][a-z0-9-]*\.config\.ts$/
+const KEBAB_TSX_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.tsx$/
+const ROUTE_GROUP_RE = /^\([a-z0-9]+(?:-[a-z0-9]+)*\)$/
+const PARALLEL_SLOT_RE = /^@[a-z0-9]+(?:-[a-z0-9]+)*$/
+const DYNAMIC_SEGMENT_RE = /^\[{1,2}(?:\.\.\.)?[A-Za-z0-9_-]+\]{1,2}$/
+const PRIVATE_SEGMENT_RE = /^_[a-z0-9]+(?:-[a-z0-9]+)*$/
+const NEXT_FRAMEWORK_STEMS = new Set([
+  'page',
+  'layout',
+  'route',
+  'error',
+  'global-error',
+  'loading',
+  'not-found',
+  'global-not-found',
+  'template',
+  'default',
+  'opengraph-image',
+  'twitter-image',
+  'icon',
+  'apple-icon',
+  'sitemap',
+  'robots',
+  'manifest',
+])
+const EXEMPT_FENCE_INFO_RE = /anti-pattern|migration/i
+const SKIP_EXTRACTION_INFO_RE = /anti-pattern|migration|fragment|text/i
+const GENERIC_HEADING_RE = /^(?:notes?|misc(?:ellaneous)?|other|additional notes?|todo|tbd)$/i
+const BOX_DRAWING_RE = /[\u2500-\u257F]/
+const ASCII_DIAGRAM_RE = /(?:^|\s)(?:-->|<--|==>)(?:\s|$)|^\s*\+[-+]{3,}\+/
+
+export const DEPRECATED_API_PATTERNS: readonly { id: string; pattern: RegExp }[] = Object.freeze([
+  { id: 'next-lint', pattern: /\bnext lint\b/ },
+  {
+    id: 'next-middleware',
+    pattern: /\bmiddleware\.ts\b|export\s+(?:default\s+)?(?:async\s+)?function\s+middleware\b/,
+  },
+  { id: 'force-revalidate', pattern: /['"]force-revalidate['"]/ },
+  { id: 'next-redux-wrapper', pattern: /\bnext-redux-wrapper\b/ },
+  { id: 'tseslint-config-helper', pattern: /\btseslint\.config\s*\(/ },
+  {
+    id: 'react-legacy-dom',
+    pattern: /\bReactDOM\.render\s*\(|\bunmountComponentAtNode\s*\(|\bfindDOMNode\s*\(/,
+  },
+  { id: 'react-legacy-lifecycle', pattern: /\bcomponentWill(?:Mount|ReceiveProps|Update)\b/ },
+  { id: 'react-default-props', pattern: /\.defaultProps\s*=/ },
+  { id: 'tailwind-v3-directives', pattern: /@tailwind\s+(?:base|components|utilities)\b/ },
+  { id: 'get-initial-props', pattern: /\bgetInitialProps\b/ },
+])
+
+export function sha256Short(text: string): string {
+  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 12)
+}
+
+export function isRunnableExampleFence(info: string): boolean {
+  const language = (info.split(/\s+/)[0] ?? '').toLowerCase()
+  if (!['ts', 'tsx', 'typescript'].includes(language)) return false
+  return !SKIP_EXTRACTION_INFO_RE.test(info)
+}
+
+export function createEmptyBaseline(): ExampleBaseline {
+  return {
+    version: 1,
+    unlabeledFences: [],
+    deprecatedApiFences: [],
+    exampleFailures: [],
+  }
+}
+
+function parseBaselineEntries(raw: unknown, field: string, file: string): unknown[] {
+  if (raw === undefined) return []
+  if (!Array.isArray(raw)) throw new Error(`Invalid baseline: "${field}" in ${file} must be an array`)
+  return raw
+}
+
+export function loadBaseline(root: string): ExampleBaseline {
+  const file = path.join(root, 'scripts', 'verify-examples-baseline.json')
+  if (!fs.existsSync(file)) return createEmptyBaseline()
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  } catch (error) {
+    throw new Error(`Invalid baseline ${file}: ${error instanceof Error ? error.message : String(error)}`)
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+    throw new Error(`Invalid baseline ${file}: expected a JSON object`)
+  }
+  const record = parsed as Record<string, unknown>
+  const version = typeof record.version === 'number' ? record.version : 1
+  return {
+    version,
+    generated: typeof record.generated === 'string' ? record.generated : undefined,
+    unlabeledFences: parseBaselineEntries(record.unlabeledFences, 'unlabeledFences', file) as BaselineUnlabeledEntry[],
+    deprecatedApiFences: parseBaselineEntries(
+      record.deprecatedApiFences,
+      'deprecatedApiFences',
+      file,
+    ) as BaselineDeprecatedEntry[],
+    exampleFailures: parseBaselineEntries(record.exampleFailures, 'exampleFailures', file) as BaselineFailureEntry[],
+  }
+}
 
 export function isPrimarySourceUrl(rawUrl: string): boolean {
   let url: URL
@@ -100,96 +273,45 @@ export function isPrimarySourceUrl(rawUrl: string): boolean {
   } catch {
     return false
   }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+  if (url.protocol !== 'https:') return false
   const host = url.hostname.toLowerCase().replace(/^www\./, '')
   if (host === 'github.com') {
-    return /^\/[^/]+\/[^/]+\/(releases|tags)(\/|$)/.test(url.pathname)
+    const match = /^\/([^/]+)\/([^/]+)\/(releases|tags|blob|tree)(\/.*)?$/.exec(url.pathname)
+    if (!match) return false
+    const repo = `${match[1]}/${match[2]}`.toLowerCase()
+    if (!OFFICIAL_GITHUB_REPOS.includes(repo)) return false
+    if (match[3] === 'blob' || match[3] === 'tree') {
+      return /^\/[^/]+\/[^/]+\/(?:blob|tree)\/[^/]+\/.+/.test(url.pathname)
+    }
+    return true
   }
   return PRIMARY_SOURCE_HOSTS.includes(host)
 }
 
-function stripQuotes(value: string): string {
-  if (value.length >= 2) {
-    const first = value[0]
-    const last = value[value.length - 1]
-    if ((first === '"' && last === '"') || (first === "'" && last === "'")) {
-      return value.slice(1, -1)
-    }
-  }
-  return value
-}
-
 export function parseFrontmatter(raw: string): ParsedFrontmatter {
-  const data: Record<string, unknown> = {}
   const errors: string[] = []
-  const lines = raw.split(/\r?\n/)
-  let i = 0
-  while (i < lines.length) {
-    const line = lines[i]
-    if (!line.trim() || line.trim().startsWith('#')) {
-      i += 1
-      continue
+  const doc = parseDocument(raw, { uniqueKeys: true })
+  if (doc.errors.length > 0) {
+    for (const error of doc.errors) {
+      errors.push(error.message.split('\n')[0] ?? error.message)
     }
-    if (/^\s/.test(line)) {
-      errors.push(`Unexpected indentation: ${line}`)
-      i += 1
-      continue
-    }
-    const match = /^([A-Za-z0-9_-]+):(?:\s*(.*))?$/.exec(line)
-    if (!match) {
-      errors.push(`Invalid frontmatter line: ${line}`)
-      i += 1
-      continue
-    }
-    const key = match[1]
-    const rawValue = (match[2] ?? '').trim()
-    if (rawValue === '|' || rawValue === '>' || rawValue === '|-' || rawValue === '>-') {
-      const style = rawValue[0]
-      const block: string[] = []
-      i += 1
-      while (i < lines.length && (lines[i].trim() === '' || /^\s/.test(lines[i]))) {
-        block.push(lines[i].replace(/^\s+/, ''))
-        i += 1
-      }
-      data[key] = style === '|' ? block.join('\n').trim() : block.filter(Boolean).join(' ').trim()
-      continue
-    }
-    if (rawValue === '') {
-      const nextLine = i + 1 < lines.length ? /^\s+(.*)$/.exec(lines[i + 1]) : null
-      const isMap = nextLine !== null && /^[A-Za-z0-9_-]+:(\s|$)/.test(nextLine[1])
-      if (!isMap) {
-        const parts: string[] = []
-        i += 1
-        while (i < lines.length && /^\s+\S/.test(lines[i])) {
-          parts.push(lines[i].trim())
-          i += 1
-        }
-        data[key] = parts.join(' ')
-        continue
-      }
-      const nested: Record<string, string> = {}
-      i += 1
-      while (i < lines.length && /^\s+\S/.test(lines[i])) {
-        const nestedMatch = /^\s+([A-Za-z0-9_-]+):\s*(.*)$/.exec(lines[i])
-        if (!nestedMatch) {
-          errors.push(`Invalid nested frontmatter line: ${lines[i]}`)
-        } else {
-          nested[nestedMatch[1]] = stripQuotes(nestedMatch[2].trim())
-        }
-        i += 1
-      }
-      data[key] = nested
-      continue
-    }
-    let value = stripQuotes(rawValue)
-    i += 1
-    while (i < lines.length && /^\s+\S/.test(lines[i])) {
-      value += ` ${lines[i].trim()}`
-      i += 1
-    }
-    data[key] = value
+    return { data: {}, errors }
   }
-  return { data, errors }
+  let value: unknown
+  try {
+    value = doc.toJS()
+  } catch (error) {
+    errors.push(`Invalid YAML frontmatter: ${error instanceof Error ? error.message : String(error)}`)
+    return { data: {}, errors }
+  }
+  if (value === null || value === undefined) {
+    return { data: {}, errors }
+  }
+  if (typeof value !== 'object' || Array.isArray(value)) {
+    errors.push('Frontmatter must be a YAML mapping')
+    return { data: {}, errors }
+  }
+  return { data: value as Record<string, unknown>, errors }
 }
 
 function extractMarkdownLinks(content: string): string[] {
@@ -257,10 +379,209 @@ export function extractCodeFences(content: string): { fences: CodeFence[]; error
   return { fences, errors }
 }
 
+function normalizeSegmentBody(lines: string[]): string {
+  return lines.join('\n').replace(/^\n+|\n+$/g, '')
+}
+
+export function extractExampleSegments(fence: CodeFence): ParsedExampleFence {
+  const contentHash = sha256Short(fence.body.join('\n'))
+  const firstContentIndex = fence.body.findIndex((line) => line.trim().length > 0)
+  if (firstContentIndex === -1 || !PATH_LABEL_RE.test(fence.body[firstContentIndex].trim())) {
+    return { labeled: false, segments: [], contentHash }
+  }
+  const segments: ExampleSegment[] = []
+  let current: { path: string; lines: string[]; pathLine: number } | null = null
+  for (let index = 0; index < fence.body.length; index += 1) {
+    const line = fence.body[index]
+    const match = PATH_LABEL_RE.exec(line.trim())
+    if (match) {
+      if (current) {
+        const body = normalizeSegmentBody(current.lines)
+        segments.push({ path: current.path, body, hash: sha256Short(body), pathLine: current.pathLine })
+      }
+      current = { path: match[1], lines: [], pathLine: fence.startLine + index + 1 }
+      continue
+    }
+    if (current) current.lines.push(line)
+  }
+  if (current) {
+    const body = normalizeSegmentBody(current.lines)
+    segments.push({ path: current.path, body, hash: sha256Short(body), pathLine: current.pathLine })
+  }
+  return { labeled: true, segments, contentHash }
+}
+
+function hasMatchingExport(body: string, name: string): boolean {
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`export\\s+(?:default\\s+)?(?:async\\s+)?(?:function|const|class)\\s+${escaped}\\b`).test(body)
+}
+
+export function validateExamplePath(segment: { path: string; body: string }): string[] {
+  const errors: string[] = []
+  const target = segment.path
+  if (
+    target.includes('\\') ||
+    target.startsWith('/') ||
+    target.split('/').some((part) => part === '' || part === '.' || part === '..')
+  ) {
+    return [`Example path "${target}" must be a relative POSIX path without "." or ".." segments`]
+  }
+  if (!/\.(?:ts|tsx)$/.test(target)) {
+    return [`Example path "${target}" must end in .ts or .tsx`]
+  }
+  const parts = target.split('/')
+  const file = parts[parts.length - 1]
+  const dirs = parts.slice(0, -1)
+  const extension = file.endsWith('.tsx') ? '.tsx' : '.ts'
+  const base = file.slice(0, -extension.length)
+  const isTest = base.endsWith('.test')
+  const stem = isTest ? base.slice(0, -'.test'.length) : base
+
+  for (const dir of dirs) {
+    if (dir === '_components' || dir === '_lib') continue
+    if (
+      KEBAB_RE.test(dir) ||
+      ROUTE_GROUP_RE.test(dir) ||
+      PARALLEL_SLOT_RE.test(dir) ||
+      DYNAMIC_SEGMENT_RE.test(dir) ||
+      PRIVATE_SEGMENT_RE.test(dir)
+    ) {
+      continue
+    }
+    errors.push(
+      `Directory "${dir}" in "${target}" must use lowercase kebab-case, a route group, a parallel slot, or a dynamic segment`,
+    )
+  }
+
+  const isNextAppPath = target.startsWith('app/')
+  const isNextFrameworkFile = isNextAppPath && NEXT_FRAMEWORK_STEMS.has(stem)
+  const inComponents = dirs.includes('components') || dirs.includes('_components')
+  const inPages = dirs[0] === 'pages'
+
+  if (dirs.includes('hooks')) {
+    if (!HOOK_RE.test(stem)) {
+      errors.push(`Hook file "${target}" must be named use<Name>.ts or use<Name>.tsx`)
+    }
+  } else if (!isNextFrameworkFile && (inComponents || inPages)) {
+    if (extension === '.tsx') {
+      if (!PASCAL_RE.test(stem)) {
+        errors.push(`Component file "${target}" must be PascalCase`)
+      } else if (!isTest && !hasMatchingExport(segment.body, stem)) {
+        errors.push(`Component file "${target}" must export "${stem}"`)
+      }
+    } else if (!CAMEL_RE.test(stem)) {
+      errors.push(`Component helper module "${target}" must be camelCase`)
+    }
+    if (inPages) {
+      if (dirs[dirs.length - 1] === 'pages') {
+        errors.push(`Page file "${target}" must live under a pages/<route>/ folder`)
+      }
+    } else if (!dirs.includes('_components') && dirs[dirs.length - 1] === 'components') {
+      errors.push(
+        `Component file "${target}" must live in a kebab-case component folder (components/<name>/<Component>.tsx)`,
+      )
+    }
+  } else if (!isNextFrameworkFile) {
+    if (extension === '.ts') {
+      if (!CAMEL_RE.test(stem) && !CONFIG_MODULE_RE.test(file)) {
+        errors.push(`TypeScript module "${target}" must be camelCase (or a *.config.ts file)`)
+      }
+    } else if (!PASCAL_RE.test(stem) && !KEBAB_TSX_RE.test(file)) {
+      errors.push(`TSX module "${target}" must be PascalCase or a lowercase kebab-case entry file`)
+    }
+  }
+  return errors
+}
+
+export function collectConventionDebt(root: string): ConventionDebt {
+  const skillsRoot = path.join(root, 'skills')
+  const unlabeled = new Map<string, BaselineUnlabeledEntry>()
+  const deprecated = new Map<string, BaselineDeprecatedEntry>()
+  const walk = (dir: string): string[] => {
+    if (!fs.existsSync(dir)) return []
+    const files: string[] = []
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) files.push(...walk(full))
+      else if (entry.isFile() && entry.name.endsWith('.md')) files.push(full)
+    }
+    return files
+  }
+  for (const fullPath of walk(skillsRoot).sort()) {
+    const relFile = path.relative(root, fullPath).split(path.sep).join('/')
+    const content = fs.readFileSync(fullPath, 'utf8')
+    const { fences } = extractCodeFences(content)
+    for (const fence of fences) {
+      const contentHash = sha256Short(fence.body.join('\n'))
+      const language = (fence.info.split(/\s+/)[0] ?? '').toLowerCase()
+      if (
+        ['ts', 'tsx', 'typescript'].includes(language) &&
+        !SKIP_EXTRACTION_INFO_RE.test(fence.info) &&
+        !extractExampleSegments(fence).labeled
+      ) {
+        unlabeled.set(`${relFile}|${contentHash}`, {
+          file: relFile,
+          line: fence.startLine,
+          info: fence.info,
+          hash: contentHash,
+        })
+      }
+      if (!EXEMPT_FENCE_INFO_RE.test(fence.info)) {
+        const body = fence.body.join('\n')
+        for (const { id, pattern } of DEPRECATED_API_PATTERNS) {
+          if (pattern.test(body)) {
+            deprecated.set(`${relFile}|${id}|${contentHash}`, {
+              file: relFile,
+              line: fence.startLine,
+              pattern: id,
+              hash: contentHash,
+            })
+          }
+        }
+      }
+    }
+  }
+  return {
+    unlabeledFences: [...unlabeled.values()].sort(
+      (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.hash.localeCompare(b.hash),
+    ),
+    deprecatedApiFences: [...deprecated.values()].sort(
+      (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.pattern.localeCompare(b.pattern),
+    ),
+  }
+}
+
 function countLines(content: string): number {
   if (content.length === 0) return 0
   const lines = content.split(/\r?\n/)
   return content.endsWith('\n') ? lines.length - 1 : lines.length
+}
+
+function extractHeadings(content: string): Array<{ level: number; text: string; lineIndex: number }> {
+  const headings: Array<{ level: number; text: string; lineIndex: number }> = []
+  const lines = content.split(/\r?\n/)
+  let fence: { char: string; length: number } | null = null
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    const fenceMatch = FENCE_RE.exec(line)
+    if (fenceMatch) {
+      const marker = fenceMatch[2]
+      if (!fence) {
+        fence = { char: marker[0], length: marker.length }
+        continue
+      }
+      if (marker[0] === fence.char && marker.length >= fence.length && fenceMatch[3].trim() === '') {
+        fence = null
+        continue
+      }
+    }
+    if (fence) continue
+    const headingMatch = /^(#{1,6})\s+(.*)$/.exec(line)
+    if (headingMatch) {
+      headings.push({ level: headingMatch[1].length, text: headingMatch[2].trim(), lineIndex: index })
+    }
+  }
+  return headings
 }
 
 function validateTypeScriptFences(file: string, fences: CodeFence[]): ValidationError[] {
@@ -300,6 +621,79 @@ function validateTypeScriptFences(file: string, fences: CodeFence[]): Validation
   return errors
 }
 
+interface BaselineUsage {
+  skillPath: string
+  baseline: ExampleBaseline
+  usedUnlabeled: Set<string>
+  usedDeprecated: Set<string>
+}
+
+function validateExamplePaths(
+  file: string,
+  fences: CodeFence[],
+  errors: ValidationError[],
+  usage: BaselineUsage,
+): void {
+  const fullFile = `${usage.skillPath}/${file}`
+  for (const fence of fences) {
+    const language = (fence.info.split(/\s+/)[0] ?? '').toLowerCase()
+    if (!['ts', 'tsx', 'typescript'].includes(language)) continue
+    if (SKIP_EXTRACTION_INFO_RE.test(fence.info)) continue
+    const parsed = extractExampleSegments(fence)
+    if (!parsed.labeled) {
+      const key = `${fullFile}|${parsed.contentHash}`
+      const baselined = usage.baseline.unlabeledFences.some(
+        (entry) => entry.file === fullFile && entry.hash === parsed.contentHash,
+      )
+      if (baselined) {
+        usage.usedUnlabeled.add(key)
+      } else {
+        errors.push({
+          file,
+          rule: 'path-label',
+          message: `TS/TSX fence at line ${fence.startLine} is missing a leading path comment (// path/to/File.tsx) or an explicit fragment marker`,
+        })
+      }
+      continue
+    }
+    for (const segment of parsed.segments) {
+      for (const message of validateExamplePath(segment)) {
+        errors.push({ file, rule: 'path-label', message: `${message} (fence at line ${fence.startLine})` })
+      }
+    }
+  }
+}
+
+function validateDeprecatedApis(
+  file: string,
+  fences: CodeFence[],
+  errors: ValidationError[],
+  usage: BaselineUsage,
+): void {
+  const fullFile = `${usage.skillPath}/${file}`
+  for (const fence of fences) {
+    if (EXEMPT_FENCE_INFO_RE.test(fence.info)) continue
+    const body = fence.body.join('\n')
+    const contentHash = sha256Short(body)
+    for (const { id, pattern } of DEPRECATED_API_PATTERNS) {
+      if (!pattern.test(body)) continue
+      const key = `${fullFile}|${id}|${contentHash}`
+      const baselined = usage.baseline.deprecatedApiFences.some(
+        (entry) => entry.file === fullFile && entry.pattern === id && entry.hash === contentHash,
+      )
+      if (baselined) {
+        usage.usedDeprecated.add(key)
+      } else {
+        errors.push({
+          file,
+          rule: 'deprecated-api',
+          message: `Deprecated or removed API pattern "${id}" appears in a code fence at line ${fence.startLine}; label the fence with anti-pattern or migration`,
+        })
+      }
+    }
+  }
+}
+
 function validateMarkerRules(file: string, content: string): ValidationError[] {
   const errors: ValidationError[] = []
   const rules: Array<[RegExp, string]> = [
@@ -307,12 +701,102 @@ function validateMarkerRules(file: string, content: string): ValidationError[] {
     [/\bTBD\b/, 'Contains forbidden marker "TBD"'],
     [/\bFIXME\b/, 'Contains forbidden marker "FIXME"'],
     [/\[PLACEHOLDER\]/, 'Contains forbidden marker "[PLACEHOLDER]"'],
-    [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden template marker "{{...}}"'],
+    [/\{\{\s*[A-Za-z_][A-Za-z0-9_.\-\s]*\s*\}\}/, 'Contains forbidden marker "{{...}}"'],
   ]
   for (const [pattern, message] of rules) {
     if (pattern.test(content)) errors.push({ file, rule: 'forbidden-marker', message })
   }
   return errors
+}
+
+function stripHtmlCommentsAndInlineCode(line: string): string {
+  return line.replace(/<!--[\s\S]*?-->/g, '').replace(/`[^`]*`/g, '')
+}
+
+function isAsciiDiagramLine(line: string): boolean {
+  if (BOX_DRAWING_RE.test(line)) return true
+  const cleaned = stripHtmlCommentsAndInlineCode(line)
+  return ASCII_DIAGRAM_RE.test(cleaned)
+}
+
+function validateDiagramRules(file: string, content: string, fences: CodeFence[], errors: ValidationError[]): void {
+  const lines = content.split(/\r?\n/)
+  const fenceLineSet = new Set<number>()
+  for (const fence of fences) {
+    const language = (fence.info.split(/\s+/)[0] ?? '').toLowerCase()
+    if (language === 'mermaid') continue
+    for (let index = 0; index < fence.body.length; index += 1) {
+      const lineNumber = fence.startLine + index + 1
+      fenceLineSet.add(lineNumber)
+      if (isAsciiDiagramLine(fence.body[index])) {
+        errors.push({
+          file,
+          rule: 'diagram',
+          message: `ASCII-art diagram content in a "${language || 'fenced'}" fence at line ${lineNumber}; use a Mermaid fence instead`,
+        })
+      }
+    }
+  }
+  let inFence = false
+  let fenceChar = ''
+  let fenceLength = 0
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    const fenceMatch = FENCE_RE.exec(line)
+    if (fenceMatch) {
+      const marker = fenceMatch[2]
+      if (!inFence) {
+        inFence = true
+        fenceChar = marker[0]
+        fenceLength = marker.length
+        continue
+      }
+      if (marker[0] === fenceChar && marker.length >= fenceLength && fenceMatch[3].trim() === '') {
+        inFence = false
+        continue
+      }
+    }
+    if (inFence || fenceLineSet.has(index + 1)) continue
+    if (isAsciiDiagramLine(line)) {
+      errors.push({
+        file,
+        rule: 'diagram',
+        message: `ASCII-art diagram content at line ${index + 1}; use a Mermaid fence instead`,
+      })
+    }
+  }
+}
+
+function validateGenericHeadings(file: string, headings: Array<{ level: number; text: string }>): ValidationError[] {
+  const errors: ValidationError[] = []
+  for (const heading of headings) {
+    if (heading.level < 2 || heading.level > 4) continue
+    const normalized = heading.text.replace(/[:\d.]+$/g, '').trim()
+    if (GENERIC_HEADING_RE.test(normalized)) {
+      errors.push({
+        file,
+        rule: 'heading',
+        message: `Generic heading "## ${heading.text}" must describe a user task or concept`,
+      })
+    }
+  }
+  return errors
+}
+
+function validateCommonContent(
+  file: string,
+  content: string,
+  errors: ValidationError[],
+  usage: BaselineUsage,
+  fences: CodeFence[],
+  headings: Array<{ level: number; text: string }>,
+): void {
+  errors.push(...validateTypeScriptFences(file, fences))
+  validateExamplePaths(file, fences, errors, usage)
+  validateDeprecatedApis(file, fences, errors, usage)
+  errors.push(...validateMarkerRules(file, content))
+  validateDiagramRules(file, content, fences, errors)
+  errors.push(...validateGenericHeadings(file, headings))
 }
 
 function isExternalOrAnchor(target: string): boolean {
@@ -361,6 +845,9 @@ function validateFrontmatter(skillDir: string, data: Record<string, unknown>, er
       errors.push({ file: 'SKILL.md', rule: 'frontmatter', message: '"description" must start with "Use when"' })
     }
   }
+  if (data.license !== undefined && typeof data.license !== 'string') {
+    errors.push({ file: 'SKILL.md', rule: 'frontmatter', message: '"license" must be a string' })
+  }
   if (data.compatibility !== undefined) {
     if (typeof data.compatibility !== 'string' || data.compatibility.length > MAX_COMPATIBILITY) {
       errors.push({
@@ -406,25 +893,202 @@ function validateSize(file: string, content: string, errors: ValidationError[]):
   }
 }
 
-function validateCommonContent(file: string, content: string, errors: ValidationError[]): void {
-  const { fences, errors: fenceErrors } = extractCodeFences(content)
-  for (const error of fenceErrors) errors.push({ file, rule: error.rule, message: error.message })
-  errors.push(...validateTypeScriptFences(file, fences))
-  errors.push(...validateMarkerRules(file, content))
+function stripInlineCode(line: string): string {
+  return line.replace(/`[^`]*`/g, '')
 }
 
-function validateSkillFile(skillDir: string, content: string, errors: ValidationError[]): void {
+function extractRelativeLinkOccurrences(content: string): Array<{ target: string; lineIndex: number }> {
+  const occurrences: Array<{ target: string; lineIndex: number }> = []
+  const lines = content.split(/\r?\n/)
+  let fence: { char: string; length: number } | null = null
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]
+    const fenceMatch = FENCE_RE.exec(line)
+    if (fenceMatch) {
+      const marker = fenceMatch[2]
+      if (!fence) {
+        fence = { char: marker[0], length: marker.length }
+        continue
+      }
+      if (marker[0] === fence.char && marker.length >= fence.length) {
+        fence = null
+        continue
+      }
+    }
+    if (fence) continue
+    const cleaned = stripInlineCode(line)
+    LINK_RE.lastIndex = 0
+    let match: RegExpExecArray | null
+    while ((match = LINK_RE.exec(cleaned)) !== null) {
+      const target = match[1]
+      if (isExternalOrAnchor(target)) continue
+      occurrences.push({ target, lineIndex: index })
+    }
+  }
+  return occurrences
+}
+
+function parseTableCells(line: string): string[] | null {
+  const trimmed = line.trim()
+  if (!trimmed.startsWith('|')) return null
+  const inner = trimmed.replace(/^\|/, '').replace(/\|$/, '')
+  if (/^\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*$/.test(inner)) return null
+  return inner.split(/(?<!\\)\|/).map((cell) => cell.trim())
+}
+
+function linksInCell(cell: string): string[] {
+  const targets: string[] = []
+  LINK_RE.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = LINK_RE.exec(cell)) !== null) targets.push(match[1])
+  return targets
+}
+
+function validateRouteTable(
+  content: string,
+  headings: Array<{ level: number; text: string; lineIndex: number }>,
+  referenceFiles: string[],
+  errors: ValidationError[],
+  file: string,
+): Set<number> {
+  const routeHeading = headings.find((heading) => heading.level === 2 && heading.text === 'Route the task')
+  const tableLines = new Set<number>()
+  if (!routeHeading) return tableLines
+  const nextHeading = headings.find((heading) => heading.lineIndex > routeHeading.lineIndex && heading.level <= 2)
+  const endLine = nextHeading ? nextHeading.lineIndex : content.split(/\r?\n/).length
+  const lines = content.split(/\r?\n/)
+  const routeCounts = new Map<string, number>()
+  let sawHeader = false
+  let rowCount = 0
+
+  for (let index = routeHeading.lineIndex + 1; index < endLine; index += 1) {
+    const cells = parseTableCells(lines[index])
+    if (!cells) continue
+    if (!sawHeader) {
+      sawHeader = true
+      continue
+    }
+    rowCount += 1
+    tableLines.add(index)
+    if (cells.length < 2) {
+      errors.push({
+        file,
+        rule: 'route-table',
+        message: `Route table row at line ${index + 1} needs task and reference columns`,
+      })
+      continue
+    }
+    if (cells[0].length === 0 || !/[\p{L}\p{N}]/u.test(cells[0])) {
+      errors.push({ file, rule: 'route-table', message: `Route table row at line ${index + 1} is missing task text` })
+    }
+    const targets = cells.flatMap(linksInCell)
+    if (targets.length < 1 || targets.length > 2) {
+      errors.push({
+        file,
+        rule: 'route-table',
+        message: `Route table row at line ${index + 1} must contain one or two reference links (found ${targets.length})`,
+      })
+    }
+    for (const target of targets) {
+      if (isExternalOrAnchor(target)) {
+        errors.push({
+          file,
+          rule: 'route-link',
+          message: `Route table row at line ${index + 1} must link to a reference file, not "${target}"`,
+        })
+        continue
+      }
+      const cleanTarget = target.split('#')[0].split('?')[0]
+      if (!cleanTarget.startsWith('references/') || !cleanTarget.endsWith('.md')) {
+        errors.push({
+          file,
+          rule: 'route-link',
+          message: `Route table row at line ${index + 1} must link to a references/*.md file ("${target}")`,
+        })
+        continue
+      }
+      routeCounts.set(cleanTarget, (routeCounts.get(cleanTarget) ?? 0) + 1)
+    }
+  }
+  if (rowCount === 0) {
+    errors.push({ file, rule: 'route-table', message: '"## Route the task" must contain a task-to-reference table' })
+  }
+  for (const name of referenceFiles) {
+    const expected = `references/${name}`
+    const count = routeCounts.get(expected) ?? 0
+    if (count === 0) {
+      errors.push({
+        file,
+        rule: 'routing',
+        message: `Reference "${expected}" is not routed from the "## Route the task" table`,
+      })
+    } else if (count > 1) {
+      errors.push({
+        file,
+        rule: 'routing',
+        message: `Reference "${expected}" is routed ${count} times; route each reference exactly once`,
+      })
+    }
+  }
+  return tableLines
+}
+
+function validateSkillFile(
+  skillDir: string,
+  content: string,
+  errors: ValidationError[],
+  usage: BaselineUsage,
+  fences: CodeFence[],
+  headings: Array<{ level: number; text: string; lineIndex: number }>,
+): void {
   const file = 'SKILL.md'
   validateSize(file, content, errors)
-  validateCommonContent(file, content, errors)
+  validateCommonContent(file, content, errors, usage, fences, headings)
 
-  if (!/^\*\*Version:\*\*\s+\S/m.test(content)) {
+  const versionLine = content.split(/\r?\n/).findIndex((line) => /^\*\*Version:\*\*\s+\S/.test(line))
+  if (versionLine === -1) {
     errors.push({ file, rule: 'structure', message: 'Missing "**Version:**" line' })
   }
+  const h2Headings = headings.filter((heading) => heading.level === 2)
+  const sectionIndexes: number[] = []
   for (const section of REQUIRED_SECTIONS) {
-    const pattern = new RegExp(`^## ${section}\\s*$`, 'm')
-    if (!pattern.test(content)) {
+    const index = h2Headings.findIndex((heading) => heading.text === section)
+    if (index === -1) {
       errors.push({ file, rule: 'structure', message: `Missing required section "## ${section}"` })
+      sectionIndexes.push(-1)
+      continue
+    }
+    sectionIndexes.push(index)
+  }
+  const present = sectionIndexes.filter((index) => index >= 0)
+  for (let index = 1; index < present.length; index += 1) {
+    if (present[index] <= present[index - 1]) {
+      errors.push({
+        file,
+        rule: 'structure',
+        message: `Required sections must appear in order: ${REQUIRED_SECTIONS.map((name) => `## ${name}`).join(', ')}`,
+      })
+      break
+    }
+  }
+  const firstRequired = h2Headings.find((heading) => REQUIRED_SECTIONS.includes(heading.text))
+  if (versionLine !== -1 && firstRequired && versionLine > firstRequired.lineIndex) {
+    errors.push({
+      file,
+      rule: 'structure',
+      message: '"**Version:**" must appear before the first required section',
+    })
+  }
+  const lines = content.split(/\r?\n/)
+  for (const section of REQUIRED_SECTIONS) {
+    const headingIndex = h2Headings.findIndex((heading) => heading.text === section)
+    if (headingIndex === -1) continue
+    const heading = h2Headings[headingIndex]
+    const nextHeading = h2Headings.slice(headingIndex + 1).find((candidate) => candidate.level === 2)
+    const endLine = nextHeading ? nextHeading.lineIndex : lines.length
+    const body = lines.slice(heading.lineIndex + 1, endLine).join('\n')
+    if (body.trim().length === 0) {
+      errors.push({ file, rule: 'structure', message: `Required section "## ${section}" must not be empty` })
     }
   }
 
@@ -436,10 +1100,10 @@ function validateSkillFile(skillDir: string, content: string, errors: Validation
         .sort()
     : []
 
-  const links = extractMarkdownLinks(content)
-  const resolvedLinks = new Set<string>()
-  for (const target of links) {
-    if (isExternalOrAnchor(target)) continue
+  const routeTableLines = validateRouteTable(content, headings, referenceFiles, errors, file)
+  const occurrences = extractRelativeLinkOccurrences(content)
+
+  for (const { target, lineIndex } of occurrences) {
     const cleanTarget = target.split('#')[0].split('?')[0]
     if (!cleanTarget) continue
     const resolved = path.resolve(skillDir, cleanTarget)
@@ -456,21 +1120,27 @@ function validateSkillFile(skillDir: string, content: string, errors: Validation
       errors.push({ file, rule: 'broken-link', message: `Relative link "${target}" does not resolve` })
       continue
     }
-    resolvedLinks.add(relative.split(path.sep).join('/'))
-  }
-
-  for (const name of referenceFiles) {
-    const expected = `references/${name}`
-    if (!resolvedLinks.has(expected)) {
-      errors.push({ file, rule: 'routing', message: `Reference "${expected}" is not linked from SKILL.md` })
+    if (!routeTableLines.has(lineIndex)) {
+      errors.push({
+        file,
+        rule: 'route-link',
+        message: `Relative link "${target}" is allowed only in the "## Route the task" table (line ${lineIndex + 1})`,
+      })
     }
   }
 }
 
-function validateReferenceFile(name: string, content: string, errors: ValidationError[]): void {
+function validateReferenceFile(
+  name: string,
+  content: string,
+  errors: ValidationError[],
+  usage: BaselineUsage,
+  fences: CodeFence[],
+  headings: Array<{ level: number; text: string; lineIndex: number }>,
+): void {
   const file = `references/${name}`
   validateSize(file, content, errors)
-  validateCommonContent(file, content, errors)
+  validateCommonContent(file, content, errors, usage, fences, headings)
 
   const lines = content.split(/\r?\n/)
   const firstContent = lines.find((line) => line.trim().length > 0) ?? ''
@@ -481,37 +1151,26 @@ function validateReferenceFile(name: string, content: string, errors: Validation
     errors.push({ file, rule: 'structure', message: 'Missing "**Version:**" line' })
   }
 
-  const h2Headings: string[] = []
-  let inFence = false
-  let fenceChar = ''
-  let fenceLength = 0
-  for (const line of lines) {
-    const fenceMatch = FENCE_RE.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[2]
-      if (!inFence) {
-        inFence = true
-        fenceChar = marker[0]
-        fenceLength = marker.length
-        continue
-      }
-      if (marker[0] === fenceChar && marker.length >= fenceLength && fenceMatch[3].trim() === '') {
-        inFence = false
-        continue
-      }
-    }
-    if (inFence) continue
-    const headingMatch = /^## (.+)$/.exec(line)
-    if (headingMatch) h2Headings.push(headingMatch[1].trim())
-  }
-
-  const readWhenIndex = h2Headings.indexOf('Read this when')
+  const h2Headings = headings.filter((heading) => heading.level === 2)
+  const readWhenIndex = h2Headings.findIndex((heading) => heading.text === 'Read this when')
   if (readWhenIndex === -1) {
     errors.push({ file, rule: 'structure', message: 'Missing "## Read this when" section' })
   } else if (readWhenIndex !== 0) {
     errors.push({ file, rule: 'structure', message: '"## Read this when" must be the first level-2 section' })
+  } else {
+    const heading = h2Headings[0]
+    const nextHeading = h2Headings[1]
+    const endLine = nextHeading ? nextHeading.lineIndex : lines.length
+    if (
+      lines
+        .slice(heading.lineIndex + 1, endLine)
+        .join('\n')
+        .trim().length === 0
+    ) {
+      errors.push({ file, rule: 'structure', message: '"## Read this when" section must not be empty' })
+    }
   }
-  if (h2Headings[h2Headings.length - 1] !== 'Sources') {
+  if (h2Headings[h2Headings.length - 1]?.text !== 'Sources') {
     errors.push({ file, rule: 'sources', message: 'Reference must end with a "## Sources" section' })
   }
 
@@ -539,11 +1198,46 @@ function validateReferenceFile(name: string, content: string, errors: Validation
   }
 }
 
-export function validateSkillDir(skillDir: string): SkillValidationResult {
+function validateStaleBaseline(skillDir: string, usage: BaselineUsage, errors: ValidationError[]): void {
+  const prefix = `${usage.skillPath}/`
+  const displayFile = (fullFile: string): string =>
+    fullFile.startsWith(prefix) ? fullFile.slice(prefix.length) : fullFile
+  for (const entry of usage.baseline.unlabeledFences) {
+    if (!entry.file.startsWith(prefix)) continue
+    const key = `${entry.file}|${entry.hash}`
+    if (!usage.usedUnlabeled.has(key)) {
+      errors.push({
+        file: displayFile(entry.file),
+        rule: 'baseline',
+        message: `Stale baseline entry for fence at line ${entry.line} (${entry.hash}); the fence changed or was fixed — remove or update scripts/verify-examples-baseline.json`,
+      })
+    }
+  }
+  for (const entry of usage.baseline.deprecatedApiFences) {
+    if (!entry.file.startsWith(prefix)) continue
+    const key = `${entry.file}|${entry.pattern}|${entry.hash}`
+    if (!usage.usedDeprecated.has(key)) {
+      errors.push({
+        file: displayFile(entry.file),
+        rule: 'baseline',
+        message: `Stale deprecated-API baseline entry "${entry.pattern}" for fence at line ${entry.line} (${entry.hash}); remove or update scripts/verify-examples-baseline.json`,
+      })
+    }
+  }
+  void skillDir
+}
+
+export function validateSkillDir(skillDir: string, options: ValidateSkillOptions = {}): SkillValidationResult {
   const errors: ValidationError[] = []
   const skillFile = path.join(skillDir, 'SKILL.md')
   if (!fs.existsSync(skillDir) || !fs.statSync(skillDir).isDirectory()) {
     return { dir: skillDir, errors: [{ file: '.', rule: 'layout', message: 'Skill directory does not exist' }] }
+  }
+  const usage: BaselineUsage = {
+    skillPath: options.skillPath ?? `skills/${path.basename(skillDir)}`,
+    baseline: options.baseline ?? createEmptyBaseline(),
+    usedUnlabeled: new Set(),
+    usedDeprecated: new Set(),
   }
   if (!fs.existsSync(skillFile)) {
     return { dir: skillDir, errors: [{ file: 'SKILL.md', rule: 'layout', message: 'Missing SKILL.md' }] }
@@ -568,7 +1262,12 @@ export function validateSkillDir(skillDir: string): SkillValidationResult {
       validateFrontmatter(skillDir, parsed.data, errors)
     }
   }
-  validateSkillFile(skillDir, content, errors)
+  const { fences: skillFences, errors: skillFenceErrors } = extractCodeFences(content)
+  for (const fenceError of skillFenceErrors) {
+    errors.push({ file: 'SKILL.md', rule: fenceError.rule, message: fenceError.message })
+  }
+  const skillHeadings = extractHeadings(content)
+  validateSkillFile(skillDir, content, errors, usage, skillFences, skillHeadings)
 
   const referencesDir = path.join(skillDir, 'references')
   if (fs.existsSync(referencesDir) && fs.statSync(referencesDir).isDirectory()) {
@@ -576,9 +1275,15 @@ export function validateSkillDir(skillDir: string): SkillValidationResult {
     for (const name of entries) {
       const fullPath = path.join(referencesDir, name)
       if (!fs.statSync(fullPath).isFile() || !name.endsWith('.md')) continue
-      validateReferenceFile(name, fs.readFileSync(fullPath, 'utf8'), errors)
+      const referenceContent = fs.readFileSync(fullPath, 'utf8')
+      const { fences: referenceFences, errors: referenceFenceErrors } = extractCodeFences(referenceContent)
+      for (const fenceError of referenceFenceErrors) {
+        errors.push({ file: `references/${name}`, rule: fenceError.rule, message: fenceError.message })
+      }
+      validateReferenceFile(name, referenceContent, errors, usage, referenceFences, extractHeadings(referenceContent))
     }
   }
+  validateStaleBaseline(skillDir, usage, errors)
   return { dir: skillDir, errors }
 }
 
@@ -614,6 +1319,14 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     } else {
       paths.push(arg)
     }
+  }
+
+  let baseline: ExampleBaseline
+  try {
+    baseline = loadBaseline(cwd)
+  } catch (error) {
+    stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+    return 1
   }
 
   let skillDirs: string[] = []
@@ -666,14 +1379,24 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
       for (const dir of skillDirs) {
         const copyPath = path.join(tempRoot, path.basename(dir))
         copyDir(dir, copyPath)
-        results.push(validateSkillDir(copyPath))
+        results.push(
+          validateSkillDir(copyPath, {
+            baseline,
+            skillPath: `skills/${path.basename(dir)}`,
+          }),
+        )
       }
     } finally {
       fs.rmSync(tempRoot, { recursive: true, force: true })
     }
   } else {
     for (const dir of skillDirs) {
-      results.push(validateSkillDir(dir))
+      results.push(
+        validateSkillDir(dir, {
+          baseline,
+          skillPath: `skills/${path.basename(dir)}`,
+        }),
+      )
     }
   }
 
