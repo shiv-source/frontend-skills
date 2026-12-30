@@ -30,16 +30,12 @@ ETag: "release-123"
 ## Resource hints and priorities
 
 - `preconnect` early to critical third-party origins (for example font/CDN) only; too many origins waste connections.
-  `dns-prefetch` is a lighter fallback.
-- `preload` only resources discovered late that are needed for LCP/first paint; preloading unused resources competes for
-  bandwidth and hurts metrics. Match `as`/`crossorigin`/`type` attributes to the actual request.
-- Use `fetchpriority="high"` for the single LCP image and `low` for non-critical images; browser defaults handle most
-  requests.
-- Prefer `<link rel="preconnect">` over `preload` when the resource URL is not known yet.
+  `dns-prefetch` is a lighter fallback. Prefer preconnect over preload when the resource URL is not known yet.
+- Preload, `fetchpriority`, `modulepreload`, and Early Hints specifics belong with loading/LCP guidance; keep hints
+  minimal, match attributes to the request, and remove unused preloads (they compete for bandwidth and hurt metrics).
 
 ```html
 <link rel="preconnect" href="https://fonts.example.com" crossorigin />
-<link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin />
 ```
 
 ## Third-party scripts
@@ -102,8 +98,6 @@ Third parties are a leading cause of INP/CLS/LCP regressions. Audit every script
 
 - [Web Vitals](https://web.dev/articles/vitals) and [Optimize LCP](https://web.dev/articles/optimize-lcp) (accessed
   2026-12-30).
-- [MDN: HTMLImageElement fetchPriority](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/fetchPriority)
-  (accessed 2026-12-30).
 - [MDN: Resource hints](https://developer.mozilla.org/en-US/docs/Web/HTML/Attributes/rel/preconnect) and
   [HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching) (accessed 2026-12-30).
 - [Chrome DevTools: Third parties insight](https://developer.chrome.com/docs/performance/insights/third-parties)

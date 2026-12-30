@@ -16,7 +16,7 @@ that a change helped.
 | --- | --- | --- |
 | **LCP** (Largest Contentful Paint) | ≤ **2.5 s** | Loading: when the largest visible content element renders. |
 | **INP** (Interaction to Next Paint) | ≤ **200 ms** | Responsiveness across clicks, taps, and key presses for the page lifecycle. |
-| **CLS** (Cumulative Layout Shift) | ≤ **0.1** | Unexpected visual movement across the page lifecycle. |
+| **CLS** (Cumulative Layout Shift) | ≤ **0.1** | Unexpected visual movement, measured as the largest session window. |
 
 All three are assessed at the **75th percentile of page loads**, separately for
 mobile and desktop. A page passes when all three targets are met.
@@ -30,9 +30,29 @@ mobile and desktop. A page passes when all three targets are met.
 - INP equals input delay + processing duration + presentation delay. The
   longest event handler in an interaction and the delay before the next paint
   both matter.
-- CLS excludes shifts within 500 ms of qualifying user input, but shifts during
-  scrolling or pointer hover remain unexpected. Iframe CLS is not measurable
-  through Web APIs yet is included in field data such as CrUX.
+- CLS is the **largest session window** of unexpected layout shifts (not a sum
+  over the whole lifecycle): shifts are grouped when less than 1 second apart,
+  with a maximum 5-second window duration; the window with the maximum
+  cumulative score wins. Each shift is impact fraction × distance fraction.
+  Shifts within 500 ms of qualifying discrete user input are excluded, but
+  shifts during scrolling or pointer hover remain unexpected. Iframe CLS is
+  not measurable through Web APIs yet is included in field data such as CrUX.
+- Full threshold bands: LCP good ≤ 2.5 s / needs improvement > 2.5 s–≤ 4.0 s /
+  poor > 4.0 s; INP good ≤ 200 ms / needs improvement > 200 ms–≤ 500 ms / poor
+  > 500 ms; CLS good ≤ 0.1 / needs improvement > 0.1–≤ 0.25 / poor > 0.25.
+  Diagnostic TTFB: ≤ 800 ms / > 800 ms–≤ 1.8 s / > 1.8 s; FCP: ≤ 1.8 s /
+  > 1.8 s–≤ 3.0 s / > 3.0 s. LCP subpart targets are roughly 40% TTFB, <10%
+  resource load delay, ~40% resource load duration, and <10% element render
+  delay.
+- web-vitals 6.2.3 is the baseline: v5 removed FID (use INP); v6 adds opt-in
+  soft-navigation reporting (`reportSoftNavs`) and makes attribution
+  `includeProcessedEventEntries` default to false. Send raw values (never round
+  CLS), dedupe by `id`, and include delta/navigation fields.
+- CrUX is Chrome-only (desktop Chrome on Windows/macOS/ChromeOS/Linux and
+  Android Chrome; no iOS/Safari/Firefox/WebView), uses a 28-day rolling window,
+  reports p75 separately by form factor, and aggregates origins/URLs with
+  sufficient traffic (PSI falls back to origin). SPA route changes are attributed
+  to the initial page view; soft-navigation field metrics are experimental.
 
 ## Measurement workflow
 
@@ -154,5 +174,12 @@ rules belong in their own skills. For example, React owns how to use
 - [Web Vitals](https://web.dev/articles/vitals) (accessed 2026-12-30).
 - [Interaction to Next Paint](https://web.dev/articles/inp) and
   [Optimize INP](https://web.dev/articles/optimize-inp) (accessed 2026-12-30).
-- [Optimize LCP](https://web.dev/articles/optimize-lcp) and
-  [Optimize CLS](https://web.dev/articles/optimize-cls) (accessed 2026-12-30).
+- [Optimize LCP](https://web.dev/articles/optimize-lcp), [Optimize CLS](https://web.dev/articles/optimize-cls),
+  [TTFB](https://web.dev/articles/ttfb), and [FCP](https://web.dev/articles/fcp) (accessed 2026-12-30).
+- [web-vitals 6.2.3 on npm](https://www.npmjs.com/package/web-vitals) (accessed 2026-12-30).
+- [Chrome: CrUX methodology](https://developer.chrome.com/docs/crux/methodology),
+  [Soft navigations](https://developer.chrome.com/docs/web-platform/soft-navigations), and
+  [Prerender pages with the Speculation Rules API](https://developer.chrome.com/docs/web-platform/prerender-pages)
+  (accessed 2026-12-30).
+- [Chrome: Early Hints](https://developer.chrome.com/blog/early-hints) and
+  [Lighthouse CI](https://web.dev/articles/lighthouse-ci) (accessed 2026-12-30).

@@ -373,36 +373,6 @@
       "line": 54,
       "info": "tsx",
       "hash": "a3cd645a4e8b"
-    },
-    {
-      "file": "skills/web-performance/references/interactivity-and-inp.md",
-      "line": 42,
-      "info": "ts",
-      "hash": "6399d869a4ca"
-    },
-    {
-      "file": "skills/web-performance/references/interactivity-and-inp.md",
-      "line": 79,
-      "info": "ts",
-      "hash": "b2f0c9f99251"
-    },
-    {
-      "file": "skills/web-performance/references/interactivity-and-inp.md",
-      "line": 97,
-      "info": "ts",
-      "hash": "e7c11781ae3d"
-    },
-    {
-      "file": "skills/web-performance/references/measurement-and-budgets.md",
-      "line": 48,
-      "info": "ts",
-      "hash": "a164ae1c368b"
-    },
-    {
-      "file": "skills/web-performance/references/visual-stability-and-cls.md",
-      "line": 80,
-      "info": "ts",
-      "hash": "1c792e2a3a00"
     }
   ],
   "deprecatedApiFences": [],

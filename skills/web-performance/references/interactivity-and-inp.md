@@ -9,8 +9,8 @@
 
 ## INP breakdown
 
-INP measures the latency from user input to the next paint across the page lifecycle, focusing on the slowest
-interaction (roughly the worst interaction per 50, excluding extreme outliers). Break each slow interaction into:
+INP is the longest interaction observed across the page lifecycle, ignoring outliers: one highest interaction is ignored
+for every 50 interactions. Only click, tap, and keyboard interactions are observed. Break each slow interaction into:
 
 1. **Input delay** — time before the event handler starts (other main-thread work, long tasks, startup).
 2. **Processing duration** — time spent running all event handlers for the interaction (including
@@ -18,8 +18,12 @@ interaction (roughly the worst interaction per 50, excluding extreme outliers). 
 3. **Presentation delay** — time from handler completion to the next paint (style/layout calculation, DOM updates,
    rendering).
 
-Measure with field data first; reproduce the specific interaction in DevTools Performance and `web-vitals` attribution
-(`onINP(metric, { reportAllChanges: true })`). Inspect the slowest interaction, not an average.
+Measure with field data first; reproduce the specific interaction in DevTools Performance and `web-vitals/attribution`
+(`onINP(onReport, { reportAllChanges: true })`—the first argument is the callback, not a metric). Inspect the slowest
+interaction, not an average. The Event Timing API does not expose performance entries for interactions inside iframes,
+but INP field data/CrUX includes iframe interactions; cross-origin iframe interactions cannot be measured from the
+parent page's JavaScript, so RUM and CrUX INP can legitimately differ. Subframes may forward event entries, but document
+the coverage gap rather than assuming missing entries mean good INP.
 
 ## Reduce input delay
 
@@ -36,10 +40,11 @@ Measure with field data first; reproduce the specific interaction in DevTools Pe
   validation previews, persistence) until after the next paint.
 - Break long work into smaller tasks and yield between them. Web.dev's cross-browser pattern is
   `requestAnimationFrame(() => setTimeout(work, 0))` after the UI update, or `setTimeout` to start a new task.
-- `scheduler.yield()` is a convenient yielding API, but it is **limited availability / not Baseline**: Chrome and Edge
-  support it, other major browsers do not yet. Feature-detect and fall back:
+- `scheduler.yield()` is a convenient yielding API, but it is **limited availability / not Baseline**: Chrome/Edge 129+,
+  Firefox 142+, and Safari does not support it. Feature-detect and fall back:
 
 ```ts
+// lib/yieldToMain.ts
 interface YieldScheduler {
   yield?: () => Promise<void>
 }
@@ -77,6 +82,7 @@ export async function processItems(items: readonly string[], apply: (item: strin
   interactions.
 
 ```ts
+// lib/batchLayoutUpdate.ts
 export function batchLayoutUpdate(elements: readonly HTMLElement[]): void {
   const widths = elements.map((element) => element.getBoundingClientRect().width)
   requestAnimationFrame(() => {
@@ -95,6 +101,7 @@ scripts. Observe with `PerformanceObserver` entry type `'long-animation-frame'` 
 in Firefox/Safari, so use it as a diagnostic enhancement, not a requirement.
 
 ```ts
+// lib/observeLongFrames.ts
 interface LoAFEntryLike {
   duration: number
   blockingDuration?: number
@@ -139,7 +146,8 @@ measurement and whether the interaction improved.
   target.
 - Compare INP attribution before/after: input delay, processing duration, and presentation delay.
 - Test on a throttled mobile CPU and confirm long tasks/long animation frames decrease for the target interaction.
-- Verify yielding fallback works where `scheduler.yield` is unavailable.
+- Verify yielding fallback works where `scheduler.yield` is unavailable (including Safari).
+- Verify attribution fields map to the slow phase/element and document iframe RUM vs CrUX coverage gaps.
 - Check layout-read/write batching with Performance traces (avoid forced reflow warnings).
 
 ## Sources
@@ -149,3 +157,4 @@ measurement and whether the interaction improved.
 - [Long animation frames](https://developer.chrome.com/docs/web-platform/long-animation-frames) (accessed 2026-12-30).
 - [MDN: Scheduler.yield](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield) (accessed 2026-12-30).
 - [Event Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming) (accessed 2026-12-30).
+- [web-vitals 6.2.3 on npm](https://www.npmjs.com/package/web-vitals) (accessed 2026-12-30).
