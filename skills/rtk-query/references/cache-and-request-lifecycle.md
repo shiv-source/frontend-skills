@@ -130,43 +130,25 @@ export function readCachedProduct(state: RootState, id: string) {
 
 Typed selectors keep cache shape changes internal and work with `store.getState()` or `useAppSelector`.
 
+## Hooks and invalidation
+
+- Prefer `api.usePrefetch('getProduct')` for hover/preload triggers; `skipToken` disables conditional hooks; use
+  `useLazyQuery` (`preferCacheValue`, `reset`) for manual triggers, and `useQueryState`/`useQuerySubscription` for
+  selectors or subscription-only widgets. Distinguish `isLoading` (first load), `isFetching` (background), and
+  `currentData` (data for current args).
+- Mutations support `fixedCacheKey` and hook `selectFromResult`; invalidate with `api.util.invalidateTags` or mutation
+  `invalidatesTags`/`invalidationBehavior: 'delayed' | 'immediately'`. Use `PARTIAL-LIST` for indexed lists.
+- 2.14–2.16 diagnostics: `api.util.selectEntriesForEndpoint(state, 'getProduct')`, `selectAllQueryEntries(state)`,
+  endpoint `retainFor` (keeps entry `max(keepUnusedDataFor, retainFor)`), function
+  `pollingInterval`/`skipPollingIfUnfocused`, `api.endpoints.getProduct.getRunningQuery(arg)`,
+  `api.util.getMiddlewareState()`, `startReason`/`isSubscribed`/`getCacheEntryRemovedReason()` for lifecycle debugging.
+
 ## Debugging and DevTools
 
-`configureStore` enables Redux DevTools by default; gate with `devTools: process.env.NODE_ENV !== 'production'`. RTK
-2.14's `createApiActionSanitizer(api)` only appends `(endpointName)` to displayed action types; payload/meta stay
-intact, so it is not redaction. Configure custom sanitizers for sensitive data:
-
-```ts
-// app/store/devtoolsStore.ts
-import { configureStore } from '@reduxjs/toolkit'
-import { productsApi } from '../services/productsApi'
-
-export const store = configureStore({
-  reducer: { [productsApi.reducerPath]: productsApi.reducer },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(productsApi.middleware),
-  devTools: process.env.NODE_ENV !== 'production' && {
-    actionSanitizer: (action) => {
-      if (!action.type.startsWith(`${productsApi.reducerPath}/`)) return action
-      const meta =
-        'meta' in action && typeof action.meta === 'object' && action.meta !== null
-          ? { ...(action.meta as Record<string, unknown>) }
-          : undefined
-      if (meta?.arg && typeof meta.arg === 'object') {
-        meta.arg = { ...(meta.arg as Record<string, unknown>), originalArgs: undefined }
-      }
-      if (meta) delete meta.baseQueryMeta
-      return { ...action, payload: undefined, meta }
-    },
-    stateSanitizer: (state) => {
-      if (typeof state !== 'object' || state === null || !('productsApi' in state)) return state
-      const { queries: _q, mutations: _m, ...apiState } = state.productsApi as Record<string, unknown>
-      return { ...state, productsApi: apiState }
-    },
-  },
-})
-```
-
-Never log tokens/PII; redact before sharing traces. See the `debugging` skill for Redux/RTK Query DevTools workflows.
+Gate Redux DevTools with `devTools: process.env.NODE_ENV !== 'production'`. `createApiActionSanitizer(api)` only appends
+`(endpointName)` to displayed action types; payload/meta stay intact, so configure custom sanitizers for sensitive data
+(strip `payload`, `meta.arg.originalArgs`, `meta.baseQueryMeta`, and cached query/mutation fields) before sharing
+traces. Never log tokens/PII; see the `debugging` skill for DevTools workflows.
 
 ## Anti-patterns
 
@@ -183,7 +165,7 @@ Never log tokens/PII; redact before sharing traces. See the `debugging` skill fo
 - Verify refetch-on-focus/mount max-age, polling cleanup on unmount, and `initiate()` success/rejection plus per-store
   isolation.
 - Confirm `removeQueryData` honors `onlyIfUnused` and returns its boolean; cache selectors return typed entries.
-- Confirm DevTools is disabled in production and custom sanitizers strip sensitive fields; never rely on
+- Confirm production disables DevTools or custom sanitizers strip sensitive fields; never rely on
   `createApiActionSanitizer` for redaction.
 
 ## Sources

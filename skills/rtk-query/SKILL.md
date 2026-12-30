@@ -2,8 +2,9 @@
 name: rtk-query
 description:
   Use when designing, reviewing, or integrating RTK Query 2.17 server-state cache — API endpoints, base queries, cache
-  lifecycle, tag invalidation, mutations, optimistic updates, streaming updates, retry/auth-refresh base queries,
-  React/Next.js client fetching, or SSR limits.
+  lifecycle, tag invalidation, mutations, optimistic updates, streaming updates, infinite queries/pagination, Standard
+  Schema validation, retry/auth-refresh base queries, code splitting/multi-API, lazy hooks, React/Next.js client
+  fetching, or SSR limits.
 ---
 
 # RTK Query Engineering
@@ -44,6 +45,9 @@ Inspect before applying guidance:
 | Store reducer/middleware wiring, `setupListeners` cleanup, `<ApiProvider>`, React StrictMode, Next.js client-only boundaries, Server Action/client-cache coordination                 | [framework-integration.md](references/framework-integration.md)                       |
 | SSR limits, Pages Router recipe conflict, safe cache seeding, `getRunningQueriesThunk`, `resetApiState`; store/provider/hydration owned by `redux-toolkit`                            | [ssr-and-hydration.md](references/ssr-and-hydration.md)                               |
 | Fresh stores per test, Node/SSR absolute base URLs, `resetApiState`, network-boundary mocks, polling cleanup, error/rollback/cancellation tests                                       | [testing.md](references/testing.md)                                                   |
+| Infinite queries/pagination: `builder.infiniteQuery`, `infiniteQueryOptions`, `maxPages`, sequential refetch, `PARTIAL-LIST` consistency                                              | [infinite-queries-and-pagination.md](references/infinite-queries-and-pagination.md)   |
+| Custom base queries, retry/backoff, per-store auth refresh mutex, error shapes, base-query tests                                                                                      | [custom-base-queries-and-retry.md](references/custom-base-queries-and-retry.md)       |
+| Code splitting (`injectEndpoints`, `enhanceEndpoints`, `overrideExisting`), distinct `reducerPath`s, multi-API middleware/`ApiProvider`                                               | [code-splitting-and-multi-api.md](references/code-splitting-and-multi-api.md)         |
 
 Route one or two references per task.
 

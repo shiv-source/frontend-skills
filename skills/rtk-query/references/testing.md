@@ -144,7 +144,8 @@ Use `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })` with fake timer
 - Use `vi.useFakeTimers()` for `keepUnusedDataFor`, `pollingInterval`, refetch max-age, and debounce tests; advance
   timers inside `act` for component tests and restore real timers after each test.
 - Verify unsubscribing/removing cache entries stops polling and leaves no timers or subscriptions.
-- Restore fetch/timer mocks and unmount components after each test, including failed tests.
+- Restore fetch/timer mocks, MSW listeners, `setupListeners` unsubscribe, and unmount components after each test,
+  including failed tests; use `userEvent.setup({ advanceTimers })` when combining fake timers and interactions.
 
 ```ts
 // app/services/polling.test.ts
@@ -205,9 +206,8 @@ should be awaited through `.unwrap()` with narrow error handling.
 - Run the suite with fresh stores per test and random order; confirm no leaked timers/subscriptions.
 - Assert loading/error/empty/success, retry/cancel, tag invalidation, retention removal, optimistic rollback and guarded
   undo, and streaming cleanup.
-- Verify fetch/timer mocks are restored after every test and an SSR/Node smoke test uses an absolute base URL.
-- `npx tsc --noEmit` passes with typed store/helper/test code and no `any`.
-- Test cache isolation between two concurrent stores (2.15 per-store runtime).
+- Verify fetch/timer/MSW/setupListeners cleanup after every test, SSR/Node smoke uses an absolute base URL, strict `tsc`
+  passes with no `any`, and two concurrent stores stay isolated (2.15 per-store runtime).
 
 ## Sources
 

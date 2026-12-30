@@ -90,46 +90,59 @@ export const productsApi = createApi({
 export const { useGetProductQuery, useListProductsQuery, useCreateProductMutation } = productsApi
 ```
 
-## Custom base queries and auth refresh
+Custom base queries, retry/backoff, auth refresh mutexes, and base-query tests live in the custom base queries and retry
+reference; route base-query work there.
 
-Wrap `fetchBaseQuery` to add auth, refresh, or error normalization. Pass the same `api` argument to preserve
-`api.signal`, and keep `status`/`data` in errors. Serialize concurrent refreshes in a `WeakMap` keyed by the store's
-`api.getState`; retry the original request once only and return the 401 if refresh fails to avoid loops.
+## Standard Schema validation
+
+Prefer schema validation over casting `response.json()`: pass `responseSchema` (parsed result), `rawResponseSchema`
+(pre-transform raw result), `argSchema`, `errorResponseSchema`, `rawErrorResponseSchema`, and `metaSchema` with a
+Standard Schema (Zod/Valibot/ArkType); handle failures with `catchSchemaFailure`/`onSchemaFailure` and
+`NamedSchemaError`, or opt out per endpoint with `skipSchemaValidation`. Schema parsing infers/validates result types
+and returns normalized schema errors.
 
 ```ts
-// app/services/baseQueryWithAuth.ts
-import type { BaseQueryApi, BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query'
-import { rawBaseQuery } from './baseQuery'
+// app/services/validatedApi.ts
+import type { StandardSchemaV1 } from '@standard-schema/spec'
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 
-const refreshByStore = new WeakMap<object, Promise<boolean>>()
-
-type RawExtraOptions = Parameters<typeof rawBaseQuery>[2]
-
-async function refreshSession(api: BaseQueryApi, extraOptions: RawExtraOptions): Promise<boolean> {
-  const existing = refreshByStore.get(api.getState)
-  if (existing) return existing
-  // Share one refresh request across concurrent 401s for this store.
-  const pending = (async () =>
-    !(await rawBaseQuery({ url: 'auth/refresh', method: 'POST' }, api, extraOptions)).error)()
-  refreshByStore.set(api.getState, pending)
-  try {
-    return await pending
-  } finally {
-    refreshByStore.delete(api.getState)
-  }
+export interface Product {
+  id: string
+  name: string
 }
 
-export const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
-  args,
-  api,
-  extraOptions,
-) => {
-  const first = await rawBaseQuery(args, api, extraOptions)
-  if (first.error?.status !== 401) return first
-  // Retry the original request at most once after a successful refresh.
-  if (!(await refreshSession(api, extraOptions))) return first
-  return rawBaseQuery(args, api, extraOptions)
+const productSchema: StandardSchemaV1<Product> = {
+  '~standard': {
+    version: 1,
+    vendor: 'custom',
+    validate(value: unknown) {
+      if (
+        typeof value === 'object' &&
+        value !== null &&
+        'id' in value &&
+        'name' in value &&
+        typeof value.id === 'string' &&
+        typeof value.name === 'string'
+      ) {
+        return { value: { id: value.id, name: value.name } }
+      }
+      return { issues: [{ message: 'Invalid product' }] }
+    },
+  },
 }
+
+export const validatedApi = createApi({
+  reducerPath: 'validatedApi',
+  baseQuery: fakeBaseQuery(),
+  endpoints: (builder) => ({
+    getProduct: builder.query<Product, string>({
+      queryFn: async (id) => ({ data: { id, name: 'Sample' } }),
+      responseSchema: productSchema,
+      catchSchemaFailure: (error, info) => ({ status: 'CUSTOM_ERROR', error: `${info.endpoint}: ${error.message}` }),
+      onSchemaFailure: (error) => console.error(error),
+    }),
+  }),
+})
 ```
 
 ## Typed results, errors, and guards
@@ -201,7 +214,5 @@ For error tests, use `fakeBaseQuery<ApiError>()` with `queryFn` returning `{ err
   [TypeScript usage](https://redux.js.org/toolkit/rtk-query/usage-with-typescript) (accessed 2026-12-30).
 - [Customizing queries and base queries](https://redux.js.org/toolkit/rtk-query/usage/customizing-queries) and
   [request behavior](https://redux.js.org/toolkit/rtk-query/usage/request-behavior) (accessed 2026-12-30).
-- [RTK Query `createApi`](https://redux.js.org/toolkit/rtk-query/api/createApi) and
-  [`fetchBaseQuery`](https://redux.js.org/toolkit/rtk-query/api/fetchBaseQuery) (accessed 2026-12-30).
-- [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).
-- [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).
+- [`fetchBaseQuery`](https://redux.js.org/toolkit/rtk-query/api/fetchBaseQuery) and
+  [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).

@@ -90,7 +90,8 @@ export const productsApi = createApi({
 - `api.util.upsertQueryEntries([...], options)` writes many entries; RTK 2.16 options control in-flight fetch
   interactions: `ignoreEarlierFetches` (earlier in-flight fetches still settle status/error but do not overwrite the
   value), `keepRequestState`, and `keepUnusedDataTimer`.
-- Seed only serializable, safe data; never secrets or raw internal cache shapes.
+- Seed only serializable, safe data; never secrets or raw internal cache shapes. Promise `upsertQueryData` rejections
+  store the raw error (no `transformErrorResponse`); prefer plain values for synchronous seeds over `Promise.resolve`.
 
 ```ts
 // app/services/seedProducts.ts
@@ -164,10 +165,8 @@ export const livePricesApi = createApi({
 
 ## Pagination and infinite queries
 
-Use the supported infinite-query helpers for cursor/page pagination instead of hand-rolling loading flags. Configure
-`maxPages` and `refetchCachedPages` inside `infiniteQueryOptions` (with required `initialPageParam`/`getNextPageParam`)
-per endpoint, and keep cached pages consistent after mutations (invalidate or update relevant pages with `PARTIAL-LIST`
-or specific tags). Type page params/responses explicitly.
+Use `builder.infiniteQuery`/`infiniteQueryOptions` for cursor/page pagination; see the infinite queries and pagination
+reference for the full example, `maxPages` eviction, sequential refetch, and `PARTIAL-LIST` post-mutation consistency.
 
 ## Anti-patterns
 

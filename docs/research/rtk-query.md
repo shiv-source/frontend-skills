@@ -221,3 +221,4 @@ This is the most outdated and most misunderstood part of RTK Query guidance.
 - [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer)
   and [`configureStore`](https://redux.js.org/toolkit/api/configureStore)
   (accessed 2026-12-30).
+- **2.14–2.17 APIs:** cache entry selectors (`selectEntriesForEndpoint`/`selectAllQueryEntries`), `infiniteQuery` with `infiniteQueryOptions`, Standard Schema (`responseSchema` etc., 2.7+), `retry` base-query enhancer, code splitting (`injectEndpoints`/`enhanceEndpoints`), per-store runtime (2.15), `retainFor`/function polling/`skipPollingIfUnfocused`/`getRunningQuery`/`getMiddlewareState`/`invalidationBehavior` (2.15–2.16), and sanitizer semantics (display-only labeler, not redaction).
