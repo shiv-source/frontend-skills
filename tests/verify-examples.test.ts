@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { sha256Short } from '../scripts/lib/examples.ts'
-import { runVerifyExamples } from '../scripts/verify-examples.ts'
+import { runVerifyExamples } from '../scripts/lib/example-verifier.ts'
 
 const REPO_NODE_MODULES = fileURLToPath(new URL('../node_modules', import.meta.url))
 
