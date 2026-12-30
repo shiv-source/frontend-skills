@@ -10,23 +10,20 @@
 ## File conventions
 
 - `app/layout.tsx` is required at the root and must render `<html>` and `<body>`. Layouts are Server Components by
-  default and preserve state across navigation; they do not re-render on every navigation and cannot guard nested
-  segments on their own.
+  default and preserve state across navigation; they cannot guard nested segments on their own.
 - `page.tsx` makes a route segment publicly accessible. `template.tsx` remounts its children on navigation (resets
   state/Effects) unlike a layout.
-- Route groups `(group)` organize files without adding a URL segment. Private folders `_folder` opt out of routing. Keep
-  route files thin: parse params and compose UI. Put route-local components under `app/<segment>/_components/<Name>.tsx`
-  (for example `_components/SessionBanner.tsx`), shared UI under `components/<component-name>/<Component>.tsx` (for
-  example `components/button/Button.tsx`), feature code under `features/<feature>/`, and hooks under `hooks/` or
-  `features/<feature>/hooks/`. Keep one component per file with a PascalCase file named after the component. App Router
-  routes live under `app/`; do not add a parallel `pages/` tree.
-- Naming: framework files stay lowercase (`page.tsx`, `layout.tsx`, `route.ts`, `actions.ts`), default exports use
-  descriptive PascalCase names (`PostsPage`, `RootLayout`), hooks are `useName.ts`, and other modules are camelCase
-  `.ts`. Label multi-file examples by path.
+- Route groups `(group)` organize files without a URL segment; private folders `_folder` opt out of routing. Keep route
+  files thin: parse params and compose UI. Route-local components go in `app/<segment>/_components/<Name>.tsx`, shared
+  UI in `components/<component-name>/<Component>.tsx`, features in `features/<feature>/`, hooks in `hooks/` or
+  `features/<feature>/hooks/`; one PascalCase component per file. Do not add a parallel `pages/` tree.
+- Naming: framework files lowercase (`page.tsx`, `layout.tsx`, `route.ts`, `actions.ts`), default exports descriptive
+  PascalCase (`PostsPage`, `RootLayout`), hooks `useName.ts`, other modules camelCase `.ts`; label multi-file examples
+  by path.
 - Dynamic segments: `[slug]`, catch-all `[...slug]`, optional catch-all `[[...slug]]`.
-- Parallel routes use `@slot` folders and render multiple pages in one layout. Every slot must provide an explicit
-  `default.js` (Next.js 16 requirement). Intercepting routes (`(.)`, `(..)`, `(...)`) render a route in another layout's
-  slot; provide a modal pattern with a `default.js` fallback and a full-page fallback for direct loads.
+- Parallel routes use `@slot` folders and render multiple pages in one layout. Every slot needs an explicit `default.js`
+  (Next.js 16). Intercepting routes (`(.)`, `(..)`, `(...)`) render a route in another layout's slot; provide a modal
+  `default.js` fallback plus a full-page fallback for direct loads.
 - Special files: `loading.tsx` (segment fallback), `error.tsx` (segment error boundary, Client Component),
   `global-error.tsx` (root layout errors, renders its own `<html>`/`<body>`), `not-found.tsx`, `template.tsx`.
   `global-not-found.tsx` is experimental, not a default requirement.
@@ -107,11 +104,16 @@ export default async function PostPage({ params }: PageProps<'/posts/[slug]'>) {
 `generateStaticParams` must return at least one real param when Cache Components is enabled; returning `[]` throws. For
 unlisted paths, await `params` inside Suspense so the shell can prerender. `next/root-params` exports one async getter
 per root dynamic segment (for example `lang` for `app/[lang]/layout.tsx`) for Server Components, and those getters work
-inside `'use cache'` scopes (16.3+). They cannot be used in Client Components, Server Actions, or Route Handlers.
+inside `'use cache'` scopes (16.3+). They cannot be used in Client Components, Server Actions, or Route Handlers. With
+Cache Components, each root parameter needs at least one `generateStaticParams` value or the build fails.
 
 ```tsx
 // app/[lang]/layout.tsx
 import { lang } from 'next/root-params'
+
+export async function generateStaticParams(): Promise<{ lang: string }[]> {
+  return [{ lang: 'en' }]
+}
 
 export default async function RootLayout({ children }: LayoutProps<'/[lang]'>) {
   return (
@@ -187,3 +189,4 @@ from Server Components just to read the same app's data; call the data source di
 - [Parallel routes](https://nextjs.org/docs/app/api-reference/file-conventions/parallel-routes) and
   [route groups](https://nextjs.org/docs/app/api-reference/file-conventions/route-groups) (accessed 2026-12-30).
 - [TypeScript configuration](https://nextjs.org/docs/app/api-reference/config/typescript) (accessed 2026-12-30).
+- [`next/root-params`](https://nextjs.org/docs/app/api-reference/functions/next-root-params) (accessed 2026-12-30).

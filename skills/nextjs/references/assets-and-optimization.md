@@ -93,12 +93,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 - Use `next/script` strategies deliberately: `beforeInteractive` only for critical consent/analytics-free bootstrap
   code, `afterInteractive` for most third-party scripts, `lazyOnload` for non-critical widgets.
+- `onLoad`/`onReady`/`onError` handlers only work in Client Components (`'use client'`); add `'use client'` and a path
+  comment when a script needs callbacks. `onLoad` cannot be combined with `strategy="beforeInteractive"`.
 - `worker` is experimental and not default guidance. `@next/third-parties` provides supported integrations for common
   analytics/embeds; it does not replace privacy review or consent.
 - Load third-party scripts after the page can paint and accept input; do not block hydration. Audit third-party impact
   with the `web-performance` skill and debugging methods from the `debugging` skill.
 
 ```tsx
+// components/analytics-script/AnalyticsScript.tsx
+'use client'
+
 import Script from 'next/script'
 
 export function AnalyticsScript() {

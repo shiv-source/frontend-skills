@@ -26,6 +26,7 @@ behavior.
   Prerendered pages resolve metadata at build time.
 
 ```tsx
+// app/products/[id]/page.tsx
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
@@ -36,7 +37,8 @@ interface Product {
 }
 
 const getProduct = cache(async (id: string): Promise<Product | null> => {
-  return loadProduct(id)
+  void id
+  return null
 })
 
 export async function generateMetadata({ params }: PageProps<'/products/[id]'>): Promise<Metadata> {
@@ -50,7 +52,6 @@ export async function generateMetadata({ params }: PageProps<'/products/[id]'>):
     openGraph: {
       title: product.name,
       description: product.summary,
-      images: [{ url: `/products/${product.id}/opengraph-image` }],
     },
     twitter: { card: 'summary_large_image' },
   }
@@ -61,12 +62,12 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
   const product = await getProduct(id)
   return product ? <h1>{product.name}</h1> : <p>Not found</p>
 }
-
-async function loadProduct(id: string): Promise<Product | null> {
-  void id
-  return null
-}
 ```
+
+Leave page-level `openGraph.images`/`twitter.images` unset when the segment has
+`opengraph-image.tsx`/`twitter-image.tsx`: page metadata overrides the file and drops auto alt/type/size tags
+(`images: []`, `null`, or `undefined` still overrides). A page image replaces layout images only when the page omits
+`images`.
 
 ```ts
 import type { Viewport } from 'next'
@@ -119,9 +120,12 @@ async function getPublicProductTitle(id: string): Promise<string> {
 
 ```ts
 // app/sitemap.ts
+import { cacheLife } from 'next/cache'
 import type { MetadataRoute } from 'next'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  'use cache'
+  cacheLife('days')
   const products = await getPublicProductSlugs()
   return [
     { url: 'https://example.com/', lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
@@ -137,6 +141,9 @@ async function getPublicProductSlugs(): Promise<readonly string[]> {
   return []
 }
 ```
+
+Under Cache Components, a sitemap reading `new Date()` must use `'use cache'` + `cacheLife('days')` or it regenerates
+every request with no build error; confirm the `○` static indicator in `next build` output.
 
 ```ts
 // app/robots.ts
@@ -193,11 +200,14 @@ export function ProductJsonLd({ product }: { product: { name: string; price: str
 
 - [Next.js metadata and OG images](https://nextjs.org/docs/app/getting-started/metadata-and-og-images) (accessed
   2026-12-30).
-- [`generateMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-metadata) and
-  [metadata file conventions](https://nextjs.org/docs/app/api-reference/file-conventions/metadata) (accessed
-  2026-12-30).
+- [`generateMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-metadata),
+  [metadata file conventions](https://nextjs.org/docs/app/api-reference/file-conventions/metadata), and
+  [opengraph-image precedence](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/opengraph-image)
+  (accessed 2026-12-30).
 - [`ImageResponse`](https://nextjs.org/docs/app/api-reference/functions/image-response) and
   [`htmlLimitedBots`](https://nextjs.org/docs/app/api-reference/config/next-config-js/htmlLimitedBots) (accessed
   2026-12-30).
-- [Next.js sitemap and robots](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) (accessed
+- [Next.js sitemap and robots](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) and
+  [`cacheLife`](https://nextjs.org/docs/app/api-reference/functions/cacheLife) (accessed 2026-12-30).
+- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components) (accessed
   2026-12-30).

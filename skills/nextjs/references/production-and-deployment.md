@@ -57,15 +57,23 @@ export default nextConfig
   system for critical work.
 - Graceful shutdown: handle `SIGINT`/`SIGTERM`, stop accepting new connections, and drain in-flight requests and
   `after()` callbacks before exit.
-- `instrumentation.ts` exports `register()` (runs once per server instance) and `onRequestError` for server error
-  reporting. `instrumentation-client.ts` covers client instrumentation. OpenTelemetry integration handles server
+- `instrumentation.ts` exports `register()` (runs once per server instance) and `onRequestError` (typed as
+  `Instrumentation.onRequestError` from `next`) for server error reporting; include the error `digest` and route context
+  for correlation. `instrumentation-client.ts` covers client instrumentation. OpenTelemetry integration handles server
   traces/metrics; redact sensitive data and avoid logging tokens, cookies, passwords, or PII.
 - Monitor memory usage and cache sizes; bound eviction on in-memory caches to avoid OOM under traffic.
 - Prefer production source maps for server error reporting; handle them carefully so they are not publicly served if
   they reveal source.
 
 ```ts
+// lib/telemetry.ts
+export function setupTelemetry(): void {}
+```
+
+```ts
 // instrumentation.ts
+import type { Instrumentation } from 'next'
+
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
     const { setupTelemetry } = await import('./lib/telemetry')
@@ -73,19 +81,21 @@ export async function register(): Promise<void> {
   }
 }
 
-export function onRequestError(
-  error: unknown,
-  request: { path: string; method: string; headers: Record<string, string | string[] | undefined> },
-  context: {
-    routerKind: string
-    routePath: string
-    routeType: string
-    renderSource?: string
-    revalidateReason?: 'on-demand' | 'stale' | undefined
-  },
-): void {
+export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   const message = error instanceof Error ? error.message : 'Unknown error'
-  console.error('[request-error]', { message, path: request.path, method: request.method, context })
+  const digest =
+    typeof error === 'object' && error !== null && 'digest' in error && typeof error.digest === 'string'
+      ? error.digest
+      : undefined
+  console.error('[request-error]', {
+    message,
+    digest,
+    path: request.path,
+    method: request.method,
+    routerKind: context.routerKind,
+    routePath: context.routePath,
+    routeType: context.routeType,
+  })
 }
 ```
 

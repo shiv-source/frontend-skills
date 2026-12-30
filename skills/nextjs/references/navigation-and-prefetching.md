@@ -41,17 +41,6 @@ deferred by `navigation()`. Default `<Link>` loads the App Shell under Partial P
 requests URL-specific cached content too.
 
 ```tsx
-'use client'
-
-import { useLinkStatus } from 'next/link'
-
-export function PendingLabel() {
-  const { pending } = useLinkStatus()
-  return <span aria-live="polite">{pending ? 'Loading...' : ''}</span>
-}
-```
-
-```tsx
 import Form from 'next/form'
 
 export function SearchForm() {
@@ -152,31 +141,13 @@ export function FeedLink() {
 }
 ```
 
-```tsx
-'use client'
-
-import { useState } from 'react'
-import { usePathname } from 'next/navigation'
-
-export function MobileMenu() {
-  const pathname = usePathname()
-  const [openPath, setOpenPath] = useState<string | null>(null)
-  const open = openPath === pathname
-
-  return (
-    <div>
-      <button type="button" aria-expanded={open} onClick={() => setOpenPath(open ? null : pathname)}>
-        Menu
-      </button>
-      {open ? <nav aria-label="Mobile">Menu content</nav> : null}
-    </div>
-  )
-}
-```
+`MobileMenu` and other `usePathname` consumers can suspend in shared layouts under Cache Components; wrap them in a
+`<Suspense>` boundary with a fallback (see the navigation traps reference for the mobile-menu example).
 
 ## Slow-network UX
 
-- Use `useLinkStatus` for per-link pending feedback, and `useTransition`/`isPending` for router updates.
+- Use `useLinkStatus` inside a `<Link>` with a fixed-size, always-rendered pending hint (see the navigation traps
+  reference), and `useTransition`/`isPending` for router updates.
 - Keep accessible names stable while loading; disable repeated submissions with `disabled`/`aria-busy` rather than
   replacing the label with an icon only.
 - Show pending state immediately for client navigations; do not rely solely on a global loading spinner that hides the

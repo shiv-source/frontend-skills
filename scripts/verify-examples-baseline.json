@@ -40,27 +40,9 @@
     },
     {
       "file": "skills/nextjs/references/assets-and-optimization.md",
-      "line": 101,
-      "info": "tsx",
-      "hash": "d969631ef3f0"
-    },
-    {
-      "file": "skills/nextjs/references/assets-and-optimization.md",
-      "line": 129,
+      "line": 134,
       "info": "tsx",
       "hash": "5c7c89bcfb87"
-    },
-    {
-      "file": "skills/nextjs/references/cache-components.md",
-      "line": 53,
-      "info": "ts",
-      "hash": "40faa336cab0"
-    },
-    {
-      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
-      "line": 24,
-      "info": "tsx",
-      "hash": "321bc8023a53"
     },
     {
       "file": "skills/nextjs/references/data-fetching-and-streaming.md",
@@ -70,7 +52,7 @@
     },
     {
       "file": "skills/nextjs/references/data-fetching-and-streaming.md",
-      "line": 152,
+      "line": 156,
       "info": "tsx",
       "hash": "811837b2b862"
     },
@@ -94,19 +76,13 @@
     },
     {
       "file": "skills/nextjs/references/metadata-and-seo.md",
-      "line": 28,
-      "info": "tsx",
-      "hash": "8c22913615b5"
-    },
-    {
-      "file": "skills/nextjs/references/metadata-and-seo.md",
-      "line": 71,
+      "line": 72,
       "info": "ts",
       "hash": "72643442ce07"
     },
     {
       "file": "skills/nextjs/references/metadata-and-seo.md",
-      "line": 159,
+      "line": 166,
       "info": "tsx",
       "hash": "01bdbd769fec"
     },
@@ -120,35 +96,23 @@
       "file": "skills/nextjs/references/navigation-and-prefetching.md",
       "line": 43,
       "info": "tsx",
-      "hash": "1a4e1ecfcbbd"
-    },
-    {
-      "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 54,
-      "info": "tsx",
       "hash": "848b32526990"
     },
     {
       "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 68,
+      "line": 57,
       "info": "ts",
       "hash": "9b8730b8577c"
     },
     {
       "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 143,
+      "line": 132,
       "info": "tsx",
       "hash": "0aae2bd2ba17"
     },
     {
-      "file": "skills/nextjs/references/navigation-and-prefetching.md",
-      "line": 155,
-      "info": "tsx",
-      "hash": "10cdb637709e"
-    },
-    {
       "file": "skills/nextjs/references/routing-and-boundaries.md",
-      "line": 138,
+      "line": 140,
       "info": "tsx",
       "hash": "80d821144f9b"
     },
@@ -467,27 +431,6 @@
   ],
   "deprecatedApiFences": [],
   "exampleFailures": [
-    {
-      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
-      "line": 72,
-      "path": "app/posts/[id]/page.tsx",
-      "hash": "e56c02e134e1",
-      "reason": "TS2304: Cannot find name 'getProduct'."
-    },
-    {
-      "file": "skills/nextjs/references/data-fetching-and-streaming.md",
-      "line": 88,
-      "path": "app/posts/[id]/_components/ProductDetails.tsx",
-      "hash": "a8fa88d024fb",
-      "reason": "TS2552: Cannot find name 'getProduct'. Did you mean 'product'?"
-    },
-    {
-      "file": "skills/nextjs/references/production-and-deployment.md",
-      "line": 68,
-      "path": "instrumentation.ts",
-      "hash": "c6401f6d588f",
-      "reason": "TS2307: Cannot find module './lib/telemetry' or its corresponding type declarations."
-    },
     {
       "file": "skills/react/references/component-architecture.md",
       "line": 111,

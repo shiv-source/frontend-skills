@@ -17,10 +17,29 @@ cannot share a route segment with `page.tsx`. Supported methods are `GET`, `POST
   constrain responses to safe fields.
 - Do not call a Route Handler from a Server Component to fetch the same app's data; call the data source directly.
 - Not cached by default. Without Cache Components, opt in for `GET` only with `export const dynamic = 'force-static'`.
-  With Cache Components, the `dynamic` export is unsupported: `GET` handlers follow the normal route model (request-time
-  by default, prerendered when they use no uncached/runtime data, or wrapped in `'use cache'`).
+  With Cache Components, the `dynamic` export is unsupported: `GET` handlers are request-time by default and prerendered
+  when they use no uncached/runtime data, or when the handler calls a `'use cache'` helper — the directive cannot be
+  applied to the `GET` export itself.
 - Use async `params` and `cookies()`/`headers()`; `RouteContext<'/path'>` types the context. Return correct status codes
   and `Content-Type`; use `NextResponse.json`/`Response.json` for JSON.
+
+```ts
+// app/api/items/route.ts
+import { cacheLife } from 'next/cache'
+
+declare const db: { items: { list(): Promise<readonly { id: string }[]> } }
+
+async function listItems(): Promise<readonly { id: string }[]> {
+  'use cache'
+  cacheLife('hours')
+  return db.items.list()
+}
+
+export async function GET(): Promise<Response> {
+  return Response.json({ items: await listItems() })
+}
+```
+
 - Streaming: return a `Response` with a `ReadableStream` and set `Cache-Control: no-store` for sensitive or per-request
   streams. Abort server work when `request.signal` aborts, and clear timers/listeners in both abort and `cancel()`
   paths.
@@ -174,4 +193,5 @@ export const config = {
   [Proxy file convention](https://nextjs.org/docs/app/api-reference/file-conventions/proxy) (accessed 2026-12-30).
 - [NextResponse](https://nextjs.org/docs/app/api-reference/functions/next-response) and
   [NextRequest](https://nextjs.org/docs/app/api-reference/functions/next-request) (accessed 2026-12-30).
+- [`use cache`](https://nextjs.org/docs/app/api-reference/directives/use-cache) (accessed 2026-12-30).
 - [Next.js 16 release notes](https://nextjs.org/blog/next-16) (accessed 2026-12-30).
