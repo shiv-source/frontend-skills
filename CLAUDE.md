@@ -64,7 +64,7 @@ ignored local scratch and must not be committed.
 See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure.
 
 - `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for validator tools/tests.
+- `npm run typecheck` — TypeScript typecheck for validator tools.
 - `npm run validate` — typecheck, working-tree documentation, skills, Markdown lint, and formatting checks.
 - `npm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
   formatting.

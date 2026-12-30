@@ -100,13 +100,13 @@ docs/research/                     # dated, source-backed research
 .github/                           # CI validation workflow and PR template
 AGENTS.md, CLAUDE.md               # repository policy and agent pointers
 .agents/skills/                    # installed/vendored skills (left intact)
-tools/, tests/                     # TypeScript validators, harness, and tests
+tools/                             # validators, harness, shared modules, co-located tests
 ```
 
 ## Validation
 
-- `npm test` — validator tests (`tsx --test tests/*.test.ts`).
-- `npm run typecheck` — `tsc --noEmit` over tools/tests.
+- `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/*.test.ts`).
+- `npm run typecheck` — `tsc --noEmit` over tools/.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
 - `npm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js

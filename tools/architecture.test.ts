@@ -20,10 +20,10 @@ function walkTypeScriptFiles(dir: string): string[] {
   return files.sort()
 }
 
-/** Read all non-entry TypeScript files under tools/ with repo-relative labels. */
+/** Read all non-entry, non-test TypeScript modules under tools/. */
 function readToolModules(): Array<{ name: string; content: string }> {
   return walkTypeScriptFiles(toolsDir)
-    .filter((fullPath) => path.basename(fullPath) !== 'index.ts')
+    .filter((fullPath) => path.basename(fullPath) !== 'index.ts' && !fullPath.endsWith('.test.ts'))
     .map((fullPath) => ({
       name: path.relative(projectRoot, fullPath).split(path.sep).join('/'),
       content: fs.readFileSync(fullPath, 'utf8'),
@@ -39,6 +39,7 @@ test('tool modules never import CLI entry files', () => {
 
 test('verify-examples does not import validate-skills', () => {
   for (const fullPath of walkTypeScriptFiles(path.join(toolsDir, 'verify-examples'))) {
+    if (fullPath.endsWith('.test.ts')) continue
     const content = fs.readFileSync(fullPath, 'utf8')
     const name = path.relative(projectRoot, fullPath).split(path.sep).join('/')
     assert.doesNotMatch(content, /validate-skills/, `${name} must not depend on validate-skills`)

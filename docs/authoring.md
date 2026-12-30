@@ -223,8 +223,8 @@ typechecking; the Tailwind 4.3.5 CLI compiles a representative fixture and asser
 `aria-invalid:`, `outline-hidden`, `forced-colors:`, `indent-2`, `inset-s-4`, `@container-size`); and when the
 repository has Next.js installed, a minimal Next.js App Router fixture runs `next build --webpack` as a build smoke
 check. Regression fixtures and Tier 3 runtime checks (SSR render smoke, streaming/SSE cleanup, polling/retry timer
-assertions, axe tag set, and one fixture per Phase-0 bug class) live in `tests/tier3.test.ts`; any reintroduced bug must
-fail the harness/tests.
+assertions, axe tag set, and one fixture per Phase-0 bug class) live in `tools/verify-examples/tier3.test.ts`; any
+reintroduced bug must fail the harness/tests.
 
 The harness reads the checked-in known-failure baseline `tools/verify-examples/verify-examples-baseline.json`:
 
