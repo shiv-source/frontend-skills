@@ -4,6 +4,7 @@ import path from 'node:path'
 /** One tracked package in frontend-skills-lock.json. */
 export interface LockPackage {
   name: string
+  description: string
   line: string
   verified: string
   skills: string[]
@@ -18,6 +19,7 @@ export interface FrontendSkillsLock {
 }
 
 interface RawPackageEntry {
+  description: string
   line: string
   verified: string
   skills: string[]
@@ -40,6 +42,7 @@ function isRawLock(value: unknown): value is RawFrontendSkillsLock {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
     const pkg = entry as Record<string, unknown>
     return (
+      typeof pkg.description === 'string' &&
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
       Array.isArray(pkg.skills) &&

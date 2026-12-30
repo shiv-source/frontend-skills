@@ -7,8 +7,14 @@ const lock: FrontendSkillsLock = {
   schemaVersion: 1,
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
-    { name: '@types/react', line: '19.3.x', verified: '19.3.4', skills: ['react'] },
+    { name: 'react', description: 'react package.', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    {
+      name: '@types/react',
+      description: '@types/react package.',
+      line: '19.3.x',
+      verified: '19.3.4',
+      skills: ['react'],
+    },
   ],
 }
 

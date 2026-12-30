@@ -15,7 +15,7 @@ test('valid manifest passes schema and semver line validation', () => {
 
 test('verified version outside the declared line fails naming package and line', () => {
   const errors = validateLock(
-    manifest([{ name: 'react', line: '19.4.x', verified: '19.3.1', skills: ['react'] }]),
+    manifest([{ name: 'react', description: 'react package.', line: '19.4.x', verified: '19.3.1', skills: ['react'] }]),
     schema,
     ['react'],
   )
@@ -34,12 +34,21 @@ test('array packages fail the object-keyed schema', () => {
     {
       schemaVersion: 1,
       updatedAt: '2026-12-30',
-      packages: [{ name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] }],
+      packages: [
+        { name: 'react', description: 'react package.', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+      ],
     },
     schema,
     ['react'],
   )
   assert.ok(errors.some((error) => /packages/.test(error)))
+})
+
+test('missing package description fails schema', () => {
+  const raw = manifest()
+  const { description: _description, ...withoutDescription } = raw.packages.react
+  const errors = validateLock({ ...raw, packages: { react: withoutDescription } }, schema, ['react'])
+  assert.ok(errors.some((entry) => /description/.test(entry)))
 })
 
 test('unknown package entry fields fail schema', () => {

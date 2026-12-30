@@ -8,8 +8,20 @@ export const testLock: FrontendSkillsLock = {
   schemaVersion: 1,
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
-    { name: '@types/react', line: '19.3.x', verified: '19.3.4', skills: ['react'] },
+    {
+      name: 'react',
+      description: 'React UI library.',
+      line: '19.3.x',
+      verified: '19.3.1',
+      skills: ['react'],
+    },
+    {
+      name: '@types/react',
+      description: 'React TypeScript declarations.',
+      line: '19.3.x',
+      verified: '19.3.4',
+      skills: ['react'],
+    },
   ],
 }
 

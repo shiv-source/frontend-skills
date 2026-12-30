@@ -7,9 +7,15 @@ const lock: FrontendSkillsLock = {
   schemaVersion: 1,
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
-    { name: 'typescript', line: '7.1.x', verified: '7.1.2', skills: ['react'] },
-    { name: 'axe-core', line: '4.14.x', verified: '4.14.1', skills: ['accessibility'] },
+    { name: 'react', description: 'react package.', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    { name: 'typescript', description: 'typescript package.', line: '7.1.x', verified: '7.1.2', skills: ['react'] },
+    {
+      name: 'axe-core',
+      description: 'axe-core package.',
+      line: '4.14.x',
+      verified: '4.14.1',
+      skills: ['accessibility'],
+    },
   ],
 }
 

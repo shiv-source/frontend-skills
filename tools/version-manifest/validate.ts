@@ -55,6 +55,7 @@ function readPackages(data: unknown): LockPackage[] | null {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
     const pkg = entry as Record<string, unknown>
     return (
+      typeof pkg.description === 'string' &&
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
       Array.isArray(pkg.skills) &&

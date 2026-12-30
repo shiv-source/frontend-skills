@@ -4,136 +4,161 @@
   "updatedAt": "2026-12-30T18:03:07.000Z",
   "packages": {
     "@axe-core/playwright": {
+      "description": "Playwright integration for automated axe-core accessibility scans.",
       "line": "4.14.x",
       "verified": "4.14.1",
       "skills": ["accessibility"],
       "group": "axe"
     },
     "@next/playwright": {
+      "description": "Next.js helpers for Playwright end-to-end tests.",
       "line": "16.5.x",
       "verified": "16.5.3",
       "skills": ["nextjs"],
       "group": "next"
     },
     "@playwright/test": {
+      "description": "Playwright end-to-end browser test runner.",
       "line": "1.66.x",
       "verified": "1.66.1",
       "skills": ["accessibility", "nextjs"]
     },
     "@reduxjs/toolkit": {
+      "description": "Redux Toolkit state management and RTK Query APIs.",
       "line": "2.17.x",
       "verified": "2.17.0",
       "skills": ["debugging", "redux-toolkit", "rtk-query"]
     },
     "@tailwindcss/cli": {
+      "description": "Tailwind CSS v4 standalone CLI.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
     "@tailwindcss/postcss": {
+      "description": "Tailwind CSS v4 PostCSS plugin.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css", "nextjs"],
       "group": "tailwind"
     },
     "@tailwindcss/turbopack": {
+      "description": "Tailwind CSS v4 Turbopack loader.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css", "nextjs"],
       "group": "tailwind"
     },
     "@tailwindcss/vite": {
+      "description": "Tailwind CSS v4 Vite plugin.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
     "@tailwindcss/webpack": {
+      "description": "Tailwind CSS v4 webpack loader.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
     "@testing-library/react": {
+      "description": "React Testing Library utilities for component tests.",
       "line": "16.3.x",
       "verified": "16.3.3",
       "skills": ["react"]
     },
     "@testing-library/user-event": {
+      "description": "User-event simulation for Testing Library tests.",
       "line": "14.6.x",
       "verified": "14.6.15",
       "skills": ["react"]
     },
     "@types/node": {
+      "description": "Node.js TypeScript declarations.",
       "line": "26.6.x",
       "verified": "26.6.12",
       "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "@types/react": {
+      "description": "React TypeScript declarations.",
       "line": "19.3.x",
       "verified": "19.3.4",
       "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "@types/react-dom": {
+      "description": "React DOM TypeScript declarations.",
       "line": "19.3.x",
       "verified": "19.3.0",
       "skills": ["nextjs", "react"]
     },
     "axe-core": {
+      "description": "Automated accessibility rule engine.",
       "line": "4.14.x",
       "verified": "4.14.1",
       "skills": ["accessibility"],
       "group": "axe"
     },
     "babel-plugin-react-compiler": {
+      "description": "Babel plugin for the React Compiler.",
       "line": "1.0.x",
       "verified": "1.0.0",
       "skills": ["react"]
     },
     "next": {
+      "description": "Next.js App Router framework.",
       "line": "16.5.x",
       "verified": "16.5.3",
       "skills": ["nextjs", "rtk-query", "debugging"],
       "group": "next"
     },
     "postcss": {
+      "description": "CSS transformation pipeline used by Tailwind CSS.",
       "line": "8.5.x",
       "verified": "8.5.35",
       "skills": ["nextjs", "tailwind-css"]
     },
     "react": {
+      "description": "React UI library.",
       "line": "19.3.x",
       "verified": "19.3.1",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "react-dom": {
+      "description": "React DOM renderer and server rendering APIs.",
       "line": "19.3.x",
       "verified": "19.3.1",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "react-redux": {
+      "description": "Official React bindings for Redux.",
       "line": "9.3.x",
       "verified": "9.3.3",
       "skills": ["redux-toolkit", "rtk-query"]
     },
     "tailwindcss": {
+      "description": "Tailwind CSS v4 utility-first CSS framework.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["nextjs", "tailwind-css"],
       "group": "tailwind"
     },
     "typescript": {
+      "description": "TypeScript compiler and type checker.",
       "line": "7.1.x",
       "verified": "7.1.2",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "vitest": {
+      "description": "Vitest test runner for TypeScript and React examples.",
       "line": "5.1.x",
       "verified": "5.1.2",
       "skills": ["react"]
     },
     "web-vitals": {
+      "description": "Core Web Vitals measurement library.",
       "line": "6.2.x",
       "verified": "6.2.3",
       "skills": ["nextjs", "web-performance"]

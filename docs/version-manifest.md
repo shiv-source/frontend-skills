@@ -20,11 +20,13 @@ example shows a single-package entry and a lockstep group member:
   "updatedAt": "2026-12-30T18:03:07.000Z",
   "packages": {
     "react": {
+      "description": "React UI library.",
       "line": "19.3.x",
       "verified": "19.3.1",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "tailwindcss": {
+      "description": "Tailwind CSS v4 utility-first CSS framework.",
       "line": "4.3.x",
       "verified": "4.3.5",
       "skills": ["nextjs", "tailwind-css"],
@@ -39,16 +41,17 @@ package object into a name-sorted array for the TypeScript tools, while validati
 
 ## Fields
 
-| Field                      | Required | Meaning                                                                                                                                                                                                   |
-| -------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `$schema`                  | No       | Path to the manifest JSON Schema for editor validation and autocomplete.                                                                                                                                  |
-| `schemaVersion`            | Yes      | Manifest format version; currently `1`.                                                                                                                                                                   |
-| `updatedAt`                | Yes      | ISO 8601 UTC timestamp with milliseconds (`YYYY-MM-DDTHH:mm:ss.sssZ`, as produced by `Date.toISOString()`), recording when the manifest was last revised. Must be a real timestamp and not in the future. |
-| `packages`                 | Yes      | Object whose keys are npm package names and whose values describe each tracked package.                                                                                                                   |
-| `packages.<name>.line`     | Yes      | Compatibility line in `X.Y.x` form, such as `19.3.x`.                                                                                                                                                     |
-| `packages.<name>.verified` | Yes      | Exact stable version the skills and examples were verified against; must satisfy `line`.                                                                                                                  |
-| `packages.<name>.skills`   | Yes      | Non-empty unique list of skill directory names under `skills/`.                                                                                                                                           |
-| `packages.<name>.group`    | No       | Lockstep release group used only for issue grouping.                                                                                                                                                      |
+| Field                         | Required | Meaning                                                                                                                                                                                                   |
+| ----------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$schema`                     | No       | Path to the manifest JSON Schema for editor validation and autocomplete.                                                                                                                                  |
+| `schemaVersion`               | Yes      | Manifest format version; currently `1`.                                                                                                                                                                   |
+| `updatedAt`                   | Yes      | ISO 8601 UTC timestamp with milliseconds (`YYYY-MM-DDTHH:mm:ss.sssZ`, as produced by `Date.toISOString()`), recording when the manifest was last revised. Must be a real timestamp and not in the future. |
+| `packages`                    | Yes      | Object whose keys are npm package names and whose values describe each tracked package.                                                                                                                   |
+| `packages.<name>.description` | Yes      | Short human description of what the package is or why it is tracked.                                                                                                                                      |
+| `packages.<name>.line`        | Yes      | Compatibility line in `X.Y.x` form, such as `19.3.x`.                                                                                                                                                     |
+| `packages.<name>.verified`    | Yes      | Exact stable version the skills and examples were verified against; must satisfy `line`.                                                                                                                  |
+| `packages.<name>.skills`      | Yes      | Non-empty unique list of skill directory names under `skills/`.                                                                                                                                           |
+| `packages.<name>.group`       | No       | Lockstep release group used only for issue grouping.                                                                                                                                                      |
 
 `verified` is a single exact version, not a range. Update `updatedAt` whenever any package entry changes. Validation
 rejects invalid or future timestamps but cannot tell that you forgot to bump the timestamp; treat it as a review rule.
