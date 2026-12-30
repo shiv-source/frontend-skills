@@ -47,9 +47,24 @@ export function Button({ tone = 'primary', type = 'button', ...props }: ButtonPr
 }
 ```
 
-The example uses explicit variants and preserves `ref`, native attributes, and a safe default `type="button"`. If the
-component must accept `className`, add it back to the props type and merge both strings through a Tailwind-aware helper;
-test the override path in the browser.
+The example uses explicit variants and preserves `ref`, native attributes, and a safe default `type="button"`. For
+components that accept `className`, use `tailwind-merge` 3.7.x (supports Tailwind v4.0–4.3) with `clsx`/CVA and test
+merged output; note custom `@utility` classes may need extension of the merger's class map.
+
+```tsx fragment
+// components/button/ButtonWithMerge.tsx
+import type { ComponentPropsWithRef } from 'react'
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+export function cn(...inputs: ClassValue[]): string {
+  return twMerge(clsx(inputs))
+}
+
+export function ButtonWithMerge({ className, ...props }: ComponentPropsWithRef<'button'>) {
+  return <button type="button" className={cn('rounded-card bg-brand-600 px-4 py-2 text-white', className)} {...props} />
+}
+```
 
 ## `@utility` for reusable custom utilities
 
@@ -60,14 +75,26 @@ fallback when no value is provided so the bare utility also works.
 ```css
 @import 'tailwindcss';
 
-@utility tab-* {
-  tab-size: --value(integer, --default(4));
+@utility indent-* {
+  text-indent: --value(integer, --default(4));
+}
+@utility gutter-* {
+  column-gap: --value([length], --default(1rem));
+}
+@utility stack-* {
+  gap: --value(integer) --modifier([length]);
+}
+@utility shadow-brand {
+  box-shadow: 0 0 0 1px var(--color-brand-600);
 }
 ```
 
-- Keep custom utility APIs small and documented; generated classes must be statically discoverable.
-- Use `--value()` types (`integer`, `percentage`, `length`, etc.) to constrain accepted values; use `--modifier()` for
-  modifiers like opacity in custom utilities where appropriate.
+- Bare `--value()` types are `number`, `integer`, `ratio`, `percentage`, `length` (and related keywords); `[length]`
+  denotes an arbitrary-value type. `--modifier()` adds modifiers; static utilities take no `-*` wildcard. Negative
+  utilities work by prefixing `-` when the property supports negation (for example
+  `@utility -indent-* { margin-inline-start: calc(--value(integer) * -0.25rem); }`).
+- Keep custom utility APIs small and documented; generated classes must be statically discoverable; built-in `tab-*`
+  already exists (avoid redefining it).
 - Custom utilities should emit CSS properties, not compose many other utilities via `@apply`.
 - Prefer theme tokens (`@theme`) over hard-coded values inside custom utilities.
 

@@ -2,8 +2,8 @@
 name: tailwind-css
 description:
   Use when setting up, configuring, or reviewing Tailwind CSS 4.3 — CSS-first setup, build integrations, @theme tokens,
-  source scanning, utilities, responsive/container variants, class composition, v3 migration, or Tailwind-specific
-  accessible-state and output mechanics.
+  dark mode/runtime theming, source scanning, utilities, responsive/container queries, variants/states, class
+  composition, cascade/layers, forms/controls, v3 migration, or accessible-state and output mechanics.
 ---
 
 # Tailwind CSS Engineering
@@ -39,9 +39,12 @@ Inspect before applying guidance:
 | Task                                                                                                                                                                                  | Reference                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Installation, CSS entry, Vite/Next.js Turbopack/PostCSS/webpack integrations, cwd source detection, `@source`/`sources`, `@reference` for CSS Modules/Vue/Svelte, dynamic class names | [setup-and-sources.md](references/setup-and-sources.md)                             |
-| `@theme` design tokens, CSS variables, `@theme inline`/`static`/`:root`, palettes, semantic values, `font-features-*`, token usage in custom CSS                                      | [theme-and-tokens.md](references/theme-and-tokens.md)                               |
+| `@theme` tokens/namespaces/keyframes, `@theme inline`/`static`/`:root`, palettes, dark mode/runtime theming, `color-scheme`, token usage in custom CSS                                | [theme-and-tokens.md](references/theme-and-tokens.md)                               |
 | Upgrading from v3: browser floor, official upgrade tool, directives/config mapping, renamed utilities/defaults, `@plugin`, browser-floor fallback to v3.4                             | [migration-from-v3.md](references/migration-from-v3.md)                             |
-| Responsive breakpoints, container queries (`@container`, `@container-size`), state/group/peer/aria/data/supports variants, logical properties, stacked/compound `@variant`            | [responsive-and-variants.md](references/responsive-and-variants.md)                 |
+| Responsive min/max/range/arbitrary breakpoints, container queries (size/named/range), logical properties                                                                              | [responsive-and-containers.md](references/responsive-and-containers.md)             |
+| Full variant catalog: state/group/peer/has/not/in/structural/aria/data/supports/media/print/forced-colors, `@variant` stacking and comma alternatives                                 | [variants-and-states.md](references/variants-and-states.md)                         |
+| Cascade layers/order, subpath imports, preflight/base customization, specificity/trailing `!`, `@apply` in CSS Modules                                                                | [cascade-and-layers.md](references/cascade-and-layers.md)                           |
+| Forms/controls variants: `user-invalid`/`autofill`/`placeholder-shown`/`file:`/`accent-*`/`field-sizing-content`/`color-scheme`                                                       | [forms-and-controls.md](references/forms-and-controls.md)                           |
 | Class composition, `@utility`/`--value()`/`--default()`, avoiding `@apply` chains, merging classes, maintainability, deprecated `start-*`/`end-*`                                     | [composition-and-maintainability.md](references/composition-and-maintainability.md) |
 | Tailwind syntax/variants for focus-visible, reduced motion, forced colors, error/state styling; deferred WCAG criteria                                                                | [accessible-styling.md](references/accessible-styling.md)                           |
 | Scanning/output mechanics, CSS size, `@source inline(...)` discipline, 4.2/4.3 utility additions (scrollbar/zoom/tab), minification/build output; deferred performance budgets        | [build-and-output.md](references/build-and-output.md)                               |

@@ -328,7 +328,7 @@ task's update or backfilled at H23.
 | H17 | 1 | Web performance coverage/expansions | Complete |
 | H18 | 1 | Redux Toolkit coverage + new references | Complete |
 | H19 | 1 | RTK Query coverage + new references | Complete |
-| H20 | 1 | Tailwind coverage + new references | Pending |
+| H20 | 1 | Tailwind coverage + new references | Complete |
 | H21 | 1 | Debugging coverage + new references | Pending |
 | H22a | 1 | Sources and research corrections | Pending |
 | H22b | 1 | Docs, contract, ownership, README reconciliation | Pending |

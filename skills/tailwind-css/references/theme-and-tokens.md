@@ -58,6 +58,34 @@ the stylesheet (not nested inside selectors or media queries).
 - Use semantic tokens (`--color-surface`, `--color-danger`) for UI roles when themes/contrast vary; keep raw palette
   scales for building those semantics.
 
+### Namespaces, keyframes, and runtime values
+
+Namespaces include `--color-*`, `--font-*`, `--text-*` (paired `--text-lg--line-height`), `--tracking-*`, `--leading-*`,
+`--radius-*`, `--shadow-*`/`--inset-shadow-*`/`--drop-shadow-*`, `--blur-*`, `--ease-*`, `--animate-*`,
+`--breakpoint-*`, `--container-*`, `--spacing`, `--tab-size-*`, `--zoom-*`, and `--default-*`. Define `@keyframes`
+inside `@theme`; remove defaults with `initial` only intentionally.
+
+```css
+@theme {
+  --spacing: 0.25rem; /* dynamic spacing scale backs p-*, gap-*, w-*, etc. */
+  --text-hero: clamp(2rem, 5vw, 4rem);
+  --text-hero--line-height: 1.05;
+  --shadow-card: 0 12px 30px oklch(0.2 0.02 250 / 0.18);
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --animate-fade-in: fade-in 200ms var(--ease-snappy);
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+```
+
+Use `--spacing(4)`/`--alpha(var(--color-brand-500) / 50%)` in custom CSS; `--default()` supplies bare-value fallbacks.
+
 ## Consuming tokens
 
 ```css
@@ -95,8 +123,12 @@ Define a custom variant for class-based dark mode when the project toggles theme
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-Then add `dark` to the root element and use `dark:bg-slate-900` etc. Ensure contrast is verified in both themes;
-accessibility criteria belong to the `accessibility` skill.
+Then add `dark` to the root element and use `dark:bg-slate-900` etc. For `[data-theme]`/multi-theme apps use
+`@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));` or `:root`/`.dark` token overrides for runtime
+theming: define semantic tokens with `@theme inline` when they reference variables (for example `next/font` CSS
+variables) and override `--color-surface`/`--color-ink` on theme roots. Set `color-scheme: light dark` or
+`color-scheme-*` utilities so native controls match. Verify contrast and token resolution in every theme; accessibility
+criteria belong to the `accessibility` skill.
 
 ## Theme organization and maintainability
 
@@ -105,8 +137,7 @@ accessibility criteria belong to the `accessibility` skill.
 - Name tokens by role/scale (`--color-brand-500`, `--color-danger`, `--spacing-gutter`) and document breakpoints.
 - Do not create one-off tokens for every component; prefer shared scales + component-level CSS variables when a value is
   genuinely local.
-- When migrating from v3, load legacy JS config with `@config` only during migration and move tokens to `@theme`; do not
-  keep both as the permanent source of truth.
+- Migrate v3 `@config` tokens to `@theme`; do not keep both as permanent sources.
 
 ## Anti-patterns
 
@@ -136,5 +167,3 @@ accessibility criteria belong to the `accessibility` skill.
 - [Tailwind CSS colors](https://tailwindcss.com/docs/colors),
   [functions and directives](https://tailwindcss.com/docs/functions-and-directives), and
   [custom variants](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants) (accessed 2026-12-30).
-- [MDN: CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) (accessed
-  2026-12-30).

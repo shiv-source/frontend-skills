@@ -17,7 +17,8 @@ keyboard behavior, or accessible names.
 ## Focus and keyboard states
 
 - Style `focus-visible:` for keyboard focus instead of removing outlines globally. Use `outline-*` with
-  `outline-offset-*` or `ring-*`; never `outline-none` without an equivalent visible indicator.
+  `outline-offset-*` or `ring-*`; use `outline-hidden` when visually hiding the default outline while preserving
+  forced-colors visibility, and never use `outline-none` without an equivalent visible indicator.
 - Avoid `focus:`-only styling that also shows on mouse clicks; prefer `focus-visible:` for clarity, and ensure the
   indicator has sufficient contrast against adjacent colors.
 - Keep focus styles visible on buttons, links, inputs, and custom controls; test with keyboard navigation.
@@ -72,36 +73,39 @@ message) as shown.
   `motion-safe:animate-pulse motion-reduce:animate-none`).
 - Use theme tokens for color pairs and verify contrast in every theme; do not hard-code low-contrast utility pairs
   without checking.
-- For forced-colors/high contrast, prefer system colors (`border-current`, `text-current`, `CanvasText`) or CSS
-  `@media (forced-colors: active)` overrides; test that focus indicators and borders remain visible.
+- For forced-colors/high contrast, prefer built-in `forced-colors:`/`not-forced-colors:` variants with system colors
+  (`forced-colors:border-current`, `forced-colors:text-[CanvasText]`, `forced-colors:outline-2`), falling back to CSS
+  `@media (forced-colors: active)` only when a variant cannot express the override; test focus/borders remain visible.
+- Use `inert:` variant styles alongside the real `inert` attribute, `not-sr-only` to reveal skip-link text on focus, and
+  named `aria-*` variants (`aria-expanded:`, `aria-pressed:`, `aria-selected:`, `aria-invalid:`) matching true/false DOM
+  state. `aria-invalid:` compiles as a functional variant in v4.3.5 despite not appearing in the docs' short table.
 - Avoid placeholder-only labels; `placeholder:` text must meet contrast requirements too.
 
 ```html
 <div class="motion-safe:animate-pulse motion-reduce:animate-none">Loading results...</div>
 ```
 
-```css
-@media (forced-colors: active) {
-  :where(a, button, input, select, textarea):focus-visible {
-    outline: 3px solid Highlight;
-    outline-offset: 2px;
-  }
-}
+```html
+<button
+  class="focus-visible:outline-2 focus-visible:outline-offset-2 forced-colors:border forced-colors:border-current"
+>
+  Save
+</button>
 ```
 
 ## Visually hidden content and target sizing
 
 - Use `sr-only` for text only assistive technology needs (for example a link context label); keep it visible when
   sighted users need it too. Do not use `sr-only` to hide focusable controls without correct focus styling.
-- Use sizing utilities for target sizes (for example `min-h-11 min-w-11` for 44px touch targets, `size-6` for 24px)
-  while following accessibility's target-size criteria and exceptions.
-- Use `hidden` (`display: none`) or the `inert` attribute to remove an interactive subtree from focus order and the
-  accessibility tree. Do not use `sr-only` to hide controls: it keeps them focusable and exposed to assistive
-  technology.
+- Use sizing/spacing utilities as examples only (for example `min-h-11 min-w-11` or `size-6`); do not encode WCAG
+  thresholds here (WCAG 2.2 AA target size is 24px with exceptions; 44px is AAA). Defer criteria to `accessibility`.
+- Use `hidden` (`display: none`) or the `inert` attribute (plus `inert:` styles) to remove an interactive subtree from
+  focus order and the accessibility tree. Do not use `sr-only` to hide controls: it keeps them focusable and exposed.
 
 ## Anti-patterns
 
-- `outline-none`/`focus:outline-none` with no visible focus replacement.
+- `outline-none`/`focus:outline-none` with no visible focus replacement; `outline-hidden` without verifying forced
+  colors.
 - Hover-only styles for essential controls or information.
 - Red-border-only error states, or `aria-invalid:` applied without programmatic `aria-invalid`.
 - Low-contrast placeholder text as the only label.
@@ -118,7 +122,7 @@ message) as shown.
 - Enable reduced motion and forced colors in the browser and verify styles adapt.
 - Check contrast of text, placeholders, borders, and focus rings using tokens/theme colors; defer WCAG conformance
   checks to the `accessibility` skill.
-- Compile CSS and confirm custom `@media (forced-colors: active)` and variant rules are emitted.
+- Compile CSS and confirm `forced-colors:`, `inert:`, `not-sr-only`, and focus/ARIA variant rules are emitted.
 
 ## Sources
 
@@ -128,4 +132,5 @@ message) as shown.
   2026-12-30).
 - [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) and
   [forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) (accessed 2026-12-30).
-- [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) (accessed 2026-12-30).
+- [Tailwind CSS outline-style](https://tailwindcss.com/docs/outline-style) and
+  [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) (accessed 2026-12-30).

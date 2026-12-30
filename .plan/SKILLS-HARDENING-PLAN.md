@@ -64,7 +64,7 @@ Remediate the findings in `SKILLS-HARDENING-REPORT.md` (183 findings: 6 critical
 | H17 | 1 | Web performance coverage/expansions | WP-16–17, WP-20, WP-22; missing topics 5–10 | Complete |
 | H18 | 1 | Redux Toolkit coverage + new references | Redux F-08, F-10, F-12–F-15, F-17–F20; missing topics 1–8 | Complete |
 | H19 | 1 | RTK Query coverage + new references | RTK Query F8–F11, F17–F19; missing topics 1–7 | Complete |
-| H20 | 1 | Tailwind coverage + new references | Tailwind F5–F7, F12–F18, F21–F24; missing topics 2–7 | Pending |
+| H20 | 1 | Tailwind coverage + new references | Tailwind F5–F7, F12–F18, F21–F24; missing topics 2–7 | Complete |
 | H21 | 1 | Debugging coverage + new references | DBG-04, 15–17, 19, 23–24; missing topics 1–7 | Pending |
 | H22a | 1 | Sources and research corrections | §2.5; all per-skill Source audits; research contradictions | Pending |
 | H22b | 1 | Docs, contract, ownership, README reconciliation | §2.6–2.7; docs/authoring/architecture/README/index | Pending |
