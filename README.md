@@ -105,7 +105,7 @@ tools/                             # validators, harness, shared modules, co-loc
 
 ## Validation
 
-- `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/*.test.ts`).
+- `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
 - `npm run typecheck` — `tsc --noEmit` over tools/.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.

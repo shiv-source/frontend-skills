@@ -5,10 +5,10 @@ import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { sha256Short } from '../shared/examples.ts'
-import { runVerifyExamples } from './cli.ts'
+import { sha256Short } from '../../shared/examples.ts'
+import { runVerifyExamples } from '../cli.ts'
 
-const REPO_NODE_MODULES = fileURLToPath(new URL('../../node_modules', import.meta.url))
+const REPO_NODE_MODULES = fileURLToPath(new URL('../../../node_modules', import.meta.url))
 
 function createRepo(t: TestContext, files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-examples-test-'))

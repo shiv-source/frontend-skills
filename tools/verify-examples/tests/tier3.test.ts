@@ -7,9 +7,9 @@ import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { runVerifyExamples } from './cli.ts'
+import { runVerifyExamples } from '../cli.ts'
 
-const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url))
+const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
 const REPO_NODE_MODULES = path.join(REPO_ROOT, 'node_modules')
 
 function createRepo(t: TestContext, guide: string, skill = 'demo'): string {

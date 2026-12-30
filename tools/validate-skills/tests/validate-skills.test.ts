@@ -4,12 +4,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { sha256Short } from '../shared/examples.ts'
-import type { ExampleBaseline } from '../shared/examples.ts'
-import { parseFrontmatter } from '../shared/markdown.ts'
-import { isPrimarySourceUrl } from '../shared/skill-contract.ts'
-import { runCli } from './cli.ts'
-import { validateSkillDir } from './skill-validation.ts'
+import { sha256Short } from '../../shared/examples.ts'
+import type { ExampleBaseline } from '../../shared/examples.ts'
+import { parseFrontmatter } from '../../shared/markdown.ts'
+import { isPrimarySourceUrl } from '../../shared/skill-contract.ts'
+import { runCli } from '../cli.ts'
+import { validateSkillDir } from '../skill-validation.ts'
 
 interface ReferenceOverrides {
   title?: string

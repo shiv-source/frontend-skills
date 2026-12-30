@@ -89,8 +89,8 @@ Rules enforced by `tools/architecture.test.ts` and review:
    `tools/validate-skills/content-rules.ts`.
 3. Put structural checks (frontmatter, required sections, routing tables, references, relative links) in
    `tools/validate-skills/skill-validation.ts`.
-4. Add or update tests in `tools/validate-skills/validate-skills.test.ts` before changing behavior.
-5. Run `npx tsx --test tools/validate-skills/validate-skills.test.ts && npm run typecheck`.
+4. Add or update tests in `tools/validate-skills/tests/validate-skills.test.ts` before changing behavior.
+5. Run `npx tsx --test tools/validate-skills/tests/validate-skills.test.ts && npm run typecheck`.
 
 ### Change example extraction or verification
 
@@ -102,14 +102,14 @@ Rules enforced by `tools/architecture.test.ts` and review:
 - CLI flags, workspace orchestration, `--update-baseline`, and reporting live in `tools/verify-examples/cli.ts`.
 - Keep the checked-in baseline path and JSON schema unchanged; the harness reads
   `tools/verify-examples/verify-examples-baseline.json`.
-- Run
-  `npx tsx --test tools/verify-examples/verify-examples.test.ts tools/verify-examples/tier3.test.ts && npm run verify:examples`.
+- Run `npx tsx --test tools/verify-examples/tests/verify-examples.test.ts` and
+  `npx tsx --test tools/verify-examples/tests/tier3.test.ts`, then `npm run verify:examples`.
 
 ### Change documentation link validation
 
 Edit `tools/validate-docs/index.ts` directly; keep it dependency-free beyond Node built-ins and update
-`tools/validate-docs/validate-docs.test.ts`. Run
-`npx tsx --test tools/validate-docs/validate-docs.test.ts && npm run validate:docs`.
+`tools/validate-docs/tests/validate-docs.test.ts`. Run
+`npx tsx --test tools/validate-docs/tests/validate-docs.test.ts && npm run validate:docs`.
 
 ### Add a new tool module
 
@@ -122,17 +122,17 @@ Edit `tools/validate-docs/index.ts` directly; keep it dependency-free beyond Nod
 
 ## Testing map
 
-| Test file                                       | Covers                                                                   |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| `tools/validate-skills/validate-skills.test.ts` | Frontmatter, structure, references, content rules, CLI and reports       |
-| `tools/validate-docs/validate-docs.test.ts`     | Relative links, anchors, excluded directories, docs CLI behavior         |
-| `tools/verify-examples/verify-examples.test.ts` | Extraction, workspaces, baseline behavior, Tailwind/Next/Vitest fixtures |
-| `tools/verify-examples/tier3.test.ts`           | Runtime regression checks and harness fixture behavior                   |
-| `tools/architecture.test.ts`                    | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
+| Test file                                             | Covers                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `tools/validate-skills/tests/validate-skills.test.ts` | Frontmatter, structure, references, content rules, CLI and reports       |
+| `tools/validate-docs/tests/validate-docs.test.ts`     | Relative links, anchors, excluded directories, docs CLI behavior         |
+| `tools/verify-examples/tests/verify-examples.test.ts` | Extraction, workspaces, baseline behavior, Tailwind/Next/Vitest fixtures |
+| `tools/verify-examples/tests/tier3.test.ts`           | Runtime regression checks and harness fixture behavior                   |
+| `tools/architecture.test.ts`                          | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
 
 ## Commands
 
-- `npm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/*.test.ts`.
+- `npm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/tests/*.test.ts`.
 - `npm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
 - `npm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
