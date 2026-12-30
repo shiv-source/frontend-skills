@@ -6,6 +6,8 @@ export interface LockPackage {
   name: string
   line: string
   verified: string
+  verifiedAt: string
+  releaseUrl: string
   skills: string[]
   group?: string
 }
@@ -21,6 +23,8 @@ export interface FrontendSkillsLock {
 interface RawPackageEntry {
   line: string
   verified: string
+  verifiedAt: string
+  releaseUrl: string
   skills: string[]
   group?: string
 }
@@ -46,6 +50,8 @@ function isRawLock(value: unknown): value is RawFrontendSkillsLock {
     return (
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
+      typeof pkg.verifiedAt === 'string' &&
+      typeof pkg.releaseUrl === 'string' &&
       Array.isArray(pkg.skills) &&
       pkg.skills.every((skill) => typeof skill === 'string') &&
       (pkg.group === undefined || typeof pkg.group === 'string')

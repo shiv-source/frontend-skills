@@ -11,7 +11,16 @@ const schema: unknown = JSON.parse(fs.readFileSync(path.join(root, 'schemas/fron
 
 test('unknown skill names fail', () => {
   const errors = validateLock(
-    manifest([{ name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['missing-skill'] }]),
+    manifest([
+      {
+        name: 'react',
+        line: '19.3.x',
+        verified: '19.3.1',
+        verifiedAt: '2026-12-30T00:00:00.000Z',
+        releaseUrl: 'https://example.com/releases',
+        skills: ['missing-skill'],
+      },
+    ]),
     schema,
     ['react'],
   )

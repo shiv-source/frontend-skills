@@ -8,14 +8,30 @@ const lock: FrontendSkillsLock = {
   description: 'Tracked skill package versions.',
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'typescript', line: '7.1.x', verified: '7.1.2', skills: ['react'] },
+    {
+      name: 'typescript',
+      line: '7.1.x',
+      verified: '7.1.2',
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://example.com/releases',
+      skills: ['react'],
+    },
     {
       name: '@types/node',
       line: '26.6.x',
       verified: '26.6.12',
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://example.com/releases',
       skills: ['react'],
     },
-    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    {
+      name: 'react',
+      line: '19.3.x',
+      verified: '19.3.1',
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://example.com/releases',
+      skills: ['react'],
+    },
   ],
 }
 

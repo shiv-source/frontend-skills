@@ -11,7 +11,15 @@ test('loadLock parses the repository manifest and normalizes sorted packages', (
   assert.equal(lock.schemaVersion, 1)
   assert.equal(lock.description, 'Tracks package versions targeted and verified by the frontend engineering skills.')
   assert.equal(lock.updatedAt, '2026-12-30T18:03:07.000Z')
-  assert.ok(lock.packages.some((entry) => entry.name === 'react' && entry.verified === '19.3.1'))
+  assert.ok(
+    lock.packages.some(
+      (entry) =>
+        entry.name === 'react' &&
+        entry.verified === '19.3.1' &&
+        entry.verifiedAt === '2026-12-30T18:03:07.000Z' &&
+        entry.releaseUrl === 'https://github.com/facebook/react/releases',
+    ),
+  )
   assert.deepEqual(
     lock.packages.map((entry) => entry.name),
     [...lock.packages.map((entry) => entry.name)].sort(),

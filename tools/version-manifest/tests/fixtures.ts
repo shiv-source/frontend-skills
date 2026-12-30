@@ -14,12 +14,16 @@ export const testLock: FrontendSkillsLock = {
       line: '19.3.x',
       verified: '19.3.1',
       skills: ['react'],
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://github.com/facebook/react/releases',
     },
     {
       name: '@types/react',
       line: '19.3.x',
       verified: '19.3.4',
       skills: ['react'],
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://www.npmjs.com/package/@types/react',
     },
   ],
 }

@@ -22,6 +22,8 @@ function fixtureRepo(t: TestContext): string {
         react: {
           line: '19.3.x',
           verified: '19.3.1',
+          verifiedAt: '2026-12-30T00:00:00.000Z',
+          releaseUrl: 'https://github.com/facebook/react/releases',
           skills: ['react'],
         },
       },

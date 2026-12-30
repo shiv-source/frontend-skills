@@ -8,11 +8,20 @@ const lock: FrontendSkillsLock = {
   description: 'Tracked skill package versions.',
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    {
+      name: 'react',
+      line: '19.3.x',
+      verified: '19.3.1',
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://example.com/releases',
+      skills: ['react'],
+    },
     {
       name: '@types/react',
       line: '19.3.x',
       verified: '19.3.4',
+      verifiedAt: '2026-12-30T00:00:00.000Z',
+      releaseUrl: 'https://example.com/releases',
       skills: ['react'],
     },
   ],

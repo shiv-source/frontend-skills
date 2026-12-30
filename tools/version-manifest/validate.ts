@@ -57,6 +57,8 @@ function readPackages(data: unknown): LockPackage[] | null {
     return (
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
+      typeof pkg.verifiedAt === 'string' &&
+      typeof pkg.releaseUrl === 'string' &&
       Array.isArray(pkg.skills) &&
       pkg.skills.every((skill) => typeof skill === 'string')
     )
@@ -72,6 +74,16 @@ function isIsoTimestamp(value: string): boolean {
   return !Number.isNaN(time) && new Date(time).toISOString() === value
 }
 
+/** True when a value parses as an HTTPS URL. */
+function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname.length > 0
+  } catch {
+    return false
+  }
+}
+
 /** Validate manifest schema, metadata, semver lines, and skill references. */
 export function validateLock(data: unknown, schema: unknown, skillNames: readonly string[]): string[] {
   const errors: string[] = []
@@ -83,11 +95,15 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
     }
   }
 
+  let updatedAtMs: number | null = null
   if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
     const updatedAt = (data as Record<string, unknown>).updatedAt
     if (typeof updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(updatedAt)) {
       if (!isIsoTimestamp(updatedAt)) errors.push(`updatedAt ${updatedAt} is not a valid timestamp`)
-      else if (Date.parse(updatedAt) > Date.now()) errors.push(`updatedAt ${updatedAt} is in the future`)
+      else {
+        updatedAtMs = Date.parse(updatedAt)
+        if (updatedAtMs > Date.now()) errors.push(`updatedAt ${updatedAt} is in the future`)
+      }
     }
   }
 
@@ -101,6 +117,20 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
       !semver.satisfies(pkg.verified, pkg.line, { includePrerelease: false })
     ) {
       errors.push(`${pkg.name}: verified ${pkg.verified} does not satisfy line ${pkg.line}`)
+    }
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(pkg.verifiedAt)) {
+      if (!isIsoTimestamp(pkg.verifiedAt)) {
+        errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is not a valid timestamp`)
+      } else {
+        const verifiedAtMs = Date.parse(pkg.verifiedAt)
+        if (verifiedAtMs > Date.now()) errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is in the future`)
+        if (updatedAtMs !== null && verifiedAtMs > updatedAtMs) {
+          errors.push(`${pkg.name}: verifiedAt ${pkg.verifiedAt} is later than updatedAt`)
+        }
+      }
+    }
+    if (!isHttpsUrl(pkg.releaseUrl)) {
+      errors.push(`${pkg.name}: releaseUrl ${pkg.releaseUrl} is not a valid HTTPS URL`)
     }
     for (const skill of pkg.skills) {
       if (!knownSkills.has(skill)) errors.push(`${pkg.name}: unknown skill ${skill}`)

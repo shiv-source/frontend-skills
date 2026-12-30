@@ -15,7 +15,16 @@ test('valid manifest passes schema and semver line validation', () => {
 
 test('verified version outside the declared line fails naming package and line', () => {
   const errors = validateLock(
-    manifest([{ name: 'react', line: '19.4.x', verified: '19.3.1', skills: ['react'] }]),
+    manifest([
+      {
+        name: 'react',
+        line: '19.4.x',
+        verified: '19.3.1',
+        skills: ['react'],
+        verifiedAt: '2026-12-30T00:00:00.000Z',
+        releaseUrl: 'https://github.com/facebook/react/releases',
+      },
+    ]),
     schema,
     ['react'],
   )
@@ -34,7 +43,16 @@ test('array packages fail the object-keyed schema', () => {
     {
       schemaVersion: 1,
       updatedAt: '2026-12-30',
-      packages: [{ name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] }],
+      packages: [
+        {
+          name: 'react',
+          line: '19.3.x',
+          verified: '19.3.1',
+          skills: ['react'],
+          verifiedAt: '2026-12-30T00:00:00.000Z',
+          releaseUrl: 'https://github.com/facebook/react/releases',
+        },
+      ],
     },
     schema,
     ['react'],
@@ -47,6 +65,27 @@ test('missing top-level description fails schema', () => {
   delete (raw as Record<string, unknown>).description
   const errors = validateLock(raw, schema, ['react'])
   assert.ok(errors.some((entry) => /description/.test(entry)))
+})
+
+test('missing verifiedAt or releaseUrl fails schema', () => {
+  const raw = manifest()
+  const { verifiedAt: _verifiedAt, ...withoutVerifiedAt } = raw.packages.react
+  const missingVerifiedAt = validateLock({ ...raw, packages: { react: withoutVerifiedAt } }, schema, ['react'])
+  assert.ok(missingVerifiedAt.some((entry) => /verifiedAt/.test(entry)))
+
+  const { releaseUrl: _releaseUrl, ...withoutReleaseUrl } = raw.packages.react
+  const missingReleaseUrl = validateLock({ ...raw, packages: { react: withoutReleaseUrl } }, schema, ['react'])
+  assert.ok(missingReleaseUrl.some((entry) => /releaseUrl/.test(entry)))
+})
+
+test('non-HTTPS releaseUrl fails schema', () => {
+  const raw = manifest()
+  const errors = validateLock(
+    { ...raw, packages: { react: { ...raw.packages.react, releaseUrl: 'http://example.com/releases' } } },
+    schema,
+    ['react'],
+  )
+  assert.ok(errors.some((entry) => /releaseUrl/.test(entry)))
 })
 
 test('unknown package entry fields fail schema', () => {
