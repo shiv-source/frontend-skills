@@ -22,8 +22,8 @@ Before applying guidance:
   draft-only behavior as a requirement.
 - Inspect existing components, design tokens, and CSS for semantic HTML use, focus styles, color contrast, motion, and
   responsive behavior.
-- Identify the framework and styling layer in use; hand implementation mechanics to the matching skill (`react`,
-  `nextjs`, `tailwind-css`) rather than writing framework-specific requirements here.
+- Identify the framework and styling layer in use; hand implementation mechanics to the project's framework skill rather
+  than writing framework-specific requirements here.
 - Identify the test setup: automated tools (`axe-core`, `@axe-core/playwright` 4.14.1) are a floor; plan manual
   keyboard, screen-reader, zoom, and reduced-motion checks.
 
@@ -33,7 +33,7 @@ Before applying guidance:
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | Semantic HTML, landmarks, headings, accessible names, links/buttons, images, forms, error association, redundant entry, accessible authentication, consistent help      | [semantics-and-forms.md](references/semantics-and-forms.md)     |
 | Keyboard operability, focus order and visibility, focus management, dialogs and modal focus, route-change focus, dragging alternatives, target size, focus not obscured | [keyboard-and-focus.md](references/keyboard-and-focus.md)       |
-| WAI-ARIA 1.2 roles/states/properties, APG widget patterns (dialog, disclosure, menu, tabs, combobox, slider), live regions, avoiding redundant ARIA                     | [aria-and-widgets.md](references/aria-and-widgets.md)           |
+| WAI-ARIA 1.2 roles/states/properties, APG widget patterns (dialog, disclosure, menu, tabs, combobox, slider), live regions, tooltips/popovers, avoiding redundant ARIA  | [aria-and-widgets.md](references/aria-and-widgets.md)           |
 | Contrast, color independence, zoom/reflow, text spacing, reduced motion, animation, autoplay, forced colors                                                             | [perception-and-motion.md](references/perception-and-motion.md) |
 | Automated scanning, keyboard test scripts, screen-reader testing, evidence recording, conformance claims                                                                | [testing-and-audit.md](references/testing-and-audit.md)         |
 
@@ -47,18 +47,17 @@ behavior, forms and errors, live regions, contrast, motion, zoom/reflow, and acc
 **Excludes:** framework APIs (React/Next.js), Tailwind syntax, Core Web Vitals measurement, debugging method, and
 general performance budgets.
 
-**Optional companions (named, not required):** `react`, `nextjs`, and `tailwind-css` for implementation specifics;
-`web-performance` for motion performance and Core Web Vitals; `debugging` for isolating a defect. Fallback floor when a
-companion is unavailable: use native HTML elements with visible labels, standard focus management, semantic
-landmarks/headings, and manual keyboard plus screen-reader checks described in this skill; do not wait for another skill
-to meet WCAG requirements.
+**No companion required:** this skill is self-contained. Framework and styling skills may implement these criteria, but
+fallback to native HTML elements with visible labels, standard focus management, semantic landmarks/headings, and the
+manual keyboard plus screen-reader checks described in this skill; do not wait for another skill to meet WCAG
+requirements.
 
 ## Validation
 
-- Run automated checks (`axe-core` or `@axe-core/playwright`) on key pages and component stories; treat findings as a
-  floor and fix every violation.
+- Run automated checks (`axe-core` or `@axe-core/playwright`) with the full WCAG 2.2 AA tag set on key pages and
+  interaction states; review `incomplete` results manually, treat findings as a floor, and fix every violation.
 - Perform manual keyboard-only navigation: all actions reachable, logical order, visible focus, no traps, dialog focus
-  in/out, route-change focus, and no focus obscured by sticky UI.
+  in/out, and route-change focus.
 - Test with at least one screen reader on the target platform (for example NVDA + Firefox on Windows, VoiceOver + Safari
   on macOS/iOS); verify names, roles, states, live announcements, and error association.
 - Verify zoom at 200–400%, reflow at 320 CSS px equivalent, 200% text resize, text-spacing overrides, reduced motion,

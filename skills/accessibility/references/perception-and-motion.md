@@ -4,25 +4,32 @@
 
 ## Read this when
 
-- Reviewing contrast, color-only information, zoom/reflow, text spacing, reduced motion, animation, or forced colors.
+- Reviewing contrast, color-only information, zoom/reflow, text spacing, reduced motion, animation, hover/focus content,
+  or forced colors.
 
 ## Contrast and color
 
-- Normal text (< 18pt or < 14pt bold) needs at least 4.5:1 contrast against its background (WCAG 1.4.3).
-- Large text (≥ 18pt / 24px regular or ≥ 14pt / 18.66px bold) needs at least 3:1.
-- UI component boundaries (input borders, focus indicators, icons conveying state) and graphical objects needed to
-  understand content need at least 3:1 against adjacent colors (WCAG 1.4.11).
+- Normal text (< 18pt or < 14pt bold) needs at least 4.5:1 contrast against its background (WCAG 1.4.3); large text (≥
+  18pt / 24px regular or ≥ 14pt / 18.66px bold) needs at least 3:1.
+- Visual information required to identify UI components and states—and meaningful parts of graphics—needs at least 3:1
+  against adjacent colors (WCAG 1.4.11 Non-text Contrast, AA). A boundary needs contrast only when no other visual cue
+  (label, icon, placement, shape) identifies the control or state; focus indicators and state markers always need 3:1.
+  Exceptions: inactive/disabled components, UA-default appearance not modified by the author, and essential
+  presentation. Low contrast on disabled content users must read is best practice, not a 1.4.11 failure.
 - Do not convey information by color alone (WCAG 1.4.1): pair color with text, icons, patterns, or
   `aria-invalid`/labels. Error states need text and programmatic state, not just a red border.
-- Check contrast in both light and dark themes, including disabled/hover states and overlays/text over images.
-- Use CSS system colors (`Canvas`, `CanvasText`, `ButtonText`, `LinkText`, `Highlight`, `GrayText`) where appropriate so
-  forced-colors/high-contrast modes remain usable.
+- Check contrast in light and dark themes, including focus rings, hover/disabled states, and text over images. Set
+  `color-scheme: light dark` so controls, scrollbars, and system colors match; pair tokens and verify ratios.
+- Use system colors (`Canvas`, `CanvasText`, `Highlight`, `GrayText`) for forced-colors/high-contrast support and add a
+  `@media (forced-colors: active)` fallback for custom colors such as focus rings.
 
 ```css
 :root {
-  --text: #111827;
-  --surface: #ffffff;
-  --accent: #1d4ed8;
+  color-scheme: light dark;
+  --text: light-dark(#111827, #f8fafc);
+  --surface: light-dark(#ffffff, #0f172a);
+  --accent: light-dark(#1d4ed8, #93c5fd);
+  --error: light-dark(#991b1b, #fca5a5);
 }
 
 .card {
@@ -31,10 +38,15 @@
 }
 
 .error {
-  color: #991b1b;
-  border-color: #991b1b;
+  color: var(--error);
+  background: var(--surface);
+  border-color: currentColor;
 }
 ```
+
+Verified on `--surface`: light text 17.74:1, accent 6.70:1, error 8.31:1; dark text 17.06:1, accent 9.90:1, error
+9.41:1. Pair `.error` with `--surface`, never `--text`; define focus-ring tokens with a verified ratio and forced-colors
+fallback (keyboard and focus reference).
 
 ## Zoom, reflow, and text spacing
 
@@ -63,64 +75,98 @@
 
 ## Motion and animation
 
-- Respect `prefers-reduced-motion: reduce` for non-essential animation, transitions, parallax, and scroll-driven effects
-  (WCAG 2.3.3 Animation from Interactions is AAA; reducing motion is still required best practice for AA work). Reduce
-  or remove motion, not just duration.
-- Avoid flashing content: nothing should flash more than three times per second (WCAG 2.3.1, A).
-- Audio that plays automatically for more than 3 seconds requires pause/stop or independent volume control (WCAG 1.4.2,
-  A). Moving, blinking, scrolling, or auto-updating content that starts automatically, lasts more than 5 seconds, and
-  runs alongside other content needs a pause/stop/hide mechanism (WCAG 2.2.2, A); auto-playing video/audio lasting more
-  than 5 seconds also needs pause/stop controls.
-- Respect `prefers-contrast` / forced colors; test with Windows High Contrast / `forced-colors: active`.
-- Animations must not cause layout shift; prefer `transform`/`opacity`. Motion performance belongs to the
-  `web-performance` skill, but accessibility decides whether motion is safe and controllable.
+- Default to static presentation and opt into motion with `@media (prefers-reduced-motion: no-preference)`. For existing
+  motion, scope `prefers-reduced-motion: reduce` to motion properties and keep color transitions. Never use a global
+  `animation-duration: 0.01ms !important`/`transition-duration: 0.01ms !important` reset: it leaves delays and
+  scroll-driven timelines active and kills color transitions. (WCAG 2.3.3 is AAA; reducing motion is still best practice
+  for AA.)
+- Stop or simplify CSS animation, scroll-driven timelines (`animation-timeline`), Web Animations (`element.animate()`),
+  and JS motion (`requestAnimationFrame`, parallax, auto-scroll, carousels). Guard script motion with
+  `matchMedia('(prefers-reduced-motion: reduce)')`, listen for preference changes, and retain non-motion color/opacity
+  feedback. The preference does not replace a WCAG 2.2.2 pause/stop/hide control; deliver both.
+- Avoid flashing content: nothing may flash more than three times in any one second period or exceed the general and red
+  flash thresholds (WCAG 2.3.1 Three Flashes or Below Threshold, A).
+- WCAG 1.4.2 Audio Control (A): audio that plays automatically for more than 3 seconds needs pause/stop or independent
+  volume control. No essential exception; user-triggered playback and two-way voice are not automatic.
+- WCAG 2.2.2 Pause, Stop, Hide (A): moving, blinking, or scrolling content that starts automatically, lasts more than 5
+  seconds, and appears in parallel with other content needs pause/stop/hide. Auto-updating content that starts
+  automatically and appears in parallel with other content needs pause/stop/hide or frequency control at any duration,
+  even under 5 seconds. Exception: movement/update is essential to the activity. Moving auto-playing video falls under
+  2.2.2; audio uses 1.4.2's 3-second rule.
+- Motion must not cause layout shift; prefer `transform`/`opacity`. Performance belongs to `web-performance`;
+  accessibility decides whether motion is safe and controllable.
 
 ```css
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 200ms ease;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+  }
+  .hero {
+    animation: float 6s ease-in-out infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .hero {
+    animation: none;
+  }
+  .card {
+    transition-property: color, background-color, border-color, opacity;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
 ```
 
-## Focus and contrast under themes
+```js
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+if (!reduceMotion.matches) {
+  document.querySelector('.hero')?.animate([{ transform: 'translateY(8px)' }, { transform: 'none' }], 300)
+}
+```
 
-- Focus indicators must remain visible in light, dark, and forced-colors modes with at least 3:1 contrast against
-  adjacent colors.
-- Do not rely on `outline: none` with custom styles that fail contrast or get clipped by overflow containers.
-- Test custom scrollbars (Tailwind scrollbar utilities or CSS) without making scrollability depend on visible styling;
-  ensure keyboard scrolling still works.
+## Content on hover or focus
+
+- Content revealed by hover or focus (tooltips, popovers, hovercards) must be dismissible without moving pointer or
+  focus, hoverable, and persistent until dismissed or invalid, unless controlled by the user agent (WCAG 1.4.13, AA).
+  Hover must not move focus (3.2.1); tooltip/popover details are in the ARIA and widgets reference.
 
 ## Anti-patterns
 
-- Color-only error/success/required states.
-- Low-contrast placeholder text or disabled controls that users still need to read.
-- Fixed pixel heights/widths causing clipped text at 200% zoom or narrow reflow.
-- Disabling zoom or pinch-to-zoom via viewport meta.
-- Animations/parallax with no reduced-motion fallback.
-- Autoplay carousels/videos with no pause control.
-- Focus outlines removed globally or hidden under sticky headers.
-- Claiming contrast compliance from a single theme; verify light, dark, and forced-colors.
+- Fixed sizes causing clipped text at 200% zoom or narrow reflow; zoom disabled via viewport meta.
+- Color-only error/success/required states; low-contrast placeholder or disabled text users need to read (best practice;
+  1.4.11 exempts disabled).
+- Global `0.01ms !important` motion reset, or motion/parallax/JS effects with no reduced-motion fallback.
+- Autoplay carousels/video/audio without required 2.2.2 or 1.4.2 controls.
+- Tooltips/hovercards that vanish when hovered, cannot be dismissed with Escape, or move focus on hover.
+- Claiming contrast compliance from one theme instead of light, dark, and forced-colors.
 
 ## Validation
 
-- Measure text/UI contrast with browser DevTools or a contrast checker for normal text, large text, focus rings, control
-  borders, and color-dependent states in every theme.
-- Test 200% text resize, 400% zoom at 1280px, 320px reflow, and apply a text-spacing bookmarklet/override stylesheet.
-- Enable `prefers-reduced-motion` in DevTools and confirm animations stop/simplify.
-- Test forced-colors mode and high contrast; verify controls, focus, and icons remain distinguishable.
-- Check flashing/autoplay content has controls and obeys timing thresholds.
+- Measure text/UI contrast for normal/large text, focus rings, control borders, and state colors in every theme,
+  including `light-dark()` tokens.
+- Test 200% text resize, 400% zoom at 1280px, 320px reflow, and text-spacing overrides.
+- Enable `prefers-reduced-motion` and confirm CSS, scroll-driven, WAAPI, and JS motion stop or simplify while color
+  transitions remain; test forced-colors/high contrast and verify controls, focus, and icons remain distinguishable.
+- Verify flashing/autoplay controls and timing thresholds (2.2.2 moving/auto-updating, 1.4.2 audio) plus essential
+  exceptions.
+- Verify hover/focus content is Escape-dismissible without moving pointer/focus, hoverable, persistent, and never moves
+  focus on hover.
 
 ## Sources
 
-- [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — criteria 1.4.1, 1.4.3, 1.4.4, 1.4.10, 1.4.11, 1.4.12,
-  1.4.2, 2.2.2, 2.3.1, 2.3.3, 1.4.13 (accessed 2026-12-30).
-- [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) and
+- [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — criteria 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.10, 1.4.11,
+  1.4.12, 1.4.13, 2.2.2, 2.3.1, 2.3.3, 3.2.1 (accessed 2026-12-30).
+- [WCAG 2.2 Understanding: Audio Control](https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html),
+  [Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html),
+  [Three Flashes or Below Threshold](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html),
+  [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), and
+  [Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) (accessed
+  2026-12-30).
+- [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion),
+  [color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme), and
   [forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) (accessed 2026-12-30).
-- [Web.dev: Color and contrast accessibility](https://web.dev/learn/accessibility/color-contrast) (accessed 2026-12-30).
-- [WAI-ARIA 1.2 Recommendation](https://www.w3.org/TR/wai-aria-1.2/) (accessed 2026-12-30).

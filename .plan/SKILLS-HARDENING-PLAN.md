@@ -1,6 +1,6 @@
 # Skills Hardening Plan — PR #1 Findings
 
-**Status:** In progress — H00–H05 Complete; H06–H23 Pending
+**Status:** In progress — H00–H06 Complete; H07–H23 Pending
 **Plan date:** 2026-12-30
 **Revision:** 2026-12-30 — reconciled with independent plan-vs-report review (see §11)
 **Source report:** [SKILLS-HARDENING-REPORT.md](SKILLS-HARDENING-REPORT.md)
@@ -50,7 +50,7 @@ Remediate the findings in `SKILLS-HARDENING-REPORT.md` (183 findings: 6 critical
 | H03 | 0 | React correctness blockers + `dom-and-ssr` split | React F1–F10, F13, F16 | Complete |
 | H04 | 0 | Next.js example correctness + cache split | Next.js F1–F7, F12–F15 | Complete |
 | H05 | 0 | Security hardening (Next.js, React, Debugging) | Next F8–F11, F16–F17; React F20; DBG-02 | Complete |
-| H06 | 0 | Accessibility normative/APG corrections | A11Y-04–18, 20–22; missing topics 4, 6 (extensions) | Pending |
+| H06 | 0 | Accessibility normative/APG corrections | A11Y-04–18, 20–22; missing topics 4, 6 (extensions) | Complete |
 | H07 | 0 | Accessibility coverage + new references | A11Y-01–03, 19, 23; missing topics 1–3, 5, 7 | Pending |
 | H08 | 0 | Web performance correctness + measurement references | WP-01–15, 18–19; missing topics 1–4 | Pending |
 | H09 | 0 | Redux Toolkit correctness + SSR isolation | Redux F-01–F-07, F-09, F-11 | Pending |

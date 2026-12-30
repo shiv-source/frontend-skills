@@ -15,22 +15,62 @@ scan alone.
 
 - Run automated checks in component tests and end-to-end flows for regressions.
 - Treat violations as defects to fix, not as a checklist that replaces manual review.
-- Configure reasonable rules/tags (`wcag2a`, `wcag2aa`, `wcag21aa`, `wcag22aa` where supported) and fail CI on
-  violations for tested pages.
+- Configure the full WCAG 2.2 AA tag set: `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa`. In axe-core
+  4.14.1, `wcag21a` adds `label-content-name-mismatch`; `wcag21aa` adds `autocomplete-valid`, `avoid-inline-spacing`,
+  and `css-orientation-lock`; `wcag22aa` adds only `target-size`; `wcag22a` has no rules. Add `best-practice` only as
+  optional extra coverage, never as WCAG conformance evidence.
+- Axe-core 4.14.1 has 105 rules and covers only a subset of WCAG: it cannot evaluate keyboard operation, focus order,
+  screen-reader announcements, meaningful alternative text, media alternatives, or many WCAG 2.2 criteria (for example
+  2.4.11, 2.5.7, 3.3.7, and 3.3.8). Treat `incomplete` results as review items—axe could not determine pass/fail, such
+  as contrast over a background image or overlapping elements—and record manual outcomes instead of ignoring them.
+- Scanners inspect the current DOM, so closed dialogs/menus, unopened tabs, validation errors, and hover/focus styles
+  are not tested until you trigger them. Scan each meaningful interaction state (open dialogs, submit invalid forms,
+  expand disclosures) and fail CI on violations for tested pages.
 
 ```ts
-import { test, expect } from '@playwright/test'
+// lib/axeTags.ts
+export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] as const
+```
+
+```ts
+// tests/a11y.test.ts
+import { expect, test, type Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { AXE_TAGS } from '../lib/axeTags'
+
+async function expectNoAxeViolations(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags([...AXE_TAGS]).analyze()
+  expect(results.violations).toEqual([])
+  for (const item of results.incomplete) {
+    console.warn(`Review incomplete axe result: ${item.id}`)
+  }
+}
 
 test('checkout page has no automated accessibility violations', async ({ page }) => {
   await page.goto('/checkout')
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
-  expect(results.violations).toEqual([])
+  await expectNoAxeViolations(page)
+})
+
+test('checkout dialog has no automated accessibility violations', async ({ page }) => {
+  await page.goto('/checkout')
+  await page.getByRole('button', { name: 'Open cart' }).click()
+  await expectNoAxeViolations(page)
+})
+```
+
+```ts test
+// lib/axeTags.test.ts
+import { expect, test } from 'vitest'
+import { AXE_TAGS } from './axeTags'
+
+test('axe tag set includes WCAG 2.1 A and AA rules', () => {
+  expect(AXE_TAGS).toContain('wcag21a')
+  expect(AXE_TAGS).toContain('wcag21aa')
 })
 ```
 
 For component tests, run axe-core against rendered containers using the axe-core API or your test framework's documented
-axe integration; keep the same rule tags and fail on violations.
+axe integration; keep the same rule tags, scan interaction states, and fail on violations.
 
 ## Manual keyboard testing
 
@@ -65,7 +105,9 @@ Firefox on Windows and VoiceOver + Safari on macOS/iOS. JAWS + Chrome on Windows
 - Apply WCAG text-spacing overrides; check clipping/overlap.
 - Toggle `prefers-reduced-motion`, dark mode, forced colors/high contrast, and OS text-size settings.
 - Measure contrast for text, focus rings, control borders, and state colors in each theme.
-- Check target size/spacing on touch devices (24×24 CSS px minimum or spacing exception).
+- Check target size/spacing on touch devices (24×24 CSS px minimum or a WCAG 2.5.8 exception).
+- Hover and focus triggers: confirm added content is dismissible with `Escape` without moving pointer or focus,
+  hoverable, persistent, and never moves focus on hover (WCAG 1.4.13, 3.2.1).
 
 ## Evidence and reporting
 
@@ -96,7 +138,11 @@ conformance evaluation. Distinguish "automated checks pass" from "manual testing
 
 - [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) (accessed 2026-12-30).
 - [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) (accessed 2026-12-30).
-- [axe-core releases](https://github.com/dequelabs/axe-core/releases) and
+- [axe-core releases](https://github.com/dequelabs/axe-core/releases),
+  [rule descriptions](https://github.com/dequelabs/axe-core/blob/develop/doc/rule-descriptions.md), and
   [`@axe-core/playwright`](https://www.npmjs.com/package/@axe-core/playwright) (accessed 2026-12-30).
+- [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing) (accessed 2026-12-30).
+- [WCAG 2.2 Understanding: Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html)
+  (accessed 2026-12-30).
 - [MDN: Accessibility learning](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility)
   (accessed 2026-12-30).

@@ -3,12 +3,6 @@
   "generated": "2026-12-30",
   "unlabeledFences": [
     {
-      "file": "skills/accessibility/references/testing-and-audit.md",
-      "line": 21,
-      "info": "ts",
-      "hash": "37eac319cc61"
-    },
-    {
       "file": "skills/debugging/references/react-debugging.md",
       "line": 54,
       "info": "tsx",
