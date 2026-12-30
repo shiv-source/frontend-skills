@@ -81,6 +81,54 @@ Use binary search and evidence, not guesses:
 - Verify production build/caching when the bug involved production-only behavior.
 - Document root cause, evidence, fix, and test in the commit/issue; redact secrets/PII.
 
+## Bisect, flags, experiment log, and flake triage
+
+- For regressions with a known-good commit, use `git bisect start`, mark `git bisect good/bad`, and automate with
+  `git bisect run <script>` (script exits 0 = good, 1 = bad, 125 = skip; avoid scripts that depend on external network
+  or dirty state). Record the first bad commit and the exact command.
+- Prefer feature flags/kill switches to isolate suspected code paths without rebuilding; log flag state with the
+  experiment. Maintain a short experiment log (hypothesis, change, timestamp, observed result) and an incident timeline
+  (when detected, actions, deploy IDs) for production issues.
+- For flaky tests: reproduce repeatedly (`vitest --repeat`/loop with seed, or Playwright `--repeat-each`), isolate
+  shared state/timers/network/animations, use fake timers or deterministic waits, and fix the race instead of adding
+  sleeps. Quarantine only with an owner and ticket.
+- Evidence artifacts: sanitized trace/HAR, heap snapshots, Redux export, source-mapped stack, request IDs, commit/deploy
+  range, and before/after reproduction logs. Redact secrets/PII before sharing.
+
+Regression tests should fail before the fix and pass after:
+
+```ts
+// tests/regression.test.ts
+import { expect, test } from 'vitest'
+
+export function normalizeQuery(value: string): string {
+  return value.trim().toLowerCase()
+}
+
+test('regression: query normalization preserves trimmed lowercase input', () => {
+  expect(normalizeQuery('  MuG ')).toBe('mug')
+})
+```
+
+```ts
+// tests/navigation.test.ts
+import { expect, test } from '@playwright/test'
+import { instant } from '@next/playwright'
+
+test('regression: dashboard link keeps instant shell', async ({ page, baseURL }) => {
+  await page.goto('/')
+  await instant(
+    page,
+    async () => {
+      await page.getByRole('link', { name: 'Dashboard' }).click()
+      await page.waitForURL((url) => url.pathname === '/dashboard')
+    },
+    { baseURL },
+  )
+  await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible()
+})
+```
+
 ## Anti-patterns
 
 - Shotgun edits without a reproduction or hypothesis.

@@ -9,26 +9,21 @@
 
 ## Source maps and stack traces
 
-- Next.js 16.5 flags: `productionBrowserSourceMaps: true` emits browser maps beside JS and Next.js serves them
-  publicly—use only when public source is acceptable, else upload maps to your error monitor or restrict access.
-  `experimental.serverSourceMaps: true` emits server maps; `enablePrerenderSourceMaps` (top-level, default `true`)
-  consumes existing maps during prerender but does not generate them; `next build --debug-prerender` generates server
-  maps and detailed prerender stacks but must never be deployed. `turbopack.debugIds: true` adds release-matching IDs.
-- Map minified client/server stacks back to source before diagnosing; check CDN behavior and correlate with
-  release/deployment IDs (`deploymentId`, build ID, debug IDs).
+- Next.js 16.5: `productionBrowserSourceMaps: true` emits maps served publicly (use only if public source is
+  acceptable); `experimental.serverSourceMaps: true` emits server maps; `enablePrerenderSourceMaps` (top-level, default
+  `true`) consumes prerender maps but does not generate them; `next build --debug-prerender` generates server
+  maps/stacks (never deploy); `turbopack.debugIds: true` adds release-matching IDs. Map minified stacks, check CDN
+  behavior, and correlate release/deployment IDs.
 
 ## Structured logging and error reporting
 
-- Log structured events (JSON) with an allowlisted envelope (`level`, `event`, `timestamp`, optional `route`, `release`,
-  `requestId`, `status`, serialized `error`) and a single nested `fields` object; never spread untrusted fields onto the
-  envelope. Redact secrets and PII recursively before logs/analytics/error reports leave the app; treat logs, analytics,
-  and error reports as data egress.
-- Capture client errors via error boundaries/root error callbacks/RUM and server errors via framework hooks (for example
-  Next.js `onRequestError`/instrumentation); correlate client `error.digest` references with server logs.
-- Redux DevTools: set `devTools: process.env.NODE_ENV !== 'production'` so production builds do not expose state/actions
-  (tokens, PII). For production inspection, configure custom `devTools.actionSanitizer`/`stateSanitizer` hooks to strip
-  sensitive payloads and cache data; `createApiActionSanitizer(api)` only labels action types and does not redact.
-- Do not paste secrets or raw user data into issues, chat, or AI prompts; use sanitized fixtures.
+- Emit structured JSON with an allowlisted envelope (`level`, `event`, `timestamp`, route/release/requestId/status,
+  serialized `error`) and one nested `fields` object—never spread untrusted fields onto the envelope. Recursively redact
+  secrets/PII before logs/analytics/error reports leave the app.
+- Capture client errors via boundaries/root callbacks/RUM and server errors via framework hooks (Next.js
+  `onRequestError`/instrumentation); correlate client error digests with server logs.
+- Gate Redux DevTools off in production (`devTools: process.env.NODE_ENV !== 'production'`) or sanitize action/state;
+  `createApiActionSanitizer` only labels action types. Never paste secrets/raw data into issues, chat, or AI prompts.
 
 ```ts
 // lib/log.ts
@@ -167,14 +162,20 @@ test('serializes errors explicitly without stacks', () => {
 - Add a regression test (integration/E2E) covering the failure path; include production build mode in CI when
   production-specific, and verify against real proxy/CDN/cache behavior.
 
+## Real-device capture and incident hardening
+
+- Capture real-device/network evidence (OS/browser/build, network, sanitized HAR/trace/screenshot) in a clean profile
+  matching production proxy/CDN/cache and release IDs. DevTools extensions/MCP helpers (`next-devtools-mcp`,
+  `agent-browser`) run third-party code and can read page data—pin official tools, use least-privilege tokens, and never
+  point them at production sessions with secrets. Preserve sanitized incident evidence/timeline, contain with kill
+  switches/rollback, and add a regression test/alert.
+
 ## Anti-patterns
 
-- Debugging production issues only in `next dev` or with caching disabled/Disable cache.
-- Serving source maps publicly when they expose source/secrets, or deploying `--debug-prerender` builds.
-- Logging full request/response bodies, headers, cookies, or tokens; spreading untrusted fields onto the log envelope or
-  serializing raw stacks.
-- Shipping production builds with Redux DevTools enabled or sharing unsanitized traces.
-- Reproducing with real user PII; declaring a fix without production verification or release correlation.
+- Debugging only in dev/with caches disabled; serving public source maps or deploying `--debug-prerender`.
+- Logging raw bodies/headers/cookies/tokens, spreading fields onto the envelope, or serializing raw stacks.
+- Shipping DevTools enabled/sharing unsanitized traces; reproducing with real PII; production fixes without
+  verification.
 
 ## Validation
 
@@ -182,9 +183,8 @@ test('serializes errors explicitly without stacks', () => {
 - Verify structured logs contain correlation fields and redacted secrets/PII with protected envelopes; run the redaction
   unit test; check the error monitor receives explicit error `name`/`message`/`digest` without stacks.
 - Confirm production builds disable Redux DevTools or apply custom sanitizers before sharing traces.
-- Confirm source map access is restricted/appropriate, release IDs/debug IDs map stacks, and `--debug-prerender` builds
-  are not deployed.
-- Run the regression test/scenario and verify no new errors or warnings; review logs/metrics after deployment.
+- Confirm source-map access, release/debug-ID mapping, no `--debug-prerender` deploy, regression test passes, and
+  logs/metrics are clean after deployment; use pinned official DevTools/MCP tools in a clean profile.
 
 ## Sources
 

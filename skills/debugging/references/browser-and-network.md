@@ -91,6 +91,28 @@ const dispose = observeEventTiming((timing) => console.debug(timing))
 // Call dispose() on component unmount/test cleanup.
 ```
 
+## CPU profiling, breakpoints, streams, and devices
+
+- **CPU profile:** record Performance (Main flame chart, Call tree, Bottom-up, Event log) around the slow interaction;
+  inspect long tasks, script attribution, style/layout, GC, and self-time. Use `console.profile('label')`/
+  `console.profileEnd('label')` around suspect code temporarily; remove instrumentation after diagnosis.
+- **Breakpoints:** Sources event-listener breakpoints (click/keyboard/focus/timer), XHR/fetch breakpoints with URL
+  filters/conditions, DOM mutation breakpoints (Elements), and pause-on-exception/caught exceptions. Conditional
+  breakpoints/logpoints replace noisy `console.log` in render loops.
+- **WebSocket/EventStream:** Network panel Messages/EventStream panes show frames/SSE payloads and connection state;
+  check reconnect/close handling and filter sensitive payloads before export.
+- **Throttling and devices:** Chrome DevTools throttling presets (Fast/Slow 4G, offline, CPU slowdown) plus custom
+  network profiles; test mobile via Android `chrome://inspect` port forwarding, iOS Safari Web Inspector, and remote
+  debugging; capture device/browser/network conditions in evidence.
+
+| Symptom                  | Start with                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| Handler never fires      | Event Listener Breakpoints, Elements listeners, DOM/attribute state                         |
+| Slow click/tap/keyboard  | Performance trace + Event Timing/LoAF attribution (web-performance owns metric definitions) |
+| Stale data/UI            | Network response/cache, Redux/RTK action log, framework cache indicators                    |
+| Memory growth            | Detached elements profile, then heap snapshots/Allocations on timeline (memory reference)   |
+| Request failures/retries | Network waterfall/filters, fetch/XHR breakpoints, cache/service worker panel                |
+
 ## Breakpoints and source maps
 
 - Prefer conditional breakpoints/logpoints when reproducing timing-sensitive issues.

@@ -135,12 +135,9 @@ function App() {
 
 ## Concurrent rendering behavior
 
-Concurrent rendering can interrupt, discard, or replay renders. Side effects in render are bugs; console "render counts"
-are not reliable measures of committed work. Use React DevTools/Performance Tracks and Profiler instead.
-
-- `useEffectEvent` lint failures and `useSyncExternalStore` "getSnapshot should be cached" warnings are design feedback;
-  fix Effect/event and snapshot/subscribe stability rather than suppressing lint.
-- Duplicate Effects in development are expected; duplicate work in production is not.
+Concurrent rendering can interrupt/discard/replay renders; use React DevTools/Performance Tracks/Profiler rather than
+ad-hoc render counts. For `useEffectEvent`/`useSyncExternalStore`/Strict Mode semantics, follow the `react` skill;
+duplicate dev Effects are expected when cleanup is correct.
 
 ## Anti-patterns
 
