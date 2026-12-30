@@ -60,7 +60,7 @@ tools/
     freshness-report.ts          # access-date freshness summary
     link-check.ts                # opt-in network source check
     reference-files.ts           # reference file listing/path helper
-    tests/validate-skills.test.ts
+    tests/                      # frontmatter, structure, sources, code-examples, cli
   verify-examples/
     index.ts                     # executable bootstrap only
     cli.ts                       # runVerifyExamples orchestration
@@ -79,8 +79,7 @@ tools/
     baseline-keys.ts             # stable baseline keys/sorting
     convention-debt.ts           # unlabeled/deprecated fence debt scanning for baseline comparisons
     report.ts                    # final result/report output
-    tests/verify-examples.test.ts
-    tests/tier3.test.ts
+    tests/                      # baseline, integration, ci-workflow, tier3-ssr, tier3-runtime
   version-manifest/
     index.ts                     # executable bootstrap only
     cli.ts                       # validation + --write sync orchestration
@@ -115,7 +114,7 @@ ordering, and diagnostics. Entry files contain only bootstrap wiring.
 
 `tools/shared/` contains only primitives genuinely used by multiple tools:
 
-- `cli.ts` — CLI stream/options types and `isEntryPoint`, used by all three tools.
+- `cli.ts` — CLI stream/options types and `isEntryPoint`, used by all tools.
 - `markdown.ts` — fence scanning (`FENCE_RE`, `extractCodeFences`) shared by `validate-skills` and `verify-examples`.
 - `examples.ts` — baseline types/loading and path-labeled segment extraction shared by `validate-skills` and
   `verify-examples`.
