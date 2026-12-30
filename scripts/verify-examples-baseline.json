@@ -241,24 +241,6 @@
       "line": 175,
       "info": "tsx",
       "hash": "41c294e81955"
-    },
-    {
-      "file": "skills/tailwind-css/references/setup-and-sources.md",
-      "line": 116,
-      "info": "tsx",
-      "hash": "8ee89c35b69f"
-    },
-    {
-      "file": "skills/tailwind-css/references/setup-and-sources.md",
-      "line": 129,
-      "info": "tsx",
-      "hash": "563c238e21bc"
-    },
-    {
-      "file": "skills/tailwind-css/references/theme-and-tokens.md",
-      "line": 54,
-      "info": "tsx",
-      "hash": "a3cd645a4e8b"
     }
   ],
   "deprecatedApiFences": [],

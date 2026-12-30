@@ -19,6 +19,7 @@ applicable (colors, fonts, spacing, radii, shadows, breakpoints, and more).
   --color-brand-50: oklch(0.97 0.02 250);
   --color-brand-500: oklch(0.62 0.17 250);
   --color-brand-600: oklch(0.55 0.18 250);
+  --color-brand-700: oklch(0.5 0.19 250); /* hover/focus contrast on light surfaces */
   --color-surface: oklch(0.99 0.005 250);
   --color-ink: oklch(0.2 0.02 250);
   --font-display: 'Brand', ui-sans-serif, system-ui, sans-serif;
@@ -28,9 +29,26 @@ applicable (colors, fonts, spacing, radii, shadows, breakpoints, and more).
 ```
 
 Tokens generate utilities like `bg-brand-500`, `text-ink`, `bg-surface`, `font-display`, `rounded-card`, `xs:...`, and
-are available as CSS variables (`var(--color-brand-500)`) in custom CSS and inline styles. Use `@theme inline` when a
-token should resolve its value at use time (for example referencing another variable) rather than emitting a dedicated
-custom property.
+are available as CSS variables (`var(--color-brand-500)`) in custom CSS and inline styles. `@theme` must be top-level in
+the stylesheet (not nested inside selectors or media queries).
+
+### Emission, `inline`, `static`, and `:root`
+
+- By default Tailwind emits **only theme variables used by generated utilities**; unused tokens do not appear as CSS
+  variables. Use `@theme static` to emit every declared variable even when no utility references it (common when
+  consuming tokens from JavaScript or an external stylesheet).
+- `@theme inline` makes generated utilities emit the **substituted token value** instead of referencing the custom
+  property (`font-family: var(--font-inter), ...` rather than `font-family: var(--font-display)`). Use it when a token
+  references another CSS variable, such as a `next/font` variable; it is not a runtime theming mechanism.
+- Use `@theme` for tokens that should create utilities and theme variables. Use `:root` for ordinary custom properties
+  that do not need matching utilities.
+
+| Mechanism       | Generates utilities | Always emitted               | Typical use                                        |
+| --------------- | ------------------- | ---------------------------- | -------------------------------------------------- |
+| `@theme`        | Yes                 | Only when used by utilities  | Design tokens                                      |
+| `@theme static` | Yes                 | Always                       | Tokens read by JS or another stylesheet            |
+| `@theme inline` | Yes                 | References substituted value | Tokens derived from another variable (`next/font`) |
+| `:root`         | No                  | Always                       | Non-token variables consumed only by custom CSS    |
 
 - Tokens should represent the design system, not arbitrary values copied across components.
 - Default palette uses modern color spaces (OKLCH/P3 where supported). v4.2 added neutral palettes `mauve`, `olive`,
@@ -52,7 +70,9 @@ custom property.
 ```
 
 ```tsx
+// components/price/Price.tsx
 export function Price({ cents }: { cents: number }) {
+  // tabular-nums keeps currency digits aligned in lists.
   return <span className="tabular-nums text-ink">${(cents / 100).toFixed(2)}</span>
 }
 ```
@@ -113,7 +133,8 @@ accessibility criteria belong to the `accessibility` skill.
   [`@theme` reference](https://tailwindcss.com/docs/theme#theme-variable-namespaces) (accessed 2026-12-30).
 - [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) for neutral palettes, `font-features-*`, and
   v4.2 additions (accessed 2026-12-30).
-- [Tailwind CSS colors](https://tailwindcss.com/docs/colors) and
+- [Tailwind CSS colors](https://tailwindcss.com/docs/colors),
+  [functions and directives](https://tailwindcss.com/docs/functions-and-directives), and
   [custom variants](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants) (accessed 2026-12-30).
 - [MDN: CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) (accessed
   2026-12-30).

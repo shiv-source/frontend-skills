@@ -65,8 +65,8 @@ layout; no `tailwind.config.js` step is required.
 
 ### Next.js with webpack/Rspack and PostCSS fallback
 
-For builds on webpack/Rspack (or standalone PostCSS), install `tailwindcss`, `@tailwindcss/postcss`, and `postcss`, and
-configure `postcss.config.mjs`:
+For Next.js builds using `--webpack` or Rspack, follow the Next.js-documented PostCSS path: install `tailwindcss`,
+`@tailwindcss/postcss`, and `postcss`, and configure `postcss.config.mjs`:
 
 ```js
 // postcss.config.mjs
@@ -79,31 +79,53 @@ export default {
 
 Omit the `turbopack.rules` entry in this path. Autoprefixer is not part of the documented v4 install.
 
-**Official-guide divergence:** Next.js 16.5 CSS docs configure `@tailwindcss/turbopack` for the default bundler, while
-Tailwind's own Next.js installation guide still shows the PostCSS path. Choose based on the project's actual bundler —
-Turbopack loader for the default Next.js build, PostCSS for webpack/Rspack — and never configure both for the same
-build. Next.js framework integration details live in the `nextjs` skill; this reference owns Tailwind's setup side of
-the contract.
+**Official-guide divergence:** Next.js 16.5 CSS docs configure `@tailwindcss/turbopack` by default and prescribe
+`@tailwindcss/postcss` for `--webpack`/Rspack, while Tailwind's Next.js guide shows PostCSS. Follow Next.js's path for
+either Next.js bundler, never configure both, and reserve `@tailwindcss/webpack` for standalone `webpack.config.js`
+projects. Framework details live in the `nextjs` skill.
 
 ### Dedicated webpack loader and CLI
 
-- `@tailwindcss/webpack` is a first-party loader that avoids the PostCSS detour for webpack builds (reported faster in
-  large projects); use it only when webpack is the actual bundler and don't combine it with `@tailwindcss/postcss`.
+- `@tailwindcss/webpack` is a first-party loader for standalone webpack configs (`webpack.config.js`); it avoids the
+  PostCSS detour and should not be combined with `@tailwindcss/postcss` or used in Next.js `--webpack` builds.
 - For non-bundled CSS builds, use Tailwind's first-party CLI package (`@tailwindcss/cli` 4.3.5) with the same
   `@import "tailwindcss";` entry; do not hand-roll PostCSS when the CLI integration fits.
 
-## Source detection and `@source`
+### `@reference` for CSS Modules, Vue, and Svelte styles
 
-Tailwind scans project source files automatically based on the CSS entry location. Monorepos, packages outside the CSS
-file's root, and generated/ignored locations may need explicit declarations:
-
-- `@source "../packages/ui";` adds a source path when files are outside automatic detection.
-- `@source not "../legacy";` excludes a path whose strings would otherwise inflate generated CSS.
-- `@source inline("...")` emits known classes explicitly; use it narrowly (for example classes stored in data passed
-  between server/client), never as a blanket safelist for every possible class.
+When CSS Modules or Vue/Svelte `<style>` blocks use `@apply`, `@variant`, or `theme()`, add `@reference` pointing at the
+project's Tailwind entry (paths resolve relative to that stylesheet), or `@reference "tailwindcss";` for the default
+theme alone.
 
 ```css
-@import 'tailwindcss';
+/* app/components/card/Card.module.css */
+@reference '../../globals.css';
+
+.card {
+  @apply rounded-card bg-surface p-4 text-ink;
+}
+```
+
+Apply the same line at the top of Vue/Svelte `<style>` blocks; do not copy the full Tailwind import into every
+stylesheet. See the composition reference for `@apply` discipline.
+
+## Source detection and `@source`
+
+Automatic source detection starts from the **current working directory (cwd)** of the build, not the CSS file's
+directory. It ignores `.gitignore` paths, `node_modules`, binary files, CSS files, and lockfiles, and does not scan
+arbitrary packages inside `node_modules`. Monorepos, files outside cwd, and generated/ignored locations need explicit
+declarations:
+
+- `@import "tailwindcss" source("../src");` changes the auto-scan base directory (relative to the stylesheet);
+  `source(none)` disables auto-scanning so only explicit `@source` paths are scanned.
+- `@source "../packages/ui";` adds a source path relative to the stylesheet; `@source not "../legacy";` excludes one.
+- Point `@source` at a `node_modules` package path explicitly to scan it (for example
+  `@source "../node_modules/@acme/ui/dist";`).
+- `@source inline("...")` emits known classes explicitly; use it narrowly (for example data passed between
+  server/client), never as a blanket safelist.
+
+```css
+@import 'tailwindcss' source('../src');
 @source '../../packages/ui/src';
 @source not '../../legacy';
 ```
@@ -114,25 +136,38 @@ Tailwind scans text for complete class names; it cannot evaluate template string
 values to complete class strings (or CSS variables/utilities) instead of string concatenation.
 
 ```tsx
-// Good: complete class names are statically discoverable.
+// components/badge/Badge.tsx
+import type { ReactNode } from 'react'
+
 const toneClasses = {
   success: 'bg-emerald-600 text-white',
   danger: 'bg-red-700 text-white',
   neutral: 'bg-slate-700 text-white',
 } as const
 
-export function Badge({ tone, children }: { tone: keyof typeof toneClasses; children: string }) {
+export function Badge({ tone, children }: { tone: keyof typeof toneClasses; children: ReactNode }) {
   return <span className={`rounded px-2 py-1 text-sm ${toneClasses[tone]}`}>{children}</span>
 }
 ```
 
-```tsx
+```tsx anti-pattern
 // Avoid: Tailwind cannot see bg-success-500 or bg-danger-500.
 const classes = `bg-${tone}-500`
 ```
 
-For values that truly vary at runtime, bind CSS custom properties to static utilities (for example
-`style={{ '--accent': color }}` with `bg-(--accent)`/`text-(--accent)`) rather than constructing class fragments.
+For values that truly vary at runtime, bind CSS custom properties to static utilities
+(`bg-(--accent)`/`text-(--accent)`) rather than constructing class fragments. Under strict `@types/react`, a custom
+property in `style` needs an assertion or typed helper because `CSSProperties` has no index signature:
+
+```tsx
+// components/accent-badge/AccentBadge.tsx
+import type { CSSProperties } from 'react'
+
+export function AccentBadge({ color }: { color: string }) {
+  // Assert only the custom-property key; values stay typed strings.
+  return <span className="bg-(--accent) text-white" style={{ '--accent': color } as CSSProperties} />
+}
+```
 
 ## Anti-patterns
 
@@ -161,8 +196,8 @@ For values that truly vary at runtime, bind CSS custom properties to static util
   [Tailwind CSS + Next.js guide](https://tailwindcss.com/docs/installation/framework-guides/nextjs) (accessed
   2026-12-30).
 - [Next.js CSS documentation](https://nextjs.org/docs/app/getting-started/css) (accessed 2026-12-30).
-- [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) and
-  [detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files) (accessed
-  2026-12-30).
+- [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3),
+  [detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files), and
+  [functions and directives](https://tailwindcss.com/docs/functions-and-directives) (accessed 2026-12-30).
 - npm metadata for `tailwindcss`, `@tailwindcss/postcss`, `@tailwindcss/turbopack`, `@tailwindcss/webpack`,
   `@tailwindcss/vite` 4.3.5 (accessed 2026-12-30).

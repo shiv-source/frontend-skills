@@ -24,6 +24,8 @@ repeating long class strings or building CSS abstractions prematurely.
 // components/button/Button.tsx
 import type { ComponentPropsWithRef } from 'react'
 
+// Complete class strings keep variants statically discoverable by Tailwind.
+
 type ButtonTone = 'primary' | 'secondary' | 'danger'
 
 const toneClasses: Record<ButtonTone, string> = {
@@ -73,7 +75,9 @@ fallback when no value is provided so the bare utility also works.
 
 `@apply` inlines utilities into custom CSS. Use it sparingly (for example base elements in a small layer or third-party
 content you cannot mark up). Long `@apply` chains recreate component CSS and lose utility maintainability; prefer
-component markup, a small `@utility`, or a shared component.
+component markup, a small `@utility`, or a shared component. In CSS Modules, Vue, or Svelte `<style>` blocks, add
+`@reference "../../globals.css";` (or `@reference "tailwindcss";` for the default theme) before `@apply`/`@variant`; the
+setup reference documents the directive in full.
 
 ```css
 /* Acceptable: a tiny shared base for prose rendered from markdown you cannot change. */

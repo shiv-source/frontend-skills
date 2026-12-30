@@ -55,7 +55,7 @@ Remediate the findings in `SKILLS-HARDENING-REPORT.md` (183 findings: 6 critical
 | H08 | 0 | Web performance correctness + measurement references | WP-01–15, 18–19; missing topics 1–4 | Complete |
 | H09 | 0 | Redux Toolkit correctness + SSR isolation | Redux F-01–F-07, F-09, F-11 | Complete |
 | H10 | 0 | RTK Query correctness + runtime examples | RTK Query F2–F7, F12–F16 | Complete |
-| H11 | 0 | Tailwind correctness + v3 migration reference | Tailwind F1–F4, F8–F11 | Pending |
+| H11 | 0 | Tailwind correctness + v3 migration reference | Tailwind F1–F4, F8–F11 | Complete |
 | H12 | 0 | Debugging correctness + Next.js server debugging | DBG-03, 05–11, 13–14, 18, 20–22; state-debugging fragments; hydration consolidation | Pending |
 | H13 | 1 | Validator completion + harness Tier 2/3 + budget report | §2.1 Tier 2/3; §2.3 V6, V9–V12; §2.2 | Pending |
 | H14 | 1 | CI hardening | C1–C10 | Pending |

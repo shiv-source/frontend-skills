@@ -319,7 +319,7 @@ task's update or backfilled at H23.
 | H08 | 0 | Web performance correctness + measurement references | Complete |
 | H09 | 0 | Redux Toolkit correctness + SSR isolation | Complete |
 | H10 | 0 | RTK Query correctness + runtime examples | Complete |
-| H11 | 0 | Tailwind correctness + v3 migration reference | Pending |
+| H11 | 0 | Tailwind correctness + v3 migration reference | Complete |
 | H12 | 0 | Debugging correctness + Next.js server debugging | Pending |
 | H13 | 1 | Validator completion + harness Tier 2/3 + budget report | Pending |
 | H14 | 1 | CI hardening | Pending |

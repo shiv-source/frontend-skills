@@ -2,8 +2,8 @@
 name: tailwind-css
 description:
   Use when setting up, configuring, or reviewing Tailwind CSS 4.3 — CSS-first setup, build integrations, @theme tokens,
-  source scanning, utilities, responsive/container variants, class composition, or Tailwind-specific accessible-state
-  and output mechanics.
+  source scanning, utilities, responsive/container variants, class composition, v3 migration, or Tailwind-specific
+  accessible-state and output mechanics.
 ---
 
 # Tailwind CSS Engineering
@@ -21,7 +21,8 @@ source scanning, and build integrations; WCAG criteria belong to `accessibility`
 Inspect before applying guidance:
 
 - **Version:** `tailwindcss` 4.3.x and all `@tailwindcss/*` packages installed at the same version. v3 projects need
-  migration first (`@config`/v3 directives are migration material, not defaults).
+  migration first (`@config`/v3 directives are migration material, not defaults). Tailwind v4 requires **Safari 16.4+,
+  Chrome 111+, and Firefox 128+**; projects with an older browser floor must stay on v3.4 instead of using v4.
 - **Bundler/build integration:** identify Vite, Next.js 16.5 (Turbopack default), webpack/Rspack (PostCSS or dedicated
   loader), or standalone PostCSS. Confirm exactly one integration is configured for the build; never mix Turbopack
   loader and PostCSS for one build.
@@ -35,14 +36,15 @@ Inspect before applying guidance:
 
 ## Route the task
 
-| Task                                                                                                                                                                           | Reference                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Installation, CSS entry, Vite/Next.js Turbopack/PostCSS/webpack integrations, source detection, `@source`/`@source not`, dynamic class names                                   | [setup-and-sources.md](references/setup-and-sources.md)                             |
-| `@theme` design tokens, CSS variables, palettes, semantic values, `font-features-*`, token usage in custom CSS                                                                 | [theme-and-tokens.md](references/theme-and-tokens.md)                               |
-| Responsive breakpoints, container queries (`@container`, `@container-size`), state/group/peer/aria/data/supports variants, logical properties, stacked/compound `@variant`     | [responsive-and-variants.md](references/responsive-and-variants.md)                 |
-| Class composition, `@utility`/`--value()`/`--default()`, avoiding `@apply` chains, merging classes, maintainability, deprecated `start-*`/`end-*`                              | [composition-and-maintainability.md](references/composition-and-maintainability.md) |
-| Tailwind syntax/variants for focus-visible, reduced motion, forced colors, error/state styling; deferred WCAG criteria                                                         | [accessible-styling.md](references/accessible-styling.md)                           |
-| Scanning/output mechanics, CSS size, `@source inline(...)` discipline, 4.2/4.3 utility additions (scrollbar/zoom/tab), minification/build output; deferred performance budgets | [build-and-output.md](references/build-and-output.md)                               |
+| Task                                                                                                                                                                                  | Reference                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Installation, CSS entry, Vite/Next.js Turbopack/PostCSS/webpack integrations, cwd source detection, `@source`/`sources`, `@reference` for CSS Modules/Vue/Svelte, dynamic class names | [setup-and-sources.md](references/setup-and-sources.md)                             |
+| `@theme` design tokens, CSS variables, `@theme inline`/`static`/`:root`, palettes, semantic values, `font-features-*`, token usage in custom CSS                                      | [theme-and-tokens.md](references/theme-and-tokens.md)                               |
+| Upgrading from v3: browser floor, official upgrade tool, directives/config mapping, renamed utilities/defaults, `@plugin`, browser-floor fallback to v3.4                             | [migration-from-v3.md](references/migration-from-v3.md)                             |
+| Responsive breakpoints, container queries (`@container`, `@container-size`), state/group/peer/aria/data/supports variants, logical properties, stacked/compound `@variant`            | [responsive-and-variants.md](references/responsive-and-variants.md)                 |
+| Class composition, `@utility`/`--value()`/`--default()`, avoiding `@apply` chains, merging classes, maintainability, deprecated `start-*`/`end-*`                                     | [composition-and-maintainability.md](references/composition-and-maintainability.md) |
+| Tailwind syntax/variants for focus-visible, reduced motion, forced colors, error/state styling; deferred WCAG criteria                                                                | [accessible-styling.md](references/accessible-styling.md)                           |
+| Scanning/output mechanics, CSS size, `@source inline(...)` discipline, 4.2/4.3 utility additions (scrollbar/zoom/tab), minification/build output; deferred performance budgets        | [build-and-output.md](references/build-and-output.md)                               |
 
 Route one or two references per task.
 
