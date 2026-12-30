@@ -4,13 +4,8 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import {
-  isPrimarySourceUrl,
-  parseFrontmatter,
-  runCli,
-  sha256Short,
-  validateSkillDir,
-} from '../scripts/validate-skills.ts'
+import { parseFrontmatter } from '../scripts/lib/markdown.ts'
+import { isPrimarySourceUrl, runCli, sha256Short, validateSkillDir } from '../scripts/validate-skills.ts'
 import type { ExampleBaseline } from '../scripts/validate-skills.ts'
 
 interface ReferenceOverrides {

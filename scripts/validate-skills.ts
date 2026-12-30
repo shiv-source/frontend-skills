@@ -5,7 +5,19 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { parseDocument } from 'yaml'
+import {
+  extractCodeFences,
+  extractHeadings,
+  extractMarkdownLinks,
+  extractMarkdownLinksWithText,
+  extractRelativeLinkOccurrences,
+  FENCE_RE,
+  isExternalOrAnchor,
+  LINK_RE,
+  parseFrontmatter,
+  type CodeFence,
+  type MarkdownLink,
+} from './lib/markdown.ts'
 
 export interface ValidationError {
   file: string
@@ -16,24 +28,6 @@ export interface ValidationError {
 export interface SkillValidationResult {
   dir: string
   errors: ValidationError[]
-}
-
-export interface CodeFence {
-  char: string
-  length: number
-  info: string
-  startLine: number
-  body: string[]
-}
-
-export interface ParsedFrontmatter {
-  data: Record<string, unknown>
-  errors: string[]
-}
-
-export interface FenceError {
-  rule: string
-  message: string
 }
 
 export interface CliStream {
@@ -160,8 +154,6 @@ export const TARGET_CHARS = 8800
 const MAX_DESCRIPTION = 1024
 const MAX_COMPATIBILITY = 500
 
-const LINK_RE = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
-const FENCE_RE = /^(\s*)(`{3,}|~{3,})(.*)$/
 const PATH_LABEL_RE = /^\/\/\s+([A-Za-z0-9_@()[\]\-./]+\.(?:tsx?))(?:\s+.*)?$/
 
 const KEBAB_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -294,23 +286,6 @@ export function isPrimarySourceUrl(rawUrl: string): boolean {
 
 export const SUPPLEMENTAL_SOURCE_RE = /^Supplemental:/i
 
-export interface MarkdownLink {
-  text: string
-  target: string
-}
-
-const LINK_WITH_TEXT_RE = /\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g
-
-export function extractMarkdownLinksWithText(content: string): MarkdownLink[] {
-  const links: MarkdownLink[] = []
-  LINK_WITH_TEXT_RE.lastIndex = 0
-  let match: RegExpExecArray | null
-  while ((match = LINK_WITH_TEXT_RE.exec(content)) !== null) {
-    links.push({ text: match[1], target: match[2] })
-  }
-  return links
-}
-
 export function isValidIsoDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const parsed = new Date(`${value}T00:00:00Z`)
@@ -328,97 +303,6 @@ export function collectSourceUrls(content: string): string[] {
   return extractMarkdownLinksWithText(sources)
     .map((link) => link.target)
     .filter((target) => /^https?:\/\//i.test(target))
-}
-
-export function parseFrontmatter(raw: string): ParsedFrontmatter {
-  const errors: string[] = []
-  const doc = parseDocument(raw, { uniqueKeys: true })
-  if (doc.errors.length > 0) {
-    for (const error of doc.errors) {
-      errors.push(error.message.split('\n')[0] ?? error.message)
-    }
-    return { data: {}, errors }
-  }
-  let value: unknown
-  try {
-    value = doc.toJS()
-  } catch (error) {
-    errors.push(`Invalid YAML frontmatter: ${error instanceof Error ? error.message : String(error)}`)
-    return { data: {}, errors }
-  }
-  if (value === null || value === undefined) {
-    return { data: {}, errors }
-  }
-  if (typeof value !== 'object' || Array.isArray(value)) {
-    errors.push('Frontmatter must be a YAML mapping')
-    return { data: {}, errors }
-  }
-  return { data: value as Record<string, unknown>, errors }
-}
-
-function extractMarkdownLinks(content: string): string[] {
-  const links: string[] = []
-  const lines = content.split(/\r?\n/)
-  let fence: { char: string; length: number } | null = null
-  for (const line of lines) {
-    const fenceMatch = FENCE_RE.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[2]
-      if (!fence) {
-        fence = { char: marker[0], length: marker.length }
-        continue
-      }
-      if (marker[0] === fence.char && marker.length >= fence.length) {
-        fence = null
-        continue
-      }
-    }
-    if (fence) continue
-    LINK_RE.lastIndex = 0
-    let match: RegExpExecArray | null
-    while ((match = LINK_RE.exec(line)) !== null) {
-      links.push(match[1])
-    }
-  }
-  return links
-}
-
-export function extractCodeFences(content: string): { fences: CodeFence[]; errors: FenceError[] } {
-  const fences: CodeFence[] = []
-  const errors: FenceError[] = []
-  const lines = content.split(/\r?\n/)
-  let open: CodeFence | null = null
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]
-    const match = FENCE_RE.exec(line)
-    if (match) {
-      const marker = match[2]
-      if (!open) {
-        const info = match[3].trim()
-        open = { char: marker[0], length: marker.length, info, startLine: index + 1, body: [] }
-        if (info === '') {
-          errors.push({
-            rule: 'code-fence',
-            message: `Code fence at line ${index + 1} is missing a language identifier`,
-          })
-        }
-        continue
-      }
-      if (marker[0] === open.char && marker.length >= open.length && match[3].trim() === '') {
-        fences.push(open)
-        open = null
-        continue
-      }
-    }
-    if (open) open.body.push(line)
-  }
-  if (open) {
-    errors.push({
-      rule: 'code-fence',
-      message: `Unclosed code fence opened at line ${open.startLine}`,
-    })
-  }
-  return { fences, errors }
 }
 
 function normalizeSegmentBody(lines: string[]): string {
@@ -597,33 +481,6 @@ function countLines(content: string): number {
   if (content.length === 0) return 0
   const lines = content.split(/\r?\n/)
   return content.endsWith('\n') ? lines.length - 1 : lines.length
-}
-
-function extractHeadings(content: string): Array<{ level: number; text: string; lineIndex: number }> {
-  const headings: Array<{ level: number; text: string; lineIndex: number }> = []
-  const lines = content.split(/\r?\n/)
-  let fence: { char: string; length: number } | null = null
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]
-    const fenceMatch = FENCE_RE.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[2]
-      if (!fence) {
-        fence = { char: marker[0], length: marker.length }
-        continue
-      }
-      if (marker[0] === fence.char && marker.length >= fence.length && fenceMatch[3].trim() === '') {
-        fence = null
-        continue
-      }
-    }
-    if (fence) continue
-    const headingMatch = /^(#{1,6})\s+(.*)$/.exec(line)
-    if (headingMatch) {
-      headings.push({ level: headingMatch[1].length, text: headingMatch[2].trim(), lineIndex: index })
-    }
-  }
-  return headings
 }
 
 function validateTypeScriptFences(file: string, fences: CodeFence[]): ValidationError[] {
@@ -866,10 +723,6 @@ function validateCommonContent(
   errors.push(...validateGenericHeadings(file, headings))
 }
 
-function isExternalOrAnchor(target: string): boolean {
-  return /^(?:https?:\/\/|mailto:|#)/i.test(target)
-}
-
 function validateFrontmatter(skillDir: string, data: Record<string, unknown>, errors: ValidationError[]): void {
   const expectedName = path.basename(skillDir)
   for (const key of Object.keys(data)) {
@@ -968,41 +821,6 @@ function validateSize(file: string, content: string, errors: ValidationError[]):
   if (lines > MAX_LINES) {
     errors.push({ file, rule: 'budget', message: `Exceeds ${MAX_LINES} line cap (${lines})` })
   }
-}
-
-function stripInlineCode(line: string): string {
-  return line.replace(/`[^`]*`/g, '')
-}
-
-function extractRelativeLinkOccurrences(content: string): Array<{ target: string; lineIndex: number }> {
-  const occurrences: Array<{ target: string; lineIndex: number }> = []
-  const lines = content.split(/\r?\n/)
-  let fence: { char: string; length: number } | null = null
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index]
-    const fenceMatch = FENCE_RE.exec(line)
-    if (fenceMatch) {
-      const marker = fenceMatch[2]
-      if (!fence) {
-        fence = { char: marker[0], length: marker.length }
-        continue
-      }
-      if (marker[0] === fence.char && marker.length >= fence.length) {
-        fence = null
-        continue
-      }
-    }
-    if (fence) continue
-    const cleaned = stripInlineCode(line)
-    LINK_RE.lastIndex = 0
-    let match: RegExpExecArray | null
-    while ((match = LINK_RE.exec(cleaned)) !== null) {
-      const target = match[1]
-      if (isExternalOrAnchor(target)) continue
-      occurrences.push({ target, lineIndex: index })
-    }
-  }
-  return occurrences
 }
 
 function parseTableCells(line: string): string[] | null {
