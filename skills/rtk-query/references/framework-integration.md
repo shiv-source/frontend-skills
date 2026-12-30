@@ -46,20 +46,9 @@ export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
 export const useAppSelector = useSelector.withTypes<RootState>()
 ```
 
-DevTools: RTK 2.14 ships `createApiActionSanitizer(api)`. Configure it in `devTools.actionSanitizer` if actions contain
-large payloads or sensitive data to redact in DevTools.
-
-```ts
-import { configureStore } from '@reduxjs/toolkit'
-import { createApiActionSanitizer } from '@reduxjs/toolkit/query'
-import { productsApi } from '../services/productsApi'
-
-export const store = configureStore({
-  reducer: { [productsApi.reducerPath]: productsApi.reducer },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(productsApi.middleware),
-  devTools: { actionSanitizer: createApiActionSanitizer(productsApi) },
-})
-```
+DevTools: gate with `devTools: process.env.NODE_ENV !== 'production'`. RTK 2.14's `createApiActionSanitizer(api)` only
+appends the `(endpointName)` suffix to displayed action types and leaves dispatched actions, payload, and meta
+unchanged; it does not redact data. See the cache and request lifecycle reference for a custom redaction sanitizer.
 
 ## React
 
@@ -180,5 +169,7 @@ standalone React SSR or vice versa. For standalone React SSR, see the SSR and hy
   [Redux server rendering](https://redux.js.org/usage/server-rendering) (accessed 2026-12-30).
 - [Next.js Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) and
   [revalidating](https://nextjs.org/docs/app/getting-started/revalidating) (accessed 2026-12-30).
-- [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14 action sanitizer and 2.15
+- [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14 selectors/sanitizer and 2.15
   per-store runtime (accessed 2026-12-30).
+- [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer) and
+  [`configureStore`](https://redux.js.org/toolkit/api/configureStore) (accessed 2026-12-30).

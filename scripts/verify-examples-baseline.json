@@ -10,7 +10,7 @@
     },
     {
       "file": "skills/debugging/references/production-debugging.md",
-      "line": 29,
+      "line": 33,
       "info": "ts",
       "hash": "de0ec46854b4"
     },
@@ -22,13 +22,13 @@
     },
     {
       "file": "skills/debugging/references/state-debugging.md",
-      "line": 62,
+      "line": 66,
       "info": "ts",
       "hash": "34aaba99780b"
     },
     {
       "file": "skills/debugging/references/state-debugging.md",
-      "line": 78,
+      "line": 82,
       "info": "ts",
       "hash": "2f8c5923c238"
     },
@@ -424,19 +424,19 @@
     },
     {
       "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
-      "line": 72,
+      "line": 68,
       "info": "ts",
       "hash": "bd0eefb0dc6e"
     },
     {
       "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
-      "line": 104,
+      "line": 99,
       "info": "ts",
       "hash": "b683b537dcda"
     },
     {
       "file": "skills/rtk-query/references/cache-and-request-lifecycle.md",
-      "line": 120,
+      "line": 115,
       "info": "ts",
       "hash": "868f20096cb6"
     },
@@ -454,13 +454,7 @@
     },
     {
       "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 52,
-      "info": "ts",
-      "hash": "15370140b3b8"
-    },
-    {
-      "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 134,
+      "line": 123,
       "info": "ts",
       "hash": "aba187b0c248"
     },
@@ -642,14 +636,14 @@
     },
     {
       "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 76,
+      "line": 65,
       "path": "app/main.tsx",
       "hash": "49a7490fe1f0",
       "reason": "TS2307: Cannot find module './App' or its corresponding type declarations."
     },
     {
       "file": "skills/rtk-query/references/framework-integration.md",
-      "line": 118,
+      "line": 107,
       "path": "app/providers/seedClientCache.ts",
       "hash": "f1ac22dd9b98",
       "reason": "TS2307: Cannot find module '../../store/store' or its corresponding type declarations."

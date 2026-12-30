@@ -36,8 +36,13 @@ integration.
 
 ## Changes in RTK 2.14–2.17 that affect guidance
 
-- **2.14:** RTK Query cache entry selectors and a DevTools action sanitizer were
-  added. Prefer typed cache selectors over poking into internal state shapes.
+- **2.14:** RTK Query cache entry selectors and `createApiActionSanitizer(api)`
+  were added. `createApiActionSanitizer` is display-only: it appends the
+  `(endpointName)` suffix to displayed action types and does not modify dispatched
+  actions, payload, or meta (no redaction). Configure custom
+  `devTools.actionSanitizer`/`stateSanitizer` hooks and gate DevTools with
+  `devTools: process.env.NODE_ENV !== 'production'`. Prefer typed cache
+  selectors over poking into internal state shapes.
 - **2.15:** Each store gets its own RTK Query runtime for subscriber counts,
   timers, running requests, polling, and cache lifecycle. `resetApiState()`
   now resets only that store. `initiate()` promises resolve with their own
@@ -191,6 +196,8 @@ This is the most outdated and most misunderstood part of RTK Query guidance.
   requests.
 - Duplicating cached server data into slices.
 - Treating RTK Query cache as a security boundary or storing secrets in it.
+- Assuming `createApiActionSanitizer` redacts payloads/meta, or shipping
+  production builds with Redux DevTools enabled by default.
 - Manual `useEffect` fetch loops around hooks, or manual request de-duplication
   that fights RTK Query's subscription model.
 - Unbounded `keepUnusedDataFor` and ubiquitous polling.
@@ -211,3 +218,6 @@ This is the most outdated and most misunderstood part of RTK Query guidance.
   (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases)
   for 2.14–2.17 behavior changes (accessed 2026-12-30).
+- [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer)
+  and [`configureStore`](https://redux.js.org/toolkit/api/configureStore)
+  (accessed 2026-12-30).

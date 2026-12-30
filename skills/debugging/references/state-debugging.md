@@ -18,8 +18,12 @@
 - **Time travel:** replay past states to isolate the action that introduced a bug.
 - **Dispatch/import/export:** reproduce an action sequence locally; sanitize state/actions before sharing.
 
-For large or sensitive RTK Query payloads, RTK 2.14 ships `createApiActionSanitizer(api)` to redact/shrink actions in
-DevTools; ensure it is configured before sharing traces.
+`configureStore` enables Redux DevTools by default in every environment unless you pass
+`devTools: process.env.NODE_ENV !== 'production'`; gate it so production builds do not expose state or actions to the
+extension. RTK 2.14's `createApiActionSanitizer(api)` is display-only: it appends the `(endpointName)` suffix to
+displayed action types and leaves dispatched actions, payload, and meta unchanged, so it does not redact data. For
+sensitive data, configure custom `devTools.actionSanitizer`/`stateSanitizer` hooks that strip `payload`,
+`meta.arg.originalArgs`, `meta.baseQueryMeta`, and cached query/mutation data before recording or sharing traces.
 
 ## RTK Query cache and request inspection
 
@@ -97,12 +101,15 @@ console.debug(entry?.status, entry?.data?.name)
 - Verify per-store isolation with two stores/cache instances; confirm tags invalidate expected detail/list entries.
 - Test optimistic rollback and streaming/listener cleanup; confirm timers/subscriptions are removed.
 - Re-run reproduction in production build where SSR/Next.js caching differs; confirm no hydration warnings.
-- Ensure DevTools sanitizer/redaction is active before recording evidence with sensitive data.
+- Confirm production builds disable DevTools (`devTools: process.env.NODE_ENV !== 'production'`) or apply custom
+  sanitizers before recording/sharing evidence; `createApiActionSanitizer` only labels action types.
 
 ## Sources
 
 - [Redux DevTools releases](https://github.com/reduxjs/redux-devtools/releases) and
   [Redux Toolkit DevTools configuration](https://redux.js.org/toolkit/api/configureStore) (accessed 2026-12-30).
+- [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer) (accessed
+  2026-12-30).
 - [RTK Query cache behavior](https://redux.js.org/toolkit/rtk-query/usage/cache-behavior) and
   [request behavior](https://redux.js.org/toolkit/rtk-query/usage/request-behavior) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14 sanitizer/selectors and 2.15

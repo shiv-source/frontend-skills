@@ -24,6 +24,10 @@
   reports leave the app. Treat logs, analytics, and error reports as data egress.
 - Capture client errors via error boundaries/root error callbacks/RUM and server errors via framework hooks (for example
   Next.js `onRequestError`/instrumentation); correlate client `error.digest` references with server logs.
+- Redux DevTools: `configureStore` enables it by default; set `devTools: process.env.NODE_ENV !== 'production'` so
+  production builds do not expose state or actions (tokens, PII). If production inspection is required, configure custom
+  `devTools.actionSanitizer`/`stateSanitizer` hooks to strip sensitive payloads and cache data before recording or
+  sharing traces; `createApiActionSanitizer(api)` only labels action types and does not redact.
 - Do not paste secrets or raw user data into issues, chat, or AI prompts; use sanitized fixtures.
 
 ```ts
@@ -70,6 +74,7 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 - Debugging production issues only in `next dev` or with caching disabled.
 - Serving source maps publicly when they expose source or secrets.
 - Logging full request/response bodies, authorization headers, cookies, or tokens.
+- Shipping production builds with Redux DevTools enabled by default or sharing unsanitized traces.
 - Reproducing with real user PII instead of sanitized fixtures.
 - Declaring a fix without verifying in a production build and against the real infrastructure behavior.
 - Ignoring release correlation; changing code without confirming deployed version.
@@ -79,6 +84,8 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 - Confirm the issue reproduces in production mode and is fixed there, not only in dev.
 - Verify structured logs contain correlation fields and redacted sensitive keys; check error monitor receives expected
   errors with mapped stacks.
+- Confirm production builds disable Redux DevTools (`devTools: process.env.NODE_ENV !== 'production'`) or apply custom
+  sanitizers to payload/meta/state before sharing traces.
 - Confirm source map access is restricted/appropriate and release IDs map stacks correctly.
 - Run the regression test/scenario and verify no new errors or warnings.
 - Review logs/metrics for the fixed path after deployment where possible.
@@ -92,3 +99,6 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 - [React error boundaries and root error callbacks](https://react.dev/reference/react-dom/client/createRoot) (accessed
   2026-12-30).
 - [Next.js data security](https://nextjs.org/docs/app/guides/data-security) (accessed 2026-12-30).
+- [`configureStore`](https://redux.js.org/toolkit/api/configureStore) and
+  [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer) (accessed
+  2026-12-30).

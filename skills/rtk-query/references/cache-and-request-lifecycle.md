@@ -9,19 +9,17 @@
 
 ## Subscription and retention model
 
-A query cache entry lives while at least one active hook subscription exists and for the configured unused-data
-retention period afterward. RTK Query reference-counts subscriptions and manages request deduplication; do not add
-bespoke request deduplication or `useEffect` fetch loops around hooks.
+A query cache entry lives while a subscription exists and for `keepUnusedDataFor` afterward. RTK Query reference-counts
+subscriptions and deduplicates requests; do not add bespoke deduplication or `useEffect` fetch loops.
 
-- `keepUnusedDataFor` (a `createApi` option or per-endpoint option, default 60 seconds — not a hook option) controls
-  retention after the last subscriber unsubscribes. Avoid retaining every endpoint forever; tune per data volatility.
-- `refetchOnMountOrArgChange` triggers refetches on mount/arg change; use `true` or a max-age number seconds.
-- `refetchOnFocus` and `refetchOnReconnect` accept `true`/`false` or a **max data age in seconds** (2.16) so frequently
-  focused/reconnected pages do not refetch overly fresh data. Enable via `setupListeners(store.dispatch)`.
-- `pollingInterval` polls while a subscription is active; stop or skip polling when the tab is hidden or data is not
-  needed. Avoid ubiquitous polling when invalidation/tags would do.
-- `selectFromResult` returns a focused slice of the query result to reduce re-renders; keep returned shapes stable and
-  typed.
+- `keepUnusedDataFor` (a `createApi` or per-endpoint option, default 60s — not a hook option) controls retention after
+  the last subscriber unsubscribes; tune per data volatility instead of retaining every endpoint forever.
+- `refetchOnMountOrArgChange` refetches on mount/arg change; use `true` or a max-age in seconds.
+- `refetchOnFocus`/`refetchOnReconnect` accept `true`/`false` or a max data age in seconds (2.16); enable with
+  `setupListeners(store.dispatch)`.
+- `pollingInterval` polls while subscribed; stop/skip when hidden or unneeded, and prefer tags/invalidation when they
+  suffice.
+- `selectFromResult` returns a focused, stable, typed slice of the query result to reduce re-renders.
 
 ```ts
 // app/features/products/hooks/useProductList.ts
@@ -52,20 +50,18 @@ export function useProductList(category?: string): UseProductListResult {
 }
 ```
 
-Hoist the empty fallback (`EMPTY_PRODUCTS`) so loading/error renders keep a stable array identity instead of allocating
-a new `[]` and defeating shallow result comparisons.
+Hoist the empty fallback (`EMPTY_PRODUCTS`) to keep a stable array identity.
 
 ## Per-store runtime (RTK 2.15+)
 
-Each store gets its own RTK Query runtime for subscriber counts, timers, running requests, polling, and cache lifecycle.
-`resetApiState()` resets only that store; `initiate()` promises resolve with their own request's result. Do not rely on
-older guidance that assumed shared API closure state; per-store isolation matters for SSR and tests.
+Each store has its own RTK Query runtime (subscribers, timers, requests, polling, cache lifecycle). `resetApiState()`
+resets only that store; `initiate()` promises resolve with their own request's result. Per-store isolation matters for
+SSR and tests.
 
 ## Imperative `initiate()` and `prefetch`
 
-- Use `dispatch(api.endpoints.getProduct.initiate(arg))` when an event handler or listener needs imperative request
-  control (await result, `.unwrap()`, `meta.requestStatus`). Generated hooks remain the default in components.
-- `initiate` results are promise-like with `.unwrap()` (throws on error) and expose `requestId`/`meta`.
+- Use `dispatch(api.endpoints.getProduct.initiate(arg))` for imperative request control (`.unwrap()`, `requestId`,
+  `meta`); generated hooks remain the default in components.
 - `dispatch(api.util.prefetch(endpoint, arg, { force }))` returns a Promise (2.16) and prefetches without a subscribed
   component; use it for hover/preload flows, not blanket prefetching.
 
@@ -90,8 +86,7 @@ export function ProductOpenButton({ id }: { id: string }) {
 
 ## Cache utilities and selectors
 
-- RTK 2.14 added typed cache entry selectors and a DevTools action sanitizer. Prefer supported selectors/utilities over
-  poking into internal state shapes.
+- Prefer supported selectors/utilities over poking into internal state shapes.
 - `api.util.selectCachedArgsForQuery(state, queryName)` lists cached args for a query; use it to inspect or iterate
   active/retained entries.
 - `api.util.selectInvalidatedBy(state, tags)` returns cache entries matching tags; useful for targeted updates and
@@ -130,9 +125,42 @@ Typed selectors keep cache shape changes internal and work with `store.getState(
 
 ## Debugging and DevTools
 
-`configureStore` enables Redux DevTools by default. RTK 2.14 provides `createApiActionSanitizer(api)` for DevTools
-`actionSanitizer` to redact/shrink large cache payloads; use it if actions contain sensitive or huge data. Never log
-tokens/PII. See the `debugging` skill for Redux/RTK Query devtools workflows.
+`configureStore` enables Redux DevTools by default; gate it with `devTools: process.env.NODE_ENV !== 'production'`. RTK
+2.14's `createApiActionSanitizer(api)` is display-only: it appends the `(endpointName)` suffix to displayed action types
+and leaves dispatched actions, payload, and meta unchanged, so it does not redact data (re-imported traces with renamed
+types can be ignored). Configure custom sanitizers for sensitive payloads:
+
+```ts
+// app/store/store.ts
+import { configureStore } from '@reduxjs/toolkit'
+import { productsApi } from '../services/productsApi'
+
+export const store = configureStore({
+  reducer: { [productsApi.reducerPath]: productsApi.reducer },
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(productsApi.middleware),
+  devTools: process.env.NODE_ENV !== 'production' && {
+    actionSanitizer: (action) => {
+      if (!action.type.startsWith(`${productsApi.reducerPath}/`)) return action
+      const meta =
+        'meta' in action && typeof action.meta === 'object' && action.meta !== null
+          ? { ...(action.meta as Record<string, unknown>) }
+          : undefined
+      if (meta?.arg && typeof meta.arg === 'object') {
+        meta.arg = { ...(meta.arg as Record<string, unknown>), originalArgs: undefined }
+      }
+      if (meta) delete meta.baseQueryMeta
+      return { ...action, payload: undefined, meta }
+    },
+    stateSanitizer: (state) => {
+      if (typeof state !== 'object' || state === null || !('productsApi' in state)) return state
+      const { queries: _q, mutations: _m, ...apiState } = state.productsApi as Record<string, unknown>
+      return { ...state, productsApi: apiState }
+    },
+  },
+})
+```
+
+Never log tokens/PII; redact before sharing traces. See the `debugging` skill for Redux/RTK Query DevTools workflows.
 
 ## Anti-patterns
 
@@ -150,7 +178,8 @@ tokens/PII. See the `debugging` skill for Redux/RTK Query devtools workflows.
 - Assert `initiate().unwrap()` success and rejection paths and per-store isolation (`resetApiState` only affects that
   store).
 - Confirm `removeQueryData` honors `onlyIfUnused` and cache selectors return typed entries.
-- Inspect DevTools action sanitizer output for redaction when configured.
+- Confirm DevTools is disabled in production and custom sanitizers strip sensitive payload/meta fields; never rely on
+  `createApiActionSanitizer` for redaction.
 
 ## Sources
 
@@ -160,4 +189,6 @@ tokens/PII. See the `debugging` skill for Redux/RTK Query devtools workflows.
   [RTK Query utilities](https://redux.js.org/toolkit/rtk-query/api/created-api/overview) (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) for 2.14–2.17 behavior (accessed
   2026-12-30).
+- [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer) and
+  [`configureStore`](https://redux.js.org/toolkit/api/configureStore) (accessed 2026-12-30).
 - [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).
