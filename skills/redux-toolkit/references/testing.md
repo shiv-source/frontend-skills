@@ -30,29 +30,6 @@ export function setupStore(preloadedState?: Partial<RootState>): TestStore {
 export type TestState = RootState
 ```
 
-```ts
-// app/features/cart/cartSlice.test.ts
-import { describe, expect, test } from 'vitest'
-import { itemAdded, itemRemoved, cartReducer } from './cartSlice'
-import { setupStore } from '../../store/testUtils'
-
-describe('cartSlice', () => {
-  test('accumulates quantities for duplicate items', () => {
-    let state = cartReducer(undefined, { type: '' })
-    state = cartReducer(state, itemAdded({ id: 'a', name: 'Mug', quantity: 1 }))
-    state = cartReducer(state, itemAdded({ id: 'a', name: 'Mug', quantity: 2 }))
-    expect(state.items).toEqual([{ id: 'a', name: 'Mug', quantity: 3 }])
-  })
-
-  test('removes items through a fresh store', () => {
-    const { store } = setupStore()
-    store.dispatch(itemAdded({ id: 'b', name: 'Hat', quantity: 1 }))
-    store.dispatch(itemRemoved('b'))
-    expect(store.getState().cart.items).toHaveLength(0)
-  })
-})
-```
-
 ## Selectors and entity adapters
 
 - Test selectors with plain state objects or stores; assert derived values and referential stability (same inputs return
@@ -60,20 +37,6 @@ describe('cartSlice', () => {
 - Cover entity adapter operations: `setAll`, `upsertOne`, `removeMany({ where })`, `selectByIds`, sorting, and empty
   states.
 - Do not mock `createSelector`; test real memoization behavior.
-
-```ts
-// app/features/cart/selectors.test.ts
-import { expect, test } from 'vitest'
-import { selectCartCount } from './selectors'
-import { setupStore } from '../../store/testUtils'
-import { itemAdded } from './cartSlice'
-
-test('selector derives total quantity', () => {
-  const { store } = setupStore()
-  store.dispatch(itemAdded({ id: 'a', name: 'Mug', quantity: 3 }))
-  expect(selectCartCount(store.getState())).toBe(3)
-})
-```
 
 ## Thunks and listeners
 
@@ -166,6 +129,23 @@ test('listener cancellation is isolated per store', async () => {
 })
 ```
 
+```ts
+// app/features/products/productsAdapter.test.ts
+import { expect, test } from 'vitest'
+import { productsAdapter } from './productsSlice'
+
+test('removeMany where uses strict equality and empty where is a no-op', () => {
+  const initialState = productsAdapter.addMany(productsAdapter.getInitialState(), [
+    { id: 'p1', name: 'Mug', category: 'kitchen', inStock: true },
+    { id: 'p2', name: 'Plate', category: 'kitchen', inStock: false },
+  ])
+  const unchanged = productsAdapter.removeMany(initialState, { where: {} })
+  expect(unchanged.ids).toHaveLength(2)
+  const removed = productsAdapter.removeMany(initialState, { where: { category: 'kitchen', inStock: true } })
+  expect(removed.ids).toEqual(['p2'])
+})
+```
+
 ## Component tests
 
 - Render with `<Provider store={store}>` and `user-event`; assert visible output and dispatch results.
@@ -173,13 +153,42 @@ test('listener cancellation is isolated per store', async () => {
 - Reset the store per test and avoid asserting on internal store state when user-visible behavior suffices.
 
 ```tsx
+// app/features/cart/components/cart-summary/CartSummary.tsx
+'use client'
+
+import { itemRemoved } from '../../cartSlice'
+import { selectCartItems } from '../../selectors'
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks'
+
+export function CartSummary() {
+  const items = useAppSelector(selectCartItems)
+  const dispatch = useAppDispatch()
+  return (
+    <section aria-label="Cart summary">
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            {item.name}
+            <button type="button" onClick={() => dispatch(itemRemoved(item.id))}>
+              Remove {item.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+```
+
+```tsx
+// app/features/cart/components/cart-summary/CartSummary.test.tsx
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { Provider } from 'react-redux'
 import { expect, test } from 'vitest'
-import { setupStore } from '../store/testUtils'
-import { itemAdded } from '../features/cart/cartSlice'
-import { CartSummary } from '../features/cart/components/cart-summary/CartSummary'
+import { setupStore } from '../../../../store/testUtils'
+import { itemAdded } from '../../cartSlice'
+import { CartSummary } from './CartSummary'
 
 test('removes an item from the cart summary', async () => {
   const user = userEvent.setup()
@@ -197,26 +206,18 @@ test('removes an item from the cart summary', async () => {
 
 ## Anti-patterns
 
-- Module-scope shared store in tests.
-- Testing implementation details (action type strings, internal state shape) when user-visible behavior suffices.
-- Not restoring `fetch`/timer mocks, causing cross-test timing leaks.
-- Ignoring rejected thunk/listener paths or unmount cleanup.
-- Typing test helpers with `any` or casting store state.
-- Reimplementing selectors in tests instead of testing the real selectors.
+- Module-scope shared store; un-restored fetch/timer mocks; ignoring rejected thunk/listener paths or unmount cleanup.
+- Testing implementation details when behavior suffices; typing helpers with `any`/casting state; reimplementing
+  selectors.
 
 ## Validation
 
 - Run the test suite with fresh stores per test; confirm tests pass in random/repeated order.
-- Assert reducer purity, selector memoization/referential stability, entity `removeMany({ where })`/`selectByIds`, thunk
-  lifecycle/error/abort paths, and listener debounce/cancellation/isolation.
-- Confirm aborted requests do not update state and timers/mocks are restored after each test.
-- `npx tsc --noEmit` covers tests with strict types and no `any`.
-- Check component tests under `StrictMode` where applicable.
+- Assert reducer purity, selector stability, entity `removeMany({ where })`/`selectByIds`, thunk lifecycle/error/abort,
+  and listener debounce/cancellation/isolation; confirm timers/mocks restore after every test and strict `tsc` passes.
 
 ## Sources
 
 - [Redux Toolkit testing guide](https://redux.js.org/usage/writing-tests) (accessed 2026-12-30).
-- [Redux FAQ: testing](https://redux.js.org/faq/code-structure) (accessed 2026-12-30).
 - [Vitest documentation](https://vitest.dev/guide/) and
   [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) (accessed 2026-12-30).
-- [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).

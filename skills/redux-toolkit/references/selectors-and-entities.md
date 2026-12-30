@@ -65,10 +65,12 @@ generates `addOne`, `addMany`, `setAll`, `updateOne`, `upsertOne`, `removeOne`, 
 
 RTK 2.14–2.17 improvements:
 
-- `removeMany({ where })` removes entities matching a partial field match (not a predicate function).
-- `selectByIds(state, ids)` selects a set of entities by ID.
-- Entity adapter internals were optimized in 2.17; use the adapter's generated reducers/selectors instead of
-  manipulating state shape.
+- `removeMany({ where })` removes entities matching a partial field match using strict `===` for every key (arrays/ID
+  lists are also accepted); an empty `where` removes nothing—use `removeAll` to clear. The accepted filter type is
+  exported as `RemoveManyFilter<T>`.
+- `selectByIds(state, ids)` memoizes on the **`ids` array reference**, so pass a stable array (or select per-ID
+  selectors) to avoid recomputing; internals were optimized in 2.17—use adapter reducers/selectors rather than mutating
+  state shape.
 
 ```ts
 // app/features/products/productsSlice.ts
@@ -81,7 +83,7 @@ export interface Product {
   inStock: boolean
 }
 
-const productsAdapter = createEntityAdapter<Product>({
+export const productsAdapter = createEntityAdapter<Product>({
   sortComparer: (a, b) => a.name.localeCompare(b.name),
 })
 

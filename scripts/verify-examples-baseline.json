@@ -85,12 +85,6 @@
       "line": 61,
       "info": "tsx",
       "hash": "32dde20ea505"
-    },
-    {
-      "file": "skills/redux-toolkit/references/testing.md",
-      "line": 175,
-      "info": "tsx",
-      "hash": "41c294e81955"
     }
   ],
   "deprecatedApiFences": [],
@@ -101,34 +95,6 @@
       "path": "pages/home/Home.tsx",
       "hash": "5b66424435dc",
       "reason": "TS2307: Cannot find module '../../features/search/components/results-list/ResultsList' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/redux-toolkit/references/react-integration.md",
-      "line": 26,
-      "path": "app/main.tsx",
-      "hash": "e3da4f2f637c",
-      "reason": "TS2307: Cannot find module './App' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
-      "line": 30,
-      "path": "server.tsx",
-      "hash": "787025a20c99",
-      "reason": "TS2307: Cannot find module './store/store' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
-      "line": 50,
-      "path": "client.tsx",
-      "hash": "88d1562eda47",
-      "reason": "TS2307: Cannot find module './store/store' or its corresponding type declarations."
-    },
-    {
-      "file": "skills/redux-toolkit/references/ssr-and-nextjs.md",
-      "line": 121,
-      "path": "app/cart/page.tsx",
-      "hash": "50327d74a6d9",
-      "reason": "TS2307: Cannot find module './_components/CartClient' or its corresponding type declarations."
     }
   ]
 }

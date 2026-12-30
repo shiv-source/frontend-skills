@@ -102,6 +102,10 @@ export function registerCartExtraReducers(builder: ActionReducerMapBuilder<CartS
 - Pass `thunkAPI.signal` to `fetch` and clean up on abort; rethrow `AbortError` so the rejected action carries
   `meta.aborted: true`.
 - Dispatched thunk promise resolves for fulfilled and rejected (unless unwrapped); check `meta.requestStatus`.
+- Guard duplicate work with `condition` in `createAsyncThunk` options (returning `false` rejects with
+  `meta.condition: true`); set `dispatchConditionRejection: true` to dispatch that rejected action, and pass
+  `idGenerator` (default RTK `nanoid`) for testable request IDs. Inject per-request APIs via typed
+  `extra`/`extraArgument` instead of module globals; `condition` also checks `thunkAPI.signal` cancellation rules.
 
 ## Listener middleware
 
@@ -156,24 +160,16 @@ dependency injection; avoid hiding API clients in module-scope globals.
 
 ## Anti-patterns
 
-- Network calls or timers inside reducers.
-- Untyped `any` payloads/errors in thunks; storing raw `Error` objects in state (they are non-serializable).
-- Firing API calls from components when a thunk/listener/RTK Query endpoint is the right owner.
-- Dispatching non-serializable actions (functions, promises, DOM events) into the store.
-- Listener effects without cancellation/cleanup or causing infinite action loops.
-- Duplicating server responses in slices when RTK Query already caches them.
-- Ignoring `AbortSignal`/aborted requests and updating state from stale responses.
+- Network/timers in reducers; untyped `any` payloads/errors; raw `Error` objects in state; non-serializable actions.
+- Firing API calls from components when a thunk/listener/RTK Query endpoint owns them; duplicating server responses.
+- Listener effects without cancellation/cleanup/infinite-loop guards; ignoring `AbortSignal` or stale responses.
 
 ## Validation
 
-- Test thunk pending/fulfilled/rejected paths and `rejectWithValue` errors with a mock fetch or injected `extra`/API
-  client; assert `signal` abort behavior.
-- Test listener effects: debounce persists after delay (use fake timers), cancellation, per-store isolation across
-  concurrent stores, and persisted result.
-- Test aborted/condition-rejected thunks restore idle/error-free state rather than showing failure.
-- Confirm state stays serializable and reducers remain pure with development checks enabled.
-- `npx tsc --noEmit` passes; no `any` in thunk/listener generics or error handling.
-- Verify stale/aborted responses do not update state.
+- Test thunk pending/fulfilled/rejected + `rejectWithValue` with mock fetch/injected `extra`; assert signal abort and
+  condition-rejected (`meta.condition`) restore idle/error-free state.
+- Test listener debounce with fake timers, cancellation, cross-store isolation, and cleanup; keep state serializable and
+  reducers pure with checks enabled; `npx tsc --noEmit` passes with no `any` or stale updates.
 
 ## Sources
 

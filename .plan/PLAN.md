@@ -326,7 +326,7 @@ task's update or backfilled at H23.
 | H15 | 1 | React coverage + new references | Complete |
 | H16 | 1 | Next.js coverage + new references | Complete |
 | H17 | 1 | Web performance coverage/expansions | Complete |
-| H18 | 1 | Redux Toolkit coverage + new references | Pending |
+| H18 | 1 | Redux Toolkit coverage + new references | Complete |
 | H19 | 1 | RTK Query coverage + new references | Pending |
 | H20 | 1 | Tailwind coverage + new references | Pending |
 | H21 | 1 | Debugging coverage + new references | Pending |

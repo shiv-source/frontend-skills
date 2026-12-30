@@ -2,8 +2,8 @@
 name: redux-toolkit
 description:
   Use when designing, reviewing, or integrating Redux Toolkit 2.17 client state — store and slice design, selectors,
-  entity adapters, thunks and listener middleware, React Redux bindings, per-request SSR stores, or the Next.js App
-  Router client-store boundary.
+  entity adapters, thunks and listener middleware, React Redux bindings, per-request SSR stores, persistence/migration,
+  middleware/DevTools, large-store architecture, or the Next.js App Router client-store boundary.
 ---
 
 # Redux Toolkit Engineering
@@ -33,14 +33,18 @@ Inspect before applying guidance:
 
 ## Route the task
 
-| Task                                                                                                                                                    | Reference                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Store composition, `configureStore`, `createSlice` reducers/actions, state shape, serializability, `RootState`/`AppDispatch` inference, `combineSlices` | [store-and-slices.md](references/store-and-slices.md)             |
-| Selectors, memoized derivation, `createSelector`, entity adapters (`createEntityAdapter`, `removeMany({ where })`, `selectByIds`), typed selectors      | [selectors-and-entities.md](references/selectors-and-entities.md) |
-| `createAsyncThunk`, request lifecycle state, typed payload/error handling, listener middleware, `checkCurrent`, side-effect ownership                   | [async-and-side-effects.md](references/async-and-side-effects.md) |
-| `<Provider>`, `useSelector`/`useDispatch`/`useStore` with `.withTypes`, narrow selections, component-facing types, re-render control                    | [react-integration.md](references/react-integration.md)           |
-| Per-request stores, standalone SSR serialization/hydration, Next.js App Router client-store boundary, route-state reset, Cache Components conflicts     | [ssr-and-nextjs.md](references/ssr-and-nextjs.md)                 |
-| Fresh store per test, selector/side-effect testing, typed test helpers, integration with Testing Library                                                | [testing.md](references/testing.md)                               |
+| Task                                                                                                                                                    | Reference                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Store composition, `configureStore`, `createSlice` reducers/actions, state shape, serializability, `RootState`/`AppDispatch` inference, `combineSlices` | [store-and-slices.md](references/store-and-slices.md)                                 |
+| Selectors, memoized derivation, `createSelector`, entity adapters (`createEntityAdapter`, `removeMany({ where })`, `selectByIds`), typed selectors      | [selectors-and-entities.md](references/selectors-and-entities.md)                     |
+| `createAsyncThunk`, request lifecycle state, typed payload/error handling, listener middleware, `checkCurrent`, side-effect ownership                   | [async-and-side-effects.md](references/async-and-side-effects.md)                     |
+| `<Provider>`, `useSelector`/`useDispatch`/`useStore` with `.withTypes`, narrow selections, component-facing types, re-render control                    | [react-integration.md](references/react-integration.md)                               |
+| Per-request stores, standalone SSR serialization/hydration, Next.js App Router client-store boundary, route-state reset, Cache Components conflicts     | [ssr-and-nextjs.md](references/ssr-and-nextjs.md)                                     |
+| Fresh store per test, selector/side-effect testing, typed test helpers, integration with Testing Library                                                | [testing.md](references/testing.md)                                                   |
+| Upgrading RTK 2.x/React Redux 9/Redux 5/Immer 11/Reselect 5, codemods, 2.14–2.17 feature gates                                                          | [migration.md](references/migration.md)                                               |
+| Storage rehydration validation, state versioning/migrations, quota/security errors, secrets/PII exclusion, debounced writes                             | [persistence-and-state-versioning.md](references/persistence-and-state-versioning.md) |
+| Middleware order/`Tuple`/`prepend`/extraArgument, listener errors/unsubscribe, DevTools/sanitizers, tuned checks                                        | [middleware-and-devtools.md](references/middleware-and-devtools.md)                   |
+| Feature folders, slice boundaries, selector co-location, lazy injection, normalization, undo/redo boundaries                                            | [large-store-architecture.md](references/large-store-architecture.md)                 |
 
 Route one or two references per task.
 

@@ -17,14 +17,30 @@ leaks one user's state to another. Create a store per request with a factory suc
 - Create listener middleware per store inside `makeStore` too. Module-scope listener middleware shares active task
   controllers across stores, so `cancelActiveListeners()` in one request can abort another request's in-flight effect;
   scope module-scope listeners to client-only stores and add a concurrent-request isolation test.
-- Load required data before rendering (await the fetch/thunk/`initiate` before HTML), not after hydration.
-- On the client, pass `window.__PRELOADED_STATE__` directly to `makeStore`, then `delete window.__PRELOADED_STATE__` so
-  the state can be garbage collected. Declare the `Window` property; validate the shape if the payload crosses a trust
-  boundary. Do not keep extra references.
-- Serialize only safe, minimal state. Escape `<` as `\u003c` when embedding JSON in a `<script>` context and never
-  include secrets, tokens, or unfiltered user data. Prefer framework-provided serialization.
-- This minimal example uses `renderToString` to focus on store transfer. Production streaming apps should use Node
-  Streams (`renderToPipeableStream`/`prerenderToNodeStream`); follow the `react` skill for SSR APIs.
+- Await data before HTML, not after hydration. On the client, pass `window.__PRELOADED_STATE__` directly to `makeStore`
+  then `delete` it; declare the `Window` property and validate shape across trust boundaries.
+- Serialize only safe minimal state (`<` → `\u003c`) and never secrets/PII; prefer framework serialization. Examples use
+  `renderToString`; production streaming should use Node Streams per the `react` skill.
+
+```tsx
+// App.tsx
+export function App() {
+  return <main>App</main>
+}
+```
+
+```ts
+// store/store.ts
+import { configureStore, createSlice } from '@reduxjs/toolkit'
+
+const appSlice = createSlice({ name: 'app', initialState: { ready: true }, reducers: {} })
+
+export function makeStore(_preloadedState?: unknown) {
+  return configureStore({ reducer: { app: appSlice.reducer } })
+}
+
+export type RootState = ReturnType<ReturnType<typeof makeStore>['getState']>
+```
 
 ```tsx
 // server.tsx — per-request store and hydration markup
@@ -95,12 +111,12 @@ Current Redux guidance for Next.js App Router differs from standalone SSR:
   Server Components or a data-access layer; RTK Query is for client-side fetching.
 
 ```tsx
-// app/providers/StoreProvider.tsx
+// components/store-provider/StoreProvider.tsx
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Provider } from 'react-redux'
-import { makeStore, type AppStore, type RootState } from '../store/store'
+import { makeStore, type AppStore, type RootState } from '../../app/store/store'
 
 export function StoreProvider({
   children,
@@ -109,23 +125,27 @@ export function StoreProvider({
   children: ReactNode
   preloadedState?: Partial<RootState>
 }) {
-  const storeRef = useRef<AppStore | null>(null)
-  if (!storeRef.current) {
-    storeRef.current = makeStore(preloadedState)
-  }
-  return <Provider store={storeRef.current}>{children}</Provider>
+  const [store] = useState<AppStore>(() => makeStore(preloadedState))
+  return <Provider store={store}>{children}</Provider>
+}
+```
+
+```tsx
+// app/cart/_components/CartClient.tsx
+export function CartClient() {
+  return <section aria-label="Cart">Cart</section>
 }
 ```
 
 ```tsx
 // app/cart/page.tsx — Server Component passes serializable seed data
-import { StoreProvider } from '../providers/StoreProvider'
+import { StoreProvider } from '../../components/store-provider/StoreProvider'
 import { CartClient } from './_components/CartClient'
 
 export default async function CartPage() {
   const items = await loadItemsForUser()
   return (
-    <StoreProvider preloadedState={{ cart: { items, status: 'idle' } }}>
+    <StoreProvider preloadedState={{ cart: { items, status: 'idle', error: null } }}>
       <CartClient />
     </StoreProvider>
   )
@@ -137,26 +157,18 @@ async function loadItemsForUser(): Promise<{ id: string; name: string; quantity:
 ```
 
 Use a plain prop for server data when only one Client Component needs it; use the store provider for data shared across
-multiple Client Components. Key route-scoped client components by resource ID when state should reset between records.
+multiple Client Components. Key route-scoped client components by resource ID (`<StoreProvider key={resourceId} ...>`)
+when state should reset between records.
 
 ## Metadata, secret, and conflict rules
 
-- Never pass secrets or full session/user objects into preloaded state or props.
-- Do not duplicate server data in Redux slices; RTK Query (if used) owns client API cache, while Next.js owns server
-  caches. Invalidate each layer explicitly after mutations.
-- With Cache Components, request-specific data reads must be isolated under Suspense; Redux client state does not cache
-  server data.
-- React Router framework mode/TanStack Start use route loaders; do not transfer Next.js patterns to them or vice versa.
+- Never pass secrets/session objects into preloaded state/props or duplicate server data in slices (RTK Query/Next own
+  caches; invalidate each). With Cache Components keep request reads under Suspense; Redux is not a server cache.
 
 ## Anti-patterns
 
-- Module-scope store in server/Next.js code.
-- Reading/writing the store from a Server Component or passing the store instance into a Server Component.
-- Creating the Next.js store in `useEffect` or seeding state after mount.
-- Copying `export const dynamic = 'force-dynamic'` from Redux's Next.js guide into Cache Components apps.
-- Storing server responses in both Redux slices and RTK Query cache.
-- Serializing tokens, cookies, passwords, or unfiltered user data into preloaded state.
-- Placing a provider in a layout when only one route needs it, or expecting per-route state to reset without a key.
+- Module-scope store or Server Component store access; creating the Next.js store in `useEffect`.
+- Copying `dynamic = 'force-dynamic'` into Cache Components apps; duplicating server data; serializing secrets/PII.
 
 ## Validation
 
@@ -164,10 +176,8 @@ multiple Client Components. Key route-scoped client components by resource ID wh
   cancellation across stores.
 - Test serialization/deserialization round-trip; confirm HTML escaping (`\u003c`), unsafe fields are excluded, and the
   global is deleted after store creation.
-- In Next.js, confirm Server Components compile without `useSelector`/`Provider`; Client Component hydration shows no
-  mismatch warnings; store is created once per client instance.
-- Test route-state reset behavior by navigating between resource IDs and checking state initialization.
-- Run `npx tsc --noEmit` with provider/preloaded-state types and no `any`.
+- In Next.js, confirm Server Components never use hooks/store, hydration has no mismatch, store is created once per
+  client, and keyed resource navigation resets state as intended; `npx tsc --noEmit` passes without `any`.
 
 ## Sources
 
