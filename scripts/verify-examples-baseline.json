@@ -3,24 +3,6 @@
   "generated": "2026-12-30",
   "unlabeledFences": [
     {
-      "file": "skills/debugging/references/react-debugging.md",
-      "line": 54,
-      "info": "tsx",
-      "hash": "722af42e8903"
-    },
-    {
-      "file": "skills/debugging/references/state-debugging.md",
-      "line": 66,
-      "info": "ts",
-      "hash": "34aaba99780b"
-    },
-    {
-      "file": "skills/debugging/references/state-debugging.md",
-      "line": 82,
-      "info": "ts",
-      "hash": "2f8c5923c238"
-    },
-    {
       "file": "skills/nextjs/references/assets-and-optimization.md",
       "line": 27,
       "info": "tsx",

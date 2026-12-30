@@ -25,8 +25,16 @@ Before investigating:
   and which owning skill defines correct behavior.
 - Check available diagnostics: browser DevTools, source maps, React DevTools, Next.js dev overlay/MCP tools, Redux
   DevTools, logging/error reporting, and relevant tests.
-- Confirm you can run the app locally in the mode that reproduces the issue (development Strict Mode vs production
-  build/caches).
+- **Versions and version gate:** record installed React/React DOM, Next.js, Redux Toolkit/RTK Query, TypeScript, and
+  browser versions; compare with the verified baseline (React 19.3.x, Next.js 16.5.x, Redux Toolkit 2.17.x, TypeScript
+  7.1/≥5.4). If below gate, route the upgrade through the owning skill (`react`, `nextjs`, `redux-toolkit`, `rtk-query`)
+  before applying version-specific guidance.
+- **Configuration:** inspect `next.config` (`cacheComponents`, `partialPrefetching`, `requestInsights`, debug/MCP
+  flags), React Compiler, source maps, Redux DevTools, and bundler settings. For Next.js, read version-matched docs
+  bundled under `node_modules/next/dist/docs/` when the installed version differs from latest.
+- **Validation commands:** identify the project's test, typecheck, lint, dev, and production build commands
+  (`next build && next start`, package manager scripts) and confirm you can run the app locally in the mode that
+  reproduces the issue (development Strict Mode vs production build/caches).
 
 ## Route the task
 

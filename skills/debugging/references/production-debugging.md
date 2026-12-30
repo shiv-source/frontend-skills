@@ -9,11 +9,13 @@
 
 ## Source maps and stack traces
 
-- Generate production source maps where error tracking needs readable stacks; map minified client/server stacks back to
-  source before diagnosing.
-- Do not serve source maps publicly if they reveal source/secrets; upload them to your error monitor or protect them.
-  Check `productionBrowserSourceMaps`/server source-map settings and CDN behavior.
-- Correlate stacks with release/deployment IDs (Next.js `deploymentId`/build ID, bundler release tags).
+- Next.js 16.5 flags: `productionBrowserSourceMaps: true` emits browser maps beside JS and Next.js serves them
+  publicly—use only when public source is acceptable, else upload maps to your error monitor or restrict access.
+  `experimental.serverSourceMaps: true` emits server maps; `enablePrerenderSourceMaps` (top-level, default `true`)
+  consumes existing maps during prerender but does not generate them; `next build --debug-prerender` generates server
+  maps and detailed prerender stacks but must never be deployed. `turbopack.debugIds: true` adds release-matching IDs.
+- Map minified client/server stacks back to source before diagnosing; check CDN behavior and correlate with
+  release/deployment IDs (`deploymentId`, build ID, debug IDs).
 
 ## Structured logging and error reporting
 
@@ -63,6 +65,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function redact(value: unknown, key?: string): unknown {
+  // Recurse and redact sensitive key names.
   if (key !== undefined && SENSITIVE_KEY.test(key)) return '[redacted]'
   if (Array.isArray(value)) return value.map((item) => redact(item))
   if (isRecord(value)) {
@@ -161,32 +164,27 @@ test('serializes errors explicitly without stacks', () => {
 
 - Re-run the original production scenario and confirm expected behavior; check logs for new errors/warnings and
   redaction correctness.
-- Add a regression test (integration/E2E) covering the failure path where feasible; include production build mode in CI
-  when the bug is production-specific.
-- Verify the fix works with the real proxy/CDN/cache behavior and doesn't just work in dev.
+- Add a regression test (integration/E2E) covering the failure path; include production build mode in CI when
+  production-specific, and verify against real proxy/CDN/cache behavior.
 
 ## Anti-patterns
 
-- Debugging production issues only in `next dev` or with caching disabled.
-- Serving source maps publicly when they expose source or secrets.
-- Logging full request/response bodies, authorization headers, cookies, or tokens.
-- Spreading untrusted fields at the top level of a log event (envelope override) or serializing raw stacks.
-- Shipping production builds with Redux DevTools enabled by default or sharing unsanitized traces.
-- Reproducing with real user PII instead of sanitized fixtures.
-- Declaring a fix without verifying in a production build and against the real infrastructure behavior.
-- Ignoring release correlation; changing code without confirming deployed version.
+- Debugging production issues only in `next dev` or with caching disabled/Disable cache.
+- Serving source maps publicly when they expose source/secrets, or deploying `--debug-prerender` builds.
+- Logging full request/response bodies, headers, cookies, or tokens; spreading untrusted fields onto the log envelope or
+  serializing raw stacks.
+- Shipping production builds with Redux DevTools enabled or sharing unsanitized traces.
+- Reproducing with real user PII; declaring a fix without production verification or release correlation.
 
 ## Validation
 
 - Confirm the issue reproduces in production mode and is fixed there, not only in dev.
 - Verify structured logs contain correlation fields and redacted secrets/PII with protected envelopes; run the redaction
   unit test; check the error monitor receives explicit error `name`/`message`/`digest` without stacks.
-- Check error monitor receives expected errors with mapped stacks.
-- Confirm production builds disable Redux DevTools (`devTools: process.env.NODE_ENV !== 'production'`) or apply custom
-  sanitizers to payload/meta/state before sharing traces.
-- Confirm source map access is restricted/appropriate and release IDs map stacks correctly.
-- Run the regression test/scenario and verify no new errors or warnings.
-- Review logs/metrics for the fixed path after deployment where possible.
+- Confirm production builds disable Redux DevTools or apply custom sanitizers before sharing traces.
+- Confirm source map access is restricted/appropriate, release IDs/debug IDs map stacks, and `--debug-prerender` builds
+  are not deployed.
+- Run the regression test/scenario and verify no new errors or warnings; review logs/metrics after deployment.
 
 ## Sources
 

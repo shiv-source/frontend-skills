@@ -44,13 +44,15 @@
 
 ```ts
 // hooks/useResizeReporter.ts
-import { useEffect, useEffectEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 
-export function useResizeReporter(ref: RefObject<HTMLElement | null>, onWidth: (width: number) => void): void {
+export function useResizeReporter(onWidth: (width: number) => void): (node: HTMLElement | null) => void {
   const reportWidth = useEffectEvent(onWidth)
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  const ref = useCallback((node: HTMLElement | null) => setElement(node), [])
 
   useEffect(() => {
-    const element = ref.current
+    // Callback ref state re-runs this Effect when the observed node mounts or swaps.
     if (!element) return
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
@@ -58,7 +60,9 @@ export function useResizeReporter(ref: RefObject<HTMLElement | null>, onWidth: (
     })
     observer.observe(element)
     return () => observer.disconnect()
-  }, [ref])
+  }, [element])
+
+  return ref
 }
 ```
 

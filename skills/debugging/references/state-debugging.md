@@ -11,12 +11,10 @@
 
 `configureStore` enables Redux DevTools by default. Use the DevTools extension to inspect:
 
-- **Action log:** what dispatched, payloads, order, and stack traces; name actions meaningfully (slice/action) so
-  workflows are readable.
-- **State diff:** exactly which fields changed per action; check for missing reducers, accidental mutations, or
-  non-serializable values.
-- **Time travel:** replay past states to isolate the action that introduced a bug.
-- **Dispatch/import/export:** reproduce an action sequence locally; sanitize state/actions before sharing.
+- **Action log:** what dispatched, payloads, order, stack traces; name actions meaningfully.
+- **State diff:** fields changed per action; check missing reducers, mutations, or non-serializable values.
+- **Time travel:** replay past states to isolate the introducing action.
+- **Dispatch/import/export:** reproduce sequences locally; sanitize before sharing.
 
 `configureStore` enables Redux DevTools by default in every environment unless you pass
 `devTools: process.env.NODE_ENV !== 'production'`; gate it so production builds do not expose state or actions to the
@@ -30,13 +28,11 @@ sensitive data, configure custom `devTools.actionSanitizer`/`stateSanitizer` hoo
 - RTK Query exposes request lifecycle actions (pending/fulfilled/rejected) and cache state in DevTools.
 - Use typed cache entry selectors and endpoint selectors (`api.endpoints.x.select(arg)`), not internal state shapes, to
   inspect/read cache entries.
-- RTK 2.15 makes RTK Query runtime state **per store**: subscribe counts, timers, running requests, polling, and cache
-  lifecycle belong to each store. Cross-request/cross-test leakage is no longer explained by a shared API closure —
-  inspect the specific store and its middleware.
-- Inspect active subscriptions/refetch triggers: `refetchOnMountOrArgChange`, `refetchOnFocus`/`refetchOnReconnect`
-  (with max age), `pollingInterval`, and tag invalidation (`providesTags`/`invalidatesTags`).
-- Use `api.util.selectInvalidatedBy`/`selectCachedArgsForQuery` to understand affected entries and `removeQueryData`
-  removal behavior.
+- RTK 2.15 runtime state is **per store** (subscribers, timers, requests, polling, cache lifecycle); inspect that store
+  and its middleware rather than assuming a shared API closure.
+- Inspect refetch triggers (`refetchOnMountOrArgChange`, `refetchOnFocus`/`reconnect` max age, `pollingInterval`) and
+  tag invalidation (`providesTags`/`invalidatesTags`); use
+  `selectInvalidatedBy`/`selectCachedArgsForQuery`/`removeQueryData`.
 
 ## Common failure patterns
 
@@ -63,27 +59,79 @@ sensitive data, configure custom `devTools.actionSanitizer`/`stateSanitizer` hoo
 
 ## Investigation examples
 
+Typed fixtures for the inspection patterns; in an app use your real store/API modules.
+
 ```ts
-// Inspect listener relevance with checkCurrent when debouncing state changes.
-listenerMiddleware.startListening({
-  actionCreator: itemAdded,
-  effect: async (_action, listenerApi) => {
-    const stillRelevant = await listenerApi.condition((_action, currentState) => currentState.cart.items.length > 0, {
-      timeout: 1000,
-      checkCurrent: true,
-    })
-    if (stillRelevant) {
-      console.debug('cart still has items')
-    }
+// app/store/store.ts
+import { configureStore, createListenerMiddleware, createSlice, type PayloadAction } from '@reduxjs/toolkit'
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
+
+export interface Product {
+  id: string
+  name: string
+}
+
+const cartSlice = createSlice({
+  name: 'cart',
+  initialState: { items: [] as string[] },
+  reducers: {
+    itemAdded(state, action: PayloadAction<string>) {
+      state.items.push(action.payload)
+    },
   },
 })
+export const { itemAdded } = cartSlice.actions
+
+export const productsApi = createApi({
+  reducerPath: 'productsApi',
+  baseQuery: fakeBaseQuery(),
+  endpoints: (builder) => ({
+    getProduct: builder.query<Product, string>({
+      queryFn: async (id) => ({ data: { id, name: id } }),
+    }),
+  }),
+})
+
+export const listenerMiddleware = createListenerMiddleware()
+export const store = configureStore({
+  reducer: { cart: cartSlice.reducer, [productsApi.reducerPath]: productsApi.reducer },
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().prepend(listenerMiddleware.middleware).concat(productsApi.middleware),
+})
+export type RootState = ReturnType<typeof store.getState>
+export type AppDispatch = typeof store.dispatch
+export const startAppListening = listenerMiddleware.startListening.withTypes<RootState, AppDispatch>()
 ```
 
 ```ts
-// Read cached entry through a typed selector rather than internal state paths.
-const selector = productsApi.endpoints.getProduct.select('p1')
-const entry = selector(store.getState())
-console.debug(entry?.status, entry?.data?.name)
+// app/features/cart/listenerInspection.ts
+import { itemAdded, startAppListening } from '../../store/store'
+
+export function registerCartListener(): void {
+  startAppListening({
+    actionCreator: itemAdded,
+    effect: async (_action, listenerApi) => {
+      // checkCurrent re-checks state immediately after the debounce delay.
+      const stillRelevant = await listenerApi.condition((_action, currentState) => currentState.cart.items.length > 0, {
+        timeout: 1000,
+        checkCurrent: true,
+      })
+      if (stillRelevant) console.debug('cart still has items')
+    },
+  })
+}
+```
+
+```ts
+// app/features/cart/cacheInspection.ts
+import { productsApi, store } from '../../store/store'
+
+export function inspectCachedProduct(id: string): void {
+  // Read through the typed endpoint selector rather than internal cache paths.
+  const selector = productsApi.endpoints.getProduct.select(id)
+  const entry = selector(store.getState())
+  console.debug(entry.status, entry.data?.name)
+}
 ```
 
 ## Anti-patterns
@@ -97,12 +145,11 @@ console.debug(entry?.status, entry?.data?.name)
 
 ## Validation
 
-- Capture the action sequence/state diff that reproduces the bug and confirm the fix removes it.
-- Verify per-store isolation with two stores/cache instances; confirm tags invalidate expected detail/list entries.
+- Capture the action sequence/state diff; verify per-store isolation and detail/list tag invalidation.
 - Test optimistic rollback and streaming/listener cleanup; confirm timers/subscriptions are removed.
-- Re-run reproduction in production build where SSR/Next.js caching differs; confirm no hydration warnings.
-- Confirm production builds disable DevTools (`devTools: process.env.NODE_ENV !== 'production'`) or apply custom
-  sanitizers before recording/sharing evidence; `createApiActionSanitizer` only labels action types.
+- Re-run in a production build where SSR/Next.js caching differs; confirm no hydration warnings.
+- Confirm production disables DevTools (`devTools: process.env.NODE_ENV !== 'production'`) or sanitizers strip data;
+  `createApiActionSanitizer` only labels action types.
 
 ## Sources
 

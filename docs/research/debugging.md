@@ -58,7 +58,11 @@ owning framework skill.
   profiles:
   - a Scheduler track showing blocking vs transition priority work and waits;
   - a Components track showing the component tree rendered or running effects,
-    with labels such as Mount and Blocked.
+    with labels `Mount`, `Unmount`, `Reconnect`, and `Disconnect` (the
+    Scheduler subtrack shows `Blocking` work);
+  - a Server track with `Server Requests`/`Server Components` for RSC/server
+    work; tracks are development/profiling diagnostics and production tracing
+    is off by default.
 - React 19.3 runs Strict Mode Effects twice during hydration, matching
   client-rendered roots. A double effect or duplicate request in development
   Strict Mode is expected if cleanup is correct; it is not automatically a

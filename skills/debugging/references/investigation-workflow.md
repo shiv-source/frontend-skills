@@ -50,8 +50,9 @@ flowchart TD
 
 Use binary search and evidence, not guesses:
 
-- SSR vs client: compare server-rendered HTML with first client render; inspect hydration warnings/errors
-  (`onRecoverableError`).
+- SSR vs client: compare server-rendered HTML with first client render; follow the end-to-end hydration debugging
+  workflow in the React debugging reference (dev JSX diff, first divergent node, App Router overlay/`get_errors`, then
+  fixes and Strict Mode/production verification).
 - Server vs client boundary (Next.js): check `'use client'`/`'use server'`, serializable props, server-only imports, and
   RSC payload errors.
 - Data vs render: inspect network responses/cache state separately from component rendering; mock at the network

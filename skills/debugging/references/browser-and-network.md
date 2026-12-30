@@ -12,7 +12,9 @@
 - **Console:** read exact errors/warnings and stack traces; use `console.table`/`debugger`/breakpoints rather than
   render hot-path logging. Preserve log across navigations when debugging redirects/auth flows.
 - **Network:** inspect request order, waterfall, sizes, status codes, redirects, retries, cache headers, priority,
-  initiator, and whether responses came from network, memory cache, disk cache, service worker, or bfcache.
+  initiator, and whether responses came from network, memory/disk cache, or service worker. For bfcache, use
+  **Application → Background services → Back/forward cache** blocking/restore reasons, `pageshow.persisted`, and a
+  missing network request on restore.
 - **Sources:** set breakpoints (including "Pause on exceptions"/"Pause on caught exceptions"), step through async code,
   inspect scope/closures, and map production stacks with source maps.
 - **Elements/Accessibility:** inspect DOM state, computed styles, layout, accessibility tree, and ARIA attributes
@@ -34,17 +36,27 @@ Check and record before changing code:
   the web-performance skill).
 - Payloads containing secrets/PII in URLs/headers/query strings; redact before sharing.
 - Service-worker or CDN caching behaving unexpectedly between environments; use "Disable cache" only while testing
-  cache-dependent issues.
+  cache-dependent issues. `next dev` also bypasses caches, and Disable cache/Draft Mode/hard reload suppress Cache
+  Components diagnostics, so verify cache behavior in a production build.
 
 ```js
-// Copy a sanitized request summary from the Network panel via DevTools console.
+// Summarize slow resource requests without leaking signed URLs or PII paths.
+const ALLOWED_PATH_PREFIXES = ['/api/products', '/_next/static']
+function safePath(url) {
+  const { pathname } = new URL(url)
+  // Allowlist known routes; hash or redact everything else before sharing.
+  return ALLOWED_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ? pathname : '[redacted-path]'
+}
+
 const entries = performance
   .getEntriesByType('resource')
   .filter((entry) => entry.duration > 500)
   .map((entry) => ({
-    name: new URL(entry.name).pathname,
+    path: safePath(entry.name),
     duration: Math.round(entry.duration),
+    // Cross-origin entries report 0 without Timing-Allow-Origin.
     transferSize: entry.transferSize,
+    crossOrigin: entry.transferSize === 0,
   }))
 console.table(entries)
 ```
@@ -59,15 +71,24 @@ console.table(entries)
   entries.
 
 ```js
-// Measure one interaction's timing phases using the Event Timing API.
-const observer = new PerformanceObserver((list) => {
-  for (const entry of list.getEntries()) {
-    if (entry.entryType === 'event') {
-      console.debug(entry.name, Math.round(entry.duration), 'ms')
+// Measure interaction timing phases; call the returned disposer on teardown.
+function observeEventTiming(onEntry) {
+  const observer = new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      if (entry.entryType !== 'event') continue
+      const inputDelay = entry.processingStart - entry.startTime
+      const processingTime = entry.processingEnd - entry.processingStart
+      const presentationDelay = entry.duration - (entry.processingEnd - entry.startTime)
+      onEntry({ name: entry.name, duration: entry.duration, inputDelay, processingTime, presentationDelay })
     }
-  }
-})
-observer.observe({ type: 'event', buffered: true })
+  })
+  // 16 ms is the minimum threshold; the default 104 ms hides faster interactions.
+  observer.observe({ type: 'event', durationThreshold: 16, buffered: true })
+  return () => observer.disconnect()
+}
+
+const dispose = observeEventTiming((timing) => console.debug(timing))
+// Call dispose() on component unmount/test cleanup.
 ```
 
 ## Breakpoints and source maps
