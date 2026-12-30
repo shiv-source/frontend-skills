@@ -37,6 +37,16 @@ test('tool modules never import CLI entry files', () => {
   }
 })
 
+test('shared modules never import tool modules', () => {
+  const parentImportPattern = /(?:from\s+|import\s*\(\s*)['"]\.\.\//
+  for (const fullPath of walkTypeScriptFiles(path.join(toolsDir, 'shared'))) {
+    if (fullPath.endsWith('.test.ts')) continue
+    const content = fs.readFileSync(fullPath, 'utf8')
+    const name = path.relative(projectRoot, fullPath).split(path.sep).join('/')
+    assert.doesNotMatch(content, parentImportPattern, `${name} must not import tool modules`)
+  }
+})
+
 test('verify-examples does not import validate-skills', () => {
   for (const fullPath of walkTypeScriptFiles(path.join(toolsDir, 'verify-examples'))) {
     if (fullPath.endsWith('.test.ts')) continue
