@@ -54,6 +54,9 @@ npm, GitHub Actions, GitHub REST API.
 - New tool directories under `tools/` follow the architecture rules: CLI in `index.ts`,
   importable logic in sibling modules, tests in `tools/<tool>/tests/*.test.ts`, shared helpers
   only from `tools/shared/`.
+- Split tests by concern: each `*.test.ts` file covers one behavior area (for example schema
+  validation vs manifest loading vs lockfile drift), not every test for a tool in one file.
+  Keep test files focused; share fixtures through a small test helper local to the tool.
 
 ## Review Focus
 
@@ -79,7 +82,9 @@ npm, GitHub Actions, GitHub REST API.
 - Create: `tools/version-manifest/validate.ts`
 - Create: `tools/version-manifest/index.ts`
 - Create: `tools/version-manifest/cli.ts`
-- Test: `tools/version-manifest/tests/validate.test.ts`
+- Test: `tools/version-manifest/tests/schema.test.ts`,
+  `tools/version-manifest/tests/references.test.ts`,
+  `tools/version-manifest/tests/load.test.ts`
 - Modify: `package.json` (add `ajv`, `semver`, `@types/semver`; add `validate:manifest`)
 
 **Interfaces:**
@@ -93,10 +98,11 @@ npm, GitHub Actions, GitHub REST API.
 - `tools/version-manifest/cli.ts` produces `runCli(args: string[], options: CliOptions):
   number`; `index.ts` wires it with `isEntryPoint`.
 
-- [ ] **Step 1: Write failing tests** in `validate.test.ts` covering: a valid manifest passes;
-  `verified: "19.3.1"` with `line: "19.4.x"` fails with an error naming the package and line;
-  duplicate package names fail; unknown skill names fail; missing `schemaVersion` fails.
-- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/validate.test.ts` and confirm
+- [ ] **Step 1: Write failing tests** split by concern: `schema.test.ts` (valid manifest passes;
+  `verified: "19.3.1"` with `line: "19.4.x"` fails naming package and line; missing
+  `schemaVersion` fails), `references.test.ts` (duplicate package names fail; unknown skill
+  names fail), and `load.test.ts` (`loadLock` parses the repository manifest).
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
   failure (module missing).
 - [ ] **Step 3: Add the schema** at `schemas/frontend-skills-lock.schema.json`: draft 2020-12,
   `additionalProperties: false` at both levels, `line` pattern `^\d+\.\d+\.x$`, `verified`
@@ -137,7 +143,8 @@ git commit -m "feat(manifest): add frontend skills lock manifest and schema" \
 - Create: `tools/verify-examples/deps/package.json` (generated)
 - Create: `tools/verify-examples/deps/package-lock.json` (generated)
 - Modify: `tools/version-manifest/cli.ts`, `tools/version-manifest/index.ts`
-- Test: `tools/version-manifest/tests/deps.test.ts`
+- Test: `tools/version-manifest/tests/deps-package.test.ts`,
+  `tools/version-manifest/tests/deps-lockfile.test.ts`
 - Modify: `package.json` (`sync:example-deps` script, fold manifest check into `validate`)
 
 **Interfaces:**
@@ -150,11 +157,11 @@ git commit -m "feat(manifest): add frontend skills lock manifest and schema" \
 - CLI flag `--write` regenerates `package.json` and runs `npm install --package-lock-only
   --ignore-scripts` in `tools/verify-examples/deps/`.
 
-- [ ] **Step 1: Write failing tests** in `deps.test.ts`: expected package JSON uses exact
-  versions (not ranges) for every manifest package; a missing package in generated
-  `package.json` reports a drift error; a stale lockfile version reports an error; an extra
-  top-level lockfile dependency reports an error.
-- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/deps.test.ts` and confirm
+- [ ] **Step 1: Write failing tests** split by concern: `deps-package.test.ts` (expected
+  package JSON uses exact versions sorted by name; a missing package in generated
+  `package.json` reports a drift error) and `deps-lockfile.test.ts` (a stale lockfile version
+  reports an error; an extra top-level lockfile dependency reports an error).
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
   failure.
 - [ ] **Step 3: Implement** `deps.ts` and wire `validateDepsWorkspace` into the default CLI
   run. Implement `--write`: write `package.json`, spawn npm to refresh the lockfile, then
@@ -171,7 +178,8 @@ git commit -m "feat(manifest): add frontend skills lock manifest and schema" \
 
 ```bash
 git add tools/version-manifest/deps.ts tools/version-manifest/cli.ts \
-  tools/version-manifest/index.ts tools/version-manifest/tests/deps.test.ts \
+  tools/version-manifest/index.ts tools/version-manifest/tests/deps-package.test.ts \
+  tools/version-manifest/tests/deps-lockfile.test.ts \
   tools/verify-examples/deps/package.json tools/verify-examples/deps/package-lock.json \
   package.json package-lock.json
 git commit -m "feat(verify-examples): generate pinned deps workspace from manifest" \
@@ -539,4 +547,55 @@ git add docs/authoring.md docs/index.md README.md CLAUDE.md AGENTS.md
 git commit -m "docs: document version manifest and release watch" \
   -m "Explain that frontend-skills-lock.json is the single source of truth for tracked skill versions, document the sync and validate commands, and describe the Sunday release-watch workflow and its issue labels." \
   -m "Validation: npm run validate:all; npm run verify:examples; npm test"
+```
+
+---
+
+### Task 11: Split monolithic tool tests by concern
+
+**Files:**
+- Create: `tools/validate-skills/tests/helpers.ts`
+- Create: `tools/validate-skills/tests/frontmatter.test.ts`,
+  `tools/validate-skills/tests/structure.test.ts`,
+  `tools/validate-skills/tests/sources.test.ts`,
+  `tools/validate-skills/tests/code-examples.test.ts`,
+  `tools/validate-skills/tests/cli.test.ts`
+- Delete: `tools/validate-skills/tests/validate-skills.test.ts`
+- Create: `tools/verify-examples/tests/helpers.ts`
+- Create: `tools/verify-examples/tests/baseline.test.ts`,
+  `tools/verify-examples/tests/integration.test.ts`,
+  `tools/verify-examples/tests/tier3-ssr.test.ts`,
+  `tools/verify-examples/tests/tier3-runtime.test.ts`
+- Delete: `tools/verify-examples/tests/verify-examples.test.ts`,
+  `tools/verify-examples/tests/tier3.test.ts`
+- Split if not already split: `tools/version-manifest/tests/validate.test.ts` into
+  `schema.test.ts`, `references.test.ts`, `load.test.ts`; `deps.test.ts` into
+  `deps-package.test.ts`, `deps-lockfile.test.ts`
+
+**Interfaces:**
+- Preserves every existing test name and assertion; only file placement and shared fixture
+  helpers change. Helpers stay inside each tool's `tests/` directory and are not production
+  code.
+
+- [ ] **Step 1: Extract shared fixtures** into `tools/validate-skills/tests/helpers.ts`
+  (`defaultReference`, `defaultSkillMd`, `createTempRepo`, `writeSkill`, `rulesFor`) and
+  `tools/verify-examples/tests/helpers.ts` (fixture repo creation and run helpers), exporting
+  only what the split files use. Remove duplicated helpers from the new test files.
+- [ ] **Step 2: Split `validate-skills.test.ts`** by concern into the five files listed above:
+  frontmatter/sections/triggers; budgets/links/route table/headings; sources/dates;
+  code fences/TypeScript/deprecated APIs/baselines; CLI flags and reports. Move each existing
+  test unchanged (name + assertions) into the matching file.
+- [ ] **Step 3: Split verify-examples tests** into baseline (baseline and update-baseline
+  cases), integration (Next.js/Vitest/Tailwind fixtures), Tier 3 SSR, and Tier 3
+  runtime/regression files, moving existing tests unchanged and reusing the shared helper.
+- [ ] **Step 4: Confirm no test file is a catch-all and no tests were lost:**
+  run `grep -c "^test("` before and after to compare total counts, then run `npm test`,
+  `npm run typecheck`, and `npm run validate:all`. Expected: same number of tests, all pass.
+- [ ] **Step 5: Commit**
+
+```bash
+git add tools/validate-skills/tests tools/verify-examples/tests
+git commit -m "refactor(tests): split monolithic tool tests by concern" \
+  -m "Split the validate-skills and verify-examples test suites into focused files with shared local helpers, preserving every existing test name and assertion so failures remain easy to locate." \
+  -m "Validation: npm test; npm run typecheck; npm run validate:all"
 ```
