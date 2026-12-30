@@ -297,8 +297,11 @@ git commit -m "chore(deps): limit root package.json to repository tooling" \
 
 **Files:**
 - Create: `tools/version-manifest/drift.ts`
-- Test: `tools/version-manifest/tests/drift.test.ts`
-- Modify: `tools/version-manifest/cli.ts`, `tools/version-manifest/index.ts`
+- Test: `tools/version-manifest/tests/drift-version-matrix.test.ts`,
+  `tools/version-manifest/tests/drift-authoring.test.ts`,
+  `tools/version-manifest/tests/drift-skill-version.test.ts`
+- Modify: `tools/version-manifest/cli.ts`, `tools/version-manifest/index.ts`,
+  `frontend-skills-lock.json` if a skill mentions a tracked package missing from its `skills`
 - Modify: `docs/authoring.md`, `docs/research/version-matrix.md` only if a check reveals a
   genuine mismatch (record old/new value in the commit body)
 
@@ -339,8 +342,11 @@ git commit -m "chore(deps): limit root package.json to repository tooling" \
 
 ```bash
 git add tools/version-manifest/drift.ts \
-  tools/version-manifest/tests/drift.test.ts tools/version-manifest/cli.ts \
-  tools/version-manifest/index.ts
+  tools/version-manifest/tests/drift-version-matrix.test.ts \
+  tools/version-manifest/tests/drift-authoring.test.ts \
+  tools/version-manifest/tests/drift-skill-version.test.ts \
+  tools/version-manifest/cli.ts tools/version-manifest/index.ts \
+  frontend-skills-lock.json
 git add docs/authoring.md docs/research/version-matrix.md skills/<changed-skill>/SKILL.md
 git commit -m "feat(manifest): validate version drift in docs and skills" \
   -m "Fail manifest validation when the version matrix, authoring baseline table, or listed skills disagree with frontend-skills-lock.json so the manifest remains the single version authority." \

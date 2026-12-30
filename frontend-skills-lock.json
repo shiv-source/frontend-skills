@@ -25,7 +25,7 @@
       "name": "@reduxjs/toolkit",
       "line": "2.17.x",
       "verified": "2.17.0",
-      "skills": ["redux-toolkit", "rtk-query"]
+      "skills": ["debugging", "redux-toolkit", "rtk-query"]
     },
     {
       "name": "@tailwindcss/cli",

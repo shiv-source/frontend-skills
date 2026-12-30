@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { CliOptions, CliStream } from '../shared/cli.ts'
 import { loadLock, type FrontendSkillsLock } from '../shared/version-manifest.ts'
 import { expectedDepsPackageJson, validateDepsWorkspace } from './deps.ts'
+import { validateDocDrift } from './drift.ts'
 import { validateLock, validateRootTooling } from './validate.ts'
 
 interface ParsedArgs {
@@ -76,6 +77,7 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     ...validateLock(lock, schema, skillNames),
     ...validateDepsWorkspace(cwd, lock),
     ...validateRootTooling(rootPackage, lock),
+    ...validateDocDrift(cwd, lock),
   ]
   if (errors.length > 0) {
     for (const error of errors) stderr.write(`${error}\n`)
