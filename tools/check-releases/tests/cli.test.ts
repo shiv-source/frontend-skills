@@ -209,3 +209,14 @@ test('unknown flag exits 1 with Unknown flag', async (t) => {
   assert.equal(code, 1)
   assert.match(io.result().err, /Unknown flag: --bad/)
 })
+
+test('--help prints usage and exits 0 without network calls', async (t) => {
+  const root = fixtureRepo(t)
+  const io = outputs()
+  const { fetchImpl, calls } = fakeFetch(githubHandler())
+  const code = await runCli(['--help'], { cwd: root, ...io, env: {}, fetchImpl })
+  assert.equal(code, 0)
+  assert.match(io.result().out, /--create-issues/)
+  assert.match(io.result().out, /--repo/)
+  assert.equal(calls.length, 0)
+})

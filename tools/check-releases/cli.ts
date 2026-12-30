@@ -13,15 +13,25 @@ export interface CheckReleasesOptions extends CliOptions {
 
 interface ParsedArgs {
   createIssues: boolean
+  help: boolean
   repo?: string
 }
 
+const USAGE = `Usage: npm run check:releases -- [--create-issues] [--repo owner/name]
+
+Options:
+  --create-issues   Open deduplicated GitHub issues for detected updates
+  --repo OWNER/NAME Repository for issues (defaults to GITHUB_REPOSITORY)
+  --help            Show this help message
+`
+
 /** Parse CLI flags; return null after reporting an invalid argument. */
 function parseCliArgs(argv: string[], stderr: { write(chunk: string): unknown }): ParsedArgs | null {
-  const parsed: ParsedArgs = { createIssues: false }
+  const parsed: ParsedArgs = { createIssues: false, help: false }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--create-issues') parsed.createIssues = true
+    else if (arg === '--help') parsed.help = true
     else if (arg === '--repo') {
       const repo = argv[index + 1]
       if (repo === undefined || repo.startsWith('-')) {
@@ -56,6 +66,10 @@ export async function runCli(argv: string[], options: CheckReleasesOptions = {})
   const env = options.env ?? process.env
   const args = parseCliArgs(argv, stderr)
   if (args === null) return 1
+  if (args.help) {
+    stdout.write(USAGE)
+    return 0
+  }
 
   let repo: string | undefined
   let token: string | undefined

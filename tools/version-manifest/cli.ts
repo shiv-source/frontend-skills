@@ -9,13 +9,22 @@ import { validateLock, validateRootTooling } from './validate.ts'
 
 interface ParsedArgs {
   write: boolean
+  help: boolean
 }
+
+const USAGE = `Usage: npm run validate:manifest -- [--write]
+
+Options:
+  --write   Regenerate tools/verify-examples/deps/ from frontend-skills-lock.json
+  --help    Show this help message
+`
 
 /** Parse CLI flags; return null after reporting an invalid argument. */
 function parseCliArgs(argv: string[], stderr: CliStream): ParsedArgs | null {
-  const parsed: ParsedArgs = { write: false }
+  const parsed: ParsedArgs = { write: false, help: false }
   for (const arg of argv) {
     if (arg === '--write') parsed.write = true
+    else if (arg === '--help') parsed.help = true
     else if (arg.startsWith('-')) {
       stderr.write(`Unknown flag: ${arg}\n`)
       return null
@@ -54,6 +63,10 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
   const stderr = options.stderr ?? process.stderr
   const args = parseCliArgs(argv, stderr)
   if (args === null) return 1
+  if (args.help) {
+    stdout.write(USAGE)
+    return 0
+  }
 
   let lock: FrontendSkillsLock
   let schema: unknown
