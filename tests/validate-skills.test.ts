@@ -5,7 +5,8 @@ import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { parseFrontmatter } from '../scripts/lib/markdown.ts'
-import { isPrimarySourceUrl, runCli, sha256Short, validateSkillDir } from '../scripts/validate-skills.ts'
+import { isPrimarySourceUrl } from '../scripts/lib/skill-contract.ts'
+import { runCli, sha256Short, validateSkillDir } from '../scripts/validate-skills.ts'
 import type { ExampleBaseline } from '../scripts/validate-skills.ts'
 
 interface ReferenceOverrides {
