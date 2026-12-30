@@ -24,3 +24,15 @@ test('fetchPackageVersions throws on invalid JSON', async () => {
   const { fetchImpl } = fakeFetch(() => new Response('not json', { status: 200 }))
   await assert.rejects(fetchPackageVersions('react', fetchImpl), /JSON|Unexpected/)
 })
+
+test('fetchPackageVersions passes an aborting timeout signal', async () => {
+  let sawSignal = false
+  const fetchImpl = (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    sawSignal = init?.signal instanceof AbortSignal
+    return new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new Error('timed out')))
+    })
+  }
+  await assert.rejects(fetchPackageVersions('react', fetchImpl as typeof fetch, 1), /timed out/)
+  assert.equal(sawSignal, true)
+})

@@ -11,6 +11,7 @@ export interface FetchCall {
   method: string
   headers: Headers
   body: unknown
+  signal: AbortSignal | null | undefined
 }
 
 /** Create a fake fetch that records calls and delegates to a handler. */
@@ -25,7 +26,7 @@ export function fakeFetch(handler: (call: FetchCall) => Response | Promise<Respo
     const headers = new Headers(init?.headers)
     let body: unknown
     if (typeof init?.body === 'string') body = JSON.parse(init.body)
-    const call = { url, method, headers, body }
+    const call = { url, method, headers, body, signal: init?.signal }
     calls.push(call)
     return handler(call)
   }

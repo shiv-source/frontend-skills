@@ -8,6 +8,7 @@ import { fetchPackageVersions } from './registry.ts'
 export interface CheckReleasesOptions extends CliOptions {
   env?: Record<string, string | undefined>
   fetchImpl?: typeof fetch
+  timeoutMs?: number
 }
 
 interface ParsedArgs {
@@ -82,7 +83,7 @@ export async function runCli(argv: string[], options: CheckReleasesOptions = {})
   const updates: PackageUpdate[] = []
   try {
     const versionLists = await Promise.all(
-      lock.packages.map((pkg) => fetchPackageVersions(pkg.name, options.fetchImpl)),
+      lock.packages.map((pkg) => fetchPackageVersions(pkg.name, options.fetchImpl, options.timeoutMs)),
     )
     lock.packages.forEach((pkg, index) => {
       updates.push(...analyzePackage(pkg, versionLists[index]))
@@ -102,15 +103,15 @@ export async function runCli(argv: string[], options: CheckReleasesOptions = {})
   if (!args.createIssues) return 0
 
   try {
-    const existing = await listExistingIssues(repo as string, token as string, options.fetchImpl)
+    const existing = await listExistingIssues(repo as string, token as string, options.fetchImpl, options.timeoutMs)
     const plans = planIssues(updates, existing)
     if (plans.length === 0) {
       stdout.write('No new issues to create\n')
       return 0
     }
-    await ensureLabel(repo as string, token as string, options.fetchImpl)
+    await ensureLabel(repo as string, token as string, options.fetchImpl, options.timeoutMs)
     for (const plan of plans) {
-      const number = await createIssue(repo as string, token as string, plan, options.fetchImpl)
+      const number = await createIssue(repo as string, token as string, plan, options.fetchImpl, options.timeoutMs)
       stdout.write(`Created issue #${number}: ${plan.title}\n`)
     }
   } catch (error) {

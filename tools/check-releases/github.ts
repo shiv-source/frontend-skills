@@ -1,4 +1,5 @@
 import type { ExistingIssue, IssuePlan } from './issues.ts'
+import { REQUEST_TIMEOUT_MS, timeoutSignal } from './request.ts'
 
 const API_BASE = 'https://api.github.com'
 
@@ -38,11 +39,15 @@ export async function listExistingIssues(
   repo: string,
   token: string,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<ExistingIssue[]> {
   const issues: ExistingIssue[] = []
   let url: string | null = `${API_BASE}/repos/${repo}/issues?state=all&per_page=100`
   while (url !== null) {
-    const response = await fetchImpl(url, { headers: githubHeaders(token) })
+    const response = await fetchImpl(url, {
+      headers: githubHeaders(token),
+      signal: timeoutSignal(timeoutMs),
+    })
     if (!response.ok) throw new Error(`GitHub issue listing failed: HTTP ${response.status}`)
     const data: unknown = await response.json()
     if (!Array.isArray(data)) throw new Error('GitHub issue listing returned a non-array payload')
@@ -56,9 +61,15 @@ export async function listExistingIssues(
 }
 
 /** Create the version-watch label when it does not exist yet. */
-export async function ensureLabel(repo: string, token: string, fetchImpl: typeof fetch = fetch): Promise<void> {
+export async function ensureLabel(
+  repo: string,
+  token: string,
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<void> {
   const existing = await fetchImpl(`${API_BASE}/repos/${repo}/labels/version-watch`, {
     headers: githubHeaders(token),
+    signal: timeoutSignal(timeoutMs),
   })
   if (existing.ok) return
   if (existing.status !== 404) throw new Error(`GitHub label lookup failed: HTTP ${existing.status}`)
@@ -70,6 +81,7 @@ export async function ensureLabel(repo: string, token: string, fetchImpl: typeof
       color: '0e8a16',
       description: 'Tracked dependency version update',
     }),
+    signal: timeoutSignal(timeoutMs),
   })
   if (!created.ok) throw new Error(`GitHub label creation failed: HTTP ${created.status}`)
 }
@@ -80,11 +92,13 @@ export async function createIssue(
   token: string,
   plan: IssuePlan,
   fetchImpl: typeof fetch = fetch,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<number> {
   const response = await fetchImpl(`${API_BASE}/repos/${repo}/issues`, {
     method: 'POST',
     headers: githubHeaders(token, true),
     body: JSON.stringify({ title: plan.title, body: plan.body, labels: plan.labels }),
+    signal: timeoutSignal(timeoutMs),
   })
   if (!response.ok) throw new Error(`GitHub issue creation failed: HTTP ${response.status}`)
   const data: unknown = await response.json()

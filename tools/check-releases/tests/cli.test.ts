@@ -138,6 +138,63 @@ test('missing token or repository exits 1 before network calls', async (t) => {
   assert.equal(calls.length, 0)
 })
 
+test('missing repository with token exits 1 before network calls', async (t) => {
+  const root = fixtureRepo(t)
+  const io = outputs()
+  const { fetchImpl, calls } = fakeFetch(githubHandler())
+  const code = await runCli(['--create-issues'], {
+    cwd: root,
+    ...io,
+    env: { GITHUB_TOKEN: 'secret-token' },
+    fetchImpl,
+  })
+  assert.equal(code, 1)
+  assert.equal(calls.length, 0)
+})
+
+test('existing issue marker still suppresses creation when label was removed', async (t) => {
+  const root = fixtureRepo(t)
+  const io = outputs()
+  const existing = [
+    {
+      number: 4,
+      state: 'open',
+      body: `handled\n${issueMarker('pkg:react', '19.3.2')}\n${issueMarker('pkg:react', '19.4.0')}`,
+    },
+  ]
+  const { fetchImpl, calls } = fakeFetch(githubHandler(existing))
+  const code = await runCli(['--create-issues'], {
+    cwd: root,
+    ...io,
+    env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    fetchImpl,
+  })
+  assert.equal(code, 0)
+  assert.equal(
+    calls.some((call) => call.method === 'POST' && call.url.endsWith('/issues')),
+    false,
+  )
+  assert.match(io.result().out, /No new issues/)
+})
+
+test('registry timeout exits 1 and creates zero issues', async (t) => {
+  const root = fixtureRepo(t)
+  const io = outputs()
+  const fetchImpl = (_input: string | URL | Request, init?: RequestInit): Promise<Response> =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new Error('registry timed out')))
+    })
+  const code = await runCli(['--create-issues'], {
+    cwd: root,
+    ...io,
+    env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    fetchImpl: fetchImpl as typeof fetch,
+    timeoutMs: 1,
+  })
+  assert.equal(code, 1)
+  assert.match(io.result().err, /registry timed out/)
+})
+
 test('unknown flag exits 1 with Unknown flag', async (t) => {
   const root = fixtureRepo(t)
   const io = outputs()

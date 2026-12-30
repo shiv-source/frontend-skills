@@ -1,7 +1,16 @@
+import { REQUEST_TIMEOUT_MS, timeoutSignal } from './request.ts'
+
 /** Fetch every published version name for a package from the npm registry. */
-export async function fetchPackageVersions(name: string, fetchImpl: typeof fetch = fetch): Promise<string[]> {
+export async function fetchPackageVersions(
+  name: string,
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+): Promise<string[]> {
   const url = `https://registry.npmjs.org/${encodeURIComponent(name)}`
-  const response = await fetchImpl(url, { headers: { Accept: 'application/json' } })
+  const response = await fetchImpl(url, {
+    headers: { Accept: 'application/json' },
+    signal: timeoutSignal(timeoutMs),
+  })
   if (!response.ok) throw new Error(`npm registry request failed for ${name}: HTTP ${response.status}`)
   let data: unknown
   try {
