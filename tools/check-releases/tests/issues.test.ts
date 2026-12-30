@@ -10,6 +10,7 @@ const reactUpdate: PackageUpdate = {
   targetVersion: '19.3.2',
   kind: 'in-line',
   skills: ['react'],
+  releaseUrl: 'https://github.com/facebook/react/releases',
 }
 
 const tailwindUpdates: PackageUpdate[] = [
@@ -20,6 +21,7 @@ const tailwindUpdates: PackageUpdate[] = [
     targetVersion: '4.3.6',
     kind: 'in-line',
     skills: ['tailwind-css'],
+    releaseUrl: 'https://github.com/tailwindlabs/tailwindcss/releases',
     group: 'tailwind',
   },
   {
@@ -29,6 +31,7 @@ const tailwindUpdates: PackageUpdate[] = [
     targetVersion: '4.3.6',
     kind: 'in-line',
     skills: ['tailwind-css', 'nextjs'],
+    releaseUrl: 'https://example.com/postcss/releases',
     group: 'tailwind',
   },
   {
@@ -38,6 +41,7 @@ const tailwindUpdates: PackageUpdate[] = [
     targetVersion: '4.3.6',
     kind: 'in-line',
     skills: ['tailwind-css'],
+    releaseUrl: 'https://github.com/tailwindlabs/tailwindcss/releases',
     group: 'tailwind',
   },
 ]
@@ -54,6 +58,7 @@ test('ungrouped package produces one issue with package and version marker', () 
   assert.match(plans[0].body, /skills\/react/)
   assert.match(plans[0].body, /- \[ \]/)
   assert.match(plans[0].body, /version-watch:pkg:react@19\.3\.2/)
+  assert.match(plans[0].body, /https:\/\/github\.com\/facebook\/react\/releases/)
 })
 
 test('grouped packages at one target version produce one issue', () => {
@@ -63,7 +68,10 @@ test('grouped packages at one target version produce one issue', () => {
   assert.equal(plans[0].updates.length, 3)
   assert.match(plans[0].title, /tailwind/)
   assert.match(plans[0].title, /4\.3\.6/)
-  for (const update of tailwindUpdates) assert.match(plans[0].body, new RegExp(update.name.replace('/', '\\/')))
+  for (const update of tailwindUpdates) {
+    assert.match(plans[0].body, new RegExp(update.name.replace('/', '\\/')))
+    assert.match(plans[0].body, new RegExp(update.releaseUrl.replaceAll('/', '\\/')))
+  }
 })
 
 test('existing open issue with the same marker suppresses the plan', () => {

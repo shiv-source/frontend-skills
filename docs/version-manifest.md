@@ -116,7 +116,8 @@ The `Release Watch` workflow runs every Sunday at 03:00 UTC and on manual dispat
 one issue per group or ungrouped package and target version. Each issue body ends with a hidden marker such as
 `<!-- version-watch:pkg:react@19.3.2 -->` or `<!-- version-watch:group:tailwind@4.3.6 -->`; an existing open or closed
 issue with that marker suppresses a duplicate, so closing an issue means "seen or decided". A newer target version still
-opens a new issue. Issues carry the `version-watch` label.
+opens a new issue. Issues carry the `version-watch` label, and each affected package line links its manifest
+`releaseUrl` for upstream release notes.
 
 ## Commands
 

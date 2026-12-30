@@ -41,7 +41,7 @@ function issueBody(marker: string, updates: PackageUpdate[], titleName: string):
     '',
     ...updates.map(
       (update) =>
-        `- \`${update.name}\`: tracked \`${update.line}\`, verified \`${update.verified}\`, target \`${update.targetVersion}\` — skills: ${update.skills.map((skill) => `skills/${skill}`).join(', ')}`,
+        `- \`${update.name}\`: tracked \`${update.line}\`, verified \`${update.verified}\`, target \`${update.targetVersion}\` — skills: ${update.skills.map((skill) => `skills/${skill}`).join(', ')} — [release notes](${update.releaseUrl})`,
     ),
     '',
     '### Checklist',

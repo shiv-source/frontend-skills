@@ -22,6 +22,7 @@ test('detects an in-line patch update', () => {
       targetVersion: '19.3.2',
       kind: 'in-line',
       skills: ['react'],
+      releaseUrl: 'https://example.com/releases',
       group: undefined,
     },
   ])

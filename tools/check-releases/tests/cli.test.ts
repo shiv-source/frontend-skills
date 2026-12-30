@@ -91,6 +91,7 @@ test('--create-issues creates each planned issue once', async (t) => {
   assert.equal(code, 0)
   const posts = calls.filter((call) => call.method === 'POST' && call.url.endsWith('/issues'))
   assert.equal(posts.length, 2)
+  assert.ok(posts.some((post) => JSON.stringify(post.body).includes('https://github.com/facebook/react/releases')))
   assert.match(io.result().out, /Created issue #9/)
   assert.equal(
     calls.some((call) => call.headers.get('authorization') === 'Bearer secret-token'),

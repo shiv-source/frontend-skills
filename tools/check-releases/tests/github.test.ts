@@ -12,6 +12,7 @@ const update: PackageUpdate = {
   targetVersion: '19.3.2',
   kind: 'in-line',
   skills: ['react'],
+  releaseUrl: 'https://github.com/facebook/react/releases',
 }
 
 test('listExistingIssues paginates all states and follows Link next', async () => {

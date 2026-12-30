@@ -10,6 +10,7 @@ export interface PackageUpdate {
   targetVersion: string
   kind: UpdateKind
   skills: string[]
+  releaseUrl: string
   group?: string
 }
 
@@ -30,6 +31,7 @@ export function analyzePackage(pkg: LockPackage, versions: readonly string[]): P
       targetVersion,
       kind,
       skills: pkg.skills,
+      releaseUrl: pkg.releaseUrl,
       group: pkg.group,
     })
   }
