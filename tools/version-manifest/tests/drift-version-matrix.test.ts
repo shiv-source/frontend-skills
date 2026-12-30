@@ -52,3 +52,15 @@ test('version matrix row with a different exact version fails', () => {
   assert.match(errors[0], /19\.3\.1/)
   assert.match(errors[0], /19\.3\.0/)
 })
+
+test('backticked package rows in unrelated sections are ignored', () => {
+  const text = `${MATRIX}
+## Other notes
+
+| Package | Version |
+| --- | --- |
+| \`react\` | **19.9.9** |
+`
+  assert.deepEqual(checkVersionMatrix(text, lock), [])
+  assert.equal(parseVersionMatrix(text).get('react'), '19.3.1')
+})

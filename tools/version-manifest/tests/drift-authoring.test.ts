@@ -39,3 +39,15 @@ test('stale authoring baseline line fails', () => {
   assert.match(errors[0], /react/)
   assert.match(errors[0], /19\.4\.x/)
 })
+
+test('backticked rows in unrelated sections are ignored', () => {
+  const text = `${AUTHORING}
+## Other table
+
+| Skill | Baseline |
+| --- | --- |
+| \`react\` | React 19.9.x |
+`
+  assert.deepEqual(checkAuthoringVersionGates(text, lock), [])
+  assert.deepEqual(parseAuthoringVersionGates(text).get('react'), ['19.3.x'])
+})

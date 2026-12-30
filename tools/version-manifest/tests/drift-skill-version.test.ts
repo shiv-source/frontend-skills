@@ -23,6 +23,13 @@ test('wrapped skill version continuation line is read', () => {
   assert.deepEqual(checkSkillVersionLine(text, 'react', lock), [])
 })
 
+test('stale version on a wrapped continuation line fails', () => {
+  const text = '**Version:** React 19.3.1,\nTypeScript 7.0.0 (strict).\n\n## Project check\n'
+  const errors = checkSkillVersionLine(text, 'react', lock)
+  assert.equal(errors.length, 1)
+  assert.match(errors[0], /7\.0\.0/)
+})
+
 test('stale skill exact version fails', () => {
   const text = '**Version:** React 19.3.0, TypeScript 7.1.2 (strict).\n'
   const errors = checkSkillVersionLine(text, 'react', lock)
