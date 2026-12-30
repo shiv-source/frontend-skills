@@ -20,6 +20,7 @@ test('valid per-package metadata passes', () => {
       withReactEntry({
         verifiedAt: '2026-12-30T00:00:00.000Z',
         releaseUrl: 'https://github.com/facebook/react/releases',
+        sourceUrl: 'https://github.com/facebook/react',
       }),
       schema,
       ['react'],
@@ -43,7 +44,10 @@ test('future verifiedAt fails', () => {
   assert.ok(errors.some((error) => /verifiedAt/.test(error) && /future/.test(error)))
 })
 
-test('malformed releaseUrl fails', () => {
-  const errors = validateLock(withReactEntry({ releaseUrl: 'https://[invalid' }), schema, ['react'])
-  assert.ok(errors.some((error) => /releaseUrl/.test(error) && /valid HTTPS URL/.test(error)))
+test('malformed releaseUrl or sourceUrl fails', () => {
+  const releaseErrors = validateLock(withReactEntry({ releaseUrl: 'https://[invalid' }), schema, ['react'])
+  assert.ok(releaseErrors.some((error) => /releaseUrl/.test(error) && /valid HTTPS URL/.test(error)))
+
+  const sourceErrors = validateLock(withReactEntry({ sourceUrl: 'https://[invalid' }), schema, ['react'])
+  assert.ok(sourceErrors.some((error) => /sourceUrl/.test(error) && /valid HTTPS URL/.test(error)))
 })

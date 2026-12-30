@@ -1079,3 +1079,42 @@ git commit -m "feat(release-check): link package release notes in issues" \
   -m "Carry each package's validated releaseUrl into update analysis and include per-package release links in planned GitHub issues so reviewers can jump directly to upstream notes." \
   -m "Validation: npx tsx --test tools/check-releases/tests/*.test.ts; npm test; npm run typecheck; npm run validate:all; npm run check:releases"
 ```
+
+---
+
+### Task 23: Add per-package `sourceUrl`
+
+**Files:**
+- Modify: `frontend-skills-lock.json`, `schemas/frontend-skills-lock.schema.json`,
+  `tools/shared/version-manifest.ts`, `tools/version-manifest/validate.ts`
+- Test: `tools/version-manifest/tests/schema.test.ts`,
+  `tools/version-manifest/tests/package-metadata.test.ts`,
+  `tools/version-manifest/tests/load.test.ts`, test lock fixtures
+- Modify: `docs/version-manifest.md`
+
+**Interfaces:**
+- `LockPackage` gains required `sourceUrl: string`; schema requires an HTTPS `sourceUrl` per
+  package entry; validation parses it as an HTTPS URL (same rule as `releaseUrl`). Populate the
+  official repository or documentation URL for all 25 packages.
+- Docs example and field table include `sourceUrl`.
+
+- [ ] **Step 1: Write failing tests:** missing/non-HTTPS `sourceUrl` fails schema; malformed
+  `sourceUrl` fails URL validation; `loadLock` exposes `sourceUrl`.
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
+  failure.
+- [ ] **Step 3: Implement** schema/loader/validation and populate `sourceUrl` for every
+  package; update test lock fixtures and docs.
+- [ ] **Step 4: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts`,
+  `npm run validate:manifest`, `npm run validate:docs`, `npm test`, `npm run typecheck`,
+  `npm run validate:all`. Expected: pass.
+- [ ] **Step 5: Commit**
+
+```bash
+git add frontend-skills-lock.json schemas/frontend-skills-lock.schema.json \
+  tools/shared/version-manifest.ts tools/version-manifest/validate.ts \
+  tools/version-manifest/tests tools/check-releases/tests docs/version-manifest.md \
+  .plan/VERSION-MANIFEST-PLAN.md
+git commit -m "feat(manifest): add per-package sourceUrl" \
+  -m "Record the official repository or documentation URL for every tracked package, validate it as an HTTPS URL, and document the field." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npm run validate:manifest; npm run validate:docs; npm test; npm run typecheck; npm run validate:all"
+```

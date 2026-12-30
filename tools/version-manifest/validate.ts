@@ -59,6 +59,7 @@ function readPackages(data: unknown): LockPackage[] | null {
       typeof pkg.verified === 'string' &&
       typeof pkg.verifiedAt === 'string' &&
       typeof pkg.releaseUrl === 'string' &&
+      typeof pkg.sourceUrl === 'string' &&
       Array.isArray(pkg.skills) &&
       pkg.skills.every((skill) => typeof skill === 'string')
     )
@@ -115,6 +116,9 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
     }
     if (!isHttpsUrl(pkg.releaseUrl)) {
       errors.push(`${pkg.name}: releaseUrl ${pkg.releaseUrl} is not a valid HTTPS URL`)
+    }
+    if (!isHttpsUrl(pkg.sourceUrl)) {
+      errors.push(`${pkg.name}: sourceUrl ${pkg.sourceUrl} is not a valid HTTPS URL`)
     }
     for (const skill of pkg.skills) {
       if (!knownSkills.has(skill)) errors.push(`${pkg.name}: unknown skill ${skill}`)

@@ -8,6 +8,7 @@
       "verified": "4.14.1",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/dequelabs/axe-core-npm/releases",
+      "sourceUrl": "https://github.com/dequelabs/axe-core-npm",
       "skills": ["accessibility"],
       "group": "axe"
     },
@@ -16,6 +17,7 @@
       "verified": "16.5.3",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/vercel/next.js/releases",
+      "sourceUrl": "https://github.com/vercel/next.js",
       "skills": ["nextjs"],
       "group": "next"
     },
@@ -24,6 +26,7 @@
       "verified": "1.66.1",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/microsoft/playwright/releases",
+      "sourceUrl": "https://github.com/microsoft/playwright",
       "skills": ["accessibility", "nextjs"]
     },
     "@reduxjs/toolkit": {
@@ -31,6 +34,7 @@
       "verified": "2.17.0",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/reduxjs/redux-toolkit/releases",
+      "sourceUrl": "https://github.com/reduxjs/redux-toolkit",
       "skills": ["debugging", "redux-toolkit", "rtk-query"]
     },
     "@tailwindcss/cli": {
@@ -38,6 +42,7 @@
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
@@ -46,6 +51,7 @@
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["tailwind-css", "nextjs"],
       "group": "tailwind"
     },
@@ -54,6 +60,7 @@
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["tailwind-css", "nextjs"],
       "group": "tailwind"
     },
@@ -62,6 +69,7 @@
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
@@ -70,6 +78,7 @@
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["tailwind-css"],
       "group": "tailwind"
     },
@@ -78,6 +87,7 @@
       "verified": "16.3.3",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/testing-library/react-testing-library/releases",
+      "sourceUrl": "https://github.com/testing-library/react-testing-library",
       "skills": ["react"]
     },
     "@testing-library/user-event": {
@@ -85,6 +95,7 @@
       "verified": "14.6.15",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/testing-library/user-event/releases",
+      "sourceUrl": "https://github.com/testing-library/user-event",
       "skills": ["react"]
     },
     "@types/node": {
@@ -92,6 +103,7 @@
       "verified": "26.6.12",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://www.npmjs.com/package/@types/node",
+      "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
       "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "@types/react": {
@@ -99,6 +111,7 @@
       "verified": "19.3.4",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://www.npmjs.com/package/@types/react",
+      "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
       "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "@types/react-dom": {
@@ -106,6 +119,7 @@
       "verified": "19.3.0",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://www.npmjs.com/package/@types/react-dom",
+      "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
       "skills": ["nextjs", "react"]
     },
     "axe-core": {
@@ -113,6 +127,7 @@
       "verified": "4.14.1",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/dequelabs/axe-core/releases",
+      "sourceUrl": "https://github.com/dequelabs/axe-core",
       "skills": ["accessibility"],
       "group": "axe"
     },
@@ -121,6 +136,7 @@
       "verified": "1.0.0",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
       "skills": ["react"]
     },
     "next": {
@@ -128,6 +144,7 @@
       "verified": "16.5.3",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/vercel/next.js/releases",
+      "sourceUrl": "https://github.com/vercel/next.js",
       "skills": ["nextjs", "rtk-query", "debugging"],
       "group": "next"
     },
@@ -136,6 +153,7 @@
       "verified": "8.5.35",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/postcss/postcss/releases",
+      "sourceUrl": "https://github.com/postcss/postcss",
       "skills": ["nextjs", "tailwind-css"]
     },
     "react": {
@@ -143,6 +161,7 @@
       "verified": "19.3.1",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "react-dom": {
@@ -150,6 +169,7 @@
       "verified": "19.3.1",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "react-redux": {
@@ -157,6 +177,7 @@
       "verified": "9.3.3",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/reduxjs/react-redux/releases",
+      "sourceUrl": "https://github.com/reduxjs/react-redux",
       "skills": ["redux-toolkit", "rtk-query"]
     },
     "tailwindcss": {
@@ -164,6 +185,7 @@
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["nextjs", "tailwind-css"],
       "group": "tailwind"
     },
@@ -172,6 +194,7 @@
       "verified": "7.1.2",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/microsoft/TypeScript/releases",
+      "sourceUrl": "https://github.com/microsoft/TypeScript",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "vitest": {
@@ -179,6 +202,7 @@
       "verified": "5.1.2",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/vitest-dev/vitest/releases",
+      "sourceUrl": "https://github.com/vitest-dev/vitest",
       "skills": ["react"]
     },
     "web-vitals": {
@@ -186,6 +210,7 @@
       "verified": "6.2.3",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/GoogleChrome/web-vitals/releases",
+      "sourceUrl": "https://github.com/GoogleChrome/web-vitals",
       "skills": ["nextjs", "web-performance"]
     }
   }

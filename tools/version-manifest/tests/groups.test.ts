@@ -16,6 +16,7 @@ function pkg(name: string, line: string, verified: string, group?: string) {
     verified,
     verifiedAt: '2026-12-30T00:00:00.000Z',
     releaseUrl: 'https://example.com/releases',
+    sourceUrl: 'https://example.com/source',
     skills: ['react'],
     ...(group === undefined ? {} : { group }),
   }

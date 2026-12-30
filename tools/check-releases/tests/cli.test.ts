@@ -17,13 +17,13 @@ function fixtureRepo(t: TestContext): string {
       $schema: './schemas/frontend-skills-lock.schema.json',
       schemaVersion: 1,
       description: 'Tracked skill package versions.',
-      updatedAt: '2026-12-30T00:00:00.000Z',
       packages: {
         react: {
           line: '19.3.x',
           verified: '19.3.1',
           verifiedAt: '2026-12-30T00:00:00.000Z',
           releaseUrl: 'https://github.com/facebook/react/releases',
+          sourceUrl: 'https://github.com/facebook/react',
           skills: ['react'],
         },
       },

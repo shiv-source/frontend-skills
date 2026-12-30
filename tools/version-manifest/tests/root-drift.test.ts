@@ -13,6 +13,7 @@ const lock: FrontendSkillsLock = {
       verified: '7.1.2',
       verifiedAt: '2026-12-30T00:00:00.000Z',
       releaseUrl: 'https://example.com/releases',
+      sourceUrl: 'https://example.com/source',
       skills: ['react'],
     },
     {
@@ -21,6 +22,7 @@ const lock: FrontendSkillsLock = {
       verified: '26.6.12',
       verifiedAt: '2026-12-30T00:00:00.000Z',
       releaseUrl: 'https://example.com/releases',
+      sourceUrl: 'https://example.com/source',
       skills: ['react'],
     },
     {
@@ -29,6 +31,7 @@ const lock: FrontendSkillsLock = {
       verified: '19.3.1',
       verifiedAt: '2026-12-30T00:00:00.000Z',
       releaseUrl: 'https://example.com/releases',
+      sourceUrl: 'https://example.com/source',
       skills: ['react'],
     },
   ],

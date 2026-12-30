@@ -15,6 +15,7 @@ export const testLock: FrontendSkillsLock = {
       skills: ['react'],
       verifiedAt: '2026-12-30T00:00:00.000Z',
       releaseUrl: 'https://github.com/facebook/react/releases',
+      sourceUrl: 'https://github.com/facebook/react',
     },
     {
       name: '@types/react',
@@ -23,6 +24,7 @@ export const testLock: FrontendSkillsLock = {
       skills: ['react'],
       verifiedAt: '2026-12-30T00:00:00.000Z',
       releaseUrl: 'https://www.npmjs.com/package/@types/react',
+      sourceUrl: 'https://github.com/DefinitelyTyped/DefinitelyTyped',
     },
   ],
 }

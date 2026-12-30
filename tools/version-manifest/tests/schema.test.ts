@@ -23,6 +23,7 @@ test('verified version outside the declared line fails naming package and line',
         skills: ['react'],
         verifiedAt: '2026-12-30T00:00:00.000Z',
         releaseUrl: 'https://github.com/facebook/react/releases',
+        sourceUrl: 'https://example.com/source',
       },
     ]),
     schema,
@@ -50,6 +51,7 @@ test('array packages fail the object-keyed schema', () => {
           skills: ['react'],
           verifiedAt: '2026-12-30T00:00:00.000Z',
           releaseUrl: 'https://github.com/facebook/react/releases',
+          sourceUrl: 'https://example.com/source',
         },
       ],
     },
@@ -72,25 +74,34 @@ test('missing top-level description fails schema', () => {
   assert.ok(errors.some((entry) => /description/.test(entry)))
 })
 
-test('missing verifiedAt or releaseUrl fails schema', () => {
+test('missing verifiedAt, releaseUrl, or sourceUrl fails schema', () => {
   const raw = manifest()
-  const { verifiedAt: _verifiedAt, ...withoutVerifiedAt } = raw.packages.react
-  const missingVerifiedAt = validateLock({ ...raw, packages: { react: withoutVerifiedAt } }, schema, ['react'])
-  assert.ok(missingVerifiedAt.some((entry) => /verifiedAt/.test(entry)))
-
-  const { releaseUrl: _releaseUrl, ...withoutReleaseUrl } = raw.packages.react
-  const missingReleaseUrl = validateLock({ ...raw, packages: { react: withoutReleaseUrl } }, schema, ['react'])
-  assert.ok(missingReleaseUrl.some((entry) => /releaseUrl/.test(entry)))
+  for (const field of ['verifiedAt', 'releaseUrl', 'sourceUrl'] as const) {
+    const entry = { ...raw.packages.react }
+    delete (entry as Record<string, unknown>)[field]
+    const errors = validateLock({ ...raw, packages: { react: entry } }, schema, ['react'])
+    assert.ok(
+      errors.some((error) => new RegExp(field).test(error)),
+      `missing ${field} should fail schema`,
+    )
+  }
 })
 
-test('non-HTTPS releaseUrl fails schema', () => {
+test('non-HTTPS releaseUrl or sourceUrl fails schema', () => {
   const raw = manifest()
-  const errors = validateLock(
+  const badRelease = validateLock(
     { ...raw, packages: { react: { ...raw.packages.react, releaseUrl: 'http://example.com/releases' } } },
     schema,
     ['react'],
   )
-  assert.ok(errors.some((entry) => /releaseUrl/.test(entry)))
+  assert.ok(badRelease.some((entry) => /releaseUrl/.test(entry)))
+
+  const badSource = validateLock(
+    { ...raw, packages: { react: { ...raw.packages.react, sourceUrl: 'http://example.com/source' } } },
+    schema,
+    ['react'],
+  )
+  assert.ok(badSource.some((entry) => /sourceUrl/.test(entry)))
 })
 
 test('unknown package entry fields fail schema', () => {

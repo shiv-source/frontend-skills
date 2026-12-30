@@ -24,6 +24,7 @@ example shows a single-package entry and a lockstep group member:
       "verified": "19.3.1",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
       "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
     },
     "tailwindcss": {
@@ -31,6 +32,7 @@ example shows a single-package entry and a lockstep group member:
       "verified": "4.3.5",
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
       "skills": ["nextjs", "tailwind-css"],
       "group": "tailwind"
     }
@@ -53,12 +55,13 @@ package object into a name-sorted array for the TypeScript tools, while validati
 | `packages.<name>.verified`   | Yes      | Exact stable version the skills and examples were verified against; must satisfy `line`.                                                                                             |
 | `packages.<name>.verifiedAt` | Yes      | ISO 8601 UTC timestamp with milliseconds (`YYYY-MM-DDTHH:mm:ss.sssZ`, as produced by `Date.toISOString()`) when this package was last verified; must be a real non-future timestamp. |
 | `packages.<name>.releaseUrl` | Yes      | Official HTTPS release-notes/changelog URL for the package, or its npm package page when upstream has no per-version release page.                                                   |
+| `packages.<name>.sourceUrl`  | Yes      | Official HTTPS repository or documentation URL for the package.                                                                                                                      |
 | `packages.<name>.skills`     | Yes      | Non-empty unique list of skill directory names under `skills/`.                                                                                                                      |
 | `packages.<name>.group`      | No       | Lockstep release group used only for issue grouping.                                                                                                                                 |
 
 `verified` is a single exact version, not a range. Bump that package's `verifiedAt` when you re-verify its version.
 Validation rejects invalid or future timestamps, but cannot tell that you forgot to bump `verifiedAt`; treat it as a
-review rule. `releaseUrl` must be a valid HTTPS URL and is linked from release-watch issues.
+review rule. `releaseUrl` and `sourceUrl` must be valid HTTPS URLs; `releaseUrl` is linked from release-watch issues.
 
 ## Lockstep groups
 

@@ -16,7 +16,8 @@ test('loadLock parses the repository manifest and normalizes sorted packages', (
         entry.name === 'react' &&
         entry.verified === '19.3.1' &&
         entry.verifiedAt === '2026-12-30T18:03:07.000Z' &&
-        entry.releaseUrl === 'https://github.com/facebook/react/releases',
+        entry.releaseUrl === 'https://github.com/facebook/react/releases' &&
+        entry.sourceUrl === 'https://github.com/facebook/react',
     ),
   )
   assert.deepEqual(
