@@ -5,7 +5,7 @@
 ## Read this when
 
 - Implementing keyboard support, focus order, focus visibility, modal dialogs, menus, or route-change focus.
-- Fixing focus traps, obscured focus, drag-only interactions, or small touch targets.
+- Fixing focus traps, obscured focus, shortcuts, hiding semantics, or scrollable regions.
 
 ## Keyboard operability
 
@@ -15,11 +15,15 @@ adding a complete keyboard contract.
 
 - `Tab`/`Shift+Tab` move between focusable controls; `Enter`/`Space` activate buttons; `Escape` dismisses
   popovers/dialogs; arrow keys operate composite widgets (tabs, menus, listboxes, sliders, grids) per APG.
+- **WCAG 2.1.4 Character Key Shortcuts (A):** single-character shortcuts (letter/number/symbol without a modifier) must
+  be turn-off-able, remappable with a modifier, or active only while focused; never override browser/AT keys.
 - Avoid positive `tabindex` values; DOM order should match visual order (WCAG 1.3.2, 2.4.3).
+- Keep an exit from every focused component with Tab/Shift+Tab or Escape; modal dialogs must close via Escape/close
+  controls (WCAG 2.1.2 No Keyboard Trap, A).
 - Do not rely on hover-only controls keyboard users cannot open (2.1.1). Hover/focus content must be dismissible,
   hoverable, and persistent (1.4.13), and hover must not move focus (3.2.1).
 - Do not remove focus outlines or show focus only on `:hover`/`:focus-within`; ensure `:focus-visible` styling is
-  visible on all interactive elements and meets contrast.
+  visible on all interactive elements and meets contrast (WCAG 2.4.7 Focus Visible, AA).
 
 ```css
 :root {
@@ -39,22 +43,20 @@ adding a complete keyboard contract.
 }
 ```
 
-The token contrasts 6.70:1 on white and 9.90:1 on `#0f172a`; do not rely on `CanvasText` alone over dark backgrounds;
-keep the forced-colors fallback.
+Token contrast: 6.70:1 on white, 9.90:1 on `#0f172a`. Avoid `CanvasText` alone on custom dark backgrounds; keep the
+forced-colors fallback.
 
 ## Focus visibility and management
 
 - **WCAG 2.4.11 Focus Not Obscured (Minimum) (AA):** focused components must not be **entirely hidden** by
-  author-created content (sticky headers/footers, chat widgets, cookie banners, non-modal overlays); partial overlap
-  passes AA but avoid it, and 2.4.12 (AAA) requires no part hidden. Only initial positions of user-movable content are
-  assessed; user-opened content may obscure focus if the user can reveal it without advancing focus (Escape/scrolling),
-  but sticky/auto-shown content gets no relief. The criterion evaluates the focused component, not the indicator (a
-  hidden indicator can fail 2.4.7; translucent overlays can fail 1.4.11). Use scroll-padding/margins and layout spacing.
-- Move focus deliberately when UI appears or disappears:
-  - Opening a modal dialog moves focus to the first meaningful element inside (heading or first control) and returns it
-    to the invoker on close if connected.
-  - Closing a disclosure/menu returns focus to its trigger when appropriate.
-  - Route changes in single-page apps move focus to the page heading/main region and update `document.title`.
+  author-created content (sticky headers/footers, chat widgets, cookie banners, non-modal overlays). Partial overlap
+  passes AA but avoid it; 2.4.12 (AAA) requires no part hidden. Only initial positions of user-movable content are
+  assessed; user-opened content may obscure focus if revealing it needs no focus advance (Escape/scrolling), but
+  sticky/auto-shown content gets no relief. It assesses the focused component, not the indicator (hidden indicators can
+  fail 2.4.7; translucent overlays can fail 1.4.11). Use scroll-padding/margins.
+- Move focus deliberately when UI appears or disappears: opening a modal dialog focuses the first meaningful element
+  inside (heading or first control) and returns focus to a connected invoker on close; closing a disclosure/menu returns
+  focus to its trigger when appropriate.
 - Do not move focus automatically on page load, scroll, or unrelated state changes (WCAG 3.2.1, 3.2.2).
 - Use the native `<dialog>` element with `showModal()` or the `inert` attribute for modal surfaces. Do not build fragile
   `keydown` focus traps that only wrap `Tab`; ensure background content is inert and focus stays within the modal until
@@ -114,39 +116,40 @@ export function initConfirmDialog(): () => void {
 `showModal()` makes the rest inert and throws `InvalidStateError` if the dialog is disconnected, already open
 non-modally (`show()`), or a popover; guard `dialog.open` and do not mix `show()`/`showModal()`. Clean up listeners on
 unmount. Close requests fire cancelable `cancel`, then `close`; `closedby` (`any`, `closerequest`, `none`) controls
-modal light dismissal; `method="dialog"`/`close(value)` sets `returnValue`. Restore the invoker only if connected;
-otherwise focus `<main>`.
+modal light dismissal; `method="dialog"`/`close(value)` sets `returnValue`. Restore a connected invoker, else focus
+`<main>`.
 
-## Dragging alternatives and target size
+## Hiding, scrolling, and popovers
 
-- **WCAG 2.5.7 Dragging Movements (AA):** functionality using dragging must also be achievable with a single pointer
-  without dragging, unless dragging is essential or the functionality is UA-determined and not author-modified. Keyboard
-  support is required separately by 2.1.1 and does not satisfy 2.5.7. A sortable list needs Move up/Move down buttons
-  that also work by keyboard.
-- **WCAG 2.5.8 Target Size (Minimum) (AA):** targets are at least 24×24 CSS px, except **Spacing** (a 24 CSS px diameter
-  circle centered on each undersized target's bounding box does not intersect another target or another undersized
-  target's circle), **Equivalent** (same function via another control on the page meeting this criterion), **Inline**
-  (in a sentence or constrained by non-target line-height), **User Agent Control** (UA-determined, unmodified by
-  author), and **Essential** (presentation essential/legally required). 44×44 px is AAA (2.5.5)/touch best practice.
-- Do not rely on hover-only hit areas or `@media (hover)` for essential controls.
+- **Hiding matrix:** `hidden` removes content from rendering, AT, and focus; `inert` removes focus/interaction/AT
+  exposure but keeps layout (modal background); `aria-hidden="true"` removes only AT exposure and does not stop focus or
+  clicks—never use on focusable content; `disabled` disables a form control, not regions.
+- Make scrollable (`overflow: auto`/`scroll`) regions keyboard-operable: when a region has no focusable descendants,
+  give it `tabindex="0"`, a role/name (`role="region"` with `aria-label`), and visible focus so keyboard/AT users can
+  scroll it (axe `scrollable-region-focusable`).
+- Use native non-modal `popover="auto"` with `popovertarget`: it opens in the top layer, light-dismisses on outside
+  click/Escape, and restores focus to the trigger; place it after the trigger in reading order. Use `popover="manual"`
+  only with explicit close controls, add roles/scripting for custom widgets, and verify the trigger's name and expanded
+  state with target AT.
 
 ## Route changes and SPA focus
 
-When navigation changes the page without a full reload, manage focus and titles explicitly:
+When navigation changes the page without a full reload:
 
-- Update `document.title` to reflect the new page.
-- Move focus to the `<main>` element (with `tabindex="-1"` and no visible outline) or the new page's `<h1>`.
-- Ensure the route change is announced by keeping landmarks/headings accurate; avoid announcing the entire page in a
-  live region.
-- Reset focus after closing overlays; do not let focus fall back to `body`.
+- Update `document.title` before moving focus to `<main>` (`tabindex="-1"`) or the new page's `<h1>`; place the target
+  where it is not hidden behind sticky UI.
+- If the router provides a route announcer (for example Next.js), verify one announcement and do not add a second live
+  region; keep landmarks/headings accurate.
+- Reset focus after closing overlays; never fall back to `body`.
 
-```js
-export function moveFocusToMain() {
-  const main = document.querySelector('main')
-  if (main) {
-    main.setAttribute('tabindex', '-1')
-    main.focus({ preventScroll: false })
-  }
+```ts
+// lib/routeFocus.ts
+export function moveFocusToMain(title: string): void {
+  document.title = title
+  const main = document.querySelector<HTMLElement>('main')
+  if (!main) return
+  main.tabIndex = -1
+  main.focus()
 }
 ```
 
@@ -154,30 +157,28 @@ export function moveFocusToMain() {
 
 - Clickable `div`/`span`, positive `tabindex`, or focus outlines removed/low-contrast.
 - Unconditional `keydown` focus traps or `aria-modal="true"` without inert background.
-- Autofocusing destructive dialog actions, moving focus on load, or drag-only interactions with no single-pointer
-  non-drag alternative.
-- Sticky headers/footers entirely hiding focused controls (or partial overlap without mitigation).
-- Touch targets below 24×24 without a 2.5.8 exception; dialog listeners not cleaned up or focus restored to a detached
-  trigger.
+- Autofocusing destructive dialog actions or moving focus on load.
+- Sticky headers/footers entirely hiding focused controls (or unmitigated overlap).
+- Uncleaned dialog listeners or focus returned to a detached trigger; `aria-hidden` on focusable content.
 
 ## Validation
 
-- Keyboard-only pass: logical tab order, every control operable, composite widgets with arrows/Escape/Enter, dialog
-  focus in/out, and focus returned to triggers.
-- Verify focus-ring visibility/contrast in light, dark, and forced-colors; confirm sticky UI does not entirely cover
-  focused elements (check partial overlap as best practice).
-- Test drag interactions with keyboard and single-pointer non-drag input; measure 24×24 target size/spacing and 2.5.8
-  exceptions.
-- Test dialog lifecycle (open/close/Escape/cancel), listener cleanup, and connected-invoker/fallback focus restore.
-- In SPAs, verify focus and `document.title` update on navigation; focus never hits `body`.
+- Keyboard pass: logical tab order, all controls operable, composite widgets with arrows/Escape/Enter, dialog focus
+  in/out.
+- Verify focus-ring contrast in light/dark/forced-colors; sticky UI must not entirely cover focused elements (avoid
+  overlap).
+- Test shortcut off/remap/active-only, scrollable-region focus, and `hidden`/`inert`/`aria-hidden` behavior.
+- Test dialog lifecycle (open/close/Escape/cancel), cleanup/invoker fallback, popover open/Escape/focus return, and SPA
+  focus/title without duplicate announcer.
 
 ## Sources
 
-- [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — criteria 1.3.2, 1.4.11, 1.4.13, 2.1.1, 2.4.3, 2.4.7,
-  2.4.11, 2.4.12, 2.5.5, 2.5.7, 2.5.8, 3.2.1, 3.2.2 (accessed 2026-12-30).
+- [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — criteria 1.3.2, 1.4.11, 1.4.13, 2.1.1, 2.1.4, 2.4.3, 2.4.7,
+  2.4.11, 2.4.12, 3.2.1, 3.2.2 (accessed 2026-12-30).
 - [WCAG 2.2 Understanding](https://www.w3.org/WAI/WCAG22/Understanding/) — focus-not-obscured-minimum,
-  dragging-movements, target-size-minimum (accessed 2026-12-30).
-- [WAI-ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/) — dialog, menu, disclosure, and focus patterns
-  (accessed 2026-12-30).
-- [WHATWG HTML: dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) and
-  [inert](https://html.spec.whatwg.org/multipage/interaction.html#the-inert-attribute) (accessed 2026-12-30).
+  character-key-shortcuts (accessed 2026-12-30).
+- [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/) (accessed 2026-12-30).
+- [WHATWG HTML: dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element),
+  [popover](https://html.spec.whatwg.org/multipage/popover.html),
+  [inert](https://html.spec.whatwg.org/multipage/interaction.html#the-inert-attribute), and
+  [hidden](https://html.spec.whatwg.org/multipage/interaction.html#the-hidden-attribute) (accessed 2026-12-30).

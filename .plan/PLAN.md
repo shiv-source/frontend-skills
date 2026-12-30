@@ -315,7 +315,7 @@ task's update or backfilled at H23.
 | H04 | 0 | Next.js example correctness + cache split | Complete |
 | H05 | 0 | Security hardening (Next.js, React, Debugging) | Complete |
 | H06 | 0 | Accessibility normative/APG corrections | Complete |
-| H07 | 0 | Accessibility coverage + new references | Pending |
+| H07 | 0 | Accessibility coverage + new references | Complete |
 | H08 | 0 | Web performance correctness + measurement references | Pending |
 | H09 | 0 | Redux Toolkit correctness + SSR isolation | Pending |
 | H10 | 0 | RTK Query correctness + runtime examples | Pending |

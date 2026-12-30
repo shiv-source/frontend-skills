@@ -58,6 +58,8 @@ fallback (keyboard and focus reference).
 - Do not disable user zoom (`user-scalable=no`, `maximum-scale=1`) or prevent pinch zoom.
 - Support WCAG 1.4.12 text spacing overrides: line height at least 1.5× font size, paragraph spacing at least 2×, letter
   spacing 0.12×, word spacing 0.16× without clipping or overlap.
+- Prefer real text over images of text (WCAG 1.4.5 Images of Text, AA); logos and essential presentation are exceptions.
+  Full media/image-text guidance is in the media and alternatives reference.
 
 ```css
 .prose {
@@ -143,7 +145,7 @@ if (!reduceMotion.matches) {
 - Global `0.01ms !important` motion reset, or motion/parallax/JS effects with no reduced-motion fallback.
 - Autoplay carousels/video/audio without required 2.2.2 or 1.4.2 controls.
 - Tooltips/hovercards that vanish when hovered, cannot be dismissed with Escape, or move focus on hover.
-- Claiming contrast compliance from one theme instead of light, dark, and forced-colors.
+- Claiming contrast compliance from one theme.
 
 ## Validation
 
@@ -161,12 +163,8 @@ if (!reduceMotion.matches) {
 
 - [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — criteria 1.4.1, 1.4.2, 1.4.3, 1.4.4, 1.4.10, 1.4.11,
   1.4.12, 1.4.13, 2.2.2, 2.3.1, 2.3.3, 3.2.1 (accessed 2026-12-30).
-- [WCAG 2.2 Understanding: Audio Control](https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html),
-  [Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html),
-  [Three Flashes or Below Threshold](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html),
-  [Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), and
-  [Content on Hover or Focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) (accessed
-  2026-12-30).
+- [WCAG 2.2 Understanding](https://www.w3.org/WAI/WCAG22/Understanding/) — audio-control, pause-stop-hide,
+  three-flashes-or-below-threshold, non-text-contrast, content-on-hover-or-focus, images-of-text (accessed 2026-12-30).
 - [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion),
   [color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme), and
   [forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors) (accessed 2026-12-30).
