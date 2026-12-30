@@ -5,10 +5,11 @@ import { checkAuthoringVersionGates, parseAuthoringVersionGates } from '../drift
 
 const lock: FrontendSkillsLock = {
   schemaVersion: 1,
+  description: 'Tracked skill package versions.',
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'react', description: 'react package.', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
-    { name: 'typescript', description: 'typescript package.', line: '7.1.x', verified: '7.1.2', skills: ['react'] },
+    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    { name: 'typescript', line: '7.1.x', verified: '7.1.2', skills: ['react'] },
   ],
 }
 

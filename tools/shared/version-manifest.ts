@@ -4,7 +4,6 @@ import path from 'node:path'
 /** One tracked package in frontend-skills-lock.json. */
 export interface LockPackage {
   name: string
-  description: string
   line: string
   verified: string
   skills: string[]
@@ -14,12 +13,12 @@ export interface LockPackage {
 /** Parsed frontend-skills-lock.json manifest. */
 export interface FrontendSkillsLock {
   schemaVersion: 1
+  description: string
   updatedAt: string
   packages: LockPackage[]
 }
 
 interface RawPackageEntry {
-  description: string
   line: string
   verified: string
   skills: string[]
@@ -28,6 +27,7 @@ interface RawPackageEntry {
 
 interface RawFrontendSkillsLock {
   schemaVersion: 1
+  description: string
   updatedAt: string
   packages: Record<string, RawPackageEntry>
 }
@@ -36,13 +36,14 @@ interface RawFrontendSkillsLock {
 function isRawLock(value: unknown): value is RawFrontendSkillsLock {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const record = value as Record<string, unknown>
-  if (record.schemaVersion !== 1 || typeof record.updatedAt !== 'string') return false
+  if (record.schemaVersion !== 1 || typeof record.description !== 'string' || typeof record.updatedAt !== 'string') {
+    return false
+  }
   if (typeof record.packages !== 'object' || record.packages === null || Array.isArray(record.packages)) return false
   return Object.values(record.packages as Record<string, unknown>).every((entry) => {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
     const pkg = entry as Record<string, unknown>
     return (
-      typeof pkg.description === 'string' &&
       typeof pkg.line === 'string' &&
       typeof pkg.verified === 'string' &&
       Array.isArray(pkg.skills) &&
@@ -60,5 +61,10 @@ export function loadLock(root: string): FrontendSkillsLock {
   const packages = Object.entries(value.packages)
     .map(([name, entry]) => ({ name, ...entry }))
     .sort((a, b) => a.name.localeCompare(b.name))
-  return { schemaVersion: value.schemaVersion, updatedAt: value.updatedAt, packages }
+  return {
+    schemaVersion: value.schemaVersion,
+    description: value.description,
+    updatedAt: value.updatedAt,
+    packages,
+  }
 }

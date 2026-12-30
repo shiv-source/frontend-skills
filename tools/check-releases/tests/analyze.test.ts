@@ -5,7 +5,6 @@ import { analyzePackage } from '../analyze.ts'
 
 const react: LockPackage = {
   name: 'react',
-  description: 'React UI library.',
   line: '19.3.x',
   verified: '19.3.1',
   skills: ['react'],

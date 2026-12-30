@@ -5,12 +5,12 @@ import { checkVersionMatrix, parseVersionMatrix } from '../drift.ts'
 
 const lock: FrontendSkillsLock = {
   schemaVersion: 1,
+  description: 'Tracked skill package versions.',
   updatedAt: '2026-12-30T00:00:00.000Z',
   packages: [
-    { name: 'react', description: 'react package.', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
     {
       name: '@types/react',
-      description: '@types/react package.',
       line: '19.3.x',
       verified: '19.3.4',
       skills: ['react'],

@@ -9,6 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 test('loadLock parses the repository manifest and normalizes sorted packages', () => {
   const lock = loadLock(root)
   assert.equal(lock.schemaVersion, 1)
+  assert.equal(lock.description, 'Tracks package versions targeted and verified by the frontend engineering skills.')
   assert.equal(lock.updatedAt, '2026-12-30T18:03:07.000Z')
   assert.ok(lock.packages.some((entry) => entry.name === 'react' && entry.verified === '19.3.1'))
   assert.deepEqual(

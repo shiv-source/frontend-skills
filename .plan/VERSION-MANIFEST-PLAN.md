@@ -21,12 +21,12 @@ npm, GitHub Actions, GitHub REST API.
 
 - **Updated manifest shape (Task 12 supersedes the original array):**
   `frontend-skills-lock.json` has `"$schema": "./schemas/frontend-skills-lock.schema.json"`,
-  `schemaVersion: 1`, top-level `updatedAt` ISO 8601 UTC timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`,
-  last revision time), and
-  `packages` as an object keyed by package name. Each package object has `description`
-  (short human explanation of the package), `line` (`X.Y.x`, the compatibility line),
-  `verified` (exact stable version), `skills` (dependent skill directory names), and optional
-  `group`. Keys stay sorted; no inner `name` field.
+  `schemaVersion: 1`, top-level `description` (short purpose statement) right after
+  `schemaVersion`, top-level `updatedAt` ISO 8601 UTC timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`,
+  last revision time), and `packages` as an object keyed by package name. Each package object
+  has `line` (`X.Y.x`, the compatibility line), `verified` (exact stable version), `skills`
+  (dependent skill directory names), and optional `group`. Keys stay sorted; no inner `name`
+  field and no per-package description.
 - `group` is optional and only for packages released in lockstep: `tailwind`
   (`tailwindcss` plus `@tailwindcss/*`), `next` (`next` + `@next/playwright`), and `axe`
   (`axe-core` + `@axe-core/playwright`). Un-grouped packages are treated as their own
@@ -673,9 +673,9 @@ until this updated plan is approved.
   `LockPackage[]` sorted by name, so downstream tools keep iterating arrays.
 - Schema: `packages` is an object with `minProperties: 1`, `propertyNames` matching npm
   package names, and `additionalProperties` being the package entry schema (no inner `name`,
-  `additionalProperties: false`, required `description`, `line`, `verified`, `skills`). Root
-  requires `schemaVersion`, `updatedAt`, `packages`; optional `$schema` string. `updatedAt`
-  matches
+  `additionalProperties: false`, required `line`, `verified`, `skills`). Root requires
+  `schemaVersion`, `description`, `updatedAt`, `packages`; optional `$schema` string.
+  `updatedAt` matches
   `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`.
 - `validateLock` checks `updatedAt` is a real ISO timestamp (`Date.toISOString()` round-trips it)
   not in the future (compare `Date.parse` to `Date.now()`), keeps semver-line and unknown-skill
@@ -684,14 +684,15 @@ until this updated plan is approved.
 - [ ] **Step 1: Write failing tests** split by concern: `schema.test.ts` (object-keyed
   manifest passes; array `packages` fails schema; unknown entry field fails); `metadata.test.ts`
   (missing/date-only/malformed/non-calendar/future `updatedAt` fails; valid ISO timestamp
-  passes); missing package `description` fails schema; `load.test.ts` (`loadLock` returns
-  sorted packages with synthesized `name` and `updatedAt`); keep/adapt `references.test.ts`
-  unknown-skill test.
+  passes); missing top-level `description` fails schema; `load.test.ts` (`loadLock` returns
+  `description`, `updatedAt`, and sorted packages with synthesized `name`); keep/adapt
+  `references.test.ts` unknown-skill test.
 - [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
   failure.
 - [ ] **Step 3: Update the manifest and schema**, converting all 25 array entries into object
-  keys in sorted order, removing inner `name`, adding a `description` to every package, and
-  adding `$schema` and `updatedAt` as an ISO 8601 UTC timestamp (`2026-12-30T18:03:07.000Z`).
+  keys in sorted order, removing inner `name`, adding top-level `description` after
+  `schemaVersion`, and adding `$schema` and `updatedAt` as an ISO 8601 UTC timestamp
+  (`2026-12-30T18:03:07.000Z`).
   Keep the existing `group` values exactly (`tailwind`, `next`, `axe`) and omit `group` where
   absent.
 - [ ] **Step 4: Update loader/validator and fixtures** so downstream tools compile unchanged;
