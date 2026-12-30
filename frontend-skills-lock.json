@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/frontend-skills-lock.schema.json",
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-30T18:03:07.000Z",
   "packages": {
     "@axe-core/playwright": {
       "line": "4.14.x",

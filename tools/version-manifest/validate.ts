@@ -65,12 +65,11 @@ function readPackages(data: unknown): LockPackage[] | null {
   return entries.map(([name, entry]) => ({ name, ...(entry as Omit<LockPackage, 'name'>) }))
 }
 
-/** True when a YYYY-MM-DD string is a real calendar date. */
-function isCalendarDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const [year, month, day] = value.split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+/** True when a value is a real UTC ISO timestamp in toISOString() form. */
+function isIsoTimestamp(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) return false
+  const time = Date.parse(value)
+  return !Number.isNaN(time) && new Date(time).toISOString() === value
 }
 
 /** Validate manifest schema, metadata, semver lines, and skill references. */
@@ -86,9 +85,9 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
 
   if (typeof data === 'object' && data !== null && !Array.isArray(data)) {
     const updatedAt = (data as Record<string, unknown>).updatedAt
-    if (typeof updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(updatedAt)) {
-      if (!isCalendarDate(updatedAt)) errors.push(`updatedAt ${updatedAt} is not a valid date`)
-      else if (updatedAt > new Date().toISOString().slice(0, 10)) errors.push(`updatedAt ${updatedAt} is in the future`)
+    if (typeof updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(updatedAt)) {
+      if (!isIsoTimestamp(updatedAt)) errors.push(`updatedAt ${updatedAt} is not a valid timestamp`)
+      else if (Date.parse(updatedAt) > Date.now()) errors.push(`updatedAt ${updatedAt} is in the future`)
     }
   }
 

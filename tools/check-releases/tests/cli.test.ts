@@ -16,7 +16,7 @@ function fixtureRepo(t: TestContext): string {
     JSON.stringify({
       $schema: './schemas/frontend-skills-lock.schema.json',
       schemaVersion: 1,
-      updatedAt: '2026-12-30',
+      updatedAt: '2026-12-30T00:00:00.000Z',
       packages: { react: { line: '19.3.x', verified: '19.3.1', skills: ['react'] } },
     }),
   )

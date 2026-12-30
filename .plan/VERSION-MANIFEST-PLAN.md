@@ -21,7 +21,8 @@ npm, GitHub Actions, GitHub REST API.
 
 - **Updated manifest shape (Task 12 supersedes the original array):**
   `frontend-skills-lock.json` has `"$schema": "./schemas/frontend-skills-lock.schema.json"`,
-  `schemaVersion: 1`, top-level `updatedAt: "YYYY-MM-DD"` (last revision date), and
+  `schemaVersion: 1`, top-level `updatedAt` ISO 8601 UTC timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`,
+  last revision time), and
   `packages` as an object keyed by package name. Each package object has `line`
   (`X.Y.x`, the compatibility line), `verified` (exact stable version), `skills`
   (dependent skill directory names), and optional `group`. Keys stay sorted; no inner `name`
@@ -32,7 +33,7 @@ npm, GitHub Actions, GitHub REST API.
   single-package group. `docs/version-manifest.md` (Task 13) documents the format, fields,
   groups, update workflow, and release-watch behavior in Markdown.
 - `schemas/frontend-skills-lock.schema.json` is JSON Schema draft 2020-12. `verified` must
-  satisfy `line`; `updatedAt` is a valid non-future ISO date; package name properties match
+  satisfy `line`; `updatedAt` is a valid non-future ISO timestamp; package name properties match
   npm package naming; skill names must exist under `skills/`.
 - The manifest is authoritative. Validation fails when the generated example dependency
   workspace, shared root tooling versions (`typescript`, `@types/node`), the version matrix,
@@ -673,22 +674,23 @@ until this updated plan is approved.
 - Schema: `packages` is an object with `minProperties: 1`, `propertyNames` matching npm
   package names, and `additionalProperties` being the package entry schema (no inner `name`,
   `additionalProperties: false`). Root requires `schemaVersion`, `updatedAt`, `packages`;
-  optional `$schema` string. `updatedAt` matches `^\d{4}-\d{2}-\d{2}$`.
-- `validateLock` checks `updatedAt` is a real calendar date not in the future (compare to the
-  current UTC date), keeps semver-line and unknown-skill checks, and drops the duplicate-name
-  check because object keys already prevent duplicates.
+  optional `$schema` string. `updatedAt` matches
+  `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`.
+- `validateLock` checks `updatedAt` is a real ISO timestamp (`Date.toISOString()` round-trips it)
+  not in the future (compare `Date.parse` to `Date.now()`), keeps semver-line and unknown-skill
+  checks, and drops the duplicate-name check because object keys already prevent duplicates.
 
 - [ ] **Step 1: Write failing tests** split by concern: `schema.test.ts` (object-keyed
   manifest passes; array `packages` fails schema; unknown entry field fails); `metadata.test.ts`
-  (missing/invalid/future `updatedAt` fails; valid date passes); `load.test.ts` (`loadLock`
-  returns sorted packages with synthesized `name` and `updatedAt`); keep/adapt
-  `references.test.ts` unknown-skill test.
+  (missing/date-only/malformed/non-calendar/future `updatedAt` fails; valid ISO timestamp
+  passes); `load.test.ts` (`loadLock` returns sorted packages with synthesized `name` and
+  `updatedAt`); keep/adapt `references.test.ts` unknown-skill test.
 - [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
   failure.
 - [ ] **Step 3: Update the manifest and schema**, converting all 25 array entries into object
-  keys in sorted order, removing inner `name`, and adding `$schema` and `updatedAt`
-  (`2026-12-30`). Keep the existing `group` values exactly (`tailwind`, `next`, `axe`) and
-  omit `group` where absent.
+  keys in sorted order, removing inner `name`, and adding `$schema` and `updatedAt` as an
+  ISO 8601 UTC timestamp (`2026-12-30T18:03:07.000Z`). Keep the existing `group` values
+  exactly (`tailwind`, `next`, `axe`) and omit `group` where absent.
 - [ ] **Step 4: Update loader/validator and fixtures** so downstream tools compile unchanged;
   update all test lock fixtures to include `updatedAt` and the object shape (in-memory
   `FrontendSkillsLock` fixtures may keep the normalized `packages` array).

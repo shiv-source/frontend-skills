@@ -13,8 +13,8 @@ function withUpdatedAt(updatedAt: unknown) {
   return { ...manifest(), updatedAt }
 }
 
-test('valid updatedAt date passes', () => {
-  assert.deepEqual(validateLock(withUpdatedAt('2026-12-30'), schema, ['react']), [])
+test('valid ISO timestamp updatedAt passes', () => {
+  assert.deepEqual(validateLock(withUpdatedAt('2026-12-30T00:00:00.000Z'), schema, ['react']), [])
 })
 
 test('missing updatedAt fails', () => {
@@ -24,17 +24,22 @@ test('missing updatedAt fails', () => {
   assert.ok(errors.some((error) => /updatedAt/.test(error)))
 })
 
+test('date-only updatedAt fails', () => {
+  const errors = validateLock(withUpdatedAt('2026-12-30'), schema, ['react'])
+  assert.ok(errors.some((error) => /updatedAt/.test(error)))
+})
+
 test('malformed updatedAt fails', () => {
-  const errors = validateLock(withUpdatedAt('30-12-2026'), schema, ['react'])
+  const errors = validateLock(withUpdatedAt('30-12-2026T00:00:00.000Z'), schema, ['react'])
   assert.ok(errors.some((error) => /updatedAt/.test(error)))
 })
 
 test('non-calendar updatedAt fails', () => {
-  const errors = validateLock(withUpdatedAt('2026-02-30'), schema, ['react'])
-  assert.ok(errors.some((error) => /updatedAt/.test(error) && /valid date/.test(error)))
+  const errors = validateLock(withUpdatedAt('2026-02-30T00:00:00.000Z'), schema, ['react'])
+  assert.ok(errors.some((error) => /updatedAt/.test(error) && /valid timestamp/.test(error)))
 })
 
 test('future updatedAt fails', () => {
-  const errors = validateLock(withUpdatedAt('2999-01-01'), schema, ['react'])
+  const errors = validateLock(withUpdatedAt('2999-01-01T00:00:00.000Z'), schema, ['react'])
   assert.ok(errors.some((error) => /updatedAt/.test(error) && /future/.test(error)))
 })
