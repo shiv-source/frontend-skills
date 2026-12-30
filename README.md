@@ -93,6 +93,7 @@ skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial/source/verification rules
+docs/scripts.md                    # validator and example harness tooling architecture
 docs/integration-recipes.md        # cross-skill recipes
 docs/research/                     # dated, source-backed research
 .plan/PLAN.md                      # task breakdown and progress
