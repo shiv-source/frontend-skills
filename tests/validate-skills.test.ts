@@ -8,8 +8,8 @@ import { sha256Short } from '../scripts/lib/examples.ts'
 import type { ExampleBaseline } from '../scripts/lib/examples.ts'
 import { parseFrontmatter } from '../scripts/lib/markdown.ts'
 import { isPrimarySourceUrl } from '../scripts/lib/skill-contract.ts'
+import { runCli } from '../scripts/lib/skills-cli.ts'
 import { validateSkillDir } from '../scripts/lib/skill-validation.ts'
-import { runCli } from '../scripts/validate-skills.ts'
 
 interface ReferenceOverrides {
   title?: string
