@@ -1,0 +1,36 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import type { TestContext } from 'node:test'
+import type { FrontendSkillsLock, LockPackage } from '../../shared/version-manifest.ts'
+
+export const testLock: FrontendSkillsLock = {
+  schemaVersion: 1,
+  packages: [
+    { name: 'react', line: '19.3.x', verified: '19.3.1', skills: ['react'] },
+    { name: '@types/react', line: '19.3.x', verified: '19.3.4', skills: ['react'] },
+  ],
+}
+
+export function manifest(packages: LockPackage[] = [testLock.packages[0]]) {
+  return { schemaVersion: 1, packages }
+}
+
+/** Create a temporary example-deps workspace for drift tests. */
+export function depsWorkspace(t: TestContext, packageJson: unknown, lockfile: unknown): string {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'version-deps-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const dir = path.join(root, 'tools/verify-examples/deps')
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n')
+  fs.writeFileSync(path.join(dir, 'package-lock.json'), JSON.stringify(lockfile, null, 2) + '\n')
+  return root
+}
+
+export function expectedLockfile(dependencies: Record<string, string>) {
+  const packages: Record<string, unknown> = {
+    '': { name: 'frontend-skills-example-deps', dependencies },
+  }
+  for (const [name, version] of Object.entries(dependencies)) packages[`node_modules/${name}`] = { version }
+  return { name: 'frontend-skills-example-deps', lockfileVersion: 3, packages }
+}
