@@ -1,6 +1,6 @@
 # Skills Hardening Plan — PR #1 Findings
 
-**Status:** Ready to execute (no tasks started)
+**Status:** In progress — H00 Complete; H01–H23 Pending
 **Plan date:** 2026-12-30
 **Revision:** 2026-12-30 — reconciled with independent plan-vs-report review (see §11)
 **Source report:** [SKILLS-HARDENING-REPORT.md](SKILLS-HARDENING-REPORT.md)
@@ -44,7 +44,7 @@ Remediate the findings in `SKILLS-HARDENING-REPORT.md` (183 findings: 6 critical
 
 | Task | Phase | Scope | Report references | Status |
 | --- | --- | --- | --- | --- |
-| H00 | 0 | Plan registration and progress governance | Report §2.7; AGENTS.md/CLAUDE.md/PLAN.md policy | Pending |
+| H00 | 0 | Plan registration and progress governance | Report §2.7; AGENTS.md/CLAUDE.md/PLAN.md policy | Complete |
 | H01 | 0 | Example verification harness + static validator rules | §2.1 Tier 1 (V1 harness), V2–V5, V7–V8 (+WHATWG allowlist) | Pending |
 | H02 | 0 | Cross-skill DevTools sanitizer correction + redaction | RTK Query F1; DBG-01, DBG-12 | Pending |
 | H03 | 0 | React correctness blockers + `dom-and-ssr` split | React F1–F10, F13, F16 | Pending |

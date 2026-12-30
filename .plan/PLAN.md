@@ -242,7 +242,10 @@ For every task:
 3. Validate against official sources, run the example verification procedure,
    and run the task's validation commands.
 4. Mark the task's row Complete in `.plan/PLAN.md`; that status change is the
-   only edit to `.plan/PLAN.md`.
+   only edit to `.plan/PLAN.md` for an implementation task. Hardening tasks
+   H00–H23 are registered in the *Hardening follow-up* section below and in
+   `.plan/SKILLS-HARDENING-PLAN.md`; each hardening commit updates its task
+   status row in both files.
 5. If an official source contradicts `docs/research/<topic>.md`, update that
    matching research file (and `docs/research/version-matrix.md` for a version
    change) in this commit. These are the only additional files allowed beyond
@@ -257,7 +260,8 @@ For every task:
 8. Run `git status --short` before and after the commit.
 
 **Progress bookkeeping:** `.plan/PLAN.md` is the one shared file every task may
-edit; only its status table changes. There is no commit-hash column because a
+edit; only its status table (or, for a registered hardening task, its
+*Hardening follow-up* row) changes. There is no commit-hash column because a
 commit cannot contain its own hash. Do not amend a commit to add it.
 
 **Research corrections:** A skill task must not copy stale guidance just to
@@ -292,6 +296,43 @@ Global Git safety:
 | T11 | Debugging skill | Complete |
 | T12 | README and integration recipes | Complete |
 | T13 | CI validation workflow | Complete |
+
+## Hardening follow-up
+
+The skills hardening audit ([SKILLS-HARDENING-REPORT.md](SKILLS-HARDENING-REPORT.md)) and its remediation
+plan ([SKILLS-HARDENING-PLAN.md](SKILLS-HARDENING-PLAN.md)) are registered here as follow-up tasks H00–H23. The
+hardening plan owns task scope, work items, Files lists, acceptance criteria, and the closure matrix; this section is
+the canonical progress register. Each hardening commit updates its own task row here **and** the mirror status table in
+`.plan/SKILLS-HARDENING-PLAN.md`. No commit contains its own hash: prior commit references are recorded in the next
+task's update or backfilled at H23.
+
+| Task | Phase | Scope | Status |
+| --- | --- | --- | --- |
+| H00 | 0 | Plan registration and progress governance | Complete |
+| H01 | 0 | Example verification harness + static validator rules | Pending |
+| H02 | 0 | Cross-skill DevTools sanitizer correction + redaction | Pending |
+| H03 | 0 | React correctness blockers + `dom-and-ssr` split | Pending |
+| H04 | 0 | Next.js example correctness + cache split | Pending |
+| H05 | 0 | Security hardening (Next.js, React, Debugging) | Pending |
+| H06 | 0 | Accessibility normative/APG corrections | Pending |
+| H07 | 0 | Accessibility coverage + new references | Pending |
+| H08 | 0 | Web performance correctness + measurement references | Pending |
+| H09 | 0 | Redux Toolkit correctness + SSR isolation | Pending |
+| H10 | 0 | RTK Query correctness + runtime examples | Pending |
+| H11 | 0 | Tailwind correctness + v3 migration reference | Pending |
+| H12 | 0 | Debugging correctness + Next.js server debugging | Pending |
+| H13 | 1 | Validator completion + harness Tier 2/3 + budget report | Pending |
+| H14 | 1 | CI hardening | Pending |
+| H15 | 1 | React coverage + new references | Pending |
+| H16 | 1 | Next.js coverage + new references | Pending |
+| H17 | 1 | Web performance coverage/expansions | Pending |
+| H18 | 1 | Redux Toolkit coverage + new references | Pending |
+| H19 | 1 | RTK Query coverage + new references | Pending |
+| H20 | 1 | Tailwind coverage + new references | Pending |
+| H21 | 1 | Debugging coverage + new references | Pending |
+| H22a | 1 | Sources and research corrections | Pending |
+| H22b | 1 | Docs, contract, ownership, README reconciliation | Pending |
+| H23 | 2 | Final verification and release gate | Pending |
 
 ---
 

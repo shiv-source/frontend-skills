@@ -12,6 +12,10 @@ validation tooling.
 `.plan/PLAN.md` is the operational entry point for task progress, the exact skill contract, the common definition of
 done, the example-verification procedure, and commit requirements. Check the active task before editing.
 
+Skills hardening tasks H00–H23 and their status, steps, and acceptance live in
+[.plan/SKILLS-HARDENING-PLAN.md](.plan/SKILLS-HARDENING-PLAN.md) and are registered in `.plan/PLAN.md`; each hardening
+commit updates its task status in both places (the canonical `.plan/PLAN.md` row plus the hardening plan's mirror).
+
 ## Normative documents
 
 - [AGENTS.md](AGENTS.md) — repository policy for agents.
@@ -26,6 +30,8 @@ done, the example-verification procedure, and commit requirements. Check the act
   2026-12-30; re-check official sources before changing version-sensitive guidance. Research is evidence, not installed
   guidance.
 - [.plan/PLAN.md](.plan/PLAN.md) — tasks, progress, skill contract, and validation rules.
+- [.plan/SKILLS-HARDENING-PLAN.md](.plan/SKILLS-HARDENING-PLAN.md) — registered hardening tasks H00–H23, status, work
+  items, and closure evidence.
 
 Follow the normative documents rather than duplicating their limits here. Keep `CLAUDE.md` as a short pointer and
 refresh it when the repository layout changes.
