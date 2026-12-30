@@ -161,8 +161,9 @@ Rules enforced by `tools/architecture.test.ts` and review:
    `heading-rules.ts`, `example-rules.ts`, `example-path.ts`, or `baseline-rules.ts`.
 3. Put structural checks in `frontmatter.ts`, `structure.ts`, `route-table.ts`, `skill-file.ts`,
    `reference-structure.ts`, `reference-sources.ts`, or `reference-file.ts`.
-4. Add or update tests in `tools/validate-skills/tests/validate-skills.test.ts` before changing behavior.
-5. Run `npx tsx --test tools/validate-skills/tests/validate-skills.test.ts && npm run typecheck`.
+4. Add or update the focused test file under `tools/validate-skills/tests/` (`frontmatter`, `structure`, `sources`,
+   `code-examples`, or `cli`) before changing behavior.
+5. Run `npx tsx --test tools/validate-skills/tests/*.test.ts && npm run typecheck`.
 
 ### Change example extraction or verification
 
@@ -176,8 +177,7 @@ Rules enforced by `tools/architecture.test.ts` and review:
   `baseline.ts`, and final reporting in `report.ts`.
 - The canonical checked-in baseline path is `tools/verify-examples/verify-examples-baseline.json`; keep its JSON schema
   unchanged.
-- Run `npx tsx --test tools/verify-examples/tests/verify-examples.test.ts` and
-  `npx tsx --test tools/verify-examples/tests/tier3.test.ts`, then `npm run verify:examples`.
+- Run `npx tsx --test tools/verify-examples/tests/*.test.ts`, then `npm run verify:examples`.
 
 ### Change documentation link validation
 
@@ -195,13 +195,14 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 
 ## Testing map
 
-| Test file                                             | Covers                                                                   |
-| ----------------------------------------------------- | ------------------------------------------------------------------------ |
-| `tools/validate-skills/tests/validate-skills.test.ts` | Frontmatter, structure, references, content rules, CLI and reports       |
-| `tools/validate-docs/tests/validate-docs.test.ts`     | Relative links, anchors, excluded directories, docs CLI behavior         |
-| `tools/verify-examples/tests/verify-examples.test.ts` | Extraction, workspaces, baseline behavior, Tailwind/Next/Vitest fixtures |
-| `tools/verify-examples/tests/tier3.test.ts`           | Runtime regression checks and harness fixture behavior                   |
-| `tools/architecture.test.ts`                          | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
+| Test file                                         | Covers                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `tools/validate-skills/tests/*.test.ts`           | Split frontmatter, structure, sources, code examples, and CLI suites     |
+| `tools/validate-docs/tests/validate-docs.test.ts` | Relative links, anchors, excluded directories, docs CLI behavior         |
+| `tools/verify-examples/tests/*.test.ts`           | Split baseline, integration, Tier 3 SSR, and runtime regression suites   |
+| `tools/version-manifest/tests/*.test.ts`          | Manifest schema, references, loading, deps drift, root drift, docs drift |
+| `tools/check-releases/tests/*.test.ts`            | Release analysis, issue planning, registry/GitHub clients, CLI, workflow |
+| `tools/architecture.test.ts`                      | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
 
 ## Commands
 

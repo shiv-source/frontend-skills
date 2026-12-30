@@ -592,6 +592,7 @@ git commit -m "docs: document version manifest and release watch" \
 - Split if not already split: `tools/version-manifest/tests/validate.test.ts` into
   `schema.test.ts`, `references.test.ts`, `load.test.ts`; `deps.test.ts` into
   `deps-package.test.ts`, `deps-lockfile.test.ts`
+- Modify: `docs/scripts.md` (test map and commands reference the split files)
 
 **Interfaces:**
 - Preserves every existing test name and assertion; only file placement and shared fixture
@@ -615,7 +616,8 @@ git commit -m "docs: document version manifest and release watch" \
 - [ ] **Step 5: Commit**
 
 ```bash
-git add tools/validate-skills/tests tools/verify-examples/tests
+git add tools/validate-skills/tests tools/verify-examples/tests docs/scripts.md \
+  .plan/VERSION-MANIFEST-PLAN.md
 git commit -m "refactor(tests): split monolithic tool tests by concern" \
   -m "Split the validate-skills and verify-examples test suites into focused files with shared local helpers, preserving every existing test name and assertion so failures remain easy to locate." \
   -m "Validation: npm test; npm run typecheck; npm run validate:all"
