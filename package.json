@@ -15,9 +15,10 @@
     "format:check": "prettier --check .",
     "validate:docs": "tsx tools/validate-docs/index.ts",
     "validate:manifest": "tsx tools/version-manifest/index.ts",
+    "sync:example-deps": "tsx tools/version-manifest/index.ts --write",
     "validate:skills": "tsx tools/validate-skills/index.ts",
-    "validate": "npm run typecheck && npm run validate:docs && npm run validate:skills && npm run lint:md && npm run format:check",
-    "validate:all": "npm run typecheck && npm run validate:docs && tsx tools/validate-skills/index.ts --require-all && tsx tools/validate-skills/index.ts --require-all --isolation && npm run lint:md && npm run format:check",
+    "validate": "npm run typecheck && npm run validate:docs && npm run validate:manifest && npm run validate:skills && npm run lint:md && npm run format:check",
+    "validate:all": "npm run typecheck && npm run validate:docs && npm run validate:manifest && tsx tools/validate-skills/index.ts --require-all && tsx tools/validate-skills/index.ts --require-all --isolation && npm run lint:md && npm run format:check",
     "verify:examples": "tsx tools/verify-examples/index.ts"
   },
   "devDependencies": {
