@@ -60,7 +60,7 @@ Remediate the findings in `SKILLS-HARDENING-REPORT.md` (183 findings: 6 critical
 | H13 | 1 | Validator completion + harness Tier 2/3 + budget report | §2.1 Tier 2/3; §2.3 V6, V9–V12; §2.2 | Complete |
 | H14 | 1 | CI hardening | C1–C10 | Complete |
 | H15 | 1 | React coverage + new references | React F11–F12, F14–F15, F17–F19, F21–F25; missing topics 2–11 | Complete |
-| H16 | 1 | Next.js coverage + new references | Next F18–F26; missing topics 3–10 | Pending |
+| H16 | 1 | Next.js coverage + new references | Next F18–F26; missing topics 3–10 | Complete |
 | H17 | 1 | Web performance coverage/expansions | WP-16–17, WP-20, WP-22; missing topics 5–10 | Pending |
 | H18 | 1 | Redux Toolkit coverage + new references | Redux F-08, F-10, F-12–F-15, F-17–F20; missing topics 1–8 | Pending |
 | H19 | 1 | RTK Query coverage + new references | RTK Query F8–F11, F17–F19; missing topics 1–7 | Pending |
