@@ -1,0 +1,192 @@
+# Validation Scripts and Tooling Layout
+
+Reference for contributors changing the TypeScript validators, example harness, or tests under `tools/`. The skill
+contract and editorial rules remain owned by [skill-architecture.md](skill-architecture.md) and
+[authoring.md](authoring.md).
+
+## Entry points
+
+The three documented CLI paths stay stable for npm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a
+thin executable bootstrap; each tool's `cli.ts` owns its CLI orchestration. Tests live in `tools/<tool>/tests/`.
+
+| Entry point                      | Command                                          | Calls into `tools/`                           |
+| -------------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| `tools/validate-skills/index.ts` | `npx tsx tools/validate-skills/index.ts [paths]` | `validate-skills/cli.ts` → validation/report  |
+| `tools/validate-docs/index.ts`   | `npx tsx tools/validate-docs/index.ts`           | `validate-docs/cli.ts` → docs validator       |
+| `tools/verify-examples/index.ts` | `npx tsx tools/verify-examples/index.ts`         | `verify-examples/cli.ts` → workspace verifier |
+
+## Module map
+
+```text
+tools/
+  architecture.test.ts           # import boundaries + CLI bootstrap smoke guard
+  validate-docs/
+    index.ts                     # executable bootstrap only
+    cli.ts                       # argument check + CLI output
+    validator.ts                 # validateDocs orchestrator
+    discover.ts                  # Markdown file discovery and exclusions
+    markdown.ts                  # relative link + heading anchor parsing
+    types.ts                     # docs validation result types
+    tests/validate-docs.test.ts
+  validate-skills/
+    index.ts                     # executable bootstrap only
+    cli.ts                       # runCli orchestration
+    args.ts                      # flag parsing + skill path resolution
+    manifest.ts                  # skill directory listing + strict manifest check
+    execution.ts                 # direct/isolated validation + error reporting
+    reporting.ts                 # budget/freshness summaries + link-check dispatch
+    skill-contract.ts            # skill manifest, allowlists, budgets, naming, source rules
+    markdown.ts                  # frontmatter, headings, Markdown links, relative-link occurrences
+    types.ts                     # baseline usage + skill result/option types
+    content-rules.ts             # content check orchestrator
+    typescript-fences.ts         # TypeScript safety + use-server export checks
+    marker-rules.ts              # TODO/TBD/FIXME/placeholder marker rules
+    diagram-rules.ts             # ASCII-art diagram rejection
+    heading-rules.ts             # vague heading rejection
+    example-rules.ts             # path-label + deprecated-API content rules
+    example-path.ts              # example path naming conventions
+    baseline-rules.ts            # stale baseline entry checks
+    skill-validation.ts          # skill directory validation orchestrator
+    frontmatter.ts               # frontmatter validation
+    structure.ts                 # size, sections, version gate, frontmatter block
+    route-table.ts               # route table validation
+    skill-file.ts                # SKILL.md structure/routing/link checks
+    reference-structure.ts       # reference headings/version/sources placement
+    reference-sources.ts         # source dates + URL allowlist
+    reference-file.ts            # reference file validation orchestrator
+    budget-report.ts             # soft budget warnings
+    freshness-report.ts          # access-date freshness summary
+    link-check.ts                # opt-in network source check
+    reference-files.ts           # reference file listing/path helper
+    tests/validate-skills.test.ts
+  verify-examples/
+    index.ts                     # executable bootstrap only
+    cli.ts                       # runVerifyExamples orchestration
+    args.ts                      # CLI flag parsing
+    context.ts                   # dependency/baseline/version setup
+    records.ts                   # collect runnable example records
+    types.ts                     # workspace record/failure types
+    workspace.ts                 # temp workspace setup, file/fallback writing, local issues
+    workspace-config.ts          # tsconfig + ambient declarations
+    typecheck.ts                 # Next typegen, tsc execution, diagnostics attribution
+    vitest.ts                    # test fence selection, Vitest execution/failures
+    runner.ts                    # workspace/skill verification orchestration
+    fixtures.ts                  # Tailwind/Next build fixtures
+    optional-fixtures.ts         # fixture orchestration for present skills
+    baseline.ts                  # baseline maps, issue collection, update writing
+    baseline-keys.ts             # stable baseline keys/sorting
+    convention-debt.ts           # unlabeled/deprecated fence debt scanning for baseline comparisons
+    report.ts                    # final result/report output
+    tests/verify-examples.test.ts
+    tests/tier3.test.ts
+  shared/
+    cli.ts                       # CliStream, CliOptions, isEntryPoint
+    markdown.ts                  # fence scanning (FENCE_RE, extractCodeFences)
+    examples.ts                  # example baseline types, loading, and segment extraction
+    example-conventions.ts       # path-label/deprecated-API conventions shared by both tools
+```
+
+Every file has one reason to change. Helpers are kept small and focused, with comments explaining non-obvious behavior,
+ordering, and diagnostics. Entry files contain only bootstrap wiring.
+
+## Shared code policy
+
+`tools/shared/` contains only primitives genuinely used by multiple tools:
+
+- `cli.ts` — CLI stream/options types and `isEntryPoint`, used by all three tools.
+- `markdown.ts` — fence scanning (`FENCE_RE`, `extractCodeFences`) shared by `validate-skills` and `verify-examples`.
+- `examples.ts` — baseline types/loading and path-labeled segment extraction shared by `validate-skills` and
+  `verify-examples`.
+- `example-conventions.ts` — path-label, fence-label, and deprecated-API conventions shared by `validate-skills` and
+  `verify-examples`.
+
+Skill-specific contract rules, frontmatter/heading/link parsing, example path naming, validation rules, reports,
+workspace orchestration, and fixtures stay inside their owning tool. `validate-docs` owns its doc-specific Markdown
+parsing under `validate-docs/markdown.ts`.
+
+## Dependency direction
+
+Dependencies flow downward only:
+
+```mermaid
+flowchart TD
+    entry["tools/*/index.ts bootstraps"]
+    cli["tools/*/cli.ts orchestrators"]
+    feature["tool feature modules"]
+    shared["tools/shared common primitives"]
+    node["node:* and yaml"]
+
+    entry --> cli
+    cli --> feature
+    feature --> shared
+    shared --> node
+```
+
+Rules enforced by `tools/architecture.test.ts` and review:
+
+- Tool modules may import only their own tool, `tools/shared/`, Node built-ins, and external packages.
+- Non-entry tool modules never import another tool's `index.ts`; entry points are composition roots only.
+- `verify-examples` imports shared primitives from `tools/shared/`; it never imports from `validate-skills/`.
+- `tools/shared/` modules never import from a tool directory.
+- Cross-tool dependencies must be promoted to `tools/shared/` only when more than one tool genuinely uses them.
+- Tests import pure functions from the owning module (for example `tools/validate-skills/skill-validation.ts`).
+
+## Common change workflows
+
+### Add or change a skill validation rule
+
+1. Put constants, allowlists, patterns, or source predicates in `tools/validate-skills/skill-contract.ts`.
+2. Put content rules in their focused module: `typescript-fences.ts`, `marker-rules.ts`, `diagram-rules.ts`,
+   `heading-rules.ts`, `example-rules.ts`, `example-path.ts`, or `baseline-rules.ts`.
+3. Put structural checks in `frontmatter.ts`, `structure.ts`, `route-table.ts`, `skill-file.ts`,
+   `reference-structure.ts`, `reference-sources.ts`, or `reference-file.ts`.
+4. Add or update tests in `tools/validate-skills/tests/validate-skills.test.ts` before changing behavior.
+5. Run `npx tsx --test tools/validate-skills/tests/validate-skills.test.ts && npm run typecheck`.
+
+### Change example extraction or verification
+
+- Markdown fence parsing lives in `tools/shared/markdown.ts`; baseline loading/types and path-labeled segment extraction
+  live in `tools/shared/examples.ts`; conventions live in `tools/shared/example-conventions.ts`; debt scanning lives in
+  `tools/verify-examples/convention-debt.ts`.
+- Workspace setup and file writing live in `tools/verify-examples/workspace.ts`; tsconfig helpers live in
+  `workspace-config.ts`; Next typegen/tsc attribution lives in `typecheck.ts`; Vitest handling lives in `vitest.ts`.
+- Tailwind/Next fixture runners live in `fixtures.ts`; `optional-fixtures.ts` orchestrates them.
+- CLI parsing lives in `args.ts`, setup in `context.ts`, workspace orchestration in `runner.ts`, baselines in
+  `baseline.ts`, and final reporting in `report.ts`.
+- The canonical checked-in baseline path is `tools/verify-examples/verify-examples-baseline.json`; keep its JSON schema
+  unchanged.
+- Run `npx tsx --test tools/verify-examples/tests/verify-examples.test.ts` and
+  `npx tsx --test tools/verify-examples/tests/tier3.test.ts`, then `npm run verify:examples`.
+
+### Change documentation link validation
+
+Edit `tools/validate-docs/validator.ts`, `markdown.ts`, or `discover.ts`; keep them dependency-free beyond Node
+built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
+`npx tsx --test tools/validate-docs/tests/validate-docs.test.ts && npm run validate:docs`.
+
+### Add a new tool module
+
+- Add one concern per file under the owning `tools/<tool>/` directory; keep `index.ts` as bootstrap only.
+- Put code in `tools/shared/` only when at least two tools use it; never import a tool from `shared/`.
+- Add comments for invariants, ordering constraints, and diagnostic rules; keep helper functions small.
+- Update this document and, if boundaries change, `tools/architecture.test.ts`.
+- Do not add npm dependencies; validation tooling runs with the existing pinned dev dependencies.
+
+## Testing map
+
+| Test file                                             | Covers                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `tools/validate-skills/tests/validate-skills.test.ts` | Frontmatter, structure, references, content rules, CLI and reports       |
+| `tools/validate-docs/tests/validate-docs.test.ts`     | Relative links, anchors, excluded directories, docs CLI behavior         |
+| `tools/verify-examples/tests/verify-examples.test.ts` | Extraction, workspaces, baseline behavior, Tailwind/Next/Vitest fixtures |
+| `tools/verify-examples/tests/tier3.test.ts`           | Runtime regression checks and harness fixture behavior                   |
+| `tools/architecture.test.ts`                          | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
+
+## Commands
+
+- `npm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/tests/*.test.ts`.
+- `npm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
+- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
+- `npm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
+- `npm run verify:examples` — strict TypeScript examples, Vitest test fences, Tailwind and Next.js fixtures.
+- `npx tsx tools/validate-skills/index.ts --check-links` — opt-in network source status/fragment check.

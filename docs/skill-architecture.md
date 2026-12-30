@@ -84,8 +84,8 @@ flowchart BT
 
 ## Skill contract
 
-This section is the authoritative contract. The validator in `scripts/validate-skills.ts` enforces the machine-checkable
-parts.
+This section is the authoritative contract. The validator in `tools/validate-skills/index.ts` enforces the
+machine-checkable parts.
 
 ### Frontmatter
 

@@ -64,10 +64,10 @@ ignored local scratch and must not be committed.
 See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure.
 
 - `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for validator scripts/tests.
+- `npm run typecheck` — TypeScript typecheck for validator tools.
 - `npm run validate` — typecheck, working-tree documentation, skills, Markdown lint, and formatting checks.
 - `npm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
   formatting.
 - `npm run lint:md` — Markdown lint.
 - `npm run format:check` — Prettier format check; `npm run format` fixes files.
-- `npx tsx scripts/validate-skills.ts <skill-path>` — validate one skill.
+- `npx tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.

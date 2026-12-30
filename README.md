@@ -93,26 +93,27 @@ skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial/source/verification rules
+docs/scripts.md                    # validator and example harness tooling architecture
 docs/integration-recipes.md        # cross-skill recipes
 docs/research/                     # dated, source-backed research
 .plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
 AGENTS.md, CLAUDE.md               # repository policy and agent pointers
 .agents/skills/                    # installed/vendored skills (left intact)
-scripts/, tests/                   # TypeScript validators and tests
+tools/                             # validators, harness, shared modules, co-located tests
 ```
 
 ## Validation
 
-- `npm test` — validator tests (`tsx --test tests/*.test.ts`).
-- `npm run typecheck` — `tsc --noEmit` over scripts/tests.
+- `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
+- `npm run typecheck` — `tsc --noEmit` over tools/.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
 - `npm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
   build fixtures.
-- `npx tsx scripts/validate-skills.ts --check-links` — scheduled/non-blocking network source status/fragment check.
+- `npx tsx tools/validate-skills/index.ts --check-links` — scheduled/non-blocking network source status/fragment check.
 - `npm run lint:md` / `npm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
-- `npx tsx scripts/validate-skills.ts skills/<name>` — validate one skill.
+- `npx tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
 
 Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint-cli2` via `.markdownlint-cli2.jsonc` /
 `.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.plan/PLAN.md`, `.agents/`, and
@@ -139,5 +140,6 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
 - [Version matrix](docs/research/version-matrix.md)
 - [Skill architecture](docs/skill-architecture.md)
 - [Authoring guide](docs/authoring.md)
+- [Validation scripts](docs/scripts.md)
 - [Integration recipes](docs/integration-recipes.md)
 - [Implementation plan](.plan/PLAN.md)

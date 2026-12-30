@@ -23,6 +23,7 @@ under `skills/`, the top-level README, integration recipes, validation tooling/t
 | [Integration recipes](integration-recipes.md) | Cross-skill recipes for React/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging.   |
 | [Skill architecture](skill-architecture.md)   | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting. |
 | [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.   |
+| [Validation scripts](scripts.md)              | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.      |
 | [Repository policy](../AGENTS.md)             | Rules for agents working in this repository and links to the owner documents.                         |
 | [Implementation plan](../.plan/PLAN.md)       | Task breakdown, progress table, per-task acceptance criteria and validation steps.                    |
 
@@ -70,11 +71,12 @@ skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # this documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules
+docs/scripts.md                    # validator and example harness tooling architecture
 docs/integration-recipes.md        # cross-skill composition recipes
 docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
-scripts/, tests/                   # TypeScript validators and tests
+tools/                             # validators, harness, shared modules, co-located tests
 package.json, tsconfig.json        # npm scripts, pinned tooling versions
 .markdownlint-cli2.jsonc           # Markdown lint configuration
 .prettierrc                        # Prettier formatting (printWidth 120)
@@ -87,7 +89,7 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 ## Validation
 
 - `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for scripts/tests.
+- `npm run typecheck` — TypeScript typecheck for tools/.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
 - `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks.
