@@ -136,5 +136,24 @@ export function validateLock(data: unknown, schema: unknown, skillNames: readonl
       if (!knownSkills.has(skill)) errors.push(`${pkg.name}: unknown skill ${skill}`)
     }
   }
+
+  const groups = new Map<string, LockPackage[]>()
+  for (const pkg of packages) {
+    if (pkg.group === undefined) continue
+    groups.set(pkg.group, [...(groups.get(pkg.group) ?? []), pkg])
+  }
+  for (const [group, members] of groups) {
+    const first = members[0]
+    for (const member of members.slice(1)) {
+      if (member.line !== first.line) {
+        errors.push(`group ${group}: ${member.name} line ${member.line} differs from ${first.name} line ${first.line}`)
+      }
+      if (member.verified !== first.verified) {
+        errors.push(
+          `group ${group}: ${member.name} verified ${member.verified} differs from ${first.name} verified ${first.verified}`,
+        )
+      }
+    }
+  }
   return errors
 }

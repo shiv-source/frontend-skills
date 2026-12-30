@@ -67,6 +67,7 @@ package's `verifiedAt` when you re-verify its version. Validation rejects invali
 
 Some packages always release together, so the release watch opens one issue per group and target version instead of
 separate issues for each package. `group` is optional; ungrouped packages behave as their own single-package group.
+Every package sharing a group must have the same `line` and `verified` version; manifest validation rejects mismatches.
 
 | Group      | Packages                                                                                                                         | Behavior                                         |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
