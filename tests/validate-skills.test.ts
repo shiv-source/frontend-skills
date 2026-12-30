@@ -4,7 +4,14 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { isPrimarySourceUrl, runCli, validateSkillDir } from '../scripts/validate-skills.ts'
+import {
+  isPrimarySourceUrl,
+  parseFrontmatter,
+  runCli,
+  sha256Short,
+  validateSkillDir,
+} from '../scripts/validate-skills.ts'
+import type { ExampleBaseline } from '../scripts/validate-skills.ts'
 
 interface ReferenceOverrides {
   title?: string
@@ -24,7 +31,7 @@ function defaultReference(overrides: ReferenceOverrides = {}): string {
     title: '# Guide',
     version: '**Version:** Demo 1.0.1.',
     readWhen: '## Read this when\n\n- You need the demo guidance.',
-    body: '## Guidance\n\nUse the preferred pattern.\n\n```ts\nconst value: string = "ok"\n```',
+    body: '## Guidance\n\nUse the preferred pattern.\n\n```ts\n// lib/demo.ts\nconst value: string = "ok"\n```',
     sources: '## Sources\n\n- [Demo docs](https://react.dev/docs) (accessed 2026-12-30).',
     ...overrides,
   }
@@ -41,7 +48,7 @@ description: Use when testing the validator with a minimal ${name} skill.
 
 **Version:** Demo 1.0.1.
 
-Apply the core principle.
+Apply the core principle. Upgrade older projects before following current guidance.
 
 ## Project check
 
@@ -215,14 +222,23 @@ test('reference sources require an access date and primary URL', (t) => {
   assert.ok(result2.errors.some((error) => /Accessed YYYY-MM-DD/.test(error.message)))
 })
 
-test('primary source allowlist accepts official hosts and rejects others', () => {
+test('primary source allowlist requires https, WHATWG HTML, and allowlisted GitHub repos', () => {
   assert.equal(isPrimarySourceUrl('https://react.dev/blog/2026/09/09/react-19-3'), true)
+  assert.equal(isPrimarySourceUrl('http://react.dev/blog/2026/09/09/react-19-3'), false)
   assert.equal(isPrimarySourceUrl('https://www.npmjs.com/package/react'), true)
   assert.equal(isPrimarySourceUrl('https://www.w3.org/TR/WCAG22/'), true)
+  assert.equal(isPrimarySourceUrl('https://whatwg.org/'), true)
+  assert.equal(isPrimarySourceUrl('https://html.spec.whatwg.org/multipage/'), true)
   assert.equal(isPrimarySourceUrl('https://react-redux.js.org/api/hooks'), true)
   assert.equal(isPrimarySourceUrl('https://firefox-source-docs.mozilla.org/devtools-user/'), true)
+  assert.equal(isPrimarySourceUrl('https://source.firefox.dev/docs/devtools-user/'), true)
   assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/releases/tag/v2.17.0'), true)
-  assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/blob/main/README.md'), false)
+  assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/blob/main/README.md'), true)
+  assert.equal(isPrimarySourceUrl('https://github.com/tailwindlabs/tailwindcss/tree/main/packages'), true)
+  assert.equal(isPrimarySourceUrl('https://github.com/evil/repo/releases/tag/v1'), false)
+  assert.equal(isPrimarySourceUrl('https://github.com/evil/repo/blob/main/README.md'), false)
+  assert.equal(isPrimarySourceUrl('https://github.com/reduxjs/redux-toolkit/issues/1'), false)
+  assert.equal(isPrimarySourceUrl('https://unpkg.com/react/package.json'), false)
   assert.equal(isPrimarySourceUrl('https://example.com/blog/react'), false)
 })
 
@@ -402,4 +418,403 @@ test('zero skills is valid without require-all', (t) => {
   fs.mkdirSync(path.join(root, 'skills'))
   const code = runCli([], { cwd: root, stdout: { write() {} }, stderr: { write() {} } })
   assert.equal(code, 0)
+})
+
+test('required sections are ordered, non-empty, and follow the Version line', (t) => {
+  const root = createTempRepo(t)
+  const emptyValidation = defaultSkillMd('demo').replace(
+    '## Validation\n\nRun the validator and tests.',
+    '## Validation\n',
+  )
+  const emptyDir = writeSkill(root, 'demo', { skillMd: emptyValidation })
+  assert.ok(
+    validateSkillDir(emptyDir).errors.some((e) => e.rule === 'structure' && /must not be empty/.test(e.message)),
+  )
+
+  const reordered = defaultSkillMd('demo2').replace(
+    '## Scope and fallback\n\nOwns demo guidance and works standalone.\n\n## Validation\n\nRun the validator and tests.',
+    '## Validation\n\nRun the validator and tests.\n\n## Scope and fallback\n\nOwns demo guidance and works standalone.',
+  )
+  const reorderedDir = writeSkill(root, 'demo2', { skillMd: reordered })
+  assert.ok(
+    validateSkillDir(reorderedDir).errors.some((e) => e.rule === 'structure' && /must appear in order/.test(e.message)),
+  )
+
+  const lateVersion = defaultSkillMd('demo3')
+    .replace('**Version:** Demo 1.0.1.\n\n', '')
+    .replace('## Project check\n\n', '## Project check\n\n**Version:** Demo 1.0.1.\n\n')
+  const lateDir = writeSkill(root, 'demo3', { skillMd: lateVersion })
+  assert.ok(
+    validateSkillDir(lateDir).errors.some(
+      (e) => e.rule === 'structure' && /before the first required section/.test(e.message),
+    ),
+  )
+})
+
+test('route table requires task text, one or two reference links, and exactly-once routing', (t) => {
+  const root = createTempRepo(t)
+  const noLinks = defaultSkillMd('demo').replace(
+    '| Guidance | [guide.md](references/guide.md) |',
+    '| Guidance | none |',
+  )
+  const noLinksErrors = validateSkillDir(writeSkill(root, 'demo', { skillMd: noLinks })).errors
+  assert.ok(noLinksErrors.some((e) => e.rule === 'route-table' && /one or two reference links/.test(e.message)))
+  assert.ok(noLinksErrors.some((e) => e.rule === 'routing' && /not routed/.test(e.message)))
+
+  const emptyTask = defaultSkillMd('demo2').replace(
+    '| Guidance | [guide.md](references/guide.md) |',
+    '|  | [guide.md](references/guide.md) |',
+  )
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: emptyTask })).errors.some(
+      (e) => e.rule === 'route-table' && /missing task text/.test(e.message),
+    ),
+  )
+
+  const duplicateRoute = defaultSkillMd('demo3').replace(
+    '| Guidance | [guide.md](references/guide.md) |',
+    '| Guidance | [guide.md](references/guide.md) |\n| More | [guide](references/guide.md) |',
+  )
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo3', { skillMd: duplicateRoute })).errors.some(
+      (e) => e.rule === 'routing' && /routed 2 times/.test(e.message),
+    ),
+  )
+
+  const proseLink = defaultSkillMd('demo4').replace(
+    '## Validation\n\nRun the validator and tests.',
+    '## Validation\n\nSee [again](references/guide.md), [section](#project-check), and [React](https://react.dev/).',
+  )
+  const proseErrors = validateSkillDir(writeSkill(root, 'demo4', { skillMd: proseLink })).errors
+  assert.ok(proseErrors.some((e) => e.rule === 'route-link' && /allowed only/.test(e.message)))
+  assert.equal(
+    proseErrors.some((e) => /#project-check|react\.dev/.test(e.message)),
+    false,
+  )
+})
+
+test('frontmatter uses YAML with duplicate-key errors and schema types', (t) => {
+  assert.ok(parseFrontmatter('a: 1\na: 2\n').errors.some((message) => /unique/i.test(message)))
+  const parsed = parseFrontmatter('list: [1, 2]\nmap:\n  nested: value\nblock: |\n  line one\n  line two\n')
+  assert.deepEqual(parsed.data.list, [1, 2])
+  assert.deepEqual(parsed.data.map, { nested: 'value' })
+  assert.equal(parsed.data.block, 'line one\nline two\n')
+  assert.ok(parseFrontmatter('- a\n- b\n').errors.some((message) => /mapping/.test(message)))
+
+  const root = createTempRepo(t)
+  const richFrontmatter = defaultSkillMd('demo').replace(
+    /^description:.*$/m,
+    [
+      'license: MIT',
+      'compatibility: Requires Node.js 22.',
+      'metadata:',
+      '  owner: team',
+      '  tier: core',
+      'allowed-tools:',
+      '  - Read',
+      '  - Write',
+      'description: |-',
+      '  Use when testing the validator with a minimal demo skill.',
+      '  Wrapped across lines.',
+    ].join('\n'),
+  )
+  assert.deepEqual(validateSkillDir(writeSkill(root, 'demo', { skillMd: richFrontmatter })).errors, [])
+
+  const duplicateKey = defaultSkillMd('demo2').replace('name: demo2\n', 'name: demo2\nname: demo2\n')
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: duplicateKey })).errors.some(
+      (e) => e.rule === 'frontmatter' && /unique/i.test(e.message),
+    ),
+  )
+
+  const badMetadata = defaultSkillMd('demo3').replace(
+    /^description:.*$/m,
+    'metadata:\n  - not-a-map\ndescription: Use when testing the validator with a minimal demo3 skill.',
+  )
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo3', { skillMd: badMetadata })).errors.some(
+      (e) => e.rule === 'frontmatter' && /string-to-string map/.test(e.message),
+    ),
+  )
+
+  const badTools = defaultSkillMd('demo4').replace(
+    /^description:.*$/m,
+    'allowed-tools: 42\ndescription: Use when testing the validator with a minimal demo4 skill.',
+  )
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo4', { skillMd: badTools })).errors.some(
+      (e) => e.rule === 'frontmatter' && /allowed-tools/.test(e.message),
+    ),
+  )
+})
+
+test('TS/TSX fences require path labels or fragment markers and valid naming', (t) => {
+  const root = createTempRepo(t)
+  const unlabeled = defaultReference({ body: '## Guidance\n\n```ts\nconst value = 1\n```' })
+  const unlabeledErrors = validateSkillDir(writeSkill(root, 'demo', { reference: unlabeled })).errors
+  assert.ok(unlabeledErrors.some((e) => e.rule === 'path-label' && /missing a leading path comment/.test(e.message)))
+
+  const fragmented = defaultReference({ body: '## Guidance\n\n```ts fragment\nconst value = 1\n```' })
+  assert.deepEqual(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: fragmented })).errors,
+    [],
+  )
+
+  const validNamed = defaultReference({
+    body: [
+      '## Guidance',
+      '',
+      '```tsx',
+      '// components/button/Button.tsx',
+      'export function Button() {',
+      '  return <button type="button">Go</button>',
+      '}',
+      '// app/posts/_components/Banner.tsx',
+      'export function Banner() {',
+      '  return <aside>New</aside>',
+      '}',
+      '```',
+      '',
+      '```ts',
+      '// hooks/useDebounce.ts',
+      'export function useDebounce(value: string): string {',
+      '  return value',
+      '}',
+      '```',
+    ].join('\n'),
+  })
+  assert.deepEqual(
+    validateSkillDir(writeSkill(root, 'demo3', { skillMd: defaultSkillMd('demo3'), reference: validNamed })).errors,
+    [],
+  )
+
+  const namingCases: Array<[string, string]> = [
+    ['components/Button/Button.tsx', 'export function Button() { return <button>Go</button> }'],
+    ['components/button/button.tsx', 'export function Button() { return <button>Go</button> }'],
+    ['components/button/Button.tsx', 'export function Other() { return <button>Go</button> }'],
+    ['hooks/use-debounce.ts', 'export const value = 1'],
+    ['lib/MyModule.ts', 'export const value = 1'],
+  ]
+  for (const [index, [examplePath, source]] of namingCases.entries()) {
+    const name = `bad${index + 1}`
+    const language = examplePath.endsWith('.tsx') ? 'tsx' : 'ts'
+    const reference = defaultReference({
+      body: `## Guidance\n\n\`\`\`${language}\n// ${examplePath}\n${source}\n\`\`\``,
+    })
+    const errors = validateSkillDir(writeSkill(root, name, { skillMd: defaultSkillMd(name), reference })).errors
+    assert.ok(
+      errors.some((e) => e.rule === 'path-label'),
+      `${examplePath} should fail naming validation`,
+    )
+  }
+})
+
+test('baseline suppresses known unlabeled fences and reports stale entries', (t) => {
+  const root = createTempRepo(t)
+  const reference = defaultReference({ body: '## Guidance\n\n```ts\nconst value: string = "ok"\n```' })
+  const dir = writeSkill(root, 'demo', { reference })
+  const baseline: ExampleBaseline = {
+    version: 1,
+    unlabeledFences: [
+      {
+        file: 'skills/demo/references/guide.md',
+        line: 5,
+        info: 'ts',
+        hash: sha256Short('const value: string = "ok"'),
+      },
+    ],
+    deprecatedApiFences: [],
+    exampleFailures: [],
+  }
+  assert.deepEqual(validateSkillDir(dir, { baseline }).errors, [])
+
+  fs.writeFileSync(
+    path.join(dir, 'references', 'guide.md'),
+    defaultReference({ body: '## Guidance\n\n```ts\nconst value: string = "changed"\n```' }),
+  )
+  const errors = validateSkillDir(dir, { baseline }).errors
+  assert.ok(errors.some((e) => e.rule === 'path-label'))
+  assert.ok(errors.some((e) => e.rule === 'baseline' && /Stale baseline entry/.test(e.message)))
+})
+
+test('deprecated APIs require anti-pattern or migration labels', (t) => {
+  const root = createTempRepo(t)
+  const plain = defaultReference({
+    body: '## Guidance\n\n```ts\n// lib/legacy.ts\nexport const cmd = "next lint"\n```',
+  })
+  const dir = writeSkill(root, 'demo', { reference: plain })
+  const deprecatedError = validateSkillDir(dir).errors.find((e) => e.rule === 'deprecated-api')
+  assert.ok(deprecatedError)
+  assert.match(deprecatedError?.message ?? '', /next-lint/)
+
+  const labeled = defaultReference({
+    body: '## Guidance\n\n```ts migration\n// lib/legacy.ts\nexport const cmd = "next lint"\n```',
+  })
+  assert.deepEqual(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: labeled })).errors,
+    [],
+  )
+
+  const baseline: ExampleBaseline = {
+    version: 1,
+    unlabeledFences: [],
+    deprecatedApiFences: [
+      {
+        file: 'skills/demo/references/guide.md',
+        line: 5,
+        pattern: 'next-lint',
+        hash: sha256Short('// lib/legacy.ts\nexport const cmd = "next lint"'),
+      },
+    ],
+    exampleFailures: [],
+  }
+  assert.deepEqual(validateSkillDir(dir, { baseline }).errors, [])
+})
+
+test('ASCII diagrams, generic headings, and empty Read this when fail', (t) => {
+  const root = createTempRepo(t)
+  const proseArt = defaultReference({ body: '## Guidance\n\nrequest --> proxy --> route' })
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo', { reference: proseArt })).errors.some((e) => e.rule === 'diagram'),
+  )
+
+  const boxArt = defaultReference({ body: '## Guidance\n\n```text\n┌───┐\n│ x │\n└───┘\n```' })
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: boxArt })).errors.some(
+      (e) => e.rule === 'diagram',
+    ),
+  )
+
+  const mermaid = defaultReference({ body: '## Guidance\n\n```mermaid\nflowchart LR\n  a --> b\n```' })
+  assert.equal(
+    validateSkillDir(writeSkill(root, 'demo3', { skillMd: defaultSkillMd('demo3'), reference: mermaid })).errors.some(
+      (e) => e.rule === 'diagram',
+    ),
+    false,
+  )
+
+  const genericHeading = defaultReference({ body: '## Guidance\n\nUse the pattern.\n\n## Notes\n\nExtra.' })
+  assert.ok(
+    validateSkillDir(
+      writeSkill(root, 'demo4', { skillMd: defaultSkillMd('demo4'), reference: genericHeading }),
+    ).errors.some((e) => e.rule === 'heading'),
+  )
+
+  const emptyReadWhen = defaultReference({ readWhen: '## Read this when' })
+  assert.ok(
+    validateSkillDir(
+      writeSkill(root, 'demo5', { skillMd: defaultSkillMd('demo5'), reference: emptyReadWhen }),
+    ).errors.some((e) => e.rule === 'structure' && /must not be empty/.test(e.message)),
+  )
+})
+
+test('sources require valid non-future dates and Supplemental prefix for non-primary links', (t) => {
+  const root = createTempRepo(t)
+  const future = defaultReference({
+    sources: '## Sources\n\n- [React docs](https://react.dev/docs) (accessed 2999-01-01).',
+  })
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo', { reference: future })).errors.some(
+      (e) => e.rule === 'sources' && /in the future/.test(e.message),
+    ),
+  )
+
+  const invalid = defaultReference({
+    sources: '## Sources\n\n- [React docs](https://react.dev/docs) (accessed 2026-13-40).',
+  })
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: invalid })).errors.some(
+      (e) => e.rule === 'sources' && /Invalid Accessed date/.test(e.message),
+    ),
+  )
+
+  const supplemental = defaultReference({
+    sources:
+      '## Sources\n\n- [React docs](https://react.dev/docs) and [Supplemental: Blog](https://example.com/blog) (accessed 2026-12-30).',
+  })
+  assert.deepEqual(
+    validateSkillDir(writeSkill(root, 'demo3', { skillMd: defaultSkillMd('demo3'), reference: supplemental })).errors,
+    [],
+  )
+
+  const unlabeledBlog = defaultReference({
+    sources:
+      '## Sources\n\n- [React docs](https://react.dev/docs) and [Blog](https://example.com/blog) (accessed 2026-12-30).',
+  })
+  assert.ok(
+    validateSkillDir(
+      writeSkill(root, 'demo4', { skillMd: defaultSkillMd('demo4'), reference: unlabeledBlog }),
+    ).errors.some((e) => e.rule === 'sources' && /Supplemental:/.test(e.message)),
+  )
+})
+
+test('forbidden markers are prose-only except placeholders in code', (t) => {
+  const root = createTempRepo(t)
+  const codeMarker = defaultReference({
+    body: '## Guidance\n\n```ts\n// lib/todo.ts\n// TODO: example inside code\nexport const value = 1\n```',
+  })
+  const codeErrors = validateSkillDir(writeSkill(root, 'demo', { reference: codeMarker })).errors
+  assert.equal(
+    codeErrors.some((e) => e.rule === 'forbidden-marker'),
+    false,
+  )
+
+  const codePlaceholder = defaultReference({
+    body: '## Guidance\n\n```ts\n// lib/demo.ts\nexport const x = "{{ value }}"\n```',
+  })
+  assert.ok(
+    validateSkillDir(
+      writeSkill(root, 'demo2', { skillMd: defaultSkillMd('demo2'), reference: codePlaceholder }),
+    ).errors.some((e) => e.rule === 'forbidden-marker'),
+  )
+})
+
+test('description triggers and upgrade path cue are required', (t) => {
+  const root = createTempRepo(t)
+  const weakDescription = defaultSkillMd('demo').replace(
+    'description: Use when testing the validator with a minimal demo skill.',
+    'description: Use when x',
+  )
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo', { skillMd: weakDescription })).errors.some(
+      (e) => e.rule === 'frontmatter' && /trigger keywords/.test(e.message),
+    ),
+  )
+
+  const noUpgrade = defaultSkillMd('demo2')
+    .replace(
+      'Apply the core principle. Upgrade older projects before following current guidance.',
+      'Apply the core principle.',
+    )
+    .replace(/upgrade|migrat|below|older|stay on|version gate|floor/gi, '')
+  assert.ok(
+    validateSkillDir(writeSkill(root, 'demo2', { skillMd: noUpgrade })).errors.some((e) => e.rule === 'upgrade-path'),
+  )
+})
+
+test('CLI reports budget target warnings, freshness, and accepts --check-links', (t) => {
+  const root = createTempRepo(t)
+  const bigReference = defaultReference({ body: `## Guidance\n\n${'x'.repeat(8700)}` })
+  writeSkill(root, 'demo', { reference: bigReference })
+  let out = ''
+  const sink = {
+    write(chunk: string) {
+      out += chunk
+    },
+  }
+  const code = runCli([], { cwd: root, stdout: sink, stderr: sink })
+  assert.equal(code, 0, out)
+  assert.match(out, /Budget target warning: skills\/demo\/references\/guide\.md/)
+  assert.match(out, /Freshness: 1\/1 reference\(s\) dated/)
+
+  const emptyRoot = createTempRepo(t)
+  fs.mkdirSync(path.join(emptyRoot, 'skills'), { recursive: true })
+  let linkOut = ''
+  const linkSink = {
+    write(chunk: string) {
+      linkOut += chunk
+    },
+  }
+  assert.equal(runCli(['--check-links'], { cwd: emptyRoot, stdout: linkSink, stderr: linkSink }), 0)
+  assert.match(linkOut, /Checked 0 source URL\(s\) in network mode/)
 })

@@ -4,11 +4,17 @@ This repository authors eight standalone, version-gated frontend skills under `s
 [.plan/PLAN.md](.plan/PLAN.md) for the active task, then use the normative documents below. Do not duplicate their rules
 elsewhere.
 
+`.plan/PLAN.md` remains the operational entry point. The skills hardening tasks H00–H23 and their status, steps, and
+acceptance live in [.plan/SKILLS-HARDENING-PLAN.md](.plan/SKILLS-HARDENING-PLAN.md) and are registered in
+`.plan/PLAN.md`; each hardening commit updates its task status in both places (the canonical `.plan/PLAN.md` row plus
+the hardening plan's mirror).
+
 ## Normative documents
 
 | Concern                                                                  | Owner document                                                     |
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | Task breakdown, progress, commit rules, example verification             | [.plan/PLAN.md](.plan/PLAN.md)                                     |
+| Skills hardening tasks, status, steps, closure matrix                    | [.plan/SKILLS-HARDENING-PLAN.md](.plan/SKILLS-HARDENING-PLAN.md)   |
 | Skill ownership, boundaries, skill contract, formatting rules            | [docs/skill-architecture.md](docs/skill-architecture.md)           |
 | Editorial, source, version-gate, TypeScript, security, maintenance rules | [docs/authoring.md](docs/authoring.md)                             |
 | Documentation map                                                        | [docs/index.md](docs/index.md)                                     |

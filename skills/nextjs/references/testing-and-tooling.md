@@ -15,18 +15,41 @@
 - Mock server modules/actions at module boundaries and restore mocks after each test.
 - Next.js's Vitest guide covers the supported setup; keep `next/router` out of App Router tests and use
   `next/navigation` mocks where router hooks are needed.
+- Test Client Components/forms that call Server Actions by mocking the action module boundary; test the real Server
+  Action/RSC/cache boundary in Playwright or integration tests instead of mocking away the behavior under test.
 
 ```tsx
+// components/counter/Counter.tsx
+'use client'
+
+import { useState } from 'react'
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+  return (
+    <div>
+      <p>Count: {count}</p>
+      <button type="button" onClick={() => setCount((value) => value + 1)}>
+        Increment
+      </button>
+    </div>
+  )
+}
+```
+
+```tsx
+// components/counter/Counter.test.tsx
 import { render, screen } from '@testing-library/react'
 import { userEvent } from '@testing-library/user-event'
 import { expect, test } from 'vitest'
-import { Counter } from './counter'
+import { Counter } from './Counter'
 
 test('increments the counter', async () => {
   const user = userEvent.setup()
   render(<Counter />)
   await user.click(screen.getByRole('button', { name: /increment/i }))
-  expect(screen.getByText('Count: 1')).toBeDefined()
+  // Assert rendered text directly; getByText already fails when the node is absent.
+  expect(screen.getByText('Count: 1').textContent).toBe('Count: 1')
 })
 ```
 
@@ -43,6 +66,7 @@ test('increments the counter', async () => {
   Navigation Inspector.
 
 ```ts
+// tests/dashboard.test.ts
 import { expect, test } from '@playwright/test'
 import { instant } from '@next/playwright'
 
@@ -65,8 +89,10 @@ test('shows the dashboard shell immediately', async ({ page, baseURL }) => {
 
 - Next.js uses the project-local `tsc` CLI by default for `next build` (TypeScript 7 supported). Setting
   `experimental.useTypeScriptCli: false` selects the JavaScript compiler API; verify both paths when changing tooling.
-- Enable `typedRoutes: true` in `next.config.ts` for typed `Link` and router navigation; use `Route` casts for
-  non-literal hrefs only when necessary. `next-env.d.ts` is managed by Next.js — do not edit it by hand.
+- Enable `typedRoutes: true` in `next.config.ts` for typed `Link` and router navigation; use `Route` casts (for example
+  `const href = '/dashboard' as Route` with `import type { Route } from 'next'`) for non-literal hrefs only when
+  necessary, including redirect targets. `next-env.d.ts` is managed/gitignored by Next.js — do not edit or commit it by
+  hand; regenerate route types with `next typegen && npx tsc --noEmit` in CI.
 - Use generated route helpers (`PageProps`, `LayoutProps`, `RouteContext`) after `next typegen`/`next dev`/
   `next build`. `typescript.tsconfigPath` selects an alternate tsconfig for build/editor parity.
 - Keep the Next.js TypeScript plugin configured in `tsconfig.json` (`plugins: [{ name: 'next' }]`).
@@ -85,8 +111,8 @@ test('shows the dashboard shell immediately', async ({ page, baseURL }) => {
 - React Compiler is opt-in via `reactCompiler: true`; the Rust compiler path remains experimental. Detect the flag and
   consider compile-time cost before enabling.
 - `next build --analyze` generates bundle analysis data during a production Turbopack build; `next analyze` analyzes
-  bundle output without producing an artifact (supports snapshots/export). Use them to find heavy client bundles and
-  route-level regressions.
+  bundle output without producing an artifact and supports snapshots/export (`next analyze export --snapshot`). Use them
+  to find heavy client bundles and route-level regressions.
 - Request Insights (`experimental.requestInsights`) and the dev overlay/MCP tools show where slow dev requests spend
   time; use `next-devtools-mcp` for agent-assisted diagnostics (labeled experimental tooling).
 - Prefer version-matched docs bundled in `node_modules/next/dist/docs/` (Next.js 16.3+ writes an `AGENTS.md` block
@@ -100,16 +126,31 @@ field-first diagnosis, and budgets belong to the `web-performance` skill. `useRe
 hook.
 
 ```tsx
+// components/web-vitals-reporter/WebVitalsReporter.tsx
 'use client'
 
 import { useReportWebVitals } from 'next/web-vitals'
 
-function report(metric: { name: string; value: number; id: string }): void {
+const report: Parameters<typeof useReportWebVitals>[0] = (metric) => {
+  const body = JSON.stringify({
+    name: metric.name,
+    value: metric.value,
+    id: metric.id,
+    rating: metric.rating,
+    navigationType: metric.navigationType,
+  })
+  // Prefer sendBeacon on unload; fall back to fetch keepalive.
+  if (
+    typeof navigator.sendBeacon === 'function' &&
+    navigator.sendBeacon('/api/vitals', new Blob([body], { type: 'application/json' }))
+  ) {
+    return
+  }
   void fetch('/api/vitals', {
     method: 'POST',
     keepalive: true,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: metric.name, value: metric.value, id: metric.id }),
+    body,
   })
 }
 

@@ -41,17 +41,16 @@ Nothing is implicitly cached. Fetch and database work run at request time unless
   function and arguments.
 - `cacheLife(profile)` sets the lifetime and `cacheTag('tag', ...)` adds invalidation tags. Put `cacheLife` in the same
   function where caching is defined, in every `'use cache'` scope.
-- `'use cache: remote'` stores entries in a durable shared cache via `cacheHandlers` (network round trip and platform
-  cost), reusable across deployments when code, dependencies, and env inputs are unchanged. `'use cache: private'`
-  shares per-request work across cache scopes without persisting across requests.
-- Plain `'use cache'` defaults to in-memory storage that disappears with a serverless instance. Durable storage needs
-  `'use cache: remote'`, a configured cache handler, or platform storage. The `fetch` Data Cache persists across
-  deployments and serverless instances, unlike default `'use cache'` storage.
+- Durable and per-request storage choices (`'use cache: remote'`, `'use cache: private'`, `cacheHandlers`, the `fetch`
+  Data Cache) are covered by the cache storage reference.
 - `fetch` options `cache`, `next.revalidate`, and `next.tags` are not the Cache Components control surface — move
   caching into `'use cache'` with `cacheLife`/`cacheTag`.
 
 ```ts
+// app/lib/categories.ts
 import { cacheLife, cacheTag } from 'next/cache'
+
+declare const db: { categories: { list(): Promise<readonly string[]> } }
 
 export async function getCategories(): Promise<readonly string[]> {
   'use cache'
@@ -97,20 +96,14 @@ Call `updateTag`/`revalidateTag`/`revalidatePath` after a mutation (before `redi
 
 ## Static guarantees and incremental adoption
 
-- `ensureStatic = 'shell' | 'prefetch' | 'navigation'` (or `'auto'`/`false`) exported from a page/layout fails the build
-  when request-time work enters a navigation stage that must stay static. Each stricter level includes earlier stages;
-  it works only with Cache Components and not from Client Components.
+- `ensureStatic = 'shell' | 'prefetch' | 'navigation'` (or `'auto'`/`false`) exported from a page/layout: `'shell'` and
+  `'prefetch'` shape client requests for those static stages but do not add build validation; only `'navigation'`
+  validates complete static output during `next dev` and `next build`. All levels require Cache Components and throw
+  from Client Components.
 - During migration, `instant = false` marks a segment allowed to block navigation so routes convert one at a time. It
   does not opt out of synchronous I/O errors for `Date.now()`, `Math.random()`, or crypto APIs — use `await io()` or
   cache the value.
 - `generateStaticParams` must return at least one real param when Cache Components is enabled; `[]` errors.
-
-## Storage, multi-instance caches, and handlers
-
-`cacheHandlers` configures backends for Cache Functions. A custom handler must store entries where every instance can
-reach them, serialize Next.js entry shapes, bound memory/eviction, index tags, handle storage errors, and coordinate tag
-invalidation across instances (`refreshTags`). Tag invalidation is instance-local unless the handler coordinates tags.
-Prefer durable external storage and bounded eviction; see the production reference for deployment details.
 
 ## Anti-patterns
 
@@ -126,16 +119,17 @@ Prefer durable external storage and bounded eviction; see the production referen
   output.
 - Verify `updateTag` shows fresh data in the action response; `revalidateTag` marks stale and revalidates on next visit.
 - Confirm user-specific UI sits under Suspense and never in a shared cache response.
-- Test `ensureStatic` levels by adding uncached work and confirming validation failure; check multi-instance tag
-  behavior against the configured cache handler.
+- Test `ensureStatic`: uncached work fails `next dev`/`next build` only with `'navigation'`.
 
 ## Sources
 
 - [Next.js caching](https://nextjs.org/docs/app/getting-started/caching) and
   [revalidating](https://nextjs.org/docs/app/getting-started/revalidating) (accessed 2026-12-30).
-- [`cacheComponents`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents),
-  [`partialPrefetching`](https://nextjs.org/docs/app/api-reference/config/next-config-js/partialPrefetching), and
-  [`cacheHandlers`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheHandlers) (accessed
+- [`cacheComponents`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) and
+  [`partialPrefetching`](https://nextjs.org/docs/app/api-reference/config/next-config-js/partialPrefetching) (accessed
+  2026-12-30).
+- [`ensureStatic`](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic) and
+  [`instant`](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/instant) (accessed
   2026-12-30).
 - [`use cache`](https://nextjs.org/docs/app/api-reference/directives/use-cache),
   [`cacheLife`](https://nextjs.org/docs/app/api-reference/functions/cacheLife),

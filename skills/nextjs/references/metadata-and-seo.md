@@ -26,6 +26,7 @@ behavior.
   Prerendered pages resolve metadata at build time.
 
 ```tsx
+// app/products/[id]/page.tsx
 import type { Metadata } from 'next'
 import { cache } from 'react'
 
@@ -36,7 +37,8 @@ interface Product {
 }
 
 const getProduct = cache(async (id: string): Promise<Product | null> => {
-  return loadProduct(id)
+  void id
+  return null
 })
 
 export async function generateMetadata({ params }: PageProps<'/products/[id]'>): Promise<Metadata> {
@@ -50,7 +52,6 @@ export async function generateMetadata({ params }: PageProps<'/products/[id]'>):
     openGraph: {
       title: product.name,
       description: product.summary,
-      images: [{ url: `/products/${product.id}/opengraph-image` }],
     },
     twitter: { card: 'summary_large_image' },
   }
@@ -61,14 +62,10 @@ export default async function ProductPage({ params }: PageProps<'/products/[id]'
   const product = await getProduct(id)
   return product ? <h1>{product.name}</h1> : <p>Not found</p>
 }
-
-async function loadProduct(id: string): Promise<Product | null> {
-  void id
-  return null
-}
 ```
 
 ```ts
+// app/products/[id]/viewport.ts
 import type { Viewport } from 'next'
 
 export const viewport: Viewport = {
@@ -90,6 +87,7 @@ File conventions colocate metadata assets in route folders:
 | `twitter-image.*`                                                | Twitter card image                       |
 | `robots.txt` / `robots.ts`                                       | Crawler rules and sitemap URL            |
 | `sitemap.xml` / `sitemap.ts`                                     | Sitemap entries                          |
+| `manifest.(json\|webmanifest)` / `manifest.ts`                   | Web app manifest metadata                |
 
 Use `ImageResponse` from `next/og` for data-dependent OG images. Keep image generation small and cacheable; do not
 include private user data in alt text or image content. Prefer static files when the image is fixed.
@@ -119,9 +117,12 @@ async function getPublicProductTitle(id: string): Promise<string> {
 
 ```ts
 // app/sitemap.ts
+import { cacheLife } from 'next/cache'
 import type { MetadataRoute } from 'next'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  'use cache'
+  cacheLife('days')
   const products = await getPublicProductSlugs()
   return [
     { url: 'https://example.com/', lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
@@ -138,17 +139,10 @@ async function getPublicProductSlugs(): Promise<readonly string[]> {
 }
 ```
 
-```ts
-// app/robots.ts
-import type { MetadataRoute } from 'next'
+Under Cache Components, a sitemap reading `new Date()` must use `'use cache'` + `cacheLife('days')` or it regenerates
+every request with no build error; confirm the `○` static indicator in `next build` output.
 
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/account/', '/api/'] },
-    sitemap: 'https://example.com/sitemap.xml',
-  }
-}
-```
+`app/robots.ts` exports `MetadataRoute.Robots` with crawler rules and the sitemap URL.
 
 ## JSON-LD
 
@@ -157,6 +151,7 @@ and escape `<` characters (`\u003c`) when embedding user-provided values to prev
 values from trusted data.
 
 ```tsx
+// components/product-json-ld/ProductJsonLd.tsx
 export function ProductJsonLd({ product }: { product: { name: string; price: string } }) {
   const json = JSON.stringify({
     '@context': 'https://schema.org',
@@ -170,34 +165,31 @@ export function ProductJsonLd({ product }: { product: { name: string; price: str
 
 ## Anti-patterns
 
-- Exporting `metadata` from a Client Component.
-- Fetching the same product twice for `generateMetadata` and the page without `React.cache`/`'use cache'`.
-- Putting private or user-specific data into metadata, OG images, sitemap, or robots output.
-- Forgetting `metadataBase`, producing broken relative canonical/OG URLs.
-- Missing or duplicate `alt`/size/contentType exports on generated image routes.
-- Building large uncached OG images on every request.
-- Injecting unescaped user data into JSON-LD.
-- Expecting streaming metadata behavior for HTML-limited bots without checking `htmlLimitedBots`.
+- Client-Component `metadata`, duplicate fetches, private data in metadata/OG/sitemap/robots, or omitted
+  `metadataBase`/image metadata.
+- Large uncached OG images, unescaped JSON-LD, or ignoring `htmlLimitedBots` streaming rules.
 
 ## Validation
 
-- Inspect rendered HTML `<head>` for title, description, canonical, OG/Twitter tags, viewport, favicon, and robots on
-  static and dynamic routes.
-- Validate generated `opengraph-image`, `sitemap.xml`, and `robots.txt` responses and status codes.
-- Run `npx tsc --noEmit`; confirm `Metadata`, `Viewport`, `MetadataRoute`, and `PageProps` types.
-- Check client bundles and metadata for secrets/PII; review `htmlLimitedBots` behavior with a crawler user agent if
-  configured.
-- Test JSON-LD output for injection when values contain `<` or quotes.
+- Inspect rendered `<head>` for title/description/canonical/OG/Twitter/viewport icons/robots on static and dynamic
+  routes.
+- Validate generated image, manifest, sitemap, and robots responses; run `npx tsc --noEmit` for Metadata/Viewport/
+  MetadataRoute/PageProps types; test JSON-LD escaping and no secrets/PII in client payloads.
 
 ## Sources
 
 - [Next.js metadata and OG images](https://nextjs.org/docs/app/getting-started/metadata-and-og-images) (accessed
   2026-12-30).
-- [`generateMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-metadata) and
-  [metadata file conventions](https://nextjs.org/docs/app/api-reference/file-conventions/metadata) (accessed
-  2026-12-30).
+- [`generateMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-metadata),
+  [metadata file conventions](https://nextjs.org/docs/app/api-reference/file-conventions/metadata), and
+  [opengraph-image precedence](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/opengraph-image)
+  (accessed 2026-12-30).
 - [`ImageResponse`](https://nextjs.org/docs/app/api-reference/functions/image-response) and
   [`htmlLimitedBots`](https://nextjs.org/docs/app/api-reference/config/next-config-js/htmlLimitedBots) (accessed
   2026-12-30).
-- [Next.js sitemap and robots](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) (accessed
-  2026-12-30).
+- [Next.js sitemap and robots](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) and
+  [`cacheLife`](https://nextjs.org/docs/app/api-reference/functions/cacheLife) (accessed 2026-12-30).
+- [Migrating to Cache Components](https://nextjs.org/docs/app/guides/migrating-to-cache-components),
+  [JSON-LD guide](https://nextjs.org/docs/app/guides/json-ld),
+  [`generateImageMetadata`](https://nextjs.org/docs/app/api-reference/functions/generate-image-metadata), and
+  [`manifest`](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/manifest) (accessed 2026-12-30).

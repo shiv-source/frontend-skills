@@ -26,9 +26,34 @@ separately. Defining `RootState` from `combineReducers` avoids a circular type w
 `preloadedState`.
 
 ```ts
+// app/features/ui/uiSlice.ts
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
+
+export interface UiState {
+  theme: 'light' | 'dark'
+}
+
+const initialState: UiState = { theme: 'light' }
+
+export const uiSlice = createSlice({
+  name: 'ui',
+  initialState,
+  reducers: {
+    themeChanged(state, action: PayloadAction<UiState['theme']>) {
+      state.theme = action.payload
+    },
+  },
+})
+
+export const { themeChanged } = uiSlice.actions
+export const uiReducer = uiSlice.reducer
+```
+
+```ts
 // app/store/store.ts
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { cartReducer } from '../features/cart/cartSlice'
+import { createCartListenerMiddleware } from '../features/cart/listenerMiddleware'
 import { uiReducer } from '../features/ui/uiSlice'
 
 const rootReducer = combineReducers({
@@ -39,9 +64,11 @@ const rootReducer = combineReducers({
 export type RootState = ReturnType<typeof rootReducer>
 
 export function makeStore(preloadedState?: Partial<RootState>) {
+  const listenerMiddleware = createCartListenerMiddleware()
   return configureStore({
     reducer: rootReducer,
     preloadedState,
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listenerMiddleware.middleware),
   })
 }
 
@@ -49,9 +76,9 @@ export type AppStore = ReturnType<typeof makeStore>
 export type AppDispatch = AppStore['dispatch']
 ```
 
-`preloadedState` is typed against `Partial<RootState>`; keep it serializable and safe (never secrets or raw user
-records). If a literal state fragment fails to typecheck against `Partial<RootState>`, ensure the root reducer is
-`combineReducers` (or `combineSlices`) and the state slices are explicitly typed.
+`preloadedState` is typed against `Partial<RootState>`; `Partial` is **top-level only**, so `{ cart: { items: [] } }`
+fails when `CartState` requires `status`/`error`. Pass a complete slice value (for example
+`{ cart: { ...initialState, items } }`) or use an explicit seed helper; keep state serializable and free of secrets/PII.
 
 ## Slices and reducers
 
@@ -69,7 +96,7 @@ Immer's types directly: `Draft` is exported from `@reduxjs/toolkit`, while cache
 ```ts
 // app/features/cart/cartSlice.ts
 import { createSlice, type Draft, type PayloadAction } from '@reduxjs/toolkit'
-import type { RootState } from '../../store/store'
+import { registerCartExtraReducers } from './cartExtraReducers'
 
 export interface CartItem {
   id: string
@@ -80,9 +107,10 @@ export interface CartItem {
 export interface CartState {
   items: CartItem[]
   status: 'idle' | 'saving' | 'error'
+  error: string | null
 }
 
-const initialState: CartState = { items: [], status: 'idle' }
+const initialState: CartState = { items: [], status: 'idle', error: null }
 
 export const cartSlice = createSlice({
   name: 'cart',
@@ -100,15 +128,14 @@ export const cartSlice = createSlice({
       state.status = action.payload
     },
   },
+  extraReducers: registerCartExtraReducers,
 })
 
 export const { itemAdded, itemRemoved, statusChanged } = cartSlice.actions
 export const cartReducer = cartSlice.reducer
-export const selectCartItems = (state: RootState): readonly CartItem[] => state.cart.items
 ```
 
-When selector and store imports would form a cycle, move selectors into a separate selector module that imports
-`RootState` from the store.
+Keep `selectCartItems` in the selectors module; move selectors out if slice/store imports would form a runtime cycle.
 
 ## `combineSlices`
 
@@ -117,18 +144,42 @@ when an app genuinely benefits from feature-owned/code-split slices; a clear roo
 apps.
 
 ```ts
-// app/store/rootReducer.ts
-import { combineSlices } from '@reduxjs/toolkit'
-import { cartSlice } from '../features/cart/cartSlice'
-import { uiSlice } from '../features/ui/uiSlice'
+// app/features/reports/reportsSlice.ts
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-export const rootReducer = combineSlices(cartSlice, uiSlice)
-
-export type RootState = ReturnType<typeof rootReducer>
+export const reportsSlice = createSlice({
+  name: 'reports',
+  initialState: { ids: [] as string[] },
+  reducers: {
+    reportAdded(state, action: PayloadAction<string>) {
+      state.ids.push(action.payload)
+    },
+  },
+})
 ```
 
-If using `combineSlices` with `makeStore`, pass `reducer: rootReducer`; for lazy slices, declare the
-`withLazyLoadedSlices<LazyLoadedSlices>()` generic and keep lazy slice types in the root state type.
+```ts
+// app/store/rootReducer.ts
+import { combineSlices, type WithSlice } from '@reduxjs/toolkit'
+import { cartSlice } from '../features/cart/cartSlice'
+import { uiSlice } from '../features/ui/uiSlice'
+import { reportsSlice } from '../features/reports/reportsSlice'
+
+declare module '@reduxjs/toolkit' {
+  interface LazyLoadedSlices extends WithSlice<typeof reportsSlice> {}
+}
+
+export const rootReducer = combineSlices(cartSlice, uiSlice).withLazyLoadedSlices()
+
+// Call lazily after loading the feature code; inject does not dispatch actions.
+export function registerReportsSlice(): void {
+  reportsSlice.injectInto(rootReducer)
+}
+```
+
+If using `combineSlices` with `makeStore`, pass `reducer: rootReducer`. Lazy slices are optional root keys behind a
+selector proxy; call `injectInto(rootReducer)` or `rootReducer.inject(reportsSlice)` at runtime, and keep
+`overrideExisting` off/false unless an intentional override is documented. The eager root reducer remains the default.
 
 ## State design rules
 
@@ -139,21 +190,16 @@ If using `combineSlices` with `makeStore`, pass `reducer: rootReducer`; for lazy
 
 ## Anti-patterns
 
-- Module-scope store in SSR or Next.js code (shared across requests/users).
-- Storing server responses or RTK Query data in slices.
-- Storing `Date`/`Map`/`Set`/class instances and disabling `serializableCheck`.
-- Mutating state outside reducers or returning both mutation and new state from a reducer.
-- `RootState`/`AppDispatch` duplicated by hand instead of inferred from `makeStore`.
-- Using `combineSlices` as a default replacement for a simple root reducer.
-- Importing Immer's types directly instead of RTK's public types (`Draft` from `@reduxjs/toolkit`; `Patch` from
-  `@reduxjs/toolkit/query` for cache updates).
+- Module-scope store in SSR/Next.js; storing server responses; `Date`/`Map`/`Set`/classes with checks disabled.
+- Mutating state outside reducers or returning mutation + new state; duplicating `RootState`/`AppDispatch` by hand.
+- Using `combineSlices` by default; importing Immer types directly (`Draft`/`Patch` come from RTK).
 
 ## Validation
 
 - `npx tsc --noEmit` passes; `RootState`, `AppDispatch`, and action payloads infer without casts/`any`.
 - Test reducers directly with representative actions; assert immutability and expected state transitions.
 - Confirm development `serializableCheck`/immutability checks pass with real state transitions.
-- Verify no module-scope store exists in server/Next.js code (`makeStore` only).
+- Verify no module-scope store or listener middleware exists in server/Next.js code (`makeStore` only).
 - Review slice state to confirm no duplicated server data or derived values are stored.
 
 ## Sources

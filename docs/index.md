@@ -90,6 +90,7 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 - `npm run typecheck` — TypeScript typecheck for scripts/tests.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
+- `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks.
 - `npm run lint:md` / `npm run format:check` — Markdown lint and Prettier check.
 
 ## Evidence and maintenance rules

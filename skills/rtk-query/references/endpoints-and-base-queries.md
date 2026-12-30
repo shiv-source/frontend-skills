@@ -5,24 +5,54 @@
 ## Read this when
 
 - Creating `createApi`, choosing `fetchBaseQuery` or a custom base query, defining endpoints, tags, or typed hooks.
-- Normalizing errors, adding auth headers, or typing endpoint arguments/results/errors.
+- Normalizing errors, adding retry/auth refresh, or typing endpoint arguments/results/errors.
 
-## API definition
+## API definition and base URL
 
-Import React hooks from `@reduxjs/toolkit/query/react`; import core APIs (base queries, thunks) from
-`@reduxjs/toolkit/query`. `createApi` defines a `reducerPath`, `baseQuery`, tag types, and query/mutation endpoints.
-Generated React hooks are the default consumption path; `initiate` covers imperative access.
+Import React hooks from `@reduxjs/toolkit/query/react`; import core APIs (`fetchBaseQuery`, `retry`, `fakeBaseQuery`)
+from `@reduxjs/toolkit/query`. Keep tag types domain-oriented and small; tag both entity IDs and list types so detail
+and list queries invalidate together. Type every endpoint's argument, result, and error; never pass `any` through
+generics or hooks.
 
-- Keep tag types domain-oriented and small (`Product`, `Order`, `User`); tags describe entity families, not UI widgets.
-- Type every endpoint's argument, result, and error. Use `fetchBaseQuery`'s `FetchBaseQueryError` for normalized HTTP
-  errors, or define your own error union for custom base queries; never pass `any` through generics or hooks.
-- Use `providesTags` on queries and `invalidatesTags` on mutations to express invalidation relationships.
-- Use `skipToken` for disabled conditional queries when hooks must be called unconditionally (or `skip: true` when
-  providing an argument is harmless).
+`fetchBaseQuery` builds `new Request(...)`, which requires an **absolute URL** in Node/tests/SSR. Derive an absolute
+base URL outside the browser (or inject a test `baseQuery`/`fakeBaseQuery`); relative `'/api/'` throws `ERR_INVALID_URL`
+before `fetch` runs.
+
+```ts
+// app/services/baseQuery.ts
+import { fetchBaseQuery, retry } from '@reduxjs/toolkit/query'
+
+export const apiBaseUrl =
+  typeof window === 'undefined' ? (process.env.API_BASE_URL ?? 'http://localhost:3000/api/') : '/api/'
+
+export const rawBaseQuery = fetchBaseQuery({
+  baseUrl: apiBaseUrl,
+  credentials: 'include',
+  prepareHeaders: (headers) => {
+    headers.set('Accept', 'application/json')
+    return headers
+  },
+})
+
+// Retry transient network/5xx failures with capped exponential backoff.
+export const retryingBaseQuery = retry(rawBaseQuery, {
+  backoff: (attempt) => new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt)),
+  retryCondition: (error: unknown) => {
+    if (typeof error !== 'object' || error === null || !('status' in error)) return false
+    const status = (error as { status: unknown }).status
+    return status === 'FETCH_ERROR' || (typeof status === 'number' && status >= 500)
+  },
+})
+```
+
+`retry` defaults to 5 backoff retries; override globally or per endpoint with `extraOptions: { maxRetries }`. Call
+`retry.fail(error)` to stop immediately (for example non-retryable 4xx). `queryFn` endpoints bypass retry; do not retry
+non-idempotent mutations blindly.
 
 ```ts
 // app/services/productsApi.ts
-import { createApi, fetchBaseQuery, type FetchBaseQueryError } from '@reduxjs/toolkit/query/react'
+import { createApi } from '@reduxjs/toolkit/query/react'
+import { retryingBaseQuery } from './baseQuery'
 
 export interface Product {
   id: string
@@ -30,18 +60,16 @@ export interface Product {
   priceCents: number
   category: string
 }
-
 export interface ProductInput {
   name: string
   priceCents: number
   category: string
 }
-
 export type ProductTag = 'Product' | 'Order'
 
 export const productsApi = createApi({
   reducerPath: 'productsApi',
-  baseQuery: fetchBaseQuery({ baseUrl: '/api/', credentials: 'same-origin' }),
+  baseQuery: retryingBaseQuery,
   tagTypes: ['Product', 'Order'] satisfies ProductTag[],
   endpoints: (builder) => ({
     getProduct: builder.query<Product, string>({
@@ -50,7 +78,6 @@ export const productsApi = createApi({
     }),
     listProducts: builder.query<readonly Product[], { category?: string }>({
       query: (arg) => ({ url: 'products', params: { category: arg.category } }),
-      keepUnusedDataFor: 300,
       providesTags: (result) =>
         result ? [...result.map(({ id }) => ({ type: 'Product' as const, id })), 'Product'] : ['Product'],
     }),
@@ -60,71 +87,101 @@ export const productsApi = createApi({
     }),
   }),
 })
-
 export const { useGetProductQuery, useListProductsQuery, useCreateProductMutation } = productsApi
 ```
 
-Use `query` for `GET` reads and `mutation` for writes. `providesTags` callbacks receive `(result, error, arg)`; for list
-endpoints usually tag both individual entity IDs and the list type so both detail and list queries invalidate.
+Custom base queries, retry/backoff, auth refresh mutexes, and base-query tests live in the custom base queries and retry
+reference; route base-query work there.
 
-## Custom base queries
+## Standard Schema validation
 
-A custom base query wraps `fetchBaseQuery` (or your own fetch/GraphQL client) to add auth headers, token refresh, error
-normalization, or extra logging. Always preserve the `AbortSignal` from `baseQueryApi.signal`, and return
-`{ error: { status, data } }` or `{ data }` shapes.
+Prefer schema validation over casting `response.json()`: pass `responseSchema` (parsed result), `rawResponseSchema`
+(pre-transform raw result), `argSchema`, `errorResponseSchema`, `rawErrorResponseSchema`, and `metaSchema` with a
+Standard Schema (Zod/Valibot/ArkType); handle failures with `catchSchemaFailure`/`onSchemaFailure` and
+`NamedSchemaError`, or opt out per endpoint with `skipSchemaValidation`. Schema parsing infers/validates result types
+and returns normalized schema errors.
 
 ```ts
-import { fetchBaseQuery, type BaseQueryFn, type FetchArgs, type FetchBaseQueryError } from '@reduxjs/toolkit/query'
+// app/services/validatedApi.ts
+import type { StandardSchemaV1 } from '@standard-schema/spec'
+import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react'
 
-interface ApiError {
-  status: 'client' | 'server' | 'network'
-  message: string
+export interface Product {
+  id: string
+  name: string
 }
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: '/api/',
-  prepareHeaders: (headers) => {
-    headers.set('Accept', 'application/json')
-    return headers
+const productSchema: StandardSchemaV1<Product> = {
+  '~standard': {
+    version: 1,
+    vendor: 'custom',
+    validate(value: unknown) {
+      if (
+        typeof value === 'object' &&
+        value !== null &&
+        'id' in value &&
+        'name' in value &&
+        typeof value.id === 'string' &&
+        typeof value.name === 'string'
+      ) {
+        return { value: { id: value.id, name: value.name } }
+      }
+      return { issues: [{ message: 'Invalid product' }] }
+    },
   },
-})
-
-export const baseQueryWithAuth: BaseQueryFn<string | FetchArgs, unknown, ApiError> = async (
-  args,
-  api,
-  extraOptions,
-) => {
-  const result = await rawBaseQuery(args, api, extraOptions)
-  if (result.error) {
-    const status = result.error.status
-    const isNetwork = status === 'FETCH_ERROR'
-    const isServer = typeof status === 'number' && status >= 500
-    const error: ApiError = {
-      status: isNetwork ? 'network' : isServer ? 'server' : 'client',
-      message: isNetwork ? 'Network unavailable' : isServer ? 'Server error' : 'Request failed',
-    }
-    return { error }
-  }
-  return result
 }
 
-export type ProductsApiError = ApiError | FetchBaseQueryError
+export const validatedApi = createApi({
+  reducerPath: 'validatedApi',
+  baseQuery: fakeBaseQuery(),
+  endpoints: (builder) => ({
+    getProduct: builder.query<Product, string>({
+      queryFn: async (id) => ({ data: { id, name: 'Sample' } }),
+      responseSchema: productSchema,
+      catchSchemaFailure: (error, info) => ({ status: 'CUSTOM_ERROR', error: `${info.endpoint}: ${error.message}` }),
+      onSchemaFailure: (error) => console.error(error),
+    }),
+  }),
+})
 ```
 
-To honor auth refresh, perform the retry inside the base query using `api.dispatch`/`api.getState` and pass the same
-`signal`; do not create module-scope mutable auth state. Keep base queries pure per request and testable.
+## Typed results, errors, and guards
 
-## Typed endpoint shapes
-
-- Query arg types are the hook's first argument; results and errors flow into hook result unions (`isLoading`,
-  `isSuccess`, `isError`, `error`, `data`, `refetch`).
-- Mutation trigger types expose `trigger(arg)` and `.unwrap()` which throws on error; catch typed errors in the caller.
-- Use transforms (`transformResponse`, `transformErrorResponse`) to validate/narrow unknown server payloads; never cast
-  `response.json()` directly to a domain type without validation.
-- Prefer `typed` helper wrappers/endpoint-level generics over casting hook results; avoid `any` in generics.
+Hook `error` is `BaseQueryError | SerializedError | undefined`; `catch`/`.unwrap()` rejections are `unknown`. Narrow
+both with runtime guards before reading fields. Use `TypedUseQueryHookResult`/`TypedUseMutationResult` instead of
+casting results; prefer schema/transform validation over casting `response.json()` to a domain type.
 
 ```ts
-import { useGetProductQuery } from './productsApi'
+// app/services/apiErrors.ts
+import type { SerializedError } from '@reduxjs/toolkit'
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query'
+
+export function isFetchBaseQueryError(error: unknown): error is FetchBaseQueryError {
+  return typeof error === 'object' && error !== null && 'status' in error
+}
+
+export function isErrorWithMessage(error: unknown): error is { message: string } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'message' in error &&
+    typeof (error as { message: unknown }).message === 'string'
+  )
+}
+
+export function getErrorMessage(error: unknown): string {
+  if (isFetchBaseQueryError(error)) {
+    if (isErrorWithMessage(error.data)) return error.data.message
+    return typeof error.status === 'number' ? `Request failed (${error.status})` : 'Network error'
+  }
+  if (isErrorWithMessage(error)) return error.message
+  return (error as SerializedError | null)?.message ?? 'Unexpected error'
+}
+```
+
+```ts
+// app/features/products/hooks/useProductName.ts
+import { useGetProductQuery } from '../../../services/productsApi'
 
 export function useProductName(id: string): string {
   const { data, isLoading, isError } = useGetProductQuery(id)
@@ -134,39 +191,28 @@ export function useProductName(id: string): string {
 }
 ```
 
-## Error handling conventions
-
-- Normalize errors into a consistent union (`status`, `message`, optional field errors) so UI can render safe messages
-  and retry decisions.
-- Avoid showing raw server error bodies or stack traces to users; log redacted server-side context.
-- Map 401/403 to auth/authorization flows in the base query or calling layer without leaking token details.
-- Treat all response data as untrusted input when rendering; validate/narrow before transformation.
+For error tests, use `fakeBaseQuery<ApiError>()` with `queryFn` returning `{ error }` and assert the error shape.
 
 ## Anti-patterns
 
-- Defining endpoint generics with `any`, casting responses without validation, or throwing raw `Response` objects into
-  UI code.
-- Putting auth tokens/secrets in query arguments, cache data, or logs.
-- Duplicating API responses in Redux slices; use RTK Query cache selectors instead.
-- Raw `fetch` wrappers per component instead of a shared `createApi`/base query.
-- Base queries that ignore `AbortSignal` or swallow errors into `{ data: undefined }`.
-- Overly broad tag types (single `'ALL'` tag) causing refetch storms or missed invalidations.
-- Importing hooks from `@reduxjs/toolkit/query/react` in Server Components (Next.js App Router); RTK Query is
-  client-only there.
+- Relative `baseUrl: '/api/'` in Node/SSR/tests; casting responses without validation; `any` in generics.
+- Secrets in arguments/cache/logs or module-scope mutable refresh state; ignoring `AbortSignal` or dropping
+  `status`/`data`.
+- Retrying non-idempotent mutations or creating refresh loops; broad `'ALL'` tags; hooks in Server Components.
 
 ## Validation
 
-- `npx tsc --noEmit` passes with typed endpoint generics, tag types, and error unions; no `any`.
-- Test success/error/abort paths of the base query (including network failure and 401/500 normalization).
-- Verify cache tags: query provides expected IDs/types; mutation invalidates detail and list caches.
-- Confirm hooks render loading/error/empty/success states with typed results.
-- Re-check `createApi`, `fetchBaseQuery`, and utility signatures against RTK 2.17 docs/types.
+- `npx tsc --noEmit` passes with typed endpoint generics, error unions/guards, and no `any`.
+- Test success/error/abort paths in Node/SSR and browser: absolute Request URL, retry limits/backoff, 401 refresh mutex
+  (single retry/no loop), and normalized error status/data.
+- Verify tags: queries provide expected IDs/types; mutations invalidate detail and list caches.
+- Re-check `createApi`, `fetchBaseQuery`, `retry`, and utility signatures against RTK 2.17 docs/types.
 
 ## Sources
 
 - [RTK Query overview](https://redux.js.org/toolkit/rtk-query/overview) and
-  [RTK Query usage with TypeScript](https://redux.js.org/toolkit/rtk-query/usage-with-typescript) (accessed 2026-12-30).
-- [RTK Query `createApi`](https://redux.js.org/toolkit/rtk-query/api/createApi) and
-  [`fetchBaseQuery`](https://redux.js.org/toolkit/rtk-query/api/fetchBaseQuery) (accessed 2026-12-30).
-- [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).
-- [`@reduxjs/toolkit` on npm](https://www.npmjs.com/package/@reduxjs/toolkit) (accessed 2026-12-30).
+  [TypeScript usage](https://redux.js.org/toolkit/rtk-query/usage-with-typescript) (accessed 2026-12-30).
+- [Customizing queries and base queries](https://redux.js.org/toolkit/rtk-query/usage/customizing-queries) and
+  [request behavior](https://redux.js.org/toolkit/rtk-query/usage/request-behavior) (accessed 2026-12-30).
+- [`fetchBaseQuery`](https://redux.js.org/toolkit/rtk-query/api/fetchBaseQuery) and
+  [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases) (accessed 2026-12-30).

@@ -9,41 +9,139 @@
 
 ## Source maps and stack traces
 
-- Generate production source maps where error tracking needs readable stacks; map minified client and server stacks back
-  to source before diagnosing.
-- Do not serve source maps publicly if they reveal source code/secrets; upload them to your error monitor or serve them
-  behind authentication. Check `productionBrowserSourceMaps`/server source-map settings and CDN behavior.
-- Correlate minified stacks with release/deployment identifiers so the right source maps apply (Next.js
-  `deploymentId`/build ID, bundler release tags).
+- Next.js 16.5: `productionBrowserSourceMaps: true` emits maps served publicly (use only if public source is
+  acceptable); `experimental.serverSourceMaps: true` emits server maps; `enablePrerenderSourceMaps` (top-level, default
+  `true`) consumes prerender maps but does not generate them; `next build --debug-prerender` generates server
+  maps/stacks (never deploy); `turbopack.debugIds: true` adds release-matching IDs. Map minified stacks, check CDN
+  behavior, and correlate release/deployment IDs.
 
 ## Structured logging and error reporting
 
-- Log structured events (JSON) with route, release/deployment ID, request ID, component/stack context, and error
-  digest/code; avoid free-form strings that are hard to aggregate.
-- Redact tokens, cookies, passwords, authorization headers, raw request bodies, and PII before logs/analytics/error
-  reports leave the app. Treat logs, analytics, and error reports as data egress.
-- Capture client errors via error boundaries/root error callbacks/RUM and server errors via framework hooks (for example
-  Next.js `onRequestError`/instrumentation); correlate client `error.digest` references with server logs.
-- Do not paste secrets or raw user data into issues, chat, or AI prompts; use sanitized fixtures.
+- Emit structured JSON with an allowlisted envelope (`level`, `event`, `timestamp`, route/release/requestId/status,
+  serialized `error`) and one nested `fields` object—never spread untrusted fields onto the envelope. Recursively redact
+  secrets/PII before logs/analytics/error reports leave the app.
+- Capture client errors via boundaries/root callbacks/RUM and server errors via framework hooks (Next.js
+  `onRequestError`/instrumentation); correlate client error digests with server logs.
+- Gate Redux DevTools off in production (`devTools: process.env.NODE_ENV !== 'production'`) or sanitize action/state;
+  `createApiActionSanitizer` only labels action types. Never paste secrets/raw data into issues, chat, or AI prompts.
 
 ```ts
-type LogFields = Record<string, string | number | boolean | null | undefined>
+// lib/log.ts
+type LogLevel = 'info' | 'warn' | 'error'
 
-const SENSITIVE_KEYS = /token|secret|password|cookie|authorization|session/i
+interface SerializedError {
+  name: string
+  message: string
+  digest?: string
+}
 
-function redact(fields: LogFields): LogFields {
-  const safe: LogFields = {}
-  for (const [key, value] of Object.entries(fields)) {
-    safe[key] = SENSITIVE_KEYS.test(key) ? '[redacted]' : value
+interface LogContext {
+  route?: string
+  release?: string
+  requestId?: string
+  status?: number
+  error?: unknown
+  now?: Date
+}
+
+interface LogEvent extends Omit<LogContext, 'error' | 'now'> {
+  level: LogLevel
+  event: string
+  timestamp: string
+  error?: SerializedError
+  fields: Record<string, unknown>
+}
+
+const SENSITIVE_KEY =
+  /token|secret|password|cookie|authorization|session|api[-_]?key|email|phone|address|ssn|\bname\b|\bip\b/i
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function redact(value: unknown, key?: string): unknown {
+  // Recurse and redact sensitive key names.
+  if (key !== undefined && SENSITIVE_KEY.test(key)) return '[redacted]'
+  if (Array.isArray(value)) return value.map((item) => redact(item))
+  if (isRecord(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([nestedKey, nestedValue]) => [nestedKey, redact(nestedValue, nestedKey)]),
+    )
   }
-  return safe
+  return value
 }
 
-export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields: LogFields): void {
-  const payload = JSON.stringify({ level, event, ts: new Date().toISOString(), ...redact(fields) })
-  if (level === 'error') console.error(payload)
-  else console.info(payload)
+export function serializeError(error: unknown): SerializedError {
+  if (error instanceof Error) {
+    const digest = 'digest' in error && typeof error.digest === 'string' ? error.digest : undefined
+    return digest ? { name: error.name, message: error.message, digest } : { name: error.name, message: error.message }
+  }
+  return { name: 'UnknownError', message: typeof error === 'string' ? error : 'Unexpected error' }
 }
+
+export function createLogEvent(
+  level: LogLevel,
+  event: string,
+  fields: Record<string, unknown>,
+  context: LogContext = {},
+): LogEvent {
+  const { error, now, ...meta } = context
+  const safeFields = redact(fields)
+  return {
+    level,
+    event,
+    timestamp: (now ?? new Date()).toISOString(),
+    ...meta,
+    ...(error !== undefined ? { error: serializeError(error) } : {}),
+    fields: isRecord(safeFields) ? safeFields : { value: safeFields },
+  }
+}
+```
+
+```ts test
+// lib/log.test.ts
+import { expect, test } from 'vitest'
+import { createLogEvent, redact, serializeError } from './log'
+
+test('recursively redacts secrets and PII in fields', () => {
+  expect(
+    redact({
+      email: 'ada@example.com',
+      apiKey: 'secret-key',
+      token: 'abc',
+      cookie: 'session=1',
+      nested: { phone: '555-0100', name: 'Ada', safe: 'visible' },
+    }),
+  ).toEqual({
+    email: '[redacted]',
+    apiKey: '[redacted]',
+    token: '[redacted]',
+    cookie: '[redacted]',
+    nested: { phone: '[redacted]', name: '[redacted]', safe: 'visible' },
+  })
+})
+
+test('keeps the log envelope protected from field overrides', () => {
+  const payload = createLogEvent('info', 'request.completed', {
+    level: 'error',
+    event: 'spoofed',
+    timestamp: '1999-01-01',
+    email: 'ada@example.com',
+  })
+  expect(payload.level).toBe('info')
+  expect(payload.event).toBe('request.completed')
+  expect(payload.timestamp).not.toBe('1999-01-01')
+  expect(payload.fields).toMatchObject({ email: '[redacted]' })
+})
+
+test('serializes errors explicitly without stacks', () => {
+  const error = Object.assign(new Error('boom'), { digest: 'abc123' })
+  expect(serializeError(error)).toEqual({ name: 'Error', message: 'boom', digest: 'abc123' })
+  expect(createLogEvent('error', 'request.failed', {}, { error })).toMatchObject({
+    level: 'error',
+    error: { name: 'Error', message: 'boom', digest: 'abc123' },
+  })
+})
 ```
 
 ## Reproducing production issues
@@ -61,27 +159,32 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 
 - Re-run the original production scenario and confirm expected behavior; check logs for new errors/warnings and
   redaction correctness.
-- Add a regression test (integration/E2E) covering the failure path where feasible; include production build mode in CI
-  when the bug is production-specific.
-- Verify the fix works with the real proxy/CDN/cache behavior and doesn't just work in dev.
+- Add a regression test (integration/E2E) covering the failure path; include production build mode in CI when
+  production-specific, and verify against real proxy/CDN/cache behavior.
+
+## Real-device capture and incident hardening
+
+- Capture real-device/network evidence (OS/browser/build, network, sanitized HAR/trace/screenshot) in a clean profile
+  matching production proxy/CDN/cache and release IDs. DevTools extensions/MCP helpers (`next-devtools-mcp`,
+  `agent-browser`) run third-party code and can read page data—pin official tools, use least-privilege tokens, and never
+  point them at production sessions with secrets. Preserve sanitized incident evidence/timeline, contain with kill
+  switches/rollback, and add a regression test/alert.
 
 ## Anti-patterns
 
-- Debugging production issues only in `next dev` or with caching disabled.
-- Serving source maps publicly when they expose source or secrets.
-- Logging full request/response bodies, authorization headers, cookies, or tokens.
-- Reproducing with real user PII instead of sanitized fixtures.
-- Declaring a fix without verifying in a production build and against the real infrastructure behavior.
-- Ignoring release correlation; changing code without confirming deployed version.
+- Debugging only in dev/with caches disabled; serving public source maps or deploying `--debug-prerender`.
+- Logging raw bodies/headers/cookies/tokens, spreading fields onto the envelope, or serializing raw stacks.
+- Shipping DevTools enabled/sharing unsanitized traces; reproducing with real PII; production fixes without
+  verification.
 
 ## Validation
 
 - Confirm the issue reproduces in production mode and is fixed there, not only in dev.
-- Verify structured logs contain correlation fields and redacted sensitive keys; check error monitor receives expected
-  errors with mapped stacks.
-- Confirm source map access is restricted/appropriate and release IDs map stacks correctly.
-- Run the regression test/scenario and verify no new errors or warnings.
-- Review logs/metrics for the fixed path after deployment where possible.
+- Verify structured logs contain correlation fields and redacted secrets/PII with protected envelopes; run the redaction
+  unit test; check the error monitor receives explicit error `name`/`message`/`digest` without stacks.
+- Confirm production builds disable Redux DevTools or apply custom sanitizers before sharing traces.
+- Confirm source-map access, release/debug-ID mapping, no `--debug-prerender` deploy, regression test passes, and
+  logs/metrics are clean after deployment; use pinned official DevTools/MCP tools in a clean profile.
 
 ## Sources
 
@@ -92,3 +195,6 @@ export function logEvent(level: 'info' | 'warn' | 'error', event: string, fields
 - [React error boundaries and root error callbacks](https://react.dev/reference/react-dom/client/createRoot) (accessed
   2026-12-30).
 - [Next.js data security](https://nextjs.org/docs/app/guides/data-security) (accessed 2026-12-30).
+- [`configureStore`](https://redux.js.org/toolkit/api/configureStore) and
+  [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer) (accessed
+  2026-12-30).

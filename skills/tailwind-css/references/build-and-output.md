@@ -101,8 +101,8 @@ const answer = 42
 
 - [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) — scrollbar, zoom, tab-size, `--default()`,
   and loaders (accessed 2026-12-30).
-- [Tailwind CSS detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files) and
-  [optimizing production](https://tailwindcss.com/docs/optimizing-for-production) (accessed 2026-12-30).
+- [Tailwind CSS detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+  (accessed 2026-12-30).
 - [Tailwind CSS installation](https://tailwindcss.com/docs/installation) — Vite, PostCSS, CLI, and dedicated
   integrations (accessed 2026-12-30).
 - [Next.js CSS documentation](https://nextjs.org/docs/app/getting-started/css) (accessed 2026-12-30).

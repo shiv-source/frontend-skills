@@ -23,16 +23,18 @@ authenticated viewer) rather than as a default replacement for explicit props.
 - `useRef` requires an initial value in React 19. Use `useRef<T | null>(null)` when the value starts empty.
 
 ```tsx
+// components/field/Field.tsx
 import { useId, type ComponentPropsWithRef, type ReactNode } from 'react'
 
-interface FieldProps extends Omit<ComponentPropsWithRef<'input'>, 'id'> {
+interface FieldProps extends ComponentPropsWithRef<'input'> {
   label: string
   hint?: ReactNode
 }
 
-export function Field({ label, hint, ...inputProps }: FieldProps) {
+export function Field({ label, hint, id: providedId, ...inputProps }: FieldProps) {
   const generatedId = useId()
-  const id = inputProps.name ?? generatedId
+  // Derive from useId or an explicit id prop, never from a non-unique name.
+  const id = providedId ?? generatedId
   const hintId = hint ? `${id}-hint` : undefined
   return (
     <div>
@@ -57,7 +59,7 @@ components should have explicit prop interfaces; avoid `any` and unnecessary typ
 - Keep state minimal and serializable. Avoid storing DOM nodes, functions, or derived collections in state.
 - Use `useId` for generated DOM IDs used by labels and ARIA relationships so server and client output match.
 
-```tsx
+```ts fragmentx
 import { useId, useReducer } from 'react'
 
 type Step = 'idle' | 'validating' | 'ready'
@@ -127,7 +129,8 @@ export function useTheme(): Theme {
 ```
 
 React 19 renders `<ThemeContext value={...}>` directly; `ThemeContext.Provider` still works but is no longer required.
-In Server Components, Context providers must be rendered from a Client Component.
+`createContext` lives in client modules; in React 19.3 a Server Component may render that client Context directly, but
+cannot create Context or call `useContext`.
 
 ## Refs
 
@@ -141,7 +144,7 @@ Use stable, domain-based keys for list items. Array indexes are unsafe for reord
 because React reuses the wrong component state. Do not generate keys during render from random values or timestamps.
 Keys are not props; never rely on `key` inside the child component.
 
-```tsx
+```ts fragmentx
 interface Todo {
   id: string
   title: string

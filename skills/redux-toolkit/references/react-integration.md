@@ -28,7 +28,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Provider } from 'react-redux'
 import { makeStore } from './store/store'
-import { App } from './App'
+import { App } from '../App'
 
 const store = makeStore()
 const container = document.getElementById('root')
@@ -41,6 +41,13 @@ createRoot(container).render(
     </Provider>
   </StrictMode>,
 )
+```
+
+```tsx
+// App.tsx
+export function App() {
+  return <main>App</main>
+}
 ```
 
 Server-rendered or Next.js apps must create the store per request/client (see the SSR and Next.js reference); do not
@@ -109,6 +116,7 @@ export function useCartCount(): number {
 
 ```ts
 // app/features/cart/hooks/useCartActions.ts
+import { useMemo } from 'react'
 import { itemAdded, itemRemoved } from '../cartSlice'
 import { useAppDispatch } from '../../../store/hooks'
 
@@ -119,14 +127,18 @@ interface CartActions {
 
 export function useCartActions(): CartActions {
   const dispatch = useAppDispatch()
-  return {
-    addItem: (item) => {
-      dispatch(itemAdded(item))
-    },
-    removeItem: (id) => {
-      dispatch(itemRemoved(id))
-    },
-  }
+  // Stable object/callback identities keep Effect dependencies predictable.
+  return useMemo(
+    () => ({
+      addItem: (item) => {
+        dispatch(itemAdded(item))
+      },
+      removeItem: (id) => {
+        dispatch(itemRemoved(id))
+      },
+    }),
+    [dispatch],
+  )
 }
 ```
 
@@ -166,6 +178,6 @@ export function useCartActions(): CartActions {
 - [React Redux hooks](https://react-redux.js.org/api/hooks) and
   [React Redux TypeScript guide](https://react-redux.js.org/using-react-redux/usage-with-typescript) (accessed
   2026-12-30).
-- [Redux Toolkit with React](https://redux.js.org/usage/usage-with-typescript) (accessed 2026-12-30).
+- [Redux Toolkit TypeScript usage](https://redux.js.org/usage/usage-with-typescript) (accessed 2026-12-30).
 - [Redux style guide](https://redux.js.org/style-guide/) (accessed 2026-12-30).
 - [`react-redux` on npm](https://www.npmjs.com/package/react-redux) (accessed 2026-12-30).

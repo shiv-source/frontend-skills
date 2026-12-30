@@ -21,7 +21,8 @@ the same app's data — call the data source directly to avoid an extra server r
 - Start independent requests in parallel (`Promise.all`/`Promise.allSettled`) and avoid waterfalls; start a request
   early to preload it and let the consuming component reuse the memoized promise.
 
-```tsx
+```ts
+// app/lib/products.ts
 import { cache } from 'react'
 
 export interface Product {
@@ -29,19 +30,19 @@ export interface Product {
   name: string
 }
 
+interface ProductsStore {
+  findById(id: string): Promise<Product | null>
+}
+
+declare const db: { products: ProductsStore }
+
 export const getProduct = cache(async (id: string): Promise<Product | null> => {
   return db.products.findById(id)
 })
-
-export default async function ProductPage({ params }: PageProps<'/products/[id]'>) {
-  const { id } = await params
-  const product = await getProduct(id)
-  if (!product) return <p>Product not found.</p>
-  return <h1>{product.name}</h1>
-}
 ```
 
 ```tsx
+// app/dashboard/page.tsx
 export default async function Dashboard() {
   const [profileResult, ordersResult] = await Promise.allSettled([loadProfile(), loadOrders()])
   const profile = profileResult.status === 'fulfilled' ? profileResult.value : null
@@ -66,18 +67,20 @@ async function loadOrders(): Promise<readonly string[]> {
 
 Start a request before slower work and let the consuming Server Component read the same memoized result via `fetch`
 memoization, `React.cache`, or a Cache Function (`'use cache'`; uses a private cache when request APIs are read). Call
-the loader without awaiting it to warm the request, then await it where the data is needed.
+the shared loader without awaiting it to warm the request (handle rejection with `.catch`), then await the same loader
+where the data is needed.
 
 ```tsx
 // app/posts/[id]/page.tsx
+import { getProduct } from '../../lib/products'
 import { ProductDetails } from './_components/ProductDetails'
 
 export default async function PostDetailPage({ params }: PageProps<'/posts/[id]'>) {
   const { id } = await params
-  void getProduct(id)
+  void getProduct(id).catch(() => undefined)
   return (
     <main>
-      <h1>Product</h1>
+      <h1>Post</h1>
       <ProductDetails id={id} />
     </main>
   )
@@ -86,6 +89,8 @@ export default async function PostDetailPage({ params }: PageProps<'/posts/[id]'
 
 ```tsx
 // app/posts/[id]/_components/ProductDetails.tsx
+import { getProduct } from '../../../lib/products'
+
 export async function ProductDetails({ id }: { id: string }) {
   const product = await getProduct(id)
   return <p>{product ? product.name : 'Not found'}</p>
@@ -150,6 +155,7 @@ async function loadRecommendations(id: string): Promise<readonly string[]> {
 `loading.tsx` example:
 
 ```tsx
+// app/dashboard/loading.tsx
 export default function Loading() {
   return <p role="status">Loading...</p>
 }

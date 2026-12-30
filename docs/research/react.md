@@ -81,7 +81,12 @@ The current patch is 19.3.1 (2026-10-14).
   warns when `use` is used incorrectly in a conditional.
 - Use `startTransition` for non-urgent state updates, `useDeferredValue` for
   deferring an expensive subtree, and `<Suspense>` for fallbacks around async
-  work.
+  work. State updates after an `await` inside a transition are not Transition
+  updates automatically; wrap each post-await update in another
+  `startTransition` (documented React limitation). The standalone
+  `startTransition` is not tied to a component, so errors go to `reportError`
+  instead of an error boundary; `useTransition`'s version can reach an
+  enclosing boundary.
 - `<Activity mode="hidden">` hides children, unmounts Effects, and defers
   updates while preserving component state. It is useful for background
   pre-rendering and preserving UI state. It is not a general CSS hide/show
@@ -94,7 +99,9 @@ The current patch is 19.3.1 (2026-10-14).
   a wrapper element.
 - `browser()` from `react-dom` opts a component out of server rendering: it
   suspends on the server and proceeds on the client. Use it for browser-only
-  render paths instead of `typeof window` branching that breaks hydration.
+  render paths instead of `typeof window` branching that breaks hydration. It
+  must be called with `use()` from a Client Component inside a `<Suspense>`
+  boundary during SSR; `reason` and `onBrowserBailout` report bailouts.
 
 ### React Compiler and Rules-of-React linting
 
@@ -107,7 +114,8 @@ The current patch is 19.3.1 (2026-10-14).
 - Compiler correctness depends on pure components and Rules of React. Fix rule
   violations instead of disabling diagnostics.
 - Cover compiler adoption: installation, `target` compatibility, compilation
-  modes such as `annotation`/`'use memo'`, runtime `gating`, `panicThreshold`,
+  modes such as `annotation`/`'use memo'`, runtime `gating`, `panicThreshold`
+  (`'none'` in production; stricter values are temporary development debugging),
   `logger`, and debugging skipped or failed compilations. Use the current
   compiler configuration reference for exact option values.
 - Cover `eslint-plugin-react-hooks` current flat-config setup and
@@ -128,8 +136,15 @@ The current patch is 19.3.1 (2026-10-14).
 - React DOM server APIs include streaming and static rendering. Use
   `renderToPipeableStream` in Node.js and prefer Node Streams over Web Streams
   where possible; cover the static `prerender`/`resume` and Web Streams variants
-  with their runtime caveats. Legacy string rendering (`renderToString` and
-  `renderToStaticMarkup`) is limited and should not be the default for apps.
+  with their runtime caveats. `renderToReadableStream` predates React 19.2;
+  `prerender`/`prerenderToNodeStream` shipped in React 19.0; `resume` and
+  `resumeAndPrerender` arrived in React 19.2. `renderToPipeableStream` has no
+  `signal` option (use returned `abort`); `signal` is supported on
+  `renderToReadableStream`, `resume`, and `prerender*`. Pass
+  `bootstrapScripts`/`bootstrapModules` and match `identifierPrefix` with
+  `hydrateRoot` so server HTML hydrates. Legacy string rendering
+  (`renderToString` and `renderToStaticMarkup`) is limited and should not be the
+  default for apps.
 - React 19.2 batches streamed Suspense reveals for a short period to protect
   LCP and align with client rendering; React 19.3 fixes multiple hydration and
   dehydrated Suspense issues.
@@ -140,8 +155,11 @@ The current patch is 19.3.1 (2026-10-14).
   and SSR behavior; do not duplicate framework-specific asset pipelines.
 - `createPortal` renders outside the parent DOM hierarchy while preserving
   React event bubbling and context ownership. `flushSync` forces synchronous
-  DOM updates and is an escape hatch with performance and ordering caveats.
-  `requestFormReset` belongs with the form/action API.
+  DOM updates and is an escape hatch; it is forbidden (warns and no-ops) during
+  render, in class lifecycles, and in `useEffect`/`useLayoutEffect`, but safe in
+  event handlers and browser callbacks. `requestFormReset` belongs with the
+  form/action API and is called inside an Action/Transition before awaiting;
+  `<form action>` resets uncontrolled fields automatically.
 - `browser()` from `react-dom` opts a component out of server rendering: it
   suspends on the server and proceeds on the client. Use it instead of
   `typeof window` branching that breaks hydration.
@@ -164,9 +182,12 @@ The current patch is 19.3.1 (2026-10-14).
 - `createRoot`/`hydrateRoot` accept `onUncaughtError`, `onCaughtError`, and
   `onRecoverableError`; use them to report errors without swallowing the
   recovery path. Hydration recoverable errors include server/client mismatch.
-- `captureOwnerStack` helps attribute errors to the nearest component owner.
-  Strip component stacks in production when they expose implementation details
-  or sensitive data.
+- `captureOwnerStack` is development-only: it is exported only in development
+  builds (`undefined` in production) and returns `null` outside render, Effects,
+  React event handlers, and root error callbacks. Use a namespace import guarded
+  by `process.env.NODE_ENV !== 'production'`; prefer root error callbacks over
+  `componentDidCatch` (not a documented call site). Strip component stacks in
+  production when they expose implementation details or sensitive data.
 - Do not use `suppressHydrationWarning` to hide real mismatches. It is a
   one-level escape hatch for known, intentional differences.
 - Suspense and error boundaries should be composed deliberately; an uncaught
@@ -190,8 +211,10 @@ The current patch is 19.3.1 (2026-10-14).
   across React 19.x minors; do not build a custom RSC framework from these
   internals without pinning versions.
 - React's `cache` deduplicates work for a render/request scope; `cacheSignal`
-  exposes the cache lifetime for aborting work in RSC environments. Both are
-  not cross-request caches. Experimental taint APIs (`experimental_taint*`)
+  returns an `AbortSignal | null` in RSC environments (`null` in Client
+  Components) for aborting work; `@types/react-dom` augments `CacheSignal` to
+  extend `AbortSignal`, and work started outside rendering is not aborted. Both
+  are not cross-request caches. Experimental taint APIs (`experimental_taint*`)
   are defense-in-depth, not a replacement for filtering data and authorization.
 - Authentication, authorization, input validation, caching, routing, and
   deployment remain framework responsibilities. The Next.js skill owns those
@@ -295,6 +318,13 @@ contract to the Next.js skill.
   (accessed 2026-12-30).
 - [React API reference map](https://react.dev/llms.txt) and
   [React DOM reference](https://react.dev/reference/react-dom)
+  (accessed 2026-12-30).
+- [captureOwnerStack](https://react.dev/reference/react/captureOwnerStack),
+  [useTransition](https://react.dev/reference/react/useTransition),
+  [browser](https://react.dev/reference/react-dom/browser),
+  [renderToPipeableStream](https://react.dev/reference/react-dom/server/renderToPipeableStream),
+  [requestFormReset](https://react.dev/reference/react-dom/requestFormReset), and
+  [panicThreshold](https://react.dev/reference/react-compiler/panicThreshold)
   (accessed 2026-12-30).
 - [React Server Components](https://react.dev/reference/rsc/server-components)
   and [Server Functions](https://react.dev/reference/rsc/server-functions)

@@ -14,7 +14,7 @@ Whoever creates a resource owns its cleanup. Every Effect that acquires a resour
 releases it; every one-shot helper releases temporary resources in a `finally` block. Cleanup must be idempotent because
 Strict Mode runs setup, cleanup, and setup again in development, and React may unmount while work is in flight.
 
-```tsx
+```ts fragmentx
 useEffect(() => {
   const controller = new AbortController()
   void load(controller.signal)
@@ -69,15 +69,11 @@ export function downloadBlob(blob: Blob, filename: string): void {
 
 ## React-specific retention
 
-- `useRef` values live for the component's full lifetime. Do not keep large arrays, blobs, or detached DOM subtrees in
-  refs after they are no longer needed.
-- `<Activity>` preserves state while hidden and unmounts Effects; hidden content still consumes memory. Do not use it as
-  an unbounded cache for every route or list.
-- Context and provider values are retained while mounted; keep large data out of long-lived providers.
-- `useSyncExternalStore` snapshots must be cached and immutable. Returning a new array/object from `getSnapshot` causes
-  render loops and allocation churn.
-- React Compiler removes avoidable memoization work but does not clean up resources. Effects and external ownership
-  still need explicit cleanup.
+- Refs/Context/providers live for the component's lifetime; do not retain large arrays, blobs, detached DOM subtrees, or
+  large context values longer than needed.
+- `<Activity>` preserves state while hidden and unmounts Effects; hidden content still consumes memory—not an unbounded
+  route cache.
+- `useSyncExternalStore` snapshots must be cached/immutable; React Compiler does not clean up resources.
 
 ## Caches and module-level state
 
@@ -97,6 +93,15 @@ server, and never let a client cache grow without a bound.
 const MAX_ENTRIES = 100
 const cache = new Map<string, string>()
 
+// Client-only module cache with explicit get/clear and bounded eviction.
+export function getCached(key: string): string | undefined {
+  return cache.get(key)
+}
+
+export function clearCache(): void {
+  cache.clear()
+}
+
 export function setCached(key: string, value: string): void {
   cache.delete(key)
   cache.set(key, value)
@@ -109,14 +114,11 @@ export function setCached(key: string, value: string): void {
 
 ## Framework and library boundaries
 
-- **SSR:** never store request data in module scope. Create stores, caches, and clients per request; abort streams when
-  the request signal aborts; cancel server stream sources when the consumer cancels.
-- **Redux Toolkit:** create a store per request in SSR/Next.js; clean up listener middleware effects and honor
-  `thunkAPI.signal`; do not create a module-scope store in server code.
-- **RTK Query:** unsubscribe hooks when components unmount; tune `keepUnusedDataFor`; close EventSource/WebSocket and
-  timers when `cacheEntryRemoved` fires; call `resetApiState()` when discarding a per-request store.
-- **Next.js:** close Route Handler stream timers on both request abort and `ReadableStream.cancel()`; avoid client-only
-  globals during server rendering. Follow the owning framework/state references for their lifecycle contracts.
+Ownership of library/framework resources stays with the owning skill: follow `redux-toolkit`/`rtk-query` for store and
+cache lifecycle, `nextjs` for request/Route Handler streams and server caches, and framework data libraries for
+fetching. The generic rule here still applies: never store per-request data in module scope on the server; create
+stores, caches, and clients per request, and abort or close them when the request or consumer ends. Mark browser-only
+module caches as client-only (`'use client'` in RSC apps) and never share tenant/user data across sessions.
 
 ## Anti-patterns
 
@@ -139,15 +141,14 @@ export function setCached(key: string, value: string): void {
 
 ## Sources
 
-- [React: Cleaning up an Effect](https://react.dev/reference/react/useEffect#cleaning-up-an-effect),
+- [React: Cleaning up an Effect](https://react.dev/reference/react/useEffect),
   [useEffectEvent](https://react.dev/reference/react/useEffectEvent), and
   [useSyncExternalStore](https://react.dev/reference/react/useSyncExternalStore) (accessed 2026-12-30).
 - [MDN: AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController),
-  [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL), and
+  [URL.revokeObjectURL](https://developer.mozilla.org/en-US/docs/Web/API/URL/revokeObjectURL_static), and
   [WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) (accessed
   2026-12-30).
 - [MDN: Worker.terminate](https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate),
   [MessagePort.close](https://developer.mozilla.org/en-US/docs/Web/API/MessagePort/close), and
   [ResizeObserver.disconnect](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver/disconnect) (accessed
   2026-12-30).
-- [Chrome DevTools: Memory panel](https://developer.chrome.com/docs/devtools/memory) (accessed 2026-12-30).

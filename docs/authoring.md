@@ -28,7 +28,16 @@ TypeScript and security rules, the example verification procedure, and maintenan
   `markdownlint-cli2` with `.markdownlint-cli2.jsonc`.
 - Run `npm run format` before validation and `npm run format:check` and `npm run lint:md` before every commit.
 - Fenced code blocks always declare a language (`text`, `ts`, `tsx`, `js`, `css`, `html`, `json`, `mermaid`, and so on).
-- Use Mermaid fenced code blocks for diagrams and flows. Do not use ASCII art. Example:
+- Every `ts`/`tsx` fence starts with a file-path comment (`// components/button/Button.tsx`) or carries `fragment` in
+  its info string (` ```ts fragment `). A fence that shows multiple files introduces each file with its own path
+  comment. `anti-pattern` and `migration` fences are excluded from path-label and compile checks. Paths are relative
+  POSIX paths and must follow the naming convention under "TypeScript and safety rules".
+- Add `test` to the info string (` ```ts test `) when a fence is a runnable test example.
+- Deprecated or removed API patterns in code fences (`next lint`, `middleware.ts`, `tseslint.config(`, legacy React DOM
+  APIs and lifecycles, `.defaultProps`, Tailwind v3 `@tailwind base/components/utilities`, `getInitialProps`,
+  `next-redux-wrapper`, and `force-revalidate`) must appear only in fences labeled `anti-pattern` or `migration`.
+- Use Mermaid fenced code blocks for diagrams and flows. Do not use ASCII art (box-drawing characters or ASCII
+  arrow/tree diagrams outside a `mermaid` fence). Example:
 
 ````markdown
 ```mermaid
@@ -37,8 +46,25 @@ flowchart LR
 ```
 ````
 
+- Headings must describe a user task or concept; generic headings such as `## Notes` or `## Misc` fail validation.
+  `## Read this when` must not be empty.
 - Do not edit `docs/research/`, `.plan/PLAN.md`, `.agents/`, or `.claude/` for formatting reasons; those paths are
   excluded from lint and format checks.
+
+## Skill structure rules
+
+- `SKILL.md` frontmatter is parsed as YAML (duplicate keys fail) and must be a mapping that follows the Agent Skills
+  schema: required `name` (lowercase letters, digits, and single hyphens; equal to the directory name; at most 64
+  characters) and `description` (starts with `Use when` and names concrete trigger keywords after it; at most 1,024
+  characters); optional `license` (string), `compatibility` (string, at most 500 characters), `metadata`
+  (string-to-string map), and `allowed-tools` (string or list of strings). Unknown keys fail.
+- `**Version:**` appears before the first required section. `## Project check`, `## Route the task`,
+  `## Scope and fallback`, and `## Validation` are required, non-empty, and must appear in that order.
+- The `## Route the task` table maps each row's task text to one or two `references/*.md` links. Every reference is
+  routed exactly once. Relative Markdown links are allowed only in the route table; anchors (`#...`) and external URLs
+  remain allowed elsewhere. References must not contain relative links.
+- References start with a title, then a non-empty `## Read this when` as the first level-2 section, include
+  `**Version:**`, and end with `## Sources`.
 
 ## Version gates
 
@@ -55,7 +81,9 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | `web-performance` | Stable Core Web Vitals                   | Metric definitions independent of framework versions          |
 | `debugging`       | Current stable framework/tool lines      | Use version-matched docs bundled with the installed framework |
 
-- Detect installed versions and configuration in `## Project check`; never assume the baseline.
+- Detect installed versions and configuration in `## Project check`; never assume the baseline. The validator requires
+  each `SKILL.md` to contain a concrete version-gate/upgrade cue (for example below-gate guidance, migration notes, or a
+  documented floor/stay-on path) in addition to the version line.
 - Below the floor, give an upgrade path and do not present newer APIs as available. Do not write tutorials for older
   lines.
 - Label experimental features and never make them required for normal apps.
@@ -76,7 +104,9 @@ Primary sources are:
 - official package registry metadata (npm metadata, official package pages);
 - official organization release notes on GitHub.
 
-Blogs and tutorials are supplemental only and do not satisfy the primary-source requirement.
+Blogs and tutorials are supplemental only and do not satisfy the primary-source requirement. Primary-source URLs must
+use `https`. Package evidence from `unpkg.com` is audit-only: cite allowlisted `npmjs.com` or official GitHub links in
+skills.
 
 ### Primary-source allowlist
 
@@ -87,6 +117,8 @@ The validator accepts these hosts (with or without `www.` where applicable):
 - `redux.js.org`
 - `tailwindcss.com`
 - `w3.org`
+- `whatwg.org`
+- `html.spec.whatwg.org` (WHATWG HTML Living Standard)
 - `web.dev`
 - `testing-library.com`
 - `vitest.dev`
@@ -96,15 +128,29 @@ The validator accepts these hosts (with or without `www.` where applicable):
 - `developer.chrome.com`
 - `react-redux.js.org`
 - `firefox-source-docs.mozilla.org`
+- `source.firefox.dev`
 - `typescriptlang.org`
 - `npmjs.com`
 - `agentskills.io`
-- `github.com` — accepted only for official release/tag paths (`/<owner>/<repo>/releases...` or
-  `/<owner>/<repo>/tags...`).
+- `github.com` — accepted only under the official repository allowlist (`react/react`, `vercel/next.js`,
+  `reduxjs/redux-toolkit`, `reduxjs/redux-devtools`, `dequelabs/axe-core`, `tailwindlabs/tailwindcss`) and only for
+  `releases`/`tags` paths (`/<owner>/<repo>/releases...` or `/<owner>/<repo>/tags...`) or `blob`/`tree` paths with a
+  branch/file path (`/<owner>/<repo>/blob/<ref>/<path>` or `/<owner>/<repo>/tree/<ref>/<path>`). Other GitHub
+  repositories are rejected.
 
 Reject non-primary domains such as personal blogs, content farms, Q&A sites, and unofficial mirrors. When a skill needs
 an official source outside this list, add the official documentation domain to this section and to the validator's
 allowlist in the same task, with a primary-source justification.
+
+Every Sources link must use `https`, and every non-primary link (for example a supplemental blog) must prefix its link
+text with `Supplemental:` (`[Supplemental: Release walkthrough](https://example.com/post)`) while at least one
+allowlisted primary source remains. `unpkg.com` is audit-only and is rejected in skill Sources; cite allowlisted
+`npmjs.com` or official GitHub links instead. Access dates must be valid ISO `YYYY-MM-DD` values and must not be in the
+future. The validator prints a freshness report (dated references, oldest/newest date, references stale after 180 days)
+and lists files above the **8,800-character working target** as non-failing `Budget target warning` lines; the 9,500
+hard cap still fails. Default validation is offline; `npx tsx scripts/validate-skills.ts --check-links` is an opt-in
+network mode (HTTP status plus `#fragment` check, tolerant of transient network/5xx/403/429 failures) reserved for the
+scheduled freshness workflow until H22a source repairs land, and it is non-blocking there.
 
 ## TypeScript and safety rules
 
@@ -125,10 +171,13 @@ allowlist in the same task, with a primary-source justification.
   exported component (`components/button/Button.tsx`); pages `pages/<route>/<Page>.tsx` (`pages/home/Home.tsx`); hooks
   `useName.ts`; other modules camelCase `.ts`; Next.js framework files lowercase (`page.tsx`, `layout.tsx`, `route.ts`)
   and route-local UI under `_components/<Name>.tsx`. Typed Redux binding modules (`store/hooks.ts`) are the exception
-  allowed to group framework wrappers.
+  allowed to group framework wrappers. The validator checks path labels, directory naming, PascalCase component files
+  and their exported names, `use<Name>` hook files, camelCase modules, and Next.js route segments for every path-labeled
+  `ts`/`tsx` fence.
 - Show cleanup in the same snippet whenever an example acquires a resource (listeners, timers, observers, fetches,
-  sockets, workers, object URLs, subscriptions). Do not demonstrate unbounded module-level caches; show bounded eviction
-  or `WeakMap` when teaching caching.
+  sockets, workers, object URLs, subscriptions); clean up in `finally`/Effect teardown and test unmount cleanup. Do not
+  demonstrate unbounded module-level caches; show bounded eviction or `WeakMap` when teaching caching. `as unknown as`
+  guards for missing DOM-lib typings are allowed only with a narrow feature-detected comment and no `any`.
 - Never put secrets, tokens, or unfiltered user data in client props, RSC props, serialized SSR state, Redux preloaded
   state, RTK Query cache, URLs, or logs.
 - Sanitize untrusted HTML or render it as text; never pass unsanitized input to `dangerouslySetInnerHTML`. Escape
@@ -160,15 +209,49 @@ For every code-bearing skill task, before committing:
 
 If a fixture workflow is introduced locally later, add `node_modules/` to `.gitignore` first.
 
+### Example verification harness
+
+`npm run verify:examples` runs the checked-in harness (`scripts/verify-examples.ts`) against every runnable `ts`/`tsx`
+fence in `skills/`. It extracts fences that are not labeled `anti-pattern`, `migration`, `fragment`, or `text`,
+assembles path-labeled multi-file examples into temporary workspaces **outside the repository** (symlinking the pinned
+`node_modules`), and runs strict `tsc --noEmit` (TypeScript 7.1.2) with `jsx: react-jsx`, `skipLibCheck`, and the Node,
+DOM, and CSS-module type environment. For the `nextjs` skill it runs `next typegen` in the workspace first so generated
+route types (`PageProps`, `LayoutProps`, `RouteContext`) are checked. Temporary workspaces are deleted after each run.
+
+The harness also runs Tier 2/3 checks: `ts test` fences execute with Vitest in the assembled workspace after strict
+typechecking; the Tailwind 4.3.5 CLI compiles a representative fixture and asserts emitted selectors (`brand-500/700`,
+`aria-invalid:`, `outline-hidden`, `forced-colors:`, `indent-2`, `inset-s-4`, `@container-size`); and when the
+repository has Next.js installed, a minimal Next.js App Router fixture runs `next build --webpack` as a build smoke
+check. Regression fixtures and Tier 3 runtime checks (SSR render smoke, streaming/SSE cleanup, polling/retry timer
+assertions, axe tag set, and one fixture per Phase-0 bug class) live in `tests/tier3.test.ts`; any reintroduced bug must
+fail the harness/tests.
+
+The harness reads the checked-in known-failure baseline `scripts/verify-examples-baseline.json`:
+
+- `unlabeledFences` records existing `ts`/`tsx` fences that lack a path comment or `fragment` marker.
+- `deprecatedApiFences` records existing deprecated-API fences that still lack an `anti-pattern`/`migration` label.
+- `exampleFailures` records existing path-labeled examples that do not yet compile under strict TypeScript.
+
+Every baseline entry is reported visibly in the harness output; entries not in the baseline fail the run, and stale
+baseline entries fail the run so the baseline only ratchets down. Every task that adds, renames, removes, or fixes a
+path-labeled example, unlabeled fence, or deprecated-API fence updates its baseline entries in the same commit. Maintain
+the file with `npx tsx scripts/verify-examples.ts --update-baseline` (review the diff, then run `npm run format`), or
+edit entries by hand. The final hardening gate (H23) requires the baseline to be empty and removed, and
+`npm run verify:examples` is a separate script — it is not folded into `npm run validate:all`.
+
 ## Validation commands
 
 Run these before every task commit:
 
 - `npx tsx scripts/validate-skills.ts skills/<name>` — skill contract.
-- `npm test` — TypeScript validator tests executed with `tsx`.
+- `npm test` — TypeScript validator and harness tests executed with `tsx`.
 - `npm run typecheck` — strict `tsc --noEmit` over the validator scripts and tests.
 - `npm run validate` — typecheck, docs links, all existing skills, Markdown lint, and formatting.
 - `npm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in CI).
+- `npm run verify:examples` — strict example verification harness with Tier 2/3 checks (baseline-aware; empty baseline
+  at H23).
+- `npx tsx scripts/validate-skills.ts --check-links` — opt-in network source-status/fragment check for the scheduled
+  freshness workflow (non-blocking on transient failures; not part of PR validation).
 - Task-specific source checks and the example verification procedure.
 
 ## Maintenance

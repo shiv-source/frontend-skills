@@ -16,7 +16,8 @@
     "validate:docs": "tsx scripts/validate-docs.ts",
     "validate:skills": "tsx scripts/validate-skills.ts",
     "validate": "npm run typecheck && npm run validate:docs && npm run validate:skills && npm run lint:md && npm run format:check",
-    "validate:all": "npm run typecheck && npm run validate:docs && tsx scripts/validate-skills.ts --require-all && tsx scripts/validate-skills.ts --require-all --isolation && npm run lint:md && npm run format:check"
+    "validate:all": "npm run typecheck && npm run validate:docs && tsx scripts/validate-skills.ts --require-all && tsx scripts/validate-skills.ts --require-all --isolation && npm run lint:md && npm run format:check",
+    "verify:examples": "tsx scripts/verify-examples.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -49,6 +50,7 @@
     "tsx": "4.23.18",
     "typescript": "7.1.2",
     "vitest": "5.1.2",
-    "web-vitals": "6.2.3"
+    "web-vitals": "6.2.3",
+    "yaml": "2.9.1"
   }
 }

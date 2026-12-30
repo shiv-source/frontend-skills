@@ -12,89 +12,110 @@
 
 Create a fresh store per test; never share a module-scope store. RTK 2.15's per-store runtime prevents cross-test
 timer/subscription state from leaking through shared API objects, but shared stores still leak state. Use
-`resetApiState` between tests when reusing a store, or prefer a new store instance for every test.
+`resetApiState` between tests when reusing a store, or prefer a new store instance for every test. Track stores so
+`afterEach` can reset them and restore mocks/timers even when a test fails.
 
 ```ts
 // app/services/testUtils.ts
 import { configureStore } from '@reduxjs/toolkit'
 import { productsApi } from './productsApi'
 
-export function setupApiStore() {
+function makeStore() {
   return configureStore({
     reducer: { [productsApi.reducerPath]: productsApi.reducer },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(productsApi.middleware),
   })
 }
 
-export type TestApiStore = ReturnType<typeof setupApiStore>
+const stores: TestApiStore[] = []
+export type TestApiStore = ReturnType<typeof makeStore>
+
+export function setupApiStore(): TestApiStore {
+  const store = makeStore()
+  stores.push(store)
+  return store
+}
+
+export function cleanupApiStores(): void {
+  for (const store of stores.splice(0)) store.dispatch(productsApi.util.resetApiState())
+}
 ```
 
-```ts
-import { expect, test, vi } from 'vitest'
-import { productsApi } from './productsApi'
-import { setupApiStore } from './testUtils'
+## Node, test, and SSR base URLs
 
-test('loads a product and caches it', async () => {
+`fetchBaseQuery` builds `new Request(url)`, which requires an absolute URL in Node. In tests/SSR use an env-derived
+absolute base URL (or inject a test `baseQuery`/`fakeBaseQuery`); a relative `'/api/'` base URL throws `ERR_INVALID_URL`
+before any fetch mock runs.
+
+```ts
+// app/services/productsApi.test.ts
+import { afterEach, expect, test, vi } from 'vitest'
+import { cleanupApiStores, setupApiStore } from './testUtils'
+import { productsApi } from './productsApi'
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  cleanupApiStores()
+})
+
+test('loads a product in Node/SSR through an absolute Request URL', async () => {
   const fetchMock = vi
     .spyOn(globalThis, 'fetch')
-    .mockResolvedValue(Response.json({ id: 'p1', name: 'Mug', priceCents: 1200, category: 'kitchen' }))
+    .mockImplementation(() =>
+      Promise.resolve(Response.json({ id: 'p1', name: 'Mug', priceCents: 1200, category: 'kitchen' })),
+    )
   const store = setupApiStore()
-
   const result = await store.dispatch(productsApi.endpoints.getProduct.initiate('p1')).unwrap()
   expect(result.name).toBe('Mug')
-
+  expect(fetchMock).toHaveBeenCalledTimes(1)
   const cached = productsApi.endpoints.getProduct.select('p1')(store.getState())
   expect(cached.data?.name).toBe('Mug')
-  expect(fetchMock).toHaveBeenCalledTimes(1)
-
-  store.dispatch(productsApi.util.resetApiState())
-  fetchMock.mockRestore()
 })
 ```
 
 ## Mock at the network boundary
 
-Mock `fetch` (for example MSW or `vi.spyOn(globalThis, 'fetch')`), or provide a test `baseQuery`/`fakeBaseQuery` via
-dependency injection. Do not mock internal RTK Query functions or reach into action shapes.
-
-Test paths: loading, success, empty, error (4xx/5xx/network), retry, cancellation/abort, tag invalidation, cache
-retention/removal, optimistic update rollback/guarded undo, and streaming cleanup.
-
-```ts
-import { fakeBaseQuery } from '@reduxjs/toolkit/query'
-import { createApi } from '@reduxjs/toolkit/query/react'
-
-export const testApi = createApi({
-  reducerPath: 'testApi',
-  baseQuery: fakeBaseQuery(),
-  endpoints: (builder) => ({
-    getGreeting: builder.query<string, void>({
-      queryFn: async () => ({ data: 'hello' }),
-    }),
-  }),
-})
-```
-
-For error tests, return a typed normalized error (`{ error: { status: 500, data: ... } }`) and assert the hook/trigger
-exposes the typed error rather than exposing raw `Response` objects.
+Mock `fetch` with MSW (preferred for integration tests) or return a fresh `Response` from a `vi.spyOn` factory for every
+call; never reuse one `Response` instance across polls. Avoid mocking internal RTK Query functions or action shapes.
+Test loading, success, empty, error (4xx/5xx/network), retry, cancellation/abort, tag invalidation, and optimistic
+rollback. For typed errors, inject `fakeBaseQuery<ApiError>()` with `queryFn` returning `{ error }`; catch blocks and
+`.unwrap()` rejections remain `unknown` and need narrowing guards.
 
 ## Hooks and components
 
-Render hooks via a consumer component or `renderHook` with a store `<Provider>` and freshly created store. Use
-`user-event` for interactions and assert loading/error/empty/success UI and cache updates. Do not assert on internal
-cache state unless testing cache behavior directly.
+Render hooks with a fresh store `<Provider>` and `user-event`; assert loading/error/empty/success UI and cache updates
+rather than internal state shapes.
 
 ```tsx
-import { render, screen } from '@testing-library/react'
+// app/features/products/components/product-details/ProductDetails.tsx
+import { useGetProductQuery } from '../../../../services/productsApi'
+
+export function ProductDetails({ id }: { id: string }) {
+  const { data, isLoading, isError } = useGetProductQuery(id)
+  if (isLoading) return <p role="status">Loading</p>
+  if (isError || !data) return <p role="alert">Product unavailable</p>
+  return <h2>{data.name}</h2>
+}
+```
+
+```tsx
+// app/features/products/components/product-details/ProductDetails.test.tsx
+import { cleanup, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
-import { expect, test } from 'vitest'
-import { productsApi } from './productsApi'
-import { setupApiStore } from './testUtils'
+import { afterEach, expect, test, vi } from 'vitest'
+import { cleanupApiStores, setupApiStore } from '../../../../services/testUtils'
+import { productsApi } from '../../../../services/productsApi'
 import { ProductDetails } from './ProductDetails'
 
-test('shows product details from cache', async () => {
+afterEach(() => {
+  cleanup()
+  cleanupApiStores()
+})
+
+test('shows product details from seeded cache', async () => {
   const store = setupApiStore()
-  store.dispatch(
+  await store.dispatch(
     productsApi.util.upsertQueryData(
       'getProduct',
       'p1',
@@ -115,48 +136,69 @@ test('shows product details from cache', async () => {
 })
 ```
 
+Use `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })` with fake timers and restore real timers in
+`afterEach`.
+
 ## Timers, polling, and cleanup
 
 - Use `vi.useFakeTimers()` for `keepUnusedDataFor`, `pollingInterval`, refetch max-age, and debounce tests; advance
-  timers inside `act` and restore real timers after each test.
+  timers inside `act` for component tests and restore real timers after each test.
 - Verify unsubscribing/removing cache entries stops polling and leaves no timers or subscriptions.
-- Restore fetch/timer mocks and unmount components after each test.
+- Restore fetch/timer mocks, MSW listeners, `setupListeners` unsubscribe, and unmount components after each test,
+  including failed tests; use `userEvent.setup({ advanceTimers })` when combining fake timers and interactions.
 
 ```ts
-test('stops polling after unsubscribe', async () => {
+// app/services/polling.test.ts
+import { afterEach, expect, test, vi } from 'vitest'
+import { cleanupApiStores, setupApiStore } from './testUtils'
+import { productsApi } from './productsApi'
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  cleanupApiStores()
+})
+
+test('polls with fresh responses and stops after unsubscribe', async () => {
   vi.useFakeTimers()
-  const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json([]))
+  const fetchMock = vi
+    .spyOn(globalThis, 'fetch')
+    .mockImplementation(() =>
+      Promise.resolve(Response.json([{ id: 'p1', name: 'Mug', priceCents: 1200, category: 'kitchen' }])),
+    )
   const store = setupApiStore()
   const subscription = store.dispatch(
     productsApi.endpoints.listProducts.initiate(
       {},
-      { subscribe: true, subscriptionOptions: { pollingInterval: 1000 } },
+      {
+        subscribe: true,
+        subscriptionOptions: { pollingInterval: 1000 },
+      },
     ),
   )
   await vi.advanceTimersByTimeAsync(2500)
   const callsWhileSubscribed = fetchMock.mock.calls.length
   expect(callsWhileSubscribed).toBeGreaterThan(1)
+  expect(productsApi.endpoints.listProducts.select({})(store.getState()).data?.[0]?.name).toBe('Mug')
   subscription.unsubscribe()
   await vi.advanceTimersByTimeAsync(5000)
   expect(fetchMock.mock.calls.length).toBe(callsWhileSubscribed)
-  fetchMock.mockRestore()
-  vi.useRealTimers()
 })
 ```
 
 ## Test type safety
 
-Type endpoint store helpers, mocked response payloads, and error results explicitly. Avoid `any` in test helpers and
-cast responses only after runtime validation or through typed fixtures. `getRunningQueriesThunk` and `initiate()`
-results should be awaited through `.unwrap()` with typed success/error handling.
+Type store helpers, mocked response payloads, and error results explicitly. Avoid `any` in test helpers and cast
+responses only after runtime validation or through typed fixtures. `getRunningQueriesThunk` and `initiate()` results
+should be awaited through `.unwrap()` with narrow error handling.
 
 ## Anti-patterns
 
 - Shared module-scope store across tests or leaked polling timers.
 - Mocking internal RTK Query actions/cache state instead of network boundaries.
-- Asserting only happy paths; omit error, empty, cancellation, invalidation, optimistic rollback, or cleanup.
-- Leaving `vi.useFakeTimers()` or mocked `fetch` active for later tests.
-- Testing implementation details (internal cache shape) instead of selectors/utilities and UI behavior.
+- Reusing one `Response` instance across polling calls or asserting only happy paths.
+- Leaving `vi.useFakeTimers()` or mocked `fetch` active for later tests, especially on failure.
+- Testing internal cache shape instead of selectors/utilities and UI behavior.
 - Passing `any` through endpoint generics or test fixtures.
 
 ## Validation
@@ -164,9 +206,8 @@ results should be awaited through `.unwrap()` with typed success/error handling.
 - Run the suite with fresh stores per test and random order; confirm no leaked timers/subscriptions.
 - Assert loading/error/empty/success, retry/cancel, tag invalidation, retention removal, optimistic rollback and guarded
   undo, and streaming cleanup.
-- Verify fetch/timer mocks are restored after every test.
-- `npx tsc --noEmit` passes with typed store/helper/test code and no `any`.
-- Test cache isolation between two concurrent stores (2.15 per-store runtime).
+- Verify fetch/timer/MSW/setupListeners cleanup after every test, SSR/Node smoke uses an absolute base URL, strict `tsc`
+  passes with no `any`, and two concurrent stores stay isolated (2.15 per-store runtime).
 
 ## Sources
 

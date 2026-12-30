@@ -4,8 +4,8 @@
 
 ## Read this when
 
-- Creating Server Functions/Server Actions, `<form action>`, validation, pending/optimistic UI, or revalidating after a
-  mutation.
+- Creating Server Functions/Server Actions, validation boundaries, or revalidating after a mutation.
+- Understanding action ownership checks and sequential dispatch.
 
 ## Server Functions are public endpoints
 
@@ -21,134 +21,9 @@ page that invokes it. Treat every action as an untrusted entry point:
 - Model expected validation errors as returned state, not thrown exceptions. Throw/redirect only for unexpected failures
   or control flow.
 
-See the security reference for authentication, closure encryption, origins, and rate limiting.
-
-A top-level `'use server'` module can export only async functions at runtime. Keep shared types and initial state in a
-neutral module imported by both the action and the client form.
-
-```ts
-// app/posts/formState.ts
-export interface PostFormState {
-  ok: boolean
-  errors: Partial<Record<'title' | 'body', string>>
-  message: string
-}
-
-export const emptyPostState: PostFormState = { ok: false, errors: {}, message: '' }
-```
-
-```ts
-// app/posts/actions.ts
-'use server'
-
-import { revalidatePath, updateTag } from 'next/cache'
-import type { PostFormState } from './formState'
-
-export async function createPost(previous: PostFormState, formData: FormData): Promise<PostFormState> {
-  void previous
-  const session = await getSession()
-  if (!session) return { ok: false, errors: {}, message: 'You must be signed in.' }
-
-  const titleValue = formData.get('title')
-  const bodyValue = formData.get('body')
-  const title = typeof titleValue === 'string' ? titleValue.trim() : ''
-  const body = typeof bodyValue === 'string' ? bodyValue.trim() : ''
-  const errors: PostFormState['errors'] = {}
-  if (title.length < 3) errors.title = 'Title needs at least 3 characters.'
-  if (body.length < 10) errors.body = 'Body needs at least 10 characters.'
-  if (Object.keys(errors).length > 0) return { ok: false, errors, message: 'Fix the highlighted fields.' }
-
-  await insertPost({ authorId: session.userId, title, body })
-  updateTag('posts')
-  revalidatePath('/posts')
-  return { ok: true, errors: {}, message: 'Post created.' }
-}
-
-async function getSession(): Promise<{ userId: string } | null> {
-  return null
-}
-async function insertPost(post: { authorId: string; title: string; body: string }): Promise<void> {
-  void post
-}
-```
-
-## Forms and pending/optimistic UI
-
-Use `<form action={action}>` with `useActionState` for state and pending state, and `useFormStatus` inside a child
-component for reusable submit buttons. Use `useOptimistic` for temporary UI; never treat it as validation or
-authorization. Keep one component per file.
-
-```tsx
-// app/posts/_components/SubmitButton.tsx
-'use client'
-
-import { useFormStatus } from 'react-dom'
-
-export function SubmitButton() {
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" disabled={pending} aria-busy={pending}>
-      {pending ? 'Publishing...' : 'Publish'}
-    </button>
-  )
-}
-```
-
-```tsx
-// app/posts/_components/PostForm.tsx
-'use client'
-
-import { useActionState, useId } from 'react'
-import { createPost } from '../actions'
-import { emptyPostState } from '../formState'
-import { SubmitButton } from './SubmitButton'
-
-export function PostForm() {
-  const [state, formAction] = useActionState(createPost, emptyPostState)
-  const formId = useId()
-  const titleId = `${formId}-title`
-  const bodyId = `${formId}-body`
-
-  return (
-    <form action={formAction}>
-      <label htmlFor={titleId}>Title</label>
-      <input
-        id={titleId}
-        name="title"
-        aria-invalid={Boolean(state.errors.title)}
-        aria-describedby={state.errors.title ? `${titleId}-error` : undefined}
-      />
-      {state.errors.title ? (
-        <p id={`${titleId}-error`} role="alert">
-          {state.errors.title}
-        </p>
-      ) : null}
-
-      <label htmlFor={bodyId}>Body</label>
-      <textarea
-        id={bodyId}
-        name="body"
-        aria-invalid={Boolean(state.errors.body)}
-        aria-describedby={state.errors.body ? `${bodyId}-error` : undefined}
-      />
-      {state.errors.body ? (
-        <p id={`${bodyId}-error`} role="alert">
-          {state.errors.body}
-        </p>
-      ) : null}
-
-      <SubmitButton />
-      <p role="status">{state.message}</p>
-    </form>
-  )
-}
-```
-
-- Progressive enhancement: a `<form action={...}>` with a Server Action works before client JavaScript loads when the
-  action is a Server Function. Do not call `preventDefault()` on the form.
-- Reset forms intentionally with `requestFormReset` when needed; keep button accessible names stable while pending.
-- Expected validation errors belong in action state tied to fields with `aria-invalid` and `aria-describedby`; do not
-  rely on color alone.
+See the authentication and sessions and security hardening references for authentication, closure encryption, origins,
+and rate limiting. A top-level `'use server'` module can export only async functions at runtime; shared types and
+validation examples live in the action validation reference.
 
 ## Single-roundtrip updates and sequential dispatch
 
@@ -166,22 +41,33 @@ export function PostForm() {
   cache) — they are separate layers with separate lifetimes.
 
 ```ts
+// app/posts/archiveActions.ts
 'use server'
 
-import { redirect } from 'next/navigation'
 import { updateTag } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { getCurrentUser } from '../lib/dal'
 
 export async function archivePost(postId: string): Promise<void> {
-  const session = await getSession()
-  if (!session) redirect('/login')
-  await archiveOwnedPost(postId, session.userId)
+  const user = await getCurrentUser()
+  if (!user) redirect('/login')
+  const id = postId.trim()
+  if (id.length === 0) redirect('/posts')
+  const post = await findPostForOwner(id, user.id)
+  if (!post) redirect('/posts')
+  await archivePostById(post.id)
   updateTag('posts')
   redirect('/posts')
 }
 
-async function archiveOwnedPost(postId: string, userId: string): Promise<void> {
+async function findPostForOwner(postId: string, ownerId: string): Promise<{ id: string } | null> {
   void postId
-  void userId
+  void ownerId
+  return null
+}
+
+async function archivePostById(id: string): Promise<void> {
+  void id
 }
 ```
 

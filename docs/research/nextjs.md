@@ -293,8 +293,10 @@ server cache, and cache function scopes have separate React cache scopes.
 
 ### Static guarantees and incremental adoption
 
-- `ensureStatic = 'navigation' | 'prefetch' | 'shell'` fails the build if
-  request-time work enters a route region expected to be static.
+- `ensureStatic = 'navigation' | 'prefetch' | 'shell'`: `'shell'` and
+  `'prefetch'` shape client requests for those static stages and add no build
+  validation; only `'navigation'` validates complete static output during dev
+  and build.
 - During migration, `instant = false` marks a segment allowed to block, letting
   the app build while routes are converted one at a time.
 - `instant = false` does not opt out of synchronous I/O errors for `Date.now()`,
@@ -330,7 +332,8 @@ server cache, and cache function scopes have separate React cache scopes.
   `<Activity>`. Effects clean up and re-run, but `useState`, form values, and
   scroll position can persist. Close menus/dialogs, reset forms, and derive
   open state from the URL when old unmount behavior was relied on.
-- View transitions are stable with React 19.3: wrap shared elements/content in
+- View transitions are supported in React 19.3/Next.js (verify installed React
+  release notes before treating them as stable): wrap shared elements in
   `<ViewTransition name=...>` and use `transitionTypes` on `<Link>` and
   `useRouter().push()/replace()` for directional motion. Link/router navigations
   are transitions; browser Back/Forward, history swipes, `router.back()`, and

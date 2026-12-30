@@ -17,19 +17,39 @@ cannot share a route segment with `page.tsx`. Supported methods are `GET`, `POST
   constrain responses to safe fields.
 - Do not call a Route Handler from a Server Component to fetch the same app's data; call the data source directly.
 - Not cached by default. Without Cache Components, opt in for `GET` only with `export const dynamic = 'force-static'`.
-  With Cache Components, the `dynamic` export is unsupported: `GET` handlers follow the normal route model (request-time
-  by default, prerendered when they use no uncached/runtime data, or wrapped in `'use cache'`).
+  With Cache Components, the `dynamic` export is unsupported: `GET` handlers are request-time by default and prerendered
+  when they use no uncached/runtime data, or when the handler calls a `'use cache'` helper — the directive cannot be
+  applied to the `GET` export itself.
+- Per-user or cookie-authenticated responses set `Cache-Control: private, no-store` (plus `Vary` where needed). `<Link>`
+  can prefetch `GET` handlers, so `GET` must be side-effect-free and cache-safe.
 - Use async `params` and `cookies()`/`headers()`; `RouteContext<'/path'>` types the context. Return correct status codes
   and `Content-Type`; use `NextResponse.json`/`Response.json` for JSON.
-- Streaming: return a `Response` with a `ReadableStream` and set `Cache-Control: no-store` for sensitive or per-request
-  streams. Abort server work when `request.signal` aborts, and clear timers/listeners in both abort and `cancel()`
-  paths.
+
+```ts
+// app/api/items/route.ts
+import { cacheLife } from 'next/cache'
+
+declare const db: { items: { list(): Promise<readonly { id: string }[]> } }
+
+async function listItems(): Promise<readonly { id: string }[]> {
+  'use cache'
+  cacheLife('hours')
+  return db.items.list()
+}
+
+export async function GET(): Promise<Response> {
+  return Response.json({ items: await listItems() })
+}
+```
+
+- Streaming: return a `ReadableStream` response with `Cache-Control: no-store` for sensitive/per-request streams; abort
+  work on `request.signal` and clear timers/listeners in abort and `cancel()`.
 - Webhooks: verify signatures/secrets before parsing payloads, read raw bodies when signature checks require them, and
   respond idempotently.
-- CORS: for cross-origin endpoints, handle `OPTIONS` preflight and set explicit `Access-Control-Allow-Origin`,
-  `Access-Control-Allow-Methods`, and `Access-Control-Allow-Headers`; avoid wildcard origins on authenticated APIs.
-- Redirects: use `NextResponse.redirect` or `redirect()` from `next/navigation` where appropriate; set `Location`
-  explicitly for 3xx responses.
+- CORS: handle `OPTIONS` preflight and set explicit `Access-Control-Allow-*` headers; avoid wildcard origins with
+  credentials.
+- Redirects: use `NextResponse.redirect` or `redirect()` from `next/navigation` where appropriate; set `Location` for
+  3xx.
 
 ```ts
 // app/api/items/[id]/route.ts
@@ -42,7 +62,7 @@ export async function GET(request: Request, context: RouteContext<'/api/items/[i
   const { id } = await context.params
   const item = await findItemForOwner(id, session.userId)
   if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return NextResponse.json({ item }, { status: 200 })
+  return NextResponse.json({ item }, { status: 200, headers: { 'Cache-Control': 'private, no-store' } })
 }
 
 export async function DELETE(request: Request, context: RouteContext<'/api/items/[id]'>): Promise<Response> {
@@ -52,7 +72,7 @@ export async function DELETE(request: Request, context: RouteContext<'/api/items
   const { id } = await context.params
   const deleted = await deleteItemForOwner(id, session.userId)
   if (!deleted) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  return new Response(null, { status: 204 })
+  return new Response(null, { status: 204, headers: { 'Cache-Control': 'private, no-store' } })
 }
 
 async function getSession(request: Request): Promise<{ userId: string } | null> {
@@ -72,42 +92,33 @@ async function deleteItemForOwner(id: string, userId: string): Promise<boolean> 
 ```
 
 ```ts
-// app/api/events/route.ts
-export async function GET(request: Request): Promise<Response> {
-  const encoder = new TextEncoder()
-  const listener = new AbortController()
-  let timer: ReturnType<typeof setInterval> | undefined
-  let closed = false
+// app/api/webhooks/payments/route.ts
+import { createHmac, timingSafeEqual } from 'node:crypto'
+import { NextResponse } from 'next/server'
 
-  function stop(): void {
-    if (closed) return
-    closed = true
-    if (timer !== undefined) clearInterval(timer)
-    listener.abort()
+const secret = process.env.PAYMENT_WEBHOOK_SECRET
+
+export async function POST(request: Request): Promise<Response> {
+  if (!secret) return NextResponse.json({ error: 'Webhook not configured' }, { status: 500 })
+  const signature = request.headers.get('x-signature') ?? ''
+  const rawBody = await request.text()
+  const expected = createHmac('sha256', secret).update(rawBody).digest('hex')
+  // Compare equal-length buffers in constant time; reject missing/invalid signatures.
+  const valid = signature.length === expected.length && timingSafeEqual(Buffer.from(signature), Buffer.from(expected))
+  if (!valid) return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
+
+  let payload: unknown
+  try {
+    payload = JSON.parse(rawBody)
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 })
   }
-
-  const stream = new ReadableStream<Uint8Array>({
-    start(controller) {
-      timer = setInterval(() => {
-        if (!closed) controller.enqueue(encoder.encode(`data: ${Date.now()}\n\n`))
-      }, 1000)
-      request.signal.addEventListener(
-        'abort',
-        () => {
-          if (closed) return
-          stop()
-          controller.close()
-        },
-        { once: true, signal: listener.signal },
-      )
-    },
-    cancel() {
-      stop()
-    },
-  })
-  return new Response(stream, {
-    headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' },
-  })
+  const id = typeof payload === 'object' && payload !== null && 'id' in payload ? payload.id : undefined
+  if (typeof id !== 'string' || id.length === 0) {
+    return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
+  }
+  // Deduplicate by provider event id before applying side effects.
+  return NextResponse.json({ received: true }, { status: 200, headers: { 'Cache-Control': 'no-store' } })
 }
 ```
 
@@ -135,35 +146,25 @@ export const config = {
 }
 ```
 
-- Matcher: without `matcher`, Proxy runs on **every request**, including `_next/static`, `_next/image`, and `public/`
-  assets. Use constant matcher values and exclude static paths; dynamic matcher values are ignored.
-- Capabilities: rewrite, redirect, set request/response headers, add cookies, or respond directly with `NextResponse`.
-- Execution order: `next.config` `headers` → `next.config` `redirects` → Proxy → `beforeFiles` rewrites, then filesystem
-  routes, then `afterFiles` rewrites, then dynamic routes, then fallback rewrites. Match static config rules before
-  Proxy behavior.
-- Limitations: Proxy is not for slow data fetching or full session management/authorization. Use it only for optimistic
-  checks (redirecting unauthenticated users); enforce real authorization near the data. `'use cache'` and `'use server'`
-  have no effect in Proxy, and `fetch` cache options do not cache responses there.
-- Security headers/CSP can be set from Proxy (for example nonce-based CSP), but verify static optimization and caching
-  behavior; see the security reference.
+- Matcher: without it, Proxy runs on every request (including static/image/public assets); use constant matcher values
+  that exclude them (dynamic matcher values are ignored).
+- Order: config headers → redirects → Proxy → `beforeFiles` rewrites → filesystem routes → `afterFiles` → dynamic routes
+  → fallback rewrites.
+- Proxy is not for slow data/session authorization: use optimistic checks only and authorize near the data.
+  `'use cache'` and `'use server'` have no effect there; fetch cache options do not cache in Proxy. CSP/security headers
+  work, but verify caching/static behavior (see security hardening reference).
 
 ## Anti-patterns
 
-- Using `middleware.ts` as current documentation or expecting `proxy.ts` to run on the edge runtime by default.
-- Running Proxy on every path without `matcher`, blocking CSS/JS/images.
-- Treating Proxy as the authorization boundary or doing slow fetches inside it.
-- Returning raw database rows or internal error messages from handlers.
-- Using `export const dynamic` in a Cache Components app.
-- Calling `redirect()` and returning a response afterward; control flow never returns.
-- Forgetting to authenticate `POST`/`DELETE`/`PATCH` or to verify webhook signatures.
+- Using `middleware.ts` as current, running Proxy without `matcher`, or expecting edge runtime by default.
+- Treating Proxy as authorization, doing slow fetches there, or using `export const dynamic` with Cache Components.
+- Returning raw rows/errors, calling `redirect()` then returning, or skipping auth/webhook signature checks.
 
 ## Validation
 
-- Test handlers with real `Request` objects: valid, unauthenticated, unauthorized/IDOR, invalid body, and non-existent
-  resource cases; assert status codes and response shapes.
-- Test streaming abort cleanup and confirm timers/listeners are cleared.
-- Verify `matcher` behavior for static assets and public routes.
-- Confirm Proxy does not perform blocking data fetching; move authorization to the data layer.
+- Test handlers with real `Request` objects (valid/unauth/IDOR/invalid body/missing) and assert status/shape; test
+  streaming abort cleanup and webhook signature/idempotency paths.
+- Verify `matcher` for static/public paths; confirm Proxy does no blocking data fetching.
 - Typecheck with `RouteContext<'/route'>` and `npx tsc --noEmit`.
 
 ## Sources
@@ -174,4 +175,5 @@ export const config = {
   [Proxy file convention](https://nextjs.org/docs/app/api-reference/file-conventions/proxy) (accessed 2026-12-30).
 - [NextResponse](https://nextjs.org/docs/app/api-reference/functions/next-response) and
   [NextRequest](https://nextjs.org/docs/app/api-reference/functions/next-request) (accessed 2026-12-30).
+- [`use cache`](https://nextjs.org/docs/app/api-reference/directives/use-cache) (accessed 2026-12-30).
 - [Next.js 16 release notes](https://nextjs.org/blog/next-16) (accessed 2026-12-30).

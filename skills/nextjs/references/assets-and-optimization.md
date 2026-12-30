@@ -25,13 +25,13 @@
 - Defer Core Web Vitals metrics/budgets to the `web-performance` skill; Next.js owns component defaults.
 
 ```tsx
+// components/hero/Hero.tsx
 import Image from 'next/image'
-import hero from './hero.jpg'
 
 export function Hero() {
   return (
     <section>
-      <Image src={hero} alt="Team working at a whiteboard" preload fetchPriority="high" sizes="100vw" />
+      <Image src="/hero.jpg" alt="Team working at a whiteboard" preload fetchPriority="high" sizes="100vw" />
       <Image src="https://images.example.com/avatar.png" alt="Member avatar" width={64} height={64} sizes="64px" />
     </section>
   )
@@ -93,12 +93,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 - Use `next/script` strategies deliberately: `beforeInteractive` only for critical consent/analytics-free bootstrap
   code, `afterInteractive` for most third-party scripts, `lazyOnload` for non-critical widgets.
+- `onLoad`/`onReady`/`onError` handlers only work in Client Components (`'use client'`); add `'use client'` and a path
+  comment when a script needs callbacks. `onLoad` cannot be combined with `strategy="beforeInteractive"`.
 - `worker` is experimental and not default guidance. `@next/third-parties` provides supported integrations for common
   analytics/embeds; it does not replace privacy review or consent.
 - Load third-party scripts after the page can paint and accept input; do not block hydration. Audit third-party impact
   with the `web-performance` skill and debugging methods from the `debugging` skill.
 
 ```tsx
+// components/analytics-script/AnalyticsScript.tsx
+'use client'
+
 import Script from 'next/script'
 
 export function AnalyticsScript() {
@@ -127,6 +132,7 @@ export function AnalyticsScript() {
   `next build --analyze` or `next analyze`.
 
 ```tsx
+// components/chart-panel/ChartPanel.tsx
 'use client'
 
 import dynamic from 'next/dynamic'
@@ -138,6 +144,13 @@ const HeavyChart = dynamic(() => import('./HeavyChart').then((module) => module.
 
 export function ChartPanel() {
   return <HeavyChart />
+}
+```
+
+```tsx
+// components/chart-panel/HeavyChart.tsx
+export function HeavyChart() {
+  return <canvas />
 }
 ```
 

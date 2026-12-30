@@ -68,84 +68,88 @@ function isSaveResult(value: unknown): value is { savedAt: string } {
 Handle lifecycle with `extraReducers` and typed action creators:
 
 ```ts
-import { createSlice } from '@reduxjs/toolkit'
+// app/features/cart/cartExtraReducers.ts
+import type { ActionReducerMapBuilder } from '@reduxjs/toolkit'
 import { saveCart } from './cartThunks'
+import type { CartState } from './cartSlice'
 
-const cartSlice = createSlice({
-  name: 'cart',
-  initialState: { items: [], status: 'idle' as 'idle' | 'saving' | 'error', error: null as string | null },
-  reducers: {},
-  extraReducers: (builder) => {
-    builder
-      .addCase(saveCart.pending, (state) => {
-        state.status = 'saving'
-        state.error = null
-      })
-      .addCase(saveCart.fulfilled, (state) => {
+export function registerCartExtraReducers(builder: ActionReducerMapBuilder<CartState>): void {
+  builder
+    .addCase(saveCart.pending, (state) => {
+      state.status = 'saving'
+      state.error = null
+    })
+    .addCase(saveCart.fulfilled, (state) => {
+      state.status = 'idle'
+    })
+    .addCase(saveCart.rejected, (state, action) => {
+      if (action.meta.aborted || action.meta.condition) {
         state.status = 'idle'
-      })
-      .addCase(saveCart.rejected, (state, action) => {
-        state.status = 'error'
-        state.error = action.payload ?? action.error.message ?? 'Save failed'
-      })
-  },
-})
-
-export const cartReducer = cartSlice.reducer
+        state.error = null
+        return
+      }
+      state.status = 'error'
+      state.error = action.payload ?? action.error.message ?? 'Save failed'
+    })
+}
 ```
 
+- Keep one coherent `cartSlice` (defined in the store/slices reference) with `items`, `status`, and `error`; register
+  `registerCartExtraReducers` in its `extraReducers: registerCartExtraReducers`. On rejected, return early for
+  `action.meta.aborted` or `action.meta.condition` and restore `idle`/no error so cancellation is not shown as failure.
 - Use `unwrapResult`/`unwrap()` in components or listener effects when you need promise semantics; handle rejected
   values explicitly.
-- Pass `thunkAPI.signal` to `fetch` and clean up on abort; ignore `AbortError`.
+- Pass `thunkAPI.signal` to `fetch` and clean up on abort; rethrow `AbortError` so the rejected action carries
+  `meta.aborted: true`.
 - Dispatched thunk promise resolves for fulfilled and rejected (unless unwrapped); check `meta.requestStatus`.
+- Guard duplicate work with `condition` in `createAsyncThunk` options (returning `false` rejects with
+  `meta.condition: true`); set `dispatchConditionRejection: true` to dispatch that rejected action, and pass
+  `idGenerator` (default RTK `nanoid`) for testable request IDs. Inject per-request APIs via typed
+  `extra`/`extraArgument` instead of module globals; `condition` also checks `thunkAPI.signal` cancellation rules.
 
 ## Listener middleware
 
-Use `createListenerMiddleware` for action-driven side effects. Wire it into `configureStore` via `middleware` and type
-`startListening` with `withTypes<RootState, AppDispatch>()` (or `.withTypes` from the middleware's `startListening`).
+Use `createListenerMiddleware` for action-driven side effects. Create the middleware **inside `makeStore`** (one
+instance per store) so SSR requests and tests never share listener task controllers; a module-scope middleware can let
+`cancelActiveListeners()` in one request abort another request's in-flight effect. Keep listener effects short on the
+server and guard browser-only APIs such as `localStorage`. Name an `isAnyOf` matcher in a variable so the effect's
+`action` is typed to the matched actions; do not use `void action`.
 
 ```ts
+// app/features/cart/listenerMiddleware.ts
 import { createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit'
 import type { RootState, AppDispatch } from '../../store/store'
 import { itemAdded, itemRemoved } from './cartSlice'
 
-export const listenerMiddleware = createListenerMiddleware<RootState, AppDispatch>()
-export const startAppListening = listenerMiddleware.startListening.withTypes<RootState, AppDispatch>()
+const cartItemsChanged = isAnyOf(itemAdded, itemRemoved)
 
-startAppListening({
-  matcher: isAnyOf(itemAdded, itemRemoved),
-  effect: async (action, listenerApi) => {
-    listenerApi.cancelActiveListeners()
-    const state = listenerApi.getState()
-    await listenerApi.delay(300)
-    // Re-check that the latest state still applies before persisting.
-    if (!(await listenerApi.condition((_action, current) => current.cart.items.length === state.cart.items.length))) {
-      return
-    }
-    if (typeof localStorage === 'undefined') return
-    localStorage.setItem('cart', JSON.stringify(listenerApi.getState().cart.items))
-    void action
-  },
-})
+export function createCartListenerMiddleware() {
+  const listenerMiddleware = createListenerMiddleware()
+  const startAppListening = listenerMiddleware.startListening.withTypes<RootState, AppDispatch>()
+
+  startAppListening({
+    matcher: cartItemsChanged,
+    effect: async (_action, listenerApi) => {
+      listenerApi.cancelActiveListeners()
+      await listenerApi.delay(300)
+      const items = listenerApi.getState().cart.items
+      if (typeof localStorage === 'undefined') return
+      localStorage.setItem('cart', JSON.stringify(items))
+    },
+  })
+
+  return listenerMiddleware
+}
 ```
 
-`configureStore` middleware example:
+Wire the factory into `makeStore` with `getDefaultMiddleware().prepend(listenerMiddleware.middleware)` (see the store
+setup example). Do not create a second module-scope store; export `makeStore` and its inferred `AppStore`/`AppDispatch`.
 
-```ts
-import { configureStore } from '@reduxjs/toolkit'
-import { listenerMiddleware } from '../features/cart/listenerMiddleware'
-import { cartReducer } from '../features/cart/cartSlice'
-
-export const store = configureStore({
-  reducer: { cart: cartReducer },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware().prepend(listenerMiddleware.middleware),
-})
-```
-
+- `cancelActiveListeners()` + `delay(300)` already debounces; then persist `getState()`. Do not use a bare `condition()`
+  after `delay` (it waits for a future action unless `{ timeout: 0, checkCurrent: true }`); recheck synchronously by
+  reference or use the checkCurrent option.
 - Use `listenerApi.dispatch`, `getState`, `delay`, `cancelActiveListeners`, `condition`, `take`, and `fork` for
   coordination; avoid long-running loops that never cancel.
-- `condition(predicate, { timeout, checkCurrent: true })` (RTK 2.16+) checks the triggering action/current state
-  immediately, useful to debounce without missing an already-valid state.
 - Listener effects should be idempotent and clean up subscriptions/timers when cancelled. Guard browser-only APIs such
   as `localStorage` so server-rendered dispatches do not throw.
 
@@ -156,22 +160,16 @@ dependency injection; avoid hiding API clients in module-scope globals.
 
 ## Anti-patterns
 
-- Network calls or timers inside reducers.
-- Untyped `any` payloads/errors in thunks; storing raw `Error` objects in state (they are non-serializable).
-- Firing API calls from components when a thunk/listener/RTK Query endpoint is the right owner.
-- Dispatching non-serializable actions (functions, promises, DOM events) into the store.
-- Listener effects without cancellation/cleanup or causing infinite action loops.
-- Duplicating server responses in slices when RTK Query already caches them.
-- Ignoring `AbortSignal`/aborted requests and updating state from stale responses.
+- Network/timers in reducers; untyped `any` payloads/errors; raw `Error` objects in state; non-serializable actions.
+- Firing API calls from components when a thunk/listener/RTK Query endpoint owns them; duplicating server responses.
+- Listener effects without cancellation/cleanup/infinite-loop guards; ignoring `AbortSignal` or stale responses.
 
 ## Validation
 
-- Test thunk pending/fulfilled/rejected paths and `rejectWithValue` errors with a mock fetch or injected `extra`/API
-  client; assert `signal` abort behavior.
-- Test listener effects: action triggers, debounce/condition behavior, cancellation, and persisted result.
-- Confirm state stays serializable and reducers remain pure with development checks enabled.
-- `npx tsc --noEmit` passes; no `any` in thunk/listener generics or error handling.
-- Verify stale/aborted responses do not update state.
+- Test thunk pending/fulfilled/rejected + `rejectWithValue` with mock fetch/injected `extra`; assert signal abort and
+  condition-rejected (`meta.condition`) restore idle/error-free state.
+- Test listener debounce with fake timers, cancellation, cross-store isolation, and cleanup; keep state serializable and
+  reducers pure with checks enabled; `npx tsc --noEmit` passes with no `any` or stale updates.
 
 ## Sources
 

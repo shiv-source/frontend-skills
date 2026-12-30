@@ -58,7 +58,11 @@ owning framework skill.
   profiles:
   - a Scheduler track showing blocking vs transition priority work and waits;
   - a Components track showing the component tree rendered or running effects,
-    with labels such as Mount and Blocked.
+    with labels `Mount`, `Unmount`, `Reconnect`, and `Disconnect` (the
+    Scheduler subtrack shows `Blocking` work);
+  - a Server track with `Server Requests`/`Server Components` for RSC/server
+    work; tracks are development/profiling diagnostics and production tracing
+    is off by default.
 - React 19.3 runs Strict Mode Effects twice during hydration, matching
   client-rendered roots. A double effect or duplicate request in development
   Strict Mode is expected if cleanup is correct; it is not automatically a
@@ -146,14 +150,20 @@ fetching, and rendering. The 500 most recent requests are kept in memory.
 
 ## Redux and RTK Query debugging
 
-- `configureStore` enables Redux DevTools support by default. Inspect the action
-  log, state diff, and time-travel history; name actions meaningfully.
+- `configureStore` enables Redux DevTools support by default in every
+  environment; gate it with `devTools: process.env.NODE_ENV !== 'production'`.
+  Inspect the action log, state diff, and time-travel history; name actions
+  meaningfully.
 - RTK 2.15 makes RTK Query runtime state per store. Cross-request or
   cross-test leakage is no longer explained by a shared API closure; inspect
   the specific store and its middleware.
 - RTK Query exposes request lifecycle actions and cache state in DevTools.
-  RTK 2.14 added a DevTools action sanitizer and cache entry selectors. Use
-  typed cache selectors instead of internal shapes.
+  RTK 2.14 added `createApiActionSanitizer(api)` (display-only: it appends the
+  `(endpointName)` suffix to displayed action types; dispatched actions, payload,
+  and meta are unchanged, so it does not redact data) and cache entry
+  selectors. Configure custom `devTools.actionSanitizer`/`stateSanitizer`
+  hooks to strip sensitive payload, meta, and cache fields; use typed cache
+  selectors instead of internal shapes.
 - Common failures:
   - missing API reducer or middleware;
   - duplicate server data stored in a slice;
@@ -203,6 +213,8 @@ fetching, and rendering. The 500 most recent requests are kept in memory.
 - Guessing cache behavior without reading the effective Next.js cache model.
 - Inspecting client state from a Server Component.
 - Logging secrets, cookies, tokens, or user data.
+- Assuming `createApiActionSanitizer` redacts payloads, or shipping production
+  builds with Redux DevTools enabled by default.
 - Declaring a fix complete without re-running the original scenario and a test.
 
 ## Sources
@@ -221,4 +233,7 @@ fetching, and rendering. The 500 most recent requests are kept in memory.
   (accessed 2026-12-30).
 - [Redux Toolkit getting started](https://redux.js.org/toolkit/introduction/getting-started)
   and [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases)
+  (accessed 2026-12-30).
+- [`configureStore`](https://redux.js.org/toolkit/api/configureStore) and
+  [`createApiActionSanitizer`](https://redux.js.org/toolkit/rtk-query/api/createApiActionSanitizer)
   (accessed 2026-12-30).

@@ -9,8 +9,8 @@
 
 ## INP breakdown
 
-INP measures the latency from user input to the next paint across the page lifecycle, focusing on the slowest
-interaction (roughly the worst interaction per 50, excluding extreme outliers). Break each slow interaction into:
+INP is the longest interaction observed across the page lifecycle, ignoring outliers: one highest interaction is ignored
+for every 50 interactions. Only click, tap, and keyboard interactions are observed. Break each slow interaction into:
 
 1. **Input delay** — time before the event handler starts (other main-thread work, long tasks, startup).
 2. **Processing duration** — time spent running all event handlers for the interaction (including
@@ -18,8 +18,12 @@ interaction (roughly the worst interaction per 50, excluding extreme outliers). 
 3. **Presentation delay** — time from handler completion to the next paint (style/layout calculation, DOM updates,
    rendering).
 
-Measure with field data first; reproduce the specific interaction in DevTools Performance and `web-vitals` attribution
-(`onINP(metric, { reportAllChanges: true })`). Inspect the slowest interaction, not an average.
+Measure with field data first; reproduce the specific interaction in DevTools Performance and `web-vitals/attribution`
+(`onINP(onReport, { reportAllChanges: true })`—the first argument is the callback, not a metric). Inspect the slowest
+interaction, not an average. The Event Timing API does not expose performance entries for interactions inside iframes,
+but INP field data/CrUX includes iframe interactions; cross-origin iframe interactions cannot be measured from the
+parent page's JavaScript, so RUM and CrUX INP can legitimately differ. Subframes may forward event entries, but document
+the coverage gap rather than assuming missing entries mean good INP.
 
 ## Reduce input delay
 
@@ -34,12 +38,13 @@ Measure with field data first; reproduce the specific interaction in DevTools Pe
 
 - Do as little work as possible in event callbacks. Update UI immediately, then defer nonessential work (analytics,
   validation previews, persistence) until after the next paint.
-- Break long work into smaller tasks and yield between them. Web.dev's cross-browser pattern is
-  `requestAnimationFrame(() => setTimeout(work, 0))` after the UI update, or `setTimeout` to start a new task.
-- `scheduler.yield()` is a convenient yielding API, but it is **limited availability / not Baseline**: Chrome and Edge
-  support it, other major browsers do not yet. Feature-detect and fall back:
+- Break long work into smaller tasks and yield between them (`requestAnimationFrame` + `setTimeout`, or
+  `scheduler.yield`).
+- `scheduler.yield()` is a convenient yielding API, but it is **limited availability / not Baseline**: Chrome/Edge 129+,
+  Firefox 142+, and Safari does not support it. Feature-detect and fall back:
 
 ```ts
+// lib/yieldToMain.ts
 interface YieldScheduler {
   yield?: () => Promise<void>
 }
@@ -54,16 +59,47 @@ async function yieldToMain(): Promise<void> {
     requestAnimationFrame(() => setTimeout(resolve, 0))
   })
 }
-
-export async function processItems(items: readonly string[], apply: (item: string) => void): Promise<void> {
-  for (const item of items) {
-    apply(item)
-    await yieldToMain()
-  }
-}
 ```
 
 - Break work after rendering feedback: update the UI first, then yield and continue expensive work.
+
+## Passive listeners, postTask, and Web Workers
+
+- Use `{ passive: true }` for scroll/touch/wheel listeners that do not prevent default; keep non-passive listeners rare
+  and remove them on cleanup so scrolling stays compositor-fast.
+- `scheduler.postTask` (where supported) schedules work with priorities such as `user-blocking`, `user-visible`, and
+  `background`; feature-detect and fall back to yielding. Offload CPU-heavy parsing/computation to a Web Worker and
+  terminate it in cleanup; avoid transferring large objects unnecessarily.
+
+```ts
+// lib/scheduleInteractionWork.ts
+interface TaskSchedulerLike {
+  postTask?: (
+    callback: () => void,
+    options?: { priority?: 'user-blocking' | 'user-visible' | 'background' },
+  ) => Promise<void>
+}
+
+export function observeScrollPassive(onScroll: () => void): () => void {
+  // Passive listeners avoid blocking scroll; return cleanup for the same handler.
+  window.addEventListener('scroll', onScroll, { passive: true })
+  return () => window.removeEventListener('scroll', onScroll)
+}
+
+export async function postBackgroundTask(task: () => void): Promise<void> {
+  const scheduler = (globalThis as { scheduler?: TaskSchedulerLike }).scheduler
+  if (scheduler?.postTask) {
+    await scheduler.postTask(task, { priority: 'background' })
+    return
+  }
+  await new Promise<void>((resolve) => {
+    setTimeout(() => {
+      task()
+      resolve()
+    }, 0)
+  })
+}
+```
 
 ## Avoid layout thrashing and reduce rendering cost
 
@@ -77,6 +113,7 @@ export async function processItems(items: readonly string[], apply: (item: strin
   interactions.
 
 ```ts
+// lib/batchLayoutUpdate.ts
 export function batchLayoutUpdate(elements: readonly HTMLElement[]): void {
   const widths = elements.map((element) => element.getBoundingClientRect().width)
   requestAnimationFrame(() => {
@@ -95,6 +132,7 @@ scripts. Observe with `PerformanceObserver` entry type `'long-animation-frame'` 
 in Firefox/Safari, so use it as a diagnostic enhancement, not a requirement.
 
 ```ts
+// lib/observeLongFrames.ts
 interface LoAFEntryLike {
   duration: number
   blockingDuration?: number
@@ -125,22 +163,15 @@ measurement and whether the interaction improved.
 
 ## Anti-patterns
 
-- Equating INP with JavaScript execution time and ignoring presentation delay/layout cost.
-- Splitting work into microtasks without yielding to the browser (microtasks don't let rendering/interaction run).
-- One giant event handler or synchronous processing of large lists.
-- Layout thrashing (interleaved read/write) in scroll/resize/input handlers.
-- Treating INP as an average rather than inspecting the slowest interactions.
-- Using `scheduler.yield()` or LoAF without feature detection/fallback.
-- Yielding everywhere without measurement; targeted yielding after feedback is better.
+- Equating INP with JS execution or ignoring presentation delay; splitting into microtasks without yielding to the
+  browser; giant handlers; layout thrashing; treating INP as an average; non-feature-detected `scheduler.yield`/LoAF;
+  yielding everywhere without measurement.
 
 ## Validation
 
-- Reproduce the slow interaction in DevTools Performance; use Event Timing data to verify the slow event type and
-  target.
-- Compare INP attribution before/after: input delay, processing duration, and presentation delay.
-- Test on a throttled mobile CPU and confirm long tasks/long animation frames decrease for the target interaction.
-- Verify yielding fallback works where `scheduler.yield` is unavailable.
-- Check layout-read/write batching with Performance traces (avoid forced reflow warnings).
+- Reproduce the slow interaction in DevTools; compare INP attribution phases before/after on throttled mobile CPU.
+- Confirm long tasks/LoAF decrease, yielding fallback works without `scheduler.yield`, attribution maps to the slow
+  target, iframe RUM/CrUX gaps are documented, and layout reads/writes are batched (no forced reflow warnings).
 
 ## Sources
 
@@ -149,3 +180,4 @@ measurement and whether the interaction improved.
 - [Long animation frames](https://developer.chrome.com/docs/web-platform/long-animation-frames) (accessed 2026-12-30).
 - [MDN: Scheduler.yield](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield) (accessed 2026-12-30).
 - [Event Timing API](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming) (accessed 2026-12-30).
+- [web-vitals 6.2.3 on npm](https://www.npmjs.com/package/web-vitals) (accessed 2026-12-30).

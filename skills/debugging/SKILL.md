@@ -1,9 +1,10 @@
 ---
 name: debugging
 description:
-  Use when investigating or fixing frontend bugs — reproducing issues, collecting evidence, using browser/network tools,
-  React DevTools, Next.js DevTools/MCP diagnostics, Redux/RTK Query state inspection, memory leaks, or production error
-  reporting.
+  Use when investigating or fixing frontend bugs — reproducing issues, collecting evidence, git bisect/flaky tests,
+  using browser/network tools, CPU profiles, heap snapshots/Detached elements, React DevTools, Next.js server/RSC/MCP
+  diagnostics, hydration/Strict Mode/error boundaries/source maps, Redux/RTK Query state inspection, memory leaks,
+  production error reporting, or incident response.
 ---
 
 # Frontend Debugging
@@ -25,20 +26,28 @@ Before investigating:
   and which owning skill defines correct behavior.
 - Check available diagnostics: browser DevTools, source maps, React DevTools, Next.js dev overlay/MCP tools, Redux
   DevTools, logging/error reporting, and relevant tests.
-- Confirm you can run the app locally in the mode that reproduces the issue (development Strict Mode vs production
-  build/caches).
+- **Versions and version gate:** record installed React/React DOM, Next.js, Redux Toolkit/RTK Query, TypeScript, and
+  browser versions; compare with the verified baseline (React 19.3.x, Next.js 16.5.x, Redux Toolkit 2.17.x, TypeScript
+  7.1/≥5.4). If below gate, route the upgrade through the owning skill (`react`, `nextjs`, `redux-toolkit`, `rtk-query`)
+  before applying version-specific guidance.
+- **Configuration:** inspect `next.config` (`cacheComponents`, `partialPrefetching`, `requestInsights`, debug/MCP
+  flags), React Compiler, source maps, Redux DevTools, and bundler settings. For Next.js, read version-matched docs
+  bundled under `node_modules/next/dist/docs/` when the installed version differs from latest.
+- **Validation commands:** identify the project's test, typecheck, lint, dev, and production build commands
+  (`next build && next start`, package manager scripts) and confirm you can run the app locally in the mode that
+  reproduces the issue (development Strict Mode vs production build/caches).
 
 ## Route the task
 
-| Task                                                                                                                                                                      | Reference                                                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Reproduction, evidence collection, boundary isolation, one-variable hypotheses, fix verification, regression tests                                                        | [investigation-workflow.md](references/investigation-workflow.md) |
-| Browser DevTools console/network/sources/elements/accessibility, performance traces, request/cache inspection                                                             | [browser-and-network.md](references/browser-and-network.md)       |
-| React DevTools, React 19.2 Performance Tracks, 19.3 hydration/Strict Mode effects, component stacks, error boundaries, concurrent rendering                               | [react-debugging.md](references/react-debugging.md)               |
-| Next.js 16.5 dev overlay, MCP/devtools tools, Request Insights, Instant Insights/Navigation Inspector, Cache Components validation, bundle analysis, version-matched docs | [nextjs-debugging.md](references/nextjs-debugging.md)             |
-| Redux DevTools, RTK Query cache/actions, per-store isolation, tag invalidation and optimistic update investigation                                                        | [state-debugging.md](references/state-debugging.md)               |
-| Memory growth, detached DOM, listener/subscription/timer leaks, cleanup verification, heap snapshots                                                                      | [memory-and-leaks.md](references/memory-and-leaks.md)             |
-| Production source maps, structured logging, error reporting, redaction/no-secrets, reproducing production builds                                                          | [production-debugging.md](references/production-debugging.md)     |
+| Task                                                                                                                                                          | Reference                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Reproduction, evidence collection, boundary isolation, one-variable hypotheses, git bisect/feature flags/experiment log/flake triage, regression tests        | [investigation-workflow.md](references/investigation-workflow.md) |
+| Browser DevTools console/network/sources/elements/accessibility, CPU flame chart/breakpoints/WS/EventStream, throttling/mobile/Safari remote inspection       | [browser-and-network.md](references/browser-and-network.md)       |
+| React DevTools, React 19.2 Performance Tracks, 19.3 hydration/Strict Mode effects, component stacks, error boundaries, concurrent rendering                   | [react-debugging.md](references/react-debugging.md)               |
+| Next.js 16.5 dev overlay/MCP, Request Insights, Instant/Navigation Inspector, server/RSC/prerender debugging, hydration mismatch, Cache Components validation | [nextjs-debugging.md](references/nextjs-debugging.md)             |
+| Redux DevTools, RTK Query cache/actions, per-store isolation, tag invalidation and optimistic update investigation                                            | [state-debugging.md](references/state-debugging.md)               |
+| Memory growth, Detached elements/heap snapshots, listener/subscription/timer leaks, cleanup verification                                                      | [memory-and-leaks.md](references/memory-and-leaks.md)             |
+| Production source maps, structured logging/redaction, real-device capture, DevTools/MCP supply-chain caution, incident evidence/response                      | [production-debugging.md](references/production-debugging.md)     |
 
 Route one or two references per task. Do not redefine framework semantics here; consult the owning reference when
 diagnosing framework behavior.

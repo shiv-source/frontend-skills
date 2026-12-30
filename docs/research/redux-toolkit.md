@@ -17,7 +17,7 @@ middleware, React Redux bindings, and SSR/Next.js store integration.
 
 ### Recent 2.x capabilities worth knowing
 
-- RTK 2.14 exports RTK-owned `Draft` and `Patch` types, adds
+- RTK 2.14 exports `Draft` from `@reduxjs/toolkit` and `Patch` from `@reduxjs/toolkit/query` (cache updates), adds
   `removeMany({ where })` and `selectByIds` to entity adapters, and adds RTK
   Query cache selectors. Do not import Immer types directly when RTK re-exports
   the public type.
@@ -168,8 +168,10 @@ Current Redux guidance for Next.js differs materially from standalone SSR:
   (accessed 2026-12-30).
 - [Redux Toolkit releases](https://github.com/reduxjs/redux-toolkit/releases)
   for 2.13–2.17 changes (accessed 2026-12-30).
-- [React Redux usage with SSR](https://redux.js.org/react-redux/using-react-redux/usage-with-ssr)
+- [React Redux usage with SSR](https://redux.js.org/usage/server-rendering)
   — redirect target checked; the canonical SSR guidance is the server-rendering
   page above (accessed 2026-12-30).
 - [React Redux 9.3.3 package metadata](https://www.npmjs.com/package/react-redux)
   (accessed 2026-12-30).
+
+- **2.15–2.17 capabilities:** per-store RTK Query runtime (2.15), listener `checkCurrent`/guarded optimistic `undo`/upsert options/`removeQueryData` (2.16), and Promise `upsertQueryData` (2.17).

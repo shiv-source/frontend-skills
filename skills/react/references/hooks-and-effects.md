@@ -27,7 +27,7 @@ Cleanup must be complete and idempotent: Strict Mode runs setup, cleanup, and se
 during hydration in React 19.3. Guard against stale responses with `AbortController`, and clear timers or listeners
 explicitly.
 
-```tsx
+```ts fragmentx
 import { useEffect, useState } from 'react'
 
 interface User {
@@ -82,7 +82,7 @@ Use `useEffectEvent` for non-reactive logic read inside an Effect that needs the
 re-running the subscription. Declare the event beside its Effect, call it only from that Effect or event handlers
 created by it, and never add it to the dependency array. It is not a way to silence dependency warnings.
 
-```tsx
+```ts fragmentx
 import { useEffect, useEffectEvent } from 'react'
 
 interface RoomProps {
@@ -132,7 +132,7 @@ function openRoom(roomId: string): { onMessage: (message: string) => void; close
 `getSnapshot` must return a cached, immutable value — creating a new object or array on every call causes an infinite
 render loop. Keep `subscribe` stable, and provide `getServerSnapshot` for SSR/hydration.
 
-```ts
+```ts fragment
 import { useSyncExternalStore } from 'react'
 
 export interface Store<T> {
@@ -148,13 +148,14 @@ export function useStore<T>(store: Store<T>, getServerSnapshot: () => T): T {
 ### Layout, insertion, and imperative hooks
 
 - `useLayoutEffect` reads layout before paint for tooltips, scroll restoration, and measurement. On the server it warns;
-  guard browser-only code with `use(browser())` from `react-dom` instead of `typeof window`.
+  render browser-only layout code through `use(browser())` from `react-dom` inside `<Suspense>` instead of
+  `typeof window`.
 - `useInsertionEffect` runs before layout Effects so CSS-in-JS libraries can insert styles before layout measurement.
   Application code should rarely use it.
-- `useImperativeHandle` exposes a small imperative surface through a ref prop. Prefer data props and callbacks when
-  possible.
+- `useImperativeHandle` exposes a small imperative API through a ref prop; prefer props/callbacks.
 
 ```tsx
+// components/focusable-input/FocusableInput.tsx
 import { useImperativeHandle, useRef, type Ref } from 'react'
 
 export interface FocusableInputHandle {
@@ -164,9 +165,13 @@ export interface FocusableInputHandle {
 export function FocusableInput({ ref }: { ref?: Ref<FocusableInputHandle> }) {
   const inputRef = useRef<HTMLInputElement>(null)
 
-  useImperativeHandle(ref, () => ({
-    focus: () => inputRef.current?.focus(),
-  }))
+  useImperativeHandle(
+    ref,
+    () => ({
+      focus: () => inputRef.current?.focus(),
+    }),
+    [],
+  )
 
   return <input ref={inputRef} />
 }
@@ -186,11 +191,6 @@ useEffect(() => {
   setValue(initialValue)
 }, [initialValue])
 
-// Avoid: adding useEffectEvent to the dependency array or using it as an event handler prop.
-useEffect(() => {
-  logEvent()
-}, [logEvent])
-
 // Avoid: new snapshot identity on every call.
 const snapshot = useSyncExternalStore(
   subscribe,
@@ -199,14 +199,13 @@ const snapshot = useSyncExternalStore(
 )
 ```
 
-Also avoid missing cleanup (timers, listeners, subscriptions, fetches), disabled `exhaustive-deps` warnings without a
-documented reason, and fetches in Effects when a Server Component or data library is the better owner.
+Also avoid missing cleanup, disabled `exhaustive-deps` warnings without a reason, and fetches in Effects when a Server
+Component or data library is the better owner.
 
 ## Validation
 
 - Run `tsc --noEmit` with strict types and no `any`.
-- Test mount, update, and unmount under `StrictMode`; assert listeners and timers are removed.
-- Trigger abort paths and verify stale responses do not update state.
+- Test mount/update/unmount under `StrictMode`; assert listeners, timers, and aborted stale responses are cleaned up.
 - Run `eslint-plugin-react-hooks` flat config and resolve dependency, purity, refs, and set-state rules.
 
 ## Sources

@@ -19,11 +19,12 @@
 1. Take a baseline heap snapshot after the app settles.
 2. Perform the suspected leaking cycle repeatedly (for example open/close a dialog 10–20 times or navigate back and
    forth).
-3. Force GC (Memory panel) and take another snapshot; compare retained size and object counts.
+3. Click **Collect garbage** (Memory panel) and take another snapshot; compare retained size and object counts.
 4. Filter by constructor (components, stores, EventTarget, Detached HTMLElement) and inspect retaining trees to find
    what still references the objects.
-5. Use Allocation instrumentation on timeline to see allocations that survive GC; record a Performance trace to
-   correlate long tasks/GC with interactions.
+5. Use **Detached elements** profile first for DOM leaks, then **Allocations on timeline** to see allocations that
+   survive GC; record a Performance trace to correlate long tasks/GC with interactions. In DevTools console, inspect
+   `getEventListeners(element)` (Chrome) and `queryObjects(Constructor)` for retained listeners/instances.
 
 ## Common frontend leak sources
 
@@ -44,13 +45,15 @@
 
 ```ts
 // hooks/useResizeReporter.ts
-import { useEffect, useEffectEvent, type RefObject } from 'react'
+import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 
-export function useResizeReporter(ref: RefObject<HTMLElement | null>, onWidth: (width: number) => void): void {
+export function useResizeReporter(onWidth: (width: number) => void): (node: HTMLElement | null) => void {
   const reportWidth = useEffectEvent(onWidth)
+  const [element, setElement] = useState<HTMLElement | null>(null)
+  const ref = useCallback((node: HTMLElement | null) => setElement(node), [])
 
   useEffect(() => {
-    const element = ref.current
+    // Callback ref state re-runs this Effect when the observed node mounts or swaps.
     if (!element) return
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0]
@@ -58,7 +61,9 @@ export function useResizeReporter(ref: RefObject<HTMLElement | null>, onWidth: (
     })
     observer.observe(element)
     return () => observer.disconnect()
-  }, [ref])
+  }, [element])
+
+  return ref
 }
 ```
 
@@ -85,7 +90,8 @@ export function useResizeReporter(ref: RefObject<HTMLElement | null>, onWidth: (
 
 ## Verification techniques
 
-- Mount/unmount tests (including Strict Mode double mount) assert cleanup: no listeners/timers/subscriptions remain.
+- Mount/unmount tests (including Strict Mode double mount) assert cleanup: no listeners/timers/subscriptions remain
+  (check `getEventListeners`/test spies; see the `react` skill for cleanup implementation patterns).
 - Heap snapshot comparison after repeated cycles shows no unbounded growth; detached elements count returns to baseline.
 - Allocation timeline shows allocations freed after GC across cycles.
 - For stores/RTK Query, create/discard stores and confirm timers/subscriptions are gone.
@@ -116,5 +122,5 @@ export function useResizeReporter(ref: RefObject<HTMLElement | null>, onWidth: (
   [Fix memory problems](https://developer.chrome.com/docs/devtools/memory-problems) (accessed 2026-12-30).
 - [Chrome DevTools allocation instrumentation](https://developer.chrome.com/docs/devtools/memory-problems/allocation-profiler)
   (accessed 2026-12-30).
-- [React useEffect cleanup](https://react.dev/reference/react/useEffect#cleaning-up-an-effect) (accessed 2026-12-30).
+- [React useEffect cleanup](https://react.dev/reference/react/useEffect) (accessed 2026-12-30).
 - [RTK Query streaming updates](https://redux.js.org/toolkit/rtk-query/usage/streaming-updates) (accessed 2026-12-30).

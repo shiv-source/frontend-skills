@@ -19,6 +19,7 @@ applicable (colors, fonts, spacing, radii, shadows, breakpoints, and more).
   --color-brand-50: oklch(0.97 0.02 250);
   --color-brand-500: oklch(0.62 0.17 250);
   --color-brand-600: oklch(0.55 0.18 250);
+  --color-brand-700: oklch(0.5 0.19 250); /* hover/focus contrast on light surfaces */
   --color-surface: oklch(0.99 0.005 250);
   --color-ink: oklch(0.2 0.02 250);
   --font-display: 'Brand', ui-sans-serif, system-ui, sans-serif;
@@ -28,9 +29,26 @@ applicable (colors, fonts, spacing, radii, shadows, breakpoints, and more).
 ```
 
 Tokens generate utilities like `bg-brand-500`, `text-ink`, `bg-surface`, `font-display`, `rounded-card`, `xs:...`, and
-are available as CSS variables (`var(--color-brand-500)`) in custom CSS and inline styles. Use `@theme inline` when a
-token should resolve its value at use time (for example referencing another variable) rather than emitting a dedicated
-custom property.
+are available as CSS variables (`var(--color-brand-500)`) in custom CSS and inline styles. `@theme` must be top-level in
+the stylesheet (not nested inside selectors or media queries).
+
+### Emission, `inline`, `static`, and `:root`
+
+- By default Tailwind emits **only theme variables used by generated utilities**; unused tokens do not appear as CSS
+  variables. Use `@theme static` to emit every declared variable even when no utility references it (common when
+  consuming tokens from JavaScript or an external stylesheet).
+- `@theme inline` makes generated utilities emit the **substituted token value** instead of referencing the custom
+  property (`font-family: var(--font-inter), ...` rather than `font-family: var(--font-display)`). Use it when a token
+  references another CSS variable, such as a `next/font` variable; it is not a runtime theming mechanism.
+- Use `@theme` for tokens that should create utilities and theme variables. Use `:root` for ordinary custom properties
+  that do not need matching utilities.
+
+| Mechanism       | Generates utilities | Always emitted               | Typical use                                        |
+| --------------- | ------------------- | ---------------------------- | -------------------------------------------------- |
+| `@theme`        | Yes                 | Only when used by utilities  | Design tokens                                      |
+| `@theme static` | Yes                 | Always                       | Tokens read by JS or another stylesheet            |
+| `@theme inline` | Yes                 | References substituted value | Tokens derived from another variable (`next/font`) |
+| `:root`         | No                  | Always                       | Non-token variables consumed only by custom CSS    |
 
 - Tokens should represent the design system, not arbitrary values copied across components.
 - Default palette uses modern color spaces (OKLCH/P3 where supported). v4.2 added neutral palettes `mauve`, `olive`,
@@ -39,6 +57,34 @@ custom property.
   `--color-*: initial` only when intentionally replacing the palette (document the decision).
 - Use semantic tokens (`--color-surface`, `--color-danger`) for UI roles when themes/contrast vary; keep raw palette
   scales for building those semantics.
+
+### Namespaces, keyframes, and runtime values
+
+Namespaces include `--color-*`, `--font-*`, `--text-*` (paired `--text-lg--line-height`), `--tracking-*`, `--leading-*`,
+`--radius-*`, `--shadow-*`/`--inset-shadow-*`/`--drop-shadow-*`, `--blur-*`, `--ease-*`, `--animate-*`,
+`--breakpoint-*`, `--container-*`, `--spacing`, `--tab-size-*`, `--zoom-*`, and `--default-*`. Define `@keyframes`
+inside `@theme`; remove defaults with `initial` only intentionally.
+
+```css
+@theme {
+  --spacing: 0.25rem; /* dynamic spacing scale backs p-*, gap-*, w-*, etc. */
+  --text-hero: clamp(2rem, 5vw, 4rem);
+  --text-hero--line-height: 1.05;
+  --shadow-card: 0 12px 30px oklch(0.2 0.02 250 / 0.18);
+  --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --animate-fade-in: fade-in 200ms var(--ease-snappy);
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+```
+
+Use `--spacing(4)`/`--alpha(var(--color-brand-500) / 50%)` in custom CSS; `--default()` supplies bare-value fallbacks.
 
 ## Consuming tokens
 
@@ -52,7 +98,9 @@ custom property.
 ```
 
 ```tsx
+// components/price/Price.tsx
 export function Price({ cents }: { cents: number }) {
+  // tabular-nums keeps currency digits aligned in lists.
   return <span className="tabular-nums text-ink">${(cents / 100).toFixed(2)}</span>
 }
 ```
@@ -75,8 +123,12 @@ Define a custom variant for class-based dark mode when the project toggles theme
 @custom-variant dark (&:where(.dark, .dark *));
 ```
 
-Then add `dark` to the root element and use `dark:bg-slate-900` etc. Ensure contrast is verified in both themes;
-accessibility criteria belong to the `accessibility` skill.
+Then add `dark` to the root element and use `dark:bg-slate-900` etc. For `[data-theme]`/multi-theme apps use
+`@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));` or `:root`/`.dark` token overrides for runtime
+theming: define semantic tokens with `@theme inline` when they reference variables (for example `next/font` CSS
+variables) and override `--color-surface`/`--color-ink` on theme roots. Set `color-scheme: light dark` or
+`color-scheme-*` utilities so native controls match. Verify contrast and token resolution in every theme; accessibility
+criteria belong to the `accessibility` skill.
 
 ## Theme organization and maintainability
 
@@ -85,8 +137,7 @@ accessibility criteria belong to the `accessibility` skill.
 - Name tokens by role/scale (`--color-brand-500`, `--color-danger`, `--spacing-gutter`) and document breakpoints.
 - Do not create one-off tokens for every component; prefer shared scales + component-level CSS variables when a value is
   genuinely local.
-- When migrating from v3, load legacy JS config with `@config` only during migration and move tokens to `@theme`; do not
-  keep both as the permanent source of truth.
+- Migrate v3 `@config` tokens to `@theme`; do not keep both as permanent sources.
 
 ## Anti-patterns
 
@@ -113,7 +164,6 @@ accessibility criteria belong to the `accessibility` skill.
   [`@theme` reference](https://tailwindcss.com/docs/theme#theme-variable-namespaces) (accessed 2026-12-30).
 - [Tailwind CSS 4.3 release](https://tailwindcss.com/blog/tailwindcss-v4-3) for neutral palettes, `font-features-*`, and
   v4.2 additions (accessed 2026-12-30).
-- [Tailwind CSS colors](https://tailwindcss.com/docs/colors) and
+- [Tailwind CSS colors](https://tailwindcss.com/docs/colors),
+  [functions and directives](https://tailwindcss.com/docs/functions-and-directives), and
   [custom variants](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants) (accessed 2026-12-30).
-- [MDN: CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) (accessed
-  2026-12-30).

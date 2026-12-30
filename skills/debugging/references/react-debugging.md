@@ -9,15 +9,19 @@
 
 ## React Developer Tools
 
-- Browser extension (Chrome/Firefox/Edge) and standalone `react-devtools` for other browsers provide Components and
-  Profiler panels. Inspect props, state, hooks, component boundaries, and what caused a render.
-- Use the Profiler to record renders and identify costly components/commits; verify with the `react` skill before
-  changing memoization.
+- Browser extension (Chrome/Firefox/Edge) and standalone `react-devtools` provide Components/Profiler panels to inspect
+  props, state, hooks, component boundaries, and render causes. Use Profiler to find costly commits; verify with the
+  `react` skill before changing memoization.
 - React 19.2 adds **Performance Tracks** to Chrome DevTools performance profiles:
   - **Scheduler track:** blocking vs transition priority work, waits, and what scheduled a render.
-  - **Components track:** component tree rendered or running Effects with labels such as `Mount` and `Blocked`.
-- Experimental React DevTools MCP/agent integrations may assist diagnostics; they are experimental and never required.
-  Prefer stable panels/traces for reproducible evidence.
+  - **Components track:** rendered/Effect-running tree with `Mount`, `Unmount`, `Reconnect`, and `Disconnect` labels
+    (Scheduler subtrack shows `Blocking`).
+  - **Server track:** `Server Requests` and `Server Components` correlate RSC/server work with client renders.
+- Performance Tracks are development/profiling-build diagnostics; production tracing is disabled by default. Profiling
+  records Scheduler work unless `<Profiler>`/React DevTools instrumentation is active, and Chrome extensibility APIs
+  must be available for the extension tracks.
+- Experimental React DevTools MCP/agent integrations are optional; prefer stable panels/traces for reproducible
+  evidence.
 
 ## Strict Mode and Effects (React 19.3)
 
@@ -29,42 +33,97 @@ request in development Strict Mode is expected **if cleanup is correct**; it is 
 - Do not disable Strict Mode to make symptoms disappear; fix setup/cleanup symmetry.
 - Compare behavior in a production build to distinguish Strict Mode double-invocation from real bugs.
 
-## Hydration mismatches
+## End-to-end hydration debugging workflow (own this in one place)
 
-Hydration gaps usually mean server and client rendered different output: time/randomness, reading
-`window`/`localStorage`/timezone/locale during render, browser-only values, invalid HTML nesting corrected by the
-parser, or state seeded after mount.
+Use this workflow for any hydration mismatch across App Router, standalone React DOM, and browser checks.
 
-- Find the first mismatching text/attribute/node; check server HTML vs client render with Sources/React DevTools.
-- Use root `onRecoverableError` (or React 19.3 hydration/resource diagnostics) to capture mismatch details.
-- Fix the source (use `useId`, `use(browser())`, Effects for client-only values, consistent locale/timezone); never mask
-  with `suppressHydrationWarning` unless the difference is known/intentional one-level content.
-- Verify under Strict Mode hydration and production build.
+1. **Reproduce in a clean dev render** (`next dev` or a Strict Mode React DOM root); note route/component and mismatch
+   type (text, attribute, structure).
+2. **Use the dev JSX diff:** React's hydration warning shows inconsistent server/client output; in App Router use the
+   dev overlay **Errors** panel, MCP `get_errors`, or the terminal/console diff. Copy exact warning text/stack.
+3. **Find the first divergent node:** compare server HTML (View Source/Network document) with first client render in
+   Elements/React DevTools; ignore downstream differences until it is understood.
+4. **Check common causes:** `Date`/`Math.random()`, `window`/`localStorage`/`navigator` during render, locale/timezone
+   differences, invalid HTML nesting, state seeded after mount, extensions/translation, CDN minification, CSS-in-JS, and
+   iOS detector scripts.
+5. **Apply the owning fix:** move browser-only work to Effects/events, use `useId()` for generated IDs, pass consistent
+   locale/timezone data, or render a client-only subtree with `use(browser())` inside `<Suspense>` (Client Component,
+   import from `react-dom`) or Next.js `dynamic(..., { ssr: false })`. Never mask with `suppressHydrationWarning` unless
+   the one-level difference is known/intentional.
+6. **Custom React DOM roots:** log `onRecoverableError(error, errorInfo)` and inspect `error.cause`; production may
+   report minified hydration error **#418** (`react.dev/errors/418`). App Router authors rely on overlay/`get_errors`.
+7. **Verify under Strict Mode hydration and a production build;** add a regression test where feasible.
+
+```tsx
+// app/components/local-time/LocalTime.tsx
+'use client'
+
+import { Suspense, use } from 'react'
+import { browser } from 'react-dom'
+
+function BrowserTime() {
+  // browser() resolves true on the client and false during server rendering.
+  const isBrowser = use(browser())
+  return <time>{isBrowser ? new Date().toLocaleTimeString() : 'Loading time'}</time>
+}
+
+export function LocalTime() {
+  return (
+    <Suspense fallback={<span>Loading time</span>}>
+      <BrowserTime />
+    </Suspense>
+  )
+}
+```
 
 ## Component stacks and errors
 
 - React component stacks (via `captureOwnerStack`/DevTools) are more useful than raw DOM/JS stacks; read the nearest
-  component owner.
+  component owner. `captureOwnerStack()` is **development-only**: it returns `null` outside React functions and
+  `undefined` in production builds, so guard it with `NODE_ENV`/namespace import and never rely on it in production.
 - Capture errors at boundaries: error boundaries (`componentDidCatch`/fallback) and React 19 root error callbacks
   `onUncaughtError`, `onCaughtError`, `onRecoverableError`.
 - Error boundaries do not catch event-handler or detached async errors; use explicit handling there.
-- Strip component stacks in production reporting when they expose internal paths/implementation details (see
-  production-debugging reference).
+- Strip component stacks in production reporting when they expose internal paths/implementation details; log route and
+  error digest with the name/message so issues can be correlated without leaking internals.
 
 ```tsx
+// app/main.tsx
+import * as React from 'react'
 import { createRoot } from 'react-dom/client'
+
+function devOwnerStack(): string | null | undefined {
+  // Development-only API; avoid the named import so production bundles stay safe.
+  if (process.env.NODE_ENV === 'production') return undefined
+  return React.captureOwnerStack?.()
+}
+
+function logError(kind: string, error: unknown, componentStack?: string | null): void {
+  const name = error instanceof Error ? error.name : 'UnknownError'
+  const digest =
+    typeof error === 'object' && error !== null && 'digest' in error && typeof error.digest === 'string'
+      ? error.digest
+      : undefined
+  console.error(`[react:${kind}]`, {
+    route: window.location.pathname,
+    name,
+    digest,
+    ownerStack: devOwnerStack(),
+    componentStack: process.env.NODE_ENV === 'production' ? undefined : componentStack,
+  })
+}
 
 const container = document.getElementById('root')
 if (container) {
   createRoot(container, {
     onUncaughtError(error, errorInfo) {
-      console.error('[react:uncaught]', error instanceof Error ? error.name : 'unknown', errorInfo.componentStack)
+      logError('uncaught', error, errorInfo.componentStack)
     },
     onCaughtError(error, errorInfo) {
-      console.error('[react:caught]', error instanceof Error ? error.name : 'unknown', errorInfo.componentStack)
+      logError('caught', error, errorInfo.componentStack)
     },
-    onRecoverableError(error) {
-      console.error('[react:recoverable]', error instanceof Error ? error.name : 'unknown')
+    onRecoverableError(error, errorInfo) {
+      logError('recoverable', error, errorInfo.componentStack)
     },
   }).render(<App />)
 }
@@ -76,31 +135,23 @@ function App() {
 
 ## Concurrent rendering behavior
 
-Concurrent rendering can interrupt, discard, or replay renders. Side effects in render are bugs; console "render counts"
-are not reliable measures of committed work. Use React DevTools/Performance Tracks and Profiler, not ad-hoc render
-counters.
-
-- `useEffectEvent` rules/lint failures are design feedback; fix the Effect/event structure rather than suppressing lint.
-- `useSyncExternalStore` warnings (`getSnapshot` should be cached) indicate new snapshot objects per call; fix
-  snapshot/subscribe stability.
-- Duplicate Effects in development are expected; duplicate work in production is not.
+Concurrent rendering can interrupt/discard/replay renders; use React DevTools/Performance Tracks/Profiler rather than
+ad-hoc render counts. For `useEffectEvent`/`useSyncExternalStore`/Strict Mode semantics, follow the `react` skill;
+duplicate dev Effects are expected when cleanup is correct.
 
 ## Anti-patterns
 
 - Hiding hydration mismatches with `suppressHydrationWarning` or suppressing warnings.
-- Disabling Strict Mode or React Compiler/lint checks to reproduce behavior.
-- Logging inside render on hot paths, altering timing and hiding the bug.
-- Assuming render counts equal commits under concurrent rendering.
-- Treating expected dev Strict Mode double Effects as production bugs without checking production.
-- Ignoring component stacks and debugging only minified DOM stacks.
+- Disabling Strict Mode or React Compiler/lint checks to reproduce behavior; logging in render hot paths.
+- Assuming render counts equal commits under concurrent rendering, or treating dev double Effects as production bugs.
+- Ignoring component stacks or calling `captureOwnerStack` in production/via named import.
 
 ## Validation
 
-- Reproduce with React DevTools Components/Profiler and a production-vs-development comparison.
-- For hydration issues, confirm first mismatching node and that `onRecoverableError` no longer fires after fix.
-- Verify Effect cleanup symmetry under Strict Mode (mount → unmount → mount) with no leaked requests/listeners.
-- Confirm error boundaries/root callbacks capture the expected errors and that tests cover the failing path.
-- Use Performance Tracks to verify render priority/blocking hypotheses before optimizing.
+- Reproduce with React DevTools and a production-vs-development comparison; complete the hydration workflow (first
+  mismatching node, no warnings/`onRecoverableError` after fix).
+- Verify Strict Mode Effect cleanup symmetry and error boundaries/root callbacks; use Performance Tracks for priority
+  hypotheses before optimizing, and confirm tracks are not expected in production.
 
 ## Sources
 
@@ -111,3 +162,5 @@ counters.
   [hydrateRoot](https://react.dev/reference/react-dom/client/hydrateRoot), and
   [captureOwnerStack](https://react.dev/reference/react/captureOwnerStack) (accessed 2026-12-30).
 - [React Performance Tracks](https://react.dev/reference/dev-tools/react-performance-tracks) (accessed 2026-12-30).
+- [`browser()`](https://react.dev/reference/react-dom/browser) and [React error #418](https://react.dev/errors/418)
+  (accessed 2026-12-30).
