@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { TARGET_CHARS, collectSourceUrls, isValidIsoDate } from './skill-contract.ts'
+import { TARGET_CHARS, collectSourceUrls, isValidIsoDate } from '../shared/skill-contract.ts'
 
 /** Warning for a skill Markdown file above the soft character target. */
 export interface BudgetTargetWarning {

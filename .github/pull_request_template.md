@@ -63,7 +63,7 @@
 
 - [ ] `npm test`
 - [ ] `npm run validate:all` (typecheck, docs links, strict eight-skill manifest, isolation, lint, format)
-- [ ] `npx tsx scripts/validate-skills.ts skills/<name>` for changed skills while iterating (optional subset)
+- [ ] `npx tsx tools/validate-skills/index.ts skills/<name>` for changed skills while iterating (optional subset)
 - [ ] Example verification procedure completed and recorded in the commit body (code-bearing skill tasks)
 
 ```bash

@@ -5,8 +5,8 @@ import {
   isRunnableExampleFence,
   type BaselineFailureEntry,
   type ExampleSegment,
-} from './examples.ts'
-import { extractCodeFences } from './markdown.ts'
+} from '../shared/examples.ts'
+import { extractCodeFences } from '../shared/markdown.ts'
 
 /** A labeled example segment together with the Markdown location it came from. */
 export interface ExampleRecord {

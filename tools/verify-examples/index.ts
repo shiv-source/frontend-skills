@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { isEntryPoint } from './lib/cli.ts'
-import { runVerifyExamples } from './lib/example-verifier.ts'
+import { isEntryPoint } from '../shared/cli.ts'
+import { runVerifyExamples } from './cli.ts'
 
 if (isEntryPoint(import.meta.url)) {
   process.exitCode = runVerifyExamples(process.argv.slice(2))

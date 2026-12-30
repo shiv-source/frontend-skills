@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import type { CliStream } from './cli.ts'
+import type { CliStream } from '../shared/cli.ts'
 import {
   collectConventionDebt,
   loadBaseline,
@@ -11,8 +11,8 @@ import {
   type BaselineUnlabeledEntry,
   type ConventionDebt,
   type ExampleBaseline,
-} from './examples.ts'
-import { hasNextDependency, runNextFixture, runTailwindFixture } from './example-fixtures.ts'
+} from '../shared/examples.ts'
+import { hasNextDependency, runNextFixture, runTailwindFixture } from './fixtures.ts'
 import {
   buildTsconfig,
   collectGeneratedTypes,
@@ -28,7 +28,7 @@ import {
   type ExampleRecord,
   type WorkspaceFailure,
   type WorkspaceIssue,
-} from './example-harness.ts'
+} from './harness.ts'
 
 /** CLI options for the example verifier, with injectable streams for tests. */
 export interface VerifyExamplesOptions {
@@ -491,7 +491,7 @@ function writeUpdatedBaseline(
     deprecatedApiFences: currentDebt.deprecatedApiFences,
     exampleFailures: sortFailures(sortedFailures),
   }
-  const baselinePath = path.join(root, 'scripts', 'verify-examples-baseline.json')
+  const baselinePath = path.join(root, 'tools', 'verify-examples', 'verify-examples-baseline.json')
   fs.mkdirSync(path.dirname(baselinePath), { recursive: true })
   fs.writeFileSync(baselinePath, `${JSON.stringify(nextBaseline, null, 2)}\n`)
   stdout.write(
@@ -510,7 +510,7 @@ function collectConventionIssues(maps: BaselineMaps): string[] {
   for (const [key, entry] of maps.baselineUnlabeled) {
     if (!maps.currentUnlabeled.has(key)) {
       issues.push(
-        `Stale baseline entry: unlabeled fence ${entry.file}:${entry.line} (${entry.hash}) — remove or update scripts/verify-examples-baseline.json`,
+        `Stale baseline entry: unlabeled fence ${entry.file}:${entry.line} (${entry.hash}) — remove or update tools/verify-examples/verify-examples-baseline.json`,
       )
     }
   }
@@ -522,7 +522,7 @@ function collectConventionIssues(maps: BaselineMaps): string[] {
   for (const [key, entry] of maps.baselineDeprecated) {
     if (!maps.currentDeprecated.has(key)) {
       issues.push(
-        `Stale baseline entry: deprecated-API fence ${entry.file}:${entry.line} (${entry.pattern}, ${entry.hash}) — remove or update scripts/verify-examples-baseline.json`,
+        `Stale baseline entry: deprecated-API fence ${entry.file}:${entry.line} (${entry.pattern}, ${entry.hash}) — remove or update tools/verify-examples/verify-examples-baseline.json`,
       )
     }
   }
@@ -551,7 +551,7 @@ function collectFailureIssues(
   for (const [key, entry] of maps.baselineFailures) {
     if (!failing.has(key)) {
       issues.push(
-        `Stale baseline entry: example failure ${entry.file}:${entry.line} ${entry.path} (${entry.hash}) — remove or update scripts/verify-examples-baseline.json`,
+        `Stale baseline entry: example failure ${entry.file}:${entry.line} ${entry.path} (${entry.hash}) — remove or update tools/verify-examples/verify-examples-baseline.json`,
       )
     }
   }

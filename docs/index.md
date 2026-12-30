@@ -76,7 +76,7 @@ docs/integration-recipes.md        # cross-skill composition recipes
 docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
-scripts/, tests/                   # TypeScript validators and tests
+tools/, tests/                     # TypeScript validators, harness, and tests
 package.json, tsconfig.json        # npm scripts, pinned tooling versions
 .markdownlint-cli2.jsonc           # Markdown lint configuration
 .prettierrc                        # Prettier formatting (printWidth 120)
@@ -89,7 +89,7 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 ## Validation
 
 - `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for scripts/tests.
+- `npm run typecheck` — TypeScript typecheck for tools/tests.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
 - `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks.

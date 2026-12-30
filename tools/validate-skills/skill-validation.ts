@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { validateCommonContent, validateStaleBaseline, type BaselineUsage } from './content-rules.ts'
-import { createEmptyBaseline, type ExampleBaseline } from './examples.ts'
+import { createEmptyBaseline, type ExampleBaseline } from '../shared/examples.ts'
 import {
   extractCodeFences,
   extractHeadings,
@@ -13,7 +13,7 @@ import {
   parseFrontmatter,
   type CodeFence,
   type Heading,
-} from './markdown.ts'
+} from '../shared/markdown.ts'
 import {
   ALLOWED_FRONTMATTER_KEYS,
   MAX_CHARS,
@@ -25,7 +25,7 @@ import {
   isPrimarySourceUrl,
   isValidIsoDate,
   type ValidationError,
-} from './skill-contract.ts'
+} from '../shared/skill-contract.ts'
 
 /** Validation outcome for one skill directory. */
 export interface SkillValidationResult {

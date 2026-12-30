@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { type CliOptions, type CliStream } from './cli.ts'
-import { loadBaseline, type ExampleBaseline } from './examples.ts'
-import { SKILL_MANIFEST, TARGET_CHARS } from './skill-contract.ts'
+import { type CliOptions, type CliStream } from '../shared/cli.ts'
+import { loadBaseline, type ExampleBaseline } from '../shared/examples.ts'
+import { SKILL_MANIFEST, TARGET_CHARS } from '../shared/skill-contract.ts'
 import { checkSourceLinks, collectBudgetTargetWarnings, collectSourceFreshness } from './skill-reports.ts'
 import { validateSkillDir, type SkillValidationResult } from './skill-validation.ts'
 

@@ -5,8 +5,8 @@ import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { sha256Short } from '../scripts/lib/examples.ts'
-import { runVerifyExamples } from '../scripts/lib/example-verifier.ts'
+import { sha256Short } from '../tools/shared/examples.ts'
+import { runVerifyExamples } from '../tools/verify-examples/cli.ts'
 
 const REPO_NODE_MODULES = fileURLToPath(new URL('../node_modules', import.meta.url))
 
@@ -102,7 +102,7 @@ function demoBaseline(): Record<string, unknown> {
 test('verify-examples passes when known debt is baselined and reports it visibly', (t) => {
   const root = createRepo(t, {
     'skills/demo/references/guide.md': guideWith(DEMO_FENCES),
-    'scripts/verify-examples-baseline.json': JSON.stringify(demoBaseline(), null, 2),
+    'tools/verify-examples/verify-examples-baseline.json': JSON.stringify(demoBaseline(), null, 2),
   })
   const result = run(root)
   assert.equal(result.code, 0, `${result.err}\n${result.out}`)
@@ -134,8 +134,11 @@ test('verify-examples fails on unbaselined failures, unlabeled fences, and stale
       reason: 'stale',
     },
   ]
-  fs.mkdirSync(path.join(root, 'scripts'), { recursive: true })
-  fs.writeFileSync(path.join(root, 'scripts', 'verify-examples-baseline.json'), JSON.stringify(stale, null, 2))
+  fs.mkdirSync(path.join(root, 'tools', 'verify-examples'), { recursive: true })
+  fs.writeFileSync(
+    path.join(root, 'tools', 'verify-examples', 'verify-examples-baseline.json'),
+    JSON.stringify(stale, null, 2),
+  )
   const staleResult = run(root)
   assert.equal(staleResult.code, 1)
   assert.match(staleResult.err, /Stale baseline entry: example failure/)
@@ -148,7 +151,9 @@ test('verify-examples --update-baseline records current debt and then passes', (
   })
   const update = run(root, ['--update-baseline'])
   assert.equal(update.code, 0, `${update.err}\n${update.out}`)
-  const baseline = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'verify-examples-baseline.json'), 'utf8')) as {
+  const baseline = JSON.parse(
+    fs.readFileSync(path.join(root, 'tools', 'verify-examples', 'verify-examples-baseline.json'), 'utf8'),
+  ) as {
     unlabeledFences: unknown[]
     exampleFailures: Array<{ path: string; hash: string }>
   }

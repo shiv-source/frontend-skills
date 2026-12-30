@@ -1,5 +1,5 @@
-import { extractExampleSegments, sha256Short, validateExamplePath, type ExampleBaseline } from './examples.ts'
-import { FENCE_RE, type CodeFence, type Heading } from './markdown.ts'
+import { extractExampleSegments, sha256Short, validateExamplePath, type ExampleBaseline } from '../shared/examples.ts'
+import { FENCE_RE, type CodeFence, type Heading } from '../shared/markdown.ts'
 import {
   ASCII_DIAGRAM_RE,
   BOX_DRAWING_RE,
@@ -8,7 +8,7 @@ import {
   GENERIC_HEADING_RE,
   SKIP_EXTRACTION_INFO_RE,
   type ValidationError,
-} from './skill-contract.ts'
+} from '../shared/skill-contract.ts'
 
 /** Per-skill baseline state used while validating content rules. */
 export interface BaselineUsage {
@@ -312,7 +312,7 @@ export function validateStaleBaseline(usage: BaselineUsage, errors: ValidationEr
       errors.push({
         file: displayFile(entry.file),
         rule: 'baseline',
-        message: `Stale baseline entry for fence at line ${entry.line} (${entry.hash}); the fence changed or was fixed — remove or update scripts/verify-examples-baseline.json`,
+        message: `Stale baseline entry for fence at line ${entry.line} (${entry.hash}); the fence changed or was fixed — remove or update tools/verify-examples/verify-examples-baseline.json`,
       })
     }
   }
@@ -323,7 +323,7 @@ export function validateStaleBaseline(usage: BaselineUsage, errors: ValidationEr
       errors.push({
         file: displayFile(entry.file),
         rule: 'baseline',
-        message: `Stale deprecated-API baseline entry "${entry.pattern}" for fence at line ${entry.line} (${entry.hash}); remove or update scripts/verify-examples-baseline.json`,
+        message: `Stale deprecated-API baseline entry "${entry.pattern}" for fence at line ${entry.line} (${entry.hash}); remove or update tools/verify-examples/verify-examples-baseline.json`,
       })
     }
   }

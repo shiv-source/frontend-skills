@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const libDir = path.join(projectRoot, 'scripts', 'lib')
+const toolsDir = path.join(projectRoot, 'tools')
 
 /** Recursively list TypeScript files under a directory in sorted order. */
 function walkTypeScriptFiles(dir: string): string[] {
@@ -20,33 +20,39 @@ function walkTypeScriptFiles(dir: string): string[] {
   return files.sort()
 }
 
-/** Read all TypeScript files under scripts/lib with repo-relative labels. */
-function readLibFiles(): Array<{ name: string; content: string }> {
-  return walkTypeScriptFiles(libDir).map((fullPath) => ({
-    name: path.relative(projectRoot, fullPath).split(path.sep).join('/'),
-    content: fs.readFileSync(fullPath, 'utf8'),
-  }))
+/** Read all non-entry TypeScript files under tools/ with repo-relative labels. */
+function readToolModules(): Array<{ name: string; content: string }> {
+  return walkTypeScriptFiles(toolsDir)
+    .filter((fullPath) => path.basename(fullPath) !== 'index.ts')
+    .map((fullPath) => ({
+      name: path.relative(projectRoot, fullPath).split(path.sep).join('/'),
+      content: fs.readFileSync(fullPath, 'utf8'),
+    }))
 }
 
-test('lib modules never import CLI entry files', () => {
-  const importPattern =
-    /(?:from\s+|import\s*\(\s*)['"][^'"]*\/(?:validate-skills|validate-docs|verify-examples)\.ts['"]/
-  for (const { name, content } of readLibFiles()) {
-    assert.doesNotMatch(content, importPattern, `${name} must import shared modules, not CLI entry points`)
+test('tool modules never import CLI entry files', () => {
+  const importPattern = /(?:from\s+|import\s*\(\s*)['"][^'"]*\/index\.ts['"]/
+  for (const { name, content } of readToolModules()) {
+    assert.doesNotMatch(content, importPattern, `${name} must import shared modules, not a CLI entry point`)
   }
 })
 
 test('verify-examples does not import validate-skills', () => {
-  for (const name of ['example-verifier.ts', 'example-harness.ts', 'example-fixtures.ts']) {
-    const content = fs.readFileSync(path.join(libDir, name), 'utf8')
+  for (const fullPath of walkTypeScriptFiles(path.join(toolsDir, 'verify-examples'))) {
+    const content = fs.readFileSync(fullPath, 'utf8')
+    const name = path.relative(projectRoot, fullPath).split(path.sep).join('/')
     assert.doesNotMatch(content, /validate-skills/, `${name} must not depend on validate-skills`)
   }
 })
 
 test('CLI entry points execute when invoked directly', () => {
   const tsxBin = path.join(projectRoot, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx')
-  for (const entry of ['validate-skills.ts', 'verify-examples.ts']) {
-    const result = spawnSync(tsxBin, [path.join('scripts', entry), '--unknown-flag'], {
+  for (const entry of [
+    'tools/validate-skills/index.ts',
+    'tools/validate-docs/index.ts',
+    'tools/verify-examples/index.ts',
+  ]) {
+    const result = spawnSync(tsxBin, [entry, '--unknown-flag'], {
       cwd: projectRoot,
       encoding: 'utf8',
       timeout: 15_000,

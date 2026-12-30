@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { runCli, validateDocs } from '../scripts/validate-docs.ts'
+import { runCli, validateDocs } from '../tools/validate-docs/index.ts'
 
 function createTempRepo(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-validator-test-'))

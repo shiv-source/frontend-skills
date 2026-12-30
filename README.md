@@ -100,20 +100,20 @@ docs/research/                     # dated, source-backed research
 .github/                           # CI validation workflow and PR template
 AGENTS.md, CLAUDE.md               # repository policy and agent pointers
 .agents/skills/                    # installed/vendored skills (left intact)
-scripts/, tests/                   # TypeScript validators and tests
+tools/, tests/                     # TypeScript validators, harness, and tests
 ```
 
 ## Validation
 
 - `npm test` — validator tests (`tsx --test tests/*.test.ts`).
-- `npm run typecheck` — `tsc --noEmit` over scripts/tests.
+- `npm run typecheck` — `tsc --noEmit` over tools/tests.
 - `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
 - `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
 - `npm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
   build fixtures.
-- `npx tsx scripts/validate-skills.ts --check-links` — scheduled/non-blocking network source status/fragment check.
+- `npx tsx tools/validate-skills/index.ts --check-links` — scheduled/non-blocking network source status/fragment check.
 - `npm run lint:md` / `npm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
-- `npx tsx scripts/validate-skills.ts skills/<name>` — validate one skill.
+- `npx tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
 
 Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint-cli2` via `.markdownlint-cli2.jsonc` /
 `.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.plan/PLAN.md`, `.agents/`, and

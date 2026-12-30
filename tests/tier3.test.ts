@@ -7,7 +7,7 @@ import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { runVerifyExamples } from '../scripts/lib/example-verifier.ts'
+import { runVerifyExamples } from '../tools/verify-examples/cli.ts'
 
 const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const REPO_NODE_MODULES = path.join(REPO_ROOT, 'node_modules')

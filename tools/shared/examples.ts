@@ -45,7 +45,7 @@ export interface BaselineFailureEntry {
   reason?: string
 }
 
-/** Known-failure baseline persisted at `scripts/verify-examples-baseline.json`. */
+/** Known-failure baseline persisted at `tools/verify-examples/verify-examples-baseline.json`. */
 export interface ExampleBaseline {
   version: number
   generated?: string
@@ -106,7 +106,7 @@ function parseBaselineEntries(raw: unknown, field: string, file: string): unknow
 
 /** Load the checked-in example baseline, or return an empty baseline if absent. */
 export function loadBaseline(root: string): ExampleBaseline {
-  const file = path.join(root, 'scripts', 'verify-examples-baseline.json')
+  const file = path.join(root, 'tools', 'verify-examples', 'verify-examples-baseline.json')
   if (!fs.existsSync(file)) return createEmptyBaseline()
   let parsed: unknown
   try {
