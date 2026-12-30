@@ -446,7 +446,10 @@ git commit -m "feat(release-check): plan deduplicated tracked-version issues" \
 - Create: `tools/check-releases/github.ts`
 - Create: `tools/check-releases/cli.ts`
 - Create: `tools/check-releases/index.ts`
-- Test: `tools/check-releases/tests/cli.test.ts`
+- Test: `tools/check-releases/tests/registry.test.ts`,
+  `tools/check-releases/tests/github.test.ts`,
+  `tools/check-releases/tests/cli.test.ts`,
+  `tools/check-releases/tests/fixtures.ts`
 - Modify: `package.json` (`check:releases` script), `tools/architecture.test.ts`
 
 **Interfaces:**
@@ -489,7 +492,9 @@ git commit -m "feat(release-check): plan deduplicated tracked-version issues" \
 ```bash
 git add tools/check-releases/registry.ts tools/check-releases/github.ts \
   tools/check-releases/cli.ts tools/check-releases/index.ts \
-  tools/check-releases/tests/cli.test.ts package.json tools/architecture.test.ts
+  tools/check-releases/tests/fixtures.ts tools/check-releases/tests/registry.test.ts \
+  tools/check-releases/tests/github.test.ts tools/check-releases/tests/cli.test.ts \
+  package.json tools/architecture.test.ts .plan/VERSION-MANIFEST-PLAN.md
 git commit -m "feat(release-check): add check:releases CLI with GitHub issue creation" \
   -m "Add a locally runnable release checker that reads the manifest, queries npm for tracked packages, and with --create-issues opens deduplicated issues via the GitHub REST API after paginating all existing issues." \
   -m "Validation: npx tsx --test tools/check-releases/tests/*.test.ts; npm test; npm run typecheck"
