@@ -299,13 +299,15 @@ export function validateCommonContent(
 }
 
 /** Report baseline entries that no longer match any current fence. */
-export function validateStaleBaseline(skillDir: string, usage: BaselineUsage, errors: ValidationError[]): void {
+export function validateStaleBaseline(usage: BaselineUsage, errors: ValidationError[]): void {
   const prefix = `${usage.skillPath}/`
+  // Baseline entries use skill-relative file paths; strip the skill prefix for display.
   const displayFile = (fullFile: string): string =>
     fullFile.startsWith(prefix) ? fullFile.slice(prefix.length) : fullFile
   for (const entry of usage.baseline.unlabeledFences) {
     if (!entry.file.startsWith(prefix)) continue
     const key = `${entry.file}|${entry.hash}`
+    // Any unused baseline entry means the fence changed or was fixed; stale entries must fail.
     if (!usage.usedUnlabeled.has(key)) {
       errors.push({
         file: displayFile(entry.file),
@@ -325,5 +327,4 @@ export function validateStaleBaseline(skillDir: string, usage: BaselineUsage, er
       })
     }
   }
-  void skillDir
 }

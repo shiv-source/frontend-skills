@@ -6,8 +6,9 @@ The skill contract and editorial rules remain owned by [skill-architecture.md](s
 
 ## Entry points
 
-The three documented CLI paths are stable. They are thin executable bootstraps; npm scripts, CI workflows, tests, and
-docs keep invoking these same paths.
+The three documented CLI paths stay stable for npm scripts, CI workflows, and docs. `validate-skills.ts` and
+`verify-examples.ts` are thin executable bootstraps; `validate-docs.ts` is a self-contained validator and CLI. Tests
+import pure functions from the owning `lib/` modules, except documentation validation which stays in `validate-docs.ts`.
 
 | Entry point                       | Command                                      | Calls into `lib/`                                   |
 | --------------------------------- | -------------------------------------------- | --------------------------------------------------- |
@@ -43,7 +44,8 @@ scripts/
 ```
 
 Every `lib/` file has one reason to change. Functions are kept small and focused, with comments explaining non-obvious
-behavior, ordering, and diagnostics.
+behavior, ordering, and diagnostics. Tests import the owning modules directly, and entry files contain only bootstrap
+wiring.
 
 ## Dependency direction
 

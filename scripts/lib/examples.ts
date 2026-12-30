@@ -209,17 +209,20 @@ function validateExampleDirectories(dirs: string[], target: string, errors: stri
   }
 }
 
+/** Inputs needed to check one example segment's file and folder naming. */
+interface ExampleFileNameContext {
+  target: string
+  dirs: string[]
+  file: string
+  stem: string
+  extension: string
+  isTest: boolean
+  body: string
+}
+
 /** Check file and folder naming rules for hooks, components, pages, and modules. */
-function validateExampleFileName(
-  target: string,
-  dirs: string[],
-  file: string,
-  stem: string,
-  extension: string,
-  isTest: boolean,
-  body: string,
-  errors: string[],
-): void {
+function validateExampleFileName(context: ExampleFileNameContext, errors: string[]): void {
+  const { target, dirs, file, stem, extension, isTest, body } = context
   const isNextAppPath = target.startsWith('app/')
   const isNextFrameworkFile = isNextAppPath && NEXT_FRAMEWORK_STEMS.has(stem)
   const inComponents = dirs.includes('components') || dirs.includes('_components')
@@ -230,6 +233,7 @@ function validateExampleFileName(
       errors.push(`Hook file "${target}" must be named use<Name>.ts or use<Name>.tsx`)
     }
   } else if (!isNextFrameworkFile && (inComponents || inPages)) {
+    // Component folders require PascalCase .tsx files exporting the same name.
     if (extension === '.tsx') {
       if (!PASCAL_RE.test(stem)) {
         errors.push(`Component file "${target}" must be PascalCase`)
@@ -249,6 +253,7 @@ function validateExampleFileName(
       )
     }
   } else if (!isNextFrameworkFile) {
+    // Framework files (page.tsx, route.ts, ...) are exempt from generic module naming.
     if (extension === '.ts') {
       if (!CAMEL_RE.test(stem) && !CONFIG_MODULE_RE.test(file)) {
         errors.push(`TypeScript module "${target}" must be camelCase (or a *.config.ts file)`)
@@ -275,7 +280,7 @@ export function validateExamplePath(segment: { path: string; body: string }): st
   const stem = isTest ? base.slice(0, -'.test'.length) : base
 
   validateExampleDirectories(dirs, target, errors)
-  validateExampleFileName(target, dirs, file, stem, extension, isTest, segment.body, errors)
+  validateExampleFileName({ target, dirs, file, stem, extension, isTest, body: segment.body }, errors)
   return errors
 }
 

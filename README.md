@@ -140,5 +140,6 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
 - [Version matrix](docs/research/version-matrix.md)
 - [Skill architecture](docs/skill-architecture.md)
 - [Authoring guide](docs/authoring.md)
+- [Validation scripts](docs/scripts.md)
 - [Integration recipes](docs/integration-recipes.md)
 - [Implementation plan](.plan/PLAN.md)

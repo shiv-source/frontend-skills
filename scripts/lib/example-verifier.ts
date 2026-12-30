@@ -89,6 +89,7 @@ function readTypeScriptVersion(root: string): string {
 function createWorkspaceRoot(root: string, stderr: CliStream): string | null {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-examples-'))
   const tempRelative = path.relative(path.resolve(root), path.resolve(tempRoot))
+  // Never assemble example workspaces inside the repository; they could pollute git status.
   if (!tempRelative.startsWith('..') && !path.isAbsolute(tempRelative)) {
     fs.rmSync(tempRoot, { recursive: true, force: true })
     stderr.write('Refusing to create example workspace inside the repository\n')
@@ -107,6 +108,7 @@ function buildFallbackByPath(allRecords: ExampleRecord[]): Map<string, ExampleRe
   }
   const fallbackByPath = new Map<string, ExampleRecord>()
   for (const [examplePath, hashes] of pathHashes) {
+    // Ambiguous duplicates (different content) cannot be used as shared fallback files.
     if (hashes.size === 1) fallbackByPath.set(examplePath, [...hashes.values()][0])
   }
   return fallbackByPath
@@ -234,15 +236,18 @@ function runTypecheck(workspace: string, tscBin: string): string {
   }
 }
 
+interface TscDiagnosticsContext {
+  tscOutput: string
+  records: ExampleRecord[]
+  ownByPath: Map<string, ExampleRecord>
+  fallbackByPath: Map<string, ExampleRecord>
+  failing: Map<string, WorkspaceFailure>
+  workspaceIssues: WorkspaceIssue[]
+}
+
 /** Attribute tsc diagnostics to example records and return the diagnostic count. */
-function recordTscDiagnostics(
-  tscOutput: string,
-  records: ExampleRecord[],
-  ownByPath: Map<string, ExampleRecord>,
-  fallbackByPath: Map<string, ExampleRecord>,
-  failing: Map<string, WorkspaceFailure>,
-  workspaceIssues: WorkspaceIssue[],
-): number {
+function recordTscDiagnostics(context: TscDiagnosticsContext): number {
+  const { tscOutput, records, ownByPath, fallbackByPath, failing, workspaceIssues } = context
   const { errors, unattributed } = parseTscErrors(tscOutput)
   for (const entry of errors) {
     const origin = ownByPath.get(entry.filePath) ?? fallbackByPath.get(entry.filePath)
@@ -284,23 +289,8 @@ function findTestRecords(records: ExampleRecord[]): ExampleRecord[] {
   )
 }
 
-/** Run Vitest on test records when present and record any failures. */
-function runWorkspaceTests(
-  workspace: string,
-  nodeModules: string,
-  records: ExampleRecord[],
-  testRecords: ExampleRecord[],
-  failing: Map<string, WorkspaceFailure>,
-  workspaceIssues: WorkspaceIssue[],
-): void {
-  const vitestBin = path.join(nodeModules, 'vitest', 'vitest.mjs')
-  if (!fs.existsSync(vitestBin)) {
-    workspaceIssues.push({
-      label: records[0].mdFile,
-      detail: `Missing Vitest installation at ${vitestBin}; run npm ci first`,
-    })
-    return
-  }
+/** Invoke Vitest on test records and return a failure reason, or null on success. */
+function invokeVitest(workspace: string, vitestBin: string, testRecords: ExampleRecord[]): string | null {
   try {
     execFileSync(
       process.execPath,
@@ -322,31 +312,62 @@ function runWorkspaceTests(
         maxBuffer: 10 * 1024 * 1024,
       },
     )
+    return null
   } catch (error) {
     const failure = error as { stdout?: unknown; stderr?: unknown; message?: string }
+    // Pick the most useful line from Vitest output before falling back to the error message.
     const detail = `${String(failure.stderr ?? '')}${String(failure.stdout ?? '')}`
       .split(/\r?\n/)
       .map((line) => line.trim())
       .find((line) => /FAIL|AssertionError|Error:/.test(line))
-    for (const record of testRecords) {
-      const key = failureKey({
+    return `Vitest failed: ${detail ?? failure.message ?? 'unknown error'}`
+  }
+}
+
+/** Attach one Vitest failure reason to every test record in the workspace. */
+function recordVitestFailures(
+  testRecords: ExampleRecord[],
+  reason: string,
+  failing: Map<string, WorkspaceFailure>,
+): void {
+  for (const record of testRecords) {
+    const key = failureKey({
+      file: record.mdFile,
+      path: record.segment.path,
+      hash: record.segment.hash,
+    })
+    const existing = failing.get(key)
+    if (existing) existing.errors.push(reason)
+    else
+      failing.set(key, {
         file: record.mdFile,
+        line: record.segment.pathLine,
         path: record.segment.path,
         hash: record.segment.hash,
+        errors: [reason],
       })
-      const existing = failing.get(key)
-      const reason = `Vitest failed: ${detail ?? failure.message ?? 'unknown error'}`
-      if (existing) existing.errors.push(reason)
-      else
-        failing.set(key, {
-          file: record.mdFile,
-          line: record.segment.pathLine,
-          path: record.segment.path,
-          hash: record.segment.hash,
-          errors: [reason],
-        })
-    }
   }
+}
+
+/** Run Vitest on test records when present and record any failures. */
+function runWorkspaceTests(
+  workspace: string,
+  nodeModules: string,
+  records: ExampleRecord[],
+  testRecords: ExampleRecord[],
+  failing: Map<string, WorkspaceFailure>,
+  workspaceIssues: WorkspaceIssue[],
+): void {
+  const vitestBin = path.join(nodeModules, 'vitest', 'vitest.mjs')
+  if (!fs.existsSync(vitestBin)) {
+    workspaceIssues.push({
+      label: records[0].mdFile,
+      detail: `Missing Vitest installation at ${vitestBin}; run npm ci first`,
+    })
+    return
+  }
+  const reason = invokeVitest(workspace, vitestBin, testRecords)
+  if (reason !== null) recordVitestFailures(testRecords, reason, failing)
 }
 
 /** Build, typecheck, and test one temporary workspace for a reference file. */
@@ -372,7 +393,14 @@ function verifyWorkspace(params: {
   fs.writeFileSync(tsconfigPath, buildTsconfig(files))
 
   const tscOutput = runTypecheck(workspace, tscBin)
-  const tscErrorCount = recordTscDiagnostics(tscOutput, records, ownByPath, fallbackByPath, failing, workspaceIssues)
+  const tscErrorCount = recordTscDiagnostics({
+    tscOutput,
+    records,
+    ownByPath,
+    fallbackByPath,
+    failing,
+    workspaceIssues,
+  })
   const testRecords = findTestRecords(records)
   if (testRecords.length > 0 && tscErrorCount === 0) {
     runWorkspaceTests(workspace, nodeModules, records, testRecords, failing, workspaceIssues)
@@ -471,18 +499,9 @@ function writeUpdatedBaseline(
   )
 }
 
-/** Build the ordered issue list and print baselined failure lines. */
-function collectVerificationIssues(params: {
-  workspaceIssues: WorkspaceIssue[]
-  maps: BaselineMaps
-  failing: Map<string, WorkspaceFailure>
-  stdout: CliStream
-}): { issues: string[]; baselinedFailures: number } {
-  const { workspaceIssues, maps, failing, stdout } = params
+/** Build unlabeled and deprecated-API baseline issues in stable output order. */
+function collectConventionIssues(maps: BaselineMaps): string[] {
   const issues: string[] = []
-  for (const issue of workspaceIssues) {
-    issues.push(`Workspace failure (${issue.label}): ${issue.detail}`)
-  }
   for (const [key, entry] of maps.currentUnlabeled) {
     if (!maps.baselineUnlabeled.has(key)) {
       issues.push(`Unbaselined unlabeled TS/TSX fence: ${entry.file}:${entry.line} (${entry.info ?? 'ts'})`)
@@ -507,11 +526,21 @@ function collectVerificationIssues(params: {
       )
     }
   }
+  return issues
+}
+
+/** Classify example failures as baselined messages or new/stale issues. */
+function collectFailureIssues(
+  failing: Map<string, WorkspaceFailure>,
+  maps: BaselineMaps,
+): { issues: string[]; baselinedMessages: string[]; baselinedFailures: number } {
+  const issues: string[] = []
+  const baselinedMessages: string[] = []
   for (const [key, failure] of failing) {
     const baselined = maps.baselineFailures.get(key)
     if (baselined) {
-      stdout.write(
-        `Baselined example failure: ${failure.file}:${failure.line} ${failure.path} — ${failure.errors[0] ?? 'type error'}\n`,
+      baselinedMessages.push(
+        `Baselined example failure: ${failure.file}:${failure.line} ${failure.path} — ${failure.errors[0] ?? 'type error'}`,
       )
     } else {
       issues.push(
@@ -527,73 +556,132 @@ function collectVerificationIssues(params: {
     }
   }
   const baselinedFailures = [...failing.keys()].filter((key) => maps.baselineFailures.has(key)).length
-  return { issues, baselinedFailures }
+  return { issues, baselinedMessages, baselinedFailures }
 }
 
-/** Execute the example verifier CLI and return its process exit code. */
-export function runVerifyExamples(argv: string[], options: VerifyExamplesOptions = {}): number {
-  const root = options.cwd ?? process.cwd()
-  const stdout = options.stdout ?? process.stdout
-  const stderr = options.stderr ?? process.stderr
+/** Build the ordered issue list and baselined failure messages without writing output. */
+function collectVerificationIssues(params: {
+  workspaceIssues: WorkspaceIssue[]
+  maps: BaselineMaps
+  failing: Map<string, WorkspaceFailure>
+}): { issues: string[]; baselinedMessages: string[]; baselinedFailures: number } {
+  const { workspaceIssues, maps, failing } = params
+  // Keep section order stable: workspace issues, convention debt, then example failures.
+  const issues = workspaceIssues.map((issue) => `Workspace failure (${issue.label}): ${issue.detail}`)
+  issues.push(...collectConventionIssues(maps))
+  const failures = collectFailureIssues(failing, maps)
+  issues.push(...failures.issues)
+  return {
+    issues,
+    baselinedMessages: failures.baselinedMessages,
+    baselinedFailures: failures.baselinedFailures,
+  }
+}
 
-  const parsed = parseVerifyCliArgs(argv, stderr)
-  if (!parsed) return 1
+/** Resolved paths, baseline, and TypeScript version shared by the verifier phases. */
+interface VerifierContext {
+  nodeModules: string
+  tscBin: string
+  nextBin: string
+  baseline: ExampleBaseline
+  packageVersion: string
+}
 
+/** Check required installations and load the baseline before running workspaces. */
+function loadVerifierContext(root: string, stderr: CliStream): VerifierContext | null {
   const nodeModules = path.join(root, 'node_modules')
   const tscBin = path.join(nodeModules, 'typescript', 'bin', 'tsc')
   const nextBin = path.join(nodeModules, 'next', 'dist', 'bin', 'next')
   if (!fs.existsSync(tscBin)) {
     stderr.write(`Missing TypeScript installation at ${tscBin}; run npm ci first\n`)
-    return 1
+    return null
   }
-
   let baseline: ExampleBaseline
   try {
     baseline = loadBaseline(root)
   } catch (error) {
     stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
-    return 1
+    return null
   }
+  return { nodeModules, tscBin, nextBin, baseline, packageVersion: readTypeScriptVersion(root) }
+}
 
-  const packageVersion = readTypeScriptVersion(root)
-  const groups = collectRecords(root)
-  const failing = new Map<string, WorkspaceFailure>()
-  const workspaceIssues: WorkspaceIssue[] = []
-  let workspaceCount = 0
+/** Run all skill workspaces in one temp root and always clean it up. */
+function verifyWorkspacesOutsideRepo(
+  groups: Map<string, ExampleRecord[]>,
+  root: string,
+  context: VerifierContext,
+  failing: Map<string, WorkspaceFailure>,
+  workspaceIssues: WorkspaceIssue[],
+  stderr: CliStream,
+): number | null {
   const tempRoot = createWorkspaceRoot(root, stderr)
-  if (!tempRoot) return 1
+  if (!tempRoot) return null
   try {
-    workspaceCount = verifySkillGroups(groups, tempRoot, nodeModules, tscBin, nextBin, failing, workspaceIssues)
+    return verifySkillGroups(
+      groups,
+      tempRoot,
+      context.nodeModules,
+      context.tscBin,
+      context.nextBin,
+      failing,
+      workspaceIssues,
+    )
   } finally {
     fs.rmSync(tempRoot, { recursive: true, force: true })
   }
+}
 
-  runOptionalFixtures(groups, root, workspaceIssues, stdout)
-  const currentDebt = collectConventionDebt(root)
-  const maps = buildBaselineMaps(currentDebt, baseline)
-  const sortedFailures = [...failing.values()].sort(
+/** Sort observed failures in the same order used for baseline entries. */
+function sortWorkspaceFailures(failing: Map<string, WorkspaceFailure>): WorkspaceFailure[] {
+  return [...failing.values()].sort(
     (a, b) =>
       a.file.localeCompare(b.file) || a.line - b.line || a.path.localeCompare(b.path) || a.hash.localeCompare(b.hash),
   )
+}
 
-  if (parsed.updateBaseline) {
-    if (workspaceIssues.length > 0) {
-      for (const issue of workspaceIssues) {
-        stderr.write(`Workspace failure (${issue.label}): ${issue.detail}\n`)
-      }
-      stdout.write(`Cannot update baseline with ${workspaceIssues.length} unattributed workspace failure(s)\n`)
-      return 1
+/** Update the checked-in baseline, refusing when unattributed workspace failures exist. */
+function updateBaselineOrFail(
+  root: string,
+  workspaceIssues: WorkspaceIssue[],
+  currentDebt: ConventionDebt,
+  sortedFailures: WorkspaceFailure[],
+  stdout: CliStream,
+  stderr: CliStream,
+): number {
+  if (workspaceIssues.length > 0) {
+    for (const issue of workspaceIssues) {
+      stderr.write(`Workspace failure (${issue.label}): ${issue.detail}\n`)
     }
-    writeUpdatedBaseline(root, currentDebt, sortedFailures, stdout)
-    return 0
+    stdout.write(`Cannot update baseline with ${workspaceIssues.length} unattributed workspace failure(s)\n`)
+    return 1
   }
+  writeUpdatedBaseline(root, currentDebt, sortedFailures, stdout)
+  return 0
+}
 
-  const { issues, baselinedFailures } = collectVerificationIssues({
+/** Print baseline/diagnostic results and return the verification exit code. */
+function reportVerificationResult(params: {
+  groups: Map<string, ExampleRecord[]>
+  workspaceCount: number
+  packageVersion: string
+  baseline: ExampleBaseline
+  currentDebt: ConventionDebt
+  failing: Map<string, WorkspaceFailure>
+  workspaceIssues: WorkspaceIssue[]
+  stdout: CliStream
+  stderr: CliStream
+}): number {
+  const { groups, workspaceCount, packageVersion, baseline, currentDebt, failing, workspaceIssues, stdout, stderr } =
+    params
+  const maps = buildBaselineMaps(currentDebt, baseline)
+  const { issues, baselinedMessages, baselinedFailures } = collectVerificationIssues({
     workspaceIssues,
     maps,
     failing,
-    stdout,
   })
+  // Baselined failure lines are informative and appear before the summary.
+  for (const message of baselinedMessages) stdout.write(`${message}\n`)
   stdout.write(
     `Known-failure baseline: ${maps.baselineUnlabeled.size} unlabeled fence(s), ${maps.baselineDeprecated.size} deprecated-API fence(s), ${maps.baselineFailures.size} example failure(s); ${baselinedFailures} example failure(s) currently observed\n`,
   )
@@ -607,4 +695,40 @@ export function runVerifyExamples(argv: string[], options: VerifyExamplesOptions
     `Verified ${workspaceCount} example workspace(s) across ${skillCount} skill(s) with strict TypeScript ${packageVersion}\n`,
   )
   return 0
+}
+
+/** Execute the example verifier CLI and return its process exit code. */
+export function runVerifyExamples(argv: string[], options: VerifyExamplesOptions = {}): number {
+  const root = options.cwd ?? process.cwd()
+  const stdout = options.stdout ?? process.stdout
+  const stderr = options.stderr ?? process.stderr
+
+  const parsed = parseVerifyCliArgs(argv, stderr)
+  if (!parsed) return 1
+  const context = loadVerifierContext(root, stderr)
+  if (!context) return 1
+
+  const groups = collectRecords(root)
+  const failing = new Map<string, WorkspaceFailure>()
+  const workspaceIssues: WorkspaceIssue[] = []
+  const workspaceCount = verifyWorkspacesOutsideRepo(groups, root, context, failing, workspaceIssues, stderr)
+  if (workspaceCount === null) return 1
+
+  runOptionalFixtures(groups, root, workspaceIssues, stdout)
+  const currentDebt = collectConventionDebt(root)
+  const sortedFailures = sortWorkspaceFailures(failing)
+  if (parsed.updateBaseline) {
+    return updateBaselineOrFail(root, workspaceIssues, currentDebt, sortedFailures, stdout, stderr)
+  }
+  return reportVerificationResult({
+    groups,
+    workspaceCount,
+    packageVersion: context.packageVersion,
+    baseline: context.baseline,
+    currentDebt,
+    failing,
+    workspaceIssues,
+    stdout,
+    stderr,
+  })
 }

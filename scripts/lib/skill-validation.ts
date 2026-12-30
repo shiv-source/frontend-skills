@@ -310,14 +310,8 @@ function validateUpgradePath(content: string, errors: ValidationError[]): void {
   }
 }
 
-/** Validate required sections, their order, and the version-line placement. */
-function validateRequiredSections(
-  content: string,
-  headings: Heading[],
-  versionLine: number,
-  errors: ValidationError[],
-): void {
-  const h2Headings = headings.filter((heading) => heading.level === 2)
+/** Check that every required level-2 section exists and return their indexes. */
+function validateRequiredSectionPresence(h2Headings: Heading[], errors: ValidationError[]): number[] {
   const sectionIndexes: number[] = []
   for (const section of REQUIRED_SECTIONS) {
     const index = h2Headings.findIndex((heading) => heading.text === section)
@@ -328,6 +322,11 @@ function validateRequiredSections(
     }
     sectionIndexes.push(index)
   }
+  return sectionIndexes
+}
+
+/** Check that present required sections appear in the contract order. */
+function validateRequiredSectionOrder(sectionIndexes: number[], errors: ValidationError[]): void {
   const present = sectionIndexes.filter((index) => index >= 0)
   for (let index = 1; index < present.length; index += 1) {
     if (present[index] <= present[index - 1]) {
@@ -339,6 +338,10 @@ function validateRequiredSections(
       break
     }
   }
+}
+
+/** Require the Version line to appear before the first required section. */
+function validateVersionPlacement(versionLine: number, h2Headings: Heading[], errors: ValidationError[]): void {
   const firstRequired = h2Headings.find((heading) => REQUIRED_SECTIONS.includes(heading.text))
   if (versionLine !== -1 && firstRequired && versionLine > firstRequired.lineIndex) {
     errors.push({
@@ -347,6 +350,10 @@ function validateRequiredSections(
       message: '"**Version:**" must appear before the first required section',
     })
   }
+}
+
+/** Reject empty bodies under required level-2 sections. */
+function validateRequiredSectionsNotEmpty(content: string, h2Headings: Heading[], errors: ValidationError[]): void {
   const lines = content.split(/\r?\n/)
   for (const section of REQUIRED_SECTIONS) {
     const headingIndex = h2Headings.findIndex((heading) => heading.text === section)
@@ -363,6 +370,21 @@ function validateRequiredSections(
       })
     }
   }
+}
+
+/** Validate required sections, their order, placement, and non-empty bodies. */
+function validateRequiredSections(
+  content: string,
+  headings: Heading[],
+  versionLine: number,
+  errors: ValidationError[],
+): void {
+  const h2Headings = headings.filter((heading) => heading.level === 2)
+  // Run the checks in contract order so error output stays deterministic.
+  const sectionIndexes = validateRequiredSectionPresence(h2Headings, errors)
+  validateRequiredSectionOrder(sectionIndexes, errors)
+  validateVersionPlacement(versionLine, h2Headings, errors)
+  validateRequiredSectionsNotEmpty(content, h2Headings, errors)
 }
 
 /** List sorted reference filenames for a skill directory. */
@@ -628,6 +650,6 @@ export function validateSkillDir(skillDir: string, options: ValidateSkillOptions
   const skillHeadings = extractHeadings(content)
   validateSkillFile(skillDir, content, errors, usage, skillFences, skillHeadings)
   validateReferencesDir(skillDir, errors, usage, options.now ?? new Date())
-  validateStaleBaseline(skillDir, usage, errors)
+  validateStaleBaseline(usage, errors)
   return { dir: skillDir, errors }
 }
