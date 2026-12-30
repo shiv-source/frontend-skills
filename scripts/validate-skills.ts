@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -18,29 +17,25 @@ import {
   type CodeFence,
 } from './lib/markdown.ts'
 import {
+  createEmptyBaseline,
+  extractExampleSegments,
+  loadBaseline,
+  sha256Short,
+  validateExamplePath,
+  type ExampleBaseline,
+} from './lib/examples.ts'
+import {
   ALLOWED_FRONTMATTER_KEYS,
   ASCII_DIAGRAM_RE,
   BOX_DRAWING_RE,
-  CAMEL_RE,
-  CONFIG_MODULE_RE,
   DEPRECATED_API_PATTERNS,
-  DYNAMIC_SEGMENT_RE,
   EXEMPT_FENCE_INFO_RE,
   GENERIC_HEADING_RE,
-  HOOK_RE,
-  KEBAB_RE,
-  KEBAB_TSX_RE,
   MAX_CHARS,
   MAX_COMPATIBILITY,
   MAX_DESCRIPTION,
   MAX_LINES,
-  NEXT_FRAMEWORK_STEMS,
-  PARALLEL_SLOT_RE,
-  PATH_LABEL_RE,
-  PASCAL_RE,
-  PRIVATE_SEGMENT_RE,
   REQUIRED_SECTIONS,
-  ROUTE_GROUP_RE,
   SKILL_MANIFEST,
   SKIP_EXTRACTION_INFO_RE,
   TARGET_CHARS,
@@ -66,282 +61,10 @@ export interface CliOptions {
   stderr?: CliStream
 }
 
-export interface BaselineUnlabeledEntry {
-  file: string
-  line: number
-  info?: string
-  hash: string
-}
-
-export interface BaselineDeprecatedEntry {
-  file: string
-  line: number
-  pattern: string
-  hash: string
-}
-
-export interface BaselineFailureEntry {
-  file: string
-  line: number
-  path: string
-  hash: string
-  reason?: string
-}
-
-export interface ExampleBaseline {
-  version: number
-  generated?: string
-  unlabeledFences: BaselineUnlabeledEntry[]
-  deprecatedApiFences: BaselineDeprecatedEntry[]
-  exampleFailures: BaselineFailureEntry[]
-}
-
-export interface ExampleSegment {
-  path: string
-  body: string
-  hash: string
-  pathLine: number
-}
-
-export interface ParsedExampleFence {
-  labeled: boolean
-  segments: ExampleSegment[]
-  contentHash: string
-}
-
-export interface ConventionDebt {
-  unlabeledFences: BaselineUnlabeledEntry[]
-  deprecatedApiFences: BaselineDeprecatedEntry[]
-}
-
 export interface ValidateSkillOptions {
   baseline?: ExampleBaseline
   skillPath?: string
   now?: Date
-}
-
-export function sha256Short(text: string): string {
-  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 12)
-}
-
-export function isRunnableExampleFence(info: string): boolean {
-  const language = (info.split(/\s+/)[0] ?? '').toLowerCase()
-  if (!['ts', 'tsx', 'typescript'].includes(language)) return false
-  return !SKIP_EXTRACTION_INFO_RE.test(info)
-}
-
-export function createEmptyBaseline(): ExampleBaseline {
-  return {
-    version: 1,
-    unlabeledFences: [],
-    deprecatedApiFences: [],
-    exampleFailures: [],
-  }
-}
-
-function parseBaselineEntries(raw: unknown, field: string, file: string): unknown[] {
-  if (raw === undefined) return []
-  if (!Array.isArray(raw)) throw new Error(`Invalid baseline: "${field}" in ${file} must be an array`)
-  return raw
-}
-
-export function loadBaseline(root: string): ExampleBaseline {
-  const file = path.join(root, 'scripts', 'verify-examples-baseline.json')
-  if (!fs.existsSync(file)) return createEmptyBaseline()
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(fs.readFileSync(file, 'utf8'))
-  } catch (error) {
-    throw new Error(`Invalid baseline ${file}: ${error instanceof Error ? error.message : String(error)}`)
-  }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new Error(`Invalid baseline ${file}: expected a JSON object`)
-  }
-  const record = parsed as Record<string, unknown>
-  const version = typeof record.version === 'number' ? record.version : 1
-  return {
-    version,
-    generated: typeof record.generated === 'string' ? record.generated : undefined,
-    unlabeledFences: parseBaselineEntries(record.unlabeledFences, 'unlabeledFences', file) as BaselineUnlabeledEntry[],
-    deprecatedApiFences: parseBaselineEntries(
-      record.deprecatedApiFences,
-      'deprecatedApiFences',
-      file,
-    ) as BaselineDeprecatedEntry[],
-    exampleFailures: parseBaselineEntries(record.exampleFailures, 'exampleFailures', file) as BaselineFailureEntry[],
-  }
-}
-
-function normalizeSegmentBody(lines: string[]): string {
-  return lines.join('\n').replace(/^\n+|\n+$/g, '')
-}
-
-export function extractExampleSegments(fence: CodeFence): ParsedExampleFence {
-  const contentHash = sha256Short(fence.body.join('\n'))
-  const firstContentIndex = fence.body.findIndex((line) => line.trim().length > 0)
-  if (firstContentIndex === -1 || !PATH_LABEL_RE.test(fence.body[firstContentIndex].trim())) {
-    return { labeled: false, segments: [], contentHash }
-  }
-  const segments: ExampleSegment[] = []
-  let current: { path: string; lines: string[]; pathLine: number } | null = null
-  for (let index = 0; index < fence.body.length; index += 1) {
-    const line = fence.body[index]
-    const match = PATH_LABEL_RE.exec(line.trim())
-    if (match) {
-      if (current) {
-        const body = normalizeSegmentBody(current.lines)
-        segments.push({ path: current.path, body, hash: sha256Short(body), pathLine: current.pathLine })
-      }
-      current = { path: match[1], lines: [], pathLine: fence.startLine + index + 1 }
-      continue
-    }
-    if (current) current.lines.push(line)
-  }
-  if (current) {
-    const body = normalizeSegmentBody(current.lines)
-    segments.push({ path: current.path, body, hash: sha256Short(body), pathLine: current.pathLine })
-  }
-  return { labeled: true, segments, contentHash }
-}
-
-function hasMatchingExport(body: string, name: string): boolean {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`export\\s+(?:default\\s+)?(?:async\\s+)?(?:function|const|class)\\s+${escaped}\\b`).test(body)
-}
-
-export function validateExamplePath(segment: { path: string; body: string }): string[] {
-  const errors: string[] = []
-  const target = segment.path
-  if (
-    target.includes('\\') ||
-    target.startsWith('/') ||
-    target.split('/').some((part) => part === '' || part === '.' || part === '..')
-  ) {
-    return [`Example path "${target}" must be a relative POSIX path without "." or ".." segments`]
-  }
-  if (!/\.(?:ts|tsx)$/.test(target)) {
-    return [`Example path "${target}" must end in .ts or .tsx`]
-  }
-  const parts = target.split('/')
-  const file = parts[parts.length - 1]
-  const dirs = parts.slice(0, -1)
-  const extension = file.endsWith('.tsx') ? '.tsx' : '.ts'
-  const base = file.slice(0, -extension.length)
-  const isTest = base.endsWith('.test')
-  const stem = isTest ? base.slice(0, -'.test'.length) : base
-
-  for (const dir of dirs) {
-    if (dir === '_components' || dir === '_lib') continue
-    if (
-      KEBAB_RE.test(dir) ||
-      ROUTE_GROUP_RE.test(dir) ||
-      PARALLEL_SLOT_RE.test(dir) ||
-      DYNAMIC_SEGMENT_RE.test(dir) ||
-      PRIVATE_SEGMENT_RE.test(dir)
-    ) {
-      continue
-    }
-    errors.push(
-      `Directory "${dir}" in "${target}" must use lowercase kebab-case, a route group, a parallel slot, or a dynamic segment`,
-    )
-  }
-
-  const isNextAppPath = target.startsWith('app/')
-  const isNextFrameworkFile = isNextAppPath && NEXT_FRAMEWORK_STEMS.has(stem)
-  const inComponents = dirs.includes('components') || dirs.includes('_components')
-  const inPages = dirs[0] === 'pages'
-
-  if (dirs.includes('hooks')) {
-    if (!HOOK_RE.test(stem)) {
-      errors.push(`Hook file "${target}" must be named use<Name>.ts or use<Name>.tsx`)
-    }
-  } else if (!isNextFrameworkFile && (inComponents || inPages)) {
-    if (extension === '.tsx') {
-      if (!PASCAL_RE.test(stem)) {
-        errors.push(`Component file "${target}" must be PascalCase`)
-      } else if (!isTest && !hasMatchingExport(segment.body, stem)) {
-        errors.push(`Component file "${target}" must export "${stem}"`)
-      }
-    } else if (!CAMEL_RE.test(stem)) {
-      errors.push(`Component helper module "${target}" must be camelCase`)
-    }
-    if (inPages) {
-      if (dirs[dirs.length - 1] === 'pages') {
-        errors.push(`Page file "${target}" must live under a pages/<route>/ folder`)
-      }
-    } else if (!dirs.includes('_components') && dirs[dirs.length - 1] === 'components') {
-      errors.push(
-        `Component file "${target}" must live in a kebab-case component folder (components/<name>/<Component>.tsx)`,
-      )
-    }
-  } else if (!isNextFrameworkFile) {
-    if (extension === '.ts') {
-      if (!CAMEL_RE.test(stem) && !CONFIG_MODULE_RE.test(file)) {
-        errors.push(`TypeScript module "${target}" must be camelCase (or a *.config.ts file)`)
-      }
-    } else if (!PASCAL_RE.test(stem) && !KEBAB_TSX_RE.test(file)) {
-      errors.push(`TSX module "${target}" must be PascalCase or a lowercase kebab-case entry file`)
-    }
-  }
-  return errors
-}
-
-export function collectConventionDebt(root: string): ConventionDebt {
-  const skillsRoot = path.join(root, 'skills')
-  const unlabeled = new Map<string, BaselineUnlabeledEntry>()
-  const deprecated = new Map<string, BaselineDeprecatedEntry>()
-  const walk = (dir: string): string[] => {
-    if (!fs.existsSync(dir)) return []
-    const files: string[] = []
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name)
-      if (entry.isDirectory()) files.push(...walk(full))
-      else if (entry.isFile() && entry.name.endsWith('.md')) files.push(full)
-    }
-    return files
-  }
-  for (const fullPath of walk(skillsRoot).sort()) {
-    const relFile = path.relative(root, fullPath).split(path.sep).join('/')
-    const content = fs.readFileSync(fullPath, 'utf8')
-    const { fences } = extractCodeFences(content)
-    for (const fence of fences) {
-      const contentHash = sha256Short(fence.body.join('\n'))
-      const language = (fence.info.split(/\s+/)[0] ?? '').toLowerCase()
-      if (
-        ['ts', 'tsx', 'typescript'].includes(language) &&
-        !SKIP_EXTRACTION_INFO_RE.test(fence.info) &&
-        !extractExampleSegments(fence).labeled
-      ) {
-        unlabeled.set(`${relFile}|${contentHash}`, {
-          file: relFile,
-          line: fence.startLine,
-          info: fence.info,
-          hash: contentHash,
-        })
-      }
-      if (!EXEMPT_FENCE_INFO_RE.test(fence.info)) {
-        const body = fence.body.join('\n')
-        for (const { id, pattern } of DEPRECATED_API_PATTERNS) {
-          if (pattern.test(body)) {
-            deprecated.set(`${relFile}|${id}|${contentHash}`, {
-              file: relFile,
-              line: fence.startLine,
-              pattern: id,
-              hash: contentHash,
-            })
-          }
-        }
-      }
-    }
-  }
-  return {
-    unlabeledFences: [...unlabeled.values()].sort(
-      (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.hash.localeCompare(b.hash),
-    ),
-    deprecatedApiFences: [...deprecated.values()].sort(
-      (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.pattern.localeCompare(b.pattern),
-    ),
-  }
 }
 
 function countLines(content: string): number {

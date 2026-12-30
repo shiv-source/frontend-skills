@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { extractCodeFences } from './lib/markdown.ts'
 import {
   collectConventionDebt,
   extractExampleSegments,
@@ -13,7 +12,8 @@ import {
   type BaselineFailureEntry,
   type ExampleBaseline,
   type ExampleSegment,
-} from './validate-skills.ts'
+} from './lib/examples.ts'
+import { extractCodeFences } from './lib/markdown.ts'
 
 export interface CliStream {
   write(chunk: string): unknown
