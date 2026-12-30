@@ -2,7 +2,13 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -10,13 +16,40 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Set up Node.js from .nvmrc
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
+          cache: npm
+      # Keep npm lifecycle scripts enabled: esbuild/@parcel watcher install scripts provide native binaries used by
+      # Vitest, Next.js, and the example harness; the lockfile is trusted and jobs are read-only.
+      - name: Install dev dependencies
+        run: npm ci
+      - name: Run tests
+        run: npm test
+      - name: Validate skills and documentation
+        run: npm run validate:all
+      - name: Verify runnable examples
+        run: npm run verify:examples
+
+  validate-min-node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 22.20.0 minimum
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.20.0'
           cache: npm
       - name: Install dev dependencies
         run: npm ci
@@ -24,3 +57,23 @@ jobs:
         run: npm test
       - name: Validate skills and documentation
         run: npm run validate:all
+      - name: Verify runnable examples
+        run: npm run verify:examples
+
+  workflow-static-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned workflow analyzers
+        run: |
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz | tar -xz -C "$RUNNER_TEMP"
+          curl -fsSL https://github.com/zizmorcore/zizmor/releases/download/v1.34.0/zizmor-x86_64-unknown-linux-gnu.tar.gz | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: Lint workflows with actionlint
+        run: actionlint .github/workflows/*.yaml
+      - name: Audit workflows with zizmor
+        run: zizmor .github/workflows
