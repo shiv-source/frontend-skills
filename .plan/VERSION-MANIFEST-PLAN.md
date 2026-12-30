@@ -1,7 +1,9 @@
 # Frontend Skills Version Manifest Implementation Plan
 
-**Status:** Tasks 1–11 implemented on `feat/version-manifest` (review completed). Follow-up
-tasks 12–19 below incorporate the manifest redesign and review fixes; awaiting approval.
+**Status:** Tasks 1–19 implemented on `feat/version-manifest`, including the manifest
+redesign, review fixes, `updatedAt` timestamp, and top-level `description`. Follow-up tasks
+20–22 below add per-package verification metadata, release URLs, and group consistency;
+awaiting approval.
 
 **Goal:** Make `frontend-skills-lock.json` the single source of truth for the package versions
 skills are written and verified against, keep the root `package.json` limited to repository
@@ -25,8 +27,11 @@ npm, GitHub Actions, GitHub REST API.
   `schemaVersion`, top-level `updatedAt` ISO 8601 UTC timestamp (`YYYY-MM-DDTHH:mm:ss.sssZ`,
   last revision time), and `packages` as an object keyed by package name. Each package object
   has `line` (`X.Y.x`, the compatibility line), `verified` (exact stable version), `skills`
-  (dependent skill directory names), and optional `group`. Keys stay sorted; no inner `name`
-  field and no per-package description.
+  (dependent skill directory names), `verifiedAt` (ISO timestamp for that package's last
+  verification), `releaseUrl` (official HTTPS release-notes/changelog URL, or npm package page
+  when upstream has no per-version release notes), and optional `group` whose members must
+  share `line` and `verified`. Keys stay sorted; no inner `name` field and no per-package
+  description.
 - `group` is optional and only for packages released in lockstep: `tailwind`
   (`tailwindcss` plus `@tailwindcss/*`), `next` (`next` + `@next/playwright`), and `axe`
   (`axe-core` + `@axe-core/playwright`). Un-grouped packages are treated as their own
@@ -947,4 +952,132 @@ git add docs/scripts.md docs/authoring.md README.md
 git commit -m "docs: refresh split test references and tooling counts" \
   -m "Update tooling documentation to point at the split validate-skills and verify-examples test files, the five current CLIs, and refreshed validation commands after the manifest work." \
   -m "Validation: npm test; npm run validate:all; npm run verify:examples; actionlint"
+```
+
+---
+
+### Task 20: Add per-package `verifiedAt` and `releaseUrl`
+
+**Files:**
+- Modify: `frontend-skills-lock.json`, `schemas/frontend-skills-lock.schema.json`,
+  `tools/shared/version-manifest.ts`, `tools/version-manifest/validate.ts`
+- Test: `tools/version-manifest/tests/schema.test.ts`,
+  `tools/version-manifest/tests/package-metadata.test.ts`,
+  `tools/version-manifest/tests/load.test.ts`, `tools/version-manifest/tests/fixtures.ts`
+  and package-owning test fixtures in `tools/version-manifest/tests/` and
+  `tools/check-releases/tests/`
+- Modify: `docs/version-manifest.md`
+
+**Interfaces:**
+- `LockPackage` gains required `verifiedAt: string` and `releaseUrl: string`.
+- Schema package entries require `verifiedAt` matching the same UTC millisecond timestamp
+  pattern as `updatedAt`, and `releaseUrl` as an HTTPS URL string (`^https://`). All 25 package
+  entries in `frontend-skills-lock.json` get a `verifiedAt` (initially `2026-12-30T18:03:07.000Z`)
+  and an official release-notes/changelog URL; use `https://www.npmjs.com/package/<name>` only
+  where the package has no useful per-version release page (for example `@types/*`).
+- Validation requires each `verifiedAt` to round-trip through `Date.toISOString()`, not be in
+  the future, and not be later than top-level `updatedAt` (manifest last-update time must be at
+  or after every package verification). `releaseUrl` must parse as an HTTPS URL.
+- Docs fields table and example include both fields, with guidance to bump `verifiedAt` and
+  `updatedAt` together when a package is re-verified.
+
+- [ ] **Step 1: Write failing tests** split by concern: `schema.test.ts` (missing
+  `verifiedAt`/`releaseUrl` fails; non-HTTPS `releaseUrl` fails); `package-metadata.test.ts`
+  (invalid/non-calendar/future `verifiedAt` fails; `verifiedAt` after `updatedAt` fails; valid
+  timestamp and HTTPS URL pass; malformed URL fails); `load.test.ts` (`loadLock` exposes both
+  fields).
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and confirm
+  failure.
+- [ ] **Step 3: Update schema/loader/validation** and populate `verifiedAt` and `releaseUrl`
+  for every package in the manifest. Update all test lock fixtures to include both fields.
+- [ ] **Step 4: Update `docs/version-manifest.md`** example and field table; mention the
+  `verifiedAt <= updatedAt` invariant and release URL purpose.
+- [ ] **Step 5: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts`,
+  `npm run validate:manifest`, `npm test`, `npm run typecheck`, `npm run validate:all`.
+  Expected: pass.
+- [ ] **Step 6: Commit**
+
+```bash
+git add frontend-skills-lock.json schemas/frontend-skills-lock.schema.json \
+  tools/shared/version-manifest.ts tools/version-manifest/validate.ts \
+  tools/version-manifest/tests tools/check-releases/tests docs/version-manifest.md \
+  .plan/VERSION-MANIFEST-PLAN.md
+git commit -m "feat(manifest): add per-package verifiedAt and releaseUrl" \
+  -m "Record when each package was last verified and where its official release notes live, validate both fields plus the verifiedAt<=updatedAt invariant, and document them." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npm run validate:manifest; npm test; npm run typecheck; npm run validate:all"
+```
+
+---
+
+### Task 21: Enforce lockstep group version consistency
+
+**Files:**
+- Modify: `tools/version-manifest/validate.ts`
+- Test: `tools/version-manifest/tests/groups.test.ts`
+- Modify: `docs/version-manifest.md` (state that grouped packages must share a line and
+  verified version)
+
+**Interfaces:**
+- `validateLock` checks every `group`: all packages with that `group` must have the same
+  `line` and the same `verified` version. A mismatch error names the group, the conflicting
+  packages, and the differing versions/lines. Ungrouped packages are unaffected.
+
+- [ ] **Step 1: Write failing tests** in `groups.test.ts`: matching `line`/`verified` across
+  grouped packages passes; differing `verified` fails naming group and packages; differing
+  `line` fails; ungrouped packages with different versions pass.
+- [ ] **Step 2: Run** `npx tsx --test tools/version-manifest/tests/groups.test.ts` and confirm
+  failure.
+- [ ] **Step 3: Implement** group consistency validation in `validateLock`, reusing the raw
+  package map normalization.
+- [ ] **Step 4: Run** `npx tsx --test tools/version-manifest/tests/*.test.ts` and `npm run
+  validate:manifest`. Expected: pass for current `tailwind`/`next`/`axe` groups.
+- [ ] **Step 5: Commit**
+
+```bash
+git add tools/version-manifest/validate.ts \
+  tools/version-manifest/tests/groups.test.ts docs/version-manifest.md
+git commit -m "feat(manifest): validate lockstep group versions" \
+  -m "Require packages sharing a group to keep the same compatibility line and verified version so lockstep groups cannot drift during partial bumps." \
+  -m "Validation: npx tsx --test tools/version-manifest/tests/*.test.ts; npm run validate:manifest"
+```
+
+---
+
+### Task 22: Include package release URLs in release-watch issues
+
+**Files:**
+- Modify: `tools/check-releases/analyze.ts`, `tools/check-releases/issues.ts`,
+  `docs/version-manifest.md`
+- Test: `tools/check-releases/tests/analyze.test.ts`,
+  `tools/check-releases/tests/issues.test.ts`, `tools/check-releases/tests/cli.test.ts`
+
+**Interfaces:**
+- `PackageUpdate` gains `releaseUrl: string`; `analyzePackage` copies `pkg.releaseUrl` from the
+  manifest package.
+- `planIssues`/issue body includes a Markdown link for each affected package or group, e.g.
+  `[release notes](https://…)`, using only manifest-provided HTTPS URLs (already validated).
+- Update release-check test fixtures (`PackageUpdate` literals) to include `releaseUrl` and
+  assert issue bodies contain each URL.
+
+- [ ] **Step 1: Write failing tests:** `analyze.test.ts` asserts `releaseUrl` is copied;
+  `issues.test.ts` asserts an ungrouped issue body and a grouped issue body contain the
+  package release URLs; `cli.test.ts` manifest fixture includes `releaseUrl` and created issue
+  body includes it.
+- [ ] **Step 2: Run** `npx tsx --test tools/check-releases/tests/*.test.ts` and confirm
+  failure.
+- [ ] **Step 3: Implement** `releaseUrl` propagation and issue-body links; update fixture
+  manifests/literals with both `verifiedAt` and `releaseUrl` from Task 20.
+- [ ] **Step 4: Update `docs/version-manifest.md` Release watch section** to mention that
+  issues link each package's release URL.
+- [ ] **Step 5: Run** `npx tsx --test tools/check-releases/tests/*.test.ts`, `npm test`,
+  `npm run typecheck`, `npm run validate:all`, `npm run check:releases` dry run. Expected:
+  pass.
+- [ ] **Step 6: Commit**
+
+```bash
+git add tools/check-releases/analyze.ts tools/check-releases/issues.ts \
+  tools/check-releases/tests docs/version-manifest.md
+git commit -m "feat(release-check): link package release notes in issues" \
+  -m "Carry each package's validated releaseUrl into update analysis and include per-package release links in planned GitHub issues so reviewers can jump directly to upstream notes." \
+  -m "Validation: npx tsx --test tools/check-releases/tests/*.test.ts; npm test; npm run typecheck; npm run validate:all; npm run check:releases"
 ```
