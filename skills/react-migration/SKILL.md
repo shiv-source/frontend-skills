@@ -61,10 +61,10 @@ Never load multiple sets in one task.
 
 ## Scope and fallback
 
-Web/React DOM only. Do not upgrade frameworks, migrate React 18.0–18.2, support React Native/Expo/non-DOM, teach APIs,
-adopt features, fix unrelated bugs, modernize tooling, or create tracking files. New APIs are named only to recognize
-and defer. `react` owns current API usage; `nextjs-migration` will own framework upgrades. Without `react`, follow this
-skill and the official upgrade guide; without `nextjs-migration`, stop at framework support and effective-runtime
+Web/React DOM only. Do not upgrade frameworks or support React Native/Expo/non-DOM, teach APIs, adopt features, fix
+unrelated bugs, modernize tooling, or create tracking files. On 18.0–18.2, upgrade to 18.3.1 first. New APIs are named
+only to recognize and defer. `react` owns current API usage; `nextjs-migration` owns framework upgrades. Without
+`react`, use this skill and the official upgrade guide; without `nextjs-migration`, stop at framework/effective-runtime
 checks.
 
 ### Ownership

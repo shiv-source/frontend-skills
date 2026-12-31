@@ -12,8 +12,8 @@
    security/advisory triage (unknown present). Stop on mixed/multi/non-target copies, missing framework support/upgrade,
    or unverified window.
 2. **Apply only the step:** set React/React DOM and lockfile to 19.3.1 (or pinned reviewed patch), type packages
-   matching React minor line; verify existing tooling installs, parses, and builds target; change companion tooling only
-   under tooling boundary. This inventory has no required source edit; no feature adoption or cleanup.
+   matching React minor line; verify tooling installs, parses, and builds target; tooling changes only under tooling
+   boundary. No API removal requires a source edit; behavior/security checks may still need fixes; no feature adoption.
 3. **Row actions:** complete applicable `R19.3-NN` rows; classify every ID.
 4. **Verification floor:** run existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
    client path, and streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.

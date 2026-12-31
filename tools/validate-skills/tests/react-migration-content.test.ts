@@ -72,6 +72,28 @@ test('19.3 conditional use warning targets bypassing use, not conditional use', 
   assert.match(checklist, /always call `use\(/i)
 })
 
+test('18.3 to 19.0 covers removed server/legacy APIs and the early-18 prerequisite', () => {
+  const deprecations = read('18.3-to-19.0/deprecations-and-removals.md')
+  assert.match(deprecations, /renderToNodeStream/)
+  assert.match(deprecations, /unstable_act/)
+  assert.match(deprecations, /renderToPipeableStream/)
+
+  const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
+  assert.match(research, /renderToNodeStream/)
+  assert.match(read('18.3-to-19.0/checklist.md'), /renderToNodeStream/)
+
+  const skill = read('SKILL.md')
+  assert.match(skill, /18\.0[–-]18\.2/)
+  assert.match(skill, /(first\s+)?upgrade\s+to\s+18\.3\.1/i)
+  const index183 = read('18.3-to-19.0/index.md')
+  assert.match(index183, /18\.0[–-]18\.2/)
+  assert.match(index183, /React 18 upgrade guide/)
+
+  const checklist193 = read('19.2-to-19.3/checklist.md')
+  assert.doesNotMatch(checklist193, /no required source edit/i)
+  assert.match(checklist193, /no API removal requires a source edit/i)
+})
+
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')
   assert.doesNotMatch(skill, /If start predates the floor or target resolves later/)
