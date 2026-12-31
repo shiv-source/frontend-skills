@@ -15,8 +15,7 @@ its branch, accurate issue links, and explicit issue creation.
 compact router with universal rules and the shared branch guard; it routes branching,
 commits, pushes, PRs, issue creation, and issue linking to one-level references under
 `references/` so a task loads only its needed detail. The executable branch guard is
-`.agents/skills/git-workflow/scripts/require-feature-branch.sh`, covered by
-`.agents/skills/git-workflow/tests/require-feature-branch.test.sh`. Pushing to a branch
+`.agents/skills/git-workflow/scripts/require-feature-branch.sh`. Pushing to a branch
 with an open PR routes to both `push.md` and `pull-requests.md`. The skill uses
 trigger-only frontmatter, explicit fail-closed command procedures, positive output
 contracts, and a rationalization table for rules agents commonly bypass under pressure.
@@ -35,8 +34,8 @@ issue creation.
 
 - Canonical skill directory: `.agents/skills/git-workflow/` with `SKILL.md`,
   `references/branching.md`, `references/commits.md`, `references/push.md`,
-  `references/pull-requests.md`, `references/issue-creation.md`,
-  `scripts/require-feature-branch.sh`, and `tests/require-feature-branch.test.sh`.
+  `references/pull-requests.md`, `references/issue-creation.md`, and
+  `scripts/require-feature-branch.sh`.
 - Discovery link: `.claude/skills/git-workflow -> ../../.agents/skills/git-workflow`.
 - Leave `.agents/skills/modern-web-guidance`, its `.claude/skills` link,
   `skills-lock.json`, `skills/`, `.plan/PLAN.md`, the manifest, README, and repository
@@ -410,11 +409,7 @@ Expected: one commit on `feat/git-workflow-skill`; working tree clean; no push.
 - **Token optimization:** final measured `wc -c` values: `SKILL.md` 6,680; `branching.md` 2,756; `commits.md` 4,231; `push.md` 2,306; `pull-requests.md` 5,157; `issue-creation.md` 5,298; all six files total 26,428; references alone total 19,748. Routed loads: `SKILL.md + pull-requests.md` = 11,837; combined push + PR (`SKILL.md + push.md + pull-requests.md`) = 14,143; issue creation (`SKILL.md + issue-creation.md`) = 11,978. During the duplicate-prose trim, the all-six total decreased from 25,089 to 24,042 bytes and references alone decreased from 18,409 to 17,362; the subsequent review fixes increased the final totals above.
 - **Checks:** `pnpm run validate:all` excludes `.agents/`, `.claude/`, and `.plan/`, so it does not validate this skill. Commands run and outcomes:
   ```bash
-  bash -n .agents/skills/git-workflow/scripts/require-feature-branch.sh \
-    .agents/skills/git-workflow/tests/require-feature-branch.test.sh \
-    .agents/skills/git-workflow/tests/workflow-guards.test.sh
-  bash .agents/skills/git-workflow/tests/require-feature-branch.test.sh
-  bash .agents/skills/git-workflow/tests/workflow-guards.test.sh
+  bash -n .agents/skills/git-workflow/scripts/require-feature-branch.sh
   pnpm exec prettier --check --ignore-path /dev/null \
     .agents/skills/git-workflow/SKILL.md \
     .agents/skills/git-workflow/references/*.md
@@ -448,7 +443,7 @@ Expected: one commit on `feat/git-workflow-skill`; working tree clean; no push.
   readlink .claude/skills/git-workflow
   wc -c .agents/skills/git-workflow/SKILL.md .agents/skills/git-workflow/references/*.md
   ```
-  Outcomes: syntax check passed; 10 branch-guard cases passed; 20 workflow-guard checks passed; Prettier reported all matched files formatted; markdownlint linted 6 files with 0 errors; `pnpm test` passed 176/176; `pnpm run validate:all` passed with the pre-existing `skills/react/references/hooks-and-effects.md` budget warning (8,820 chars vs target 8,800); all five routes resolve; symlink prints `../../.agents/skills/git-workflow`.
-- **Scenario-tested:** `bash .agents/skills/git-workflow/tests/workflow-guards.test.sh` passed 20/20 in temporary repositories with mock `gh`: missing `origin/main`, failed fetch, and failed `git rev-list` stop branch start; pre-staged unrelated file, failed `git add`, and mismatched staged paths stop commits; pushed-branch-no-upstream, deleted/different configured upstream, and failed remote lookup stop amends; unfilled PR create/update, multiple open PRs, and `gh pr edit` failure stop PR refresh; issue duplicate result, label lookup failure, and placeholder/unconfirmed priority stop before create, while confirmed `feature-request` + `priority: P2` labels are passed with only the returned URL reported.
-- **Documented/static:** route-link `rg` checks and the symlink `readlink` print passed; the workflow-guard test's static assertions verify the push-main confirmation, combined push + PR route, and `feature-request` in the issue type-label list; the explicit force-push amend bypass is documented in `commits.md`; manual body-fill steps are guarded by the executable template/title/body checks exercised above.
-- **Follow-up:** added and routed `issue-creation.md` with the `priority: P0`–`P3` table and verified-label rules; dropped `github-workflow.md` (item 2) and removed the separate issue-linking reference per user decisions; PR #7 review fixes, including the final-review amend/PR/issue guard fixes and portable workflow-guard test, are recorded in the commits and this validation record.
+  Outcomes: helper syntax check passed; Prettier reported all matched files formatted; markdownlint linted 6 files with 0 errors; `pnpm test` passed 176/176; `pnpm run validate:all` passed with the pre-existing `skills/react/references/hooks-and-effects.md` budget warning (8,820 chars vs target 8,800); all five routes resolve; symlink prints `../../.agents/skills/git-workflow`.
+- **Review-time scenario coverage (test scripts removed at user request):** temporary-repository and mock-`gh` checks exercised branch start (missing `origin/main`, failed fetch, failed `git rev-list`), commit guards (pre-staged, failed add, mismatched paths), amend guards (pushed-no-upstream, deleted/different configured upstream, remote lookup failure), PR create/update/refresh failures, and issue duplicate/label/placeholder/confirmed-label paths before the temporary test scripts were removed from the skill directory. Those scripts are not part of the agent-facing skill.
+- **Documented/static:** route-link `rg` checks and the symlink `readlink` print passed; the push-main confirmation, combined push + PR route, and `feature-request` in the issue type-label list are documented in `SKILL.md`, `push.md`, and `issue-creation.md`; the explicit force-push amend bypass is documented in `commits.md`; manual body-fill steps are guarded by the executable template/title/body checks in `pull-requests.md` and `issue-creation.md`.
+- **Follow-up:** added and routed `issue-creation.md` with the `priority: P0`–`P3` table and verified-label rules; dropped `github-workflow.md` (item 2) and removed the separate issue-linking reference per user decisions; PR #7 review fixes and the final amend/PR/issue guard fixes are recorded in the commits and this validation record.
