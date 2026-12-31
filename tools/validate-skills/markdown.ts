@@ -129,7 +129,41 @@ export function extractHeadings(content: string): Heading[] {
 
 /** Remove inline code spans so links inside backticks are not treated as links. */
 function stripInlineCode(line: string): string {
-  return line.replace(/`[^`]*`/g, '')
+  let output = ''
+  let index = 0
+  while (index < line.length) {
+    if (line[index] !== '`') {
+      output += line[index]
+      index += 1
+      continue
+    }
+
+    let openingLength = 1
+    while (line[index + openingLength] === '`') openingLength += 1
+
+    let search = index + openingLength
+    let closing = -1
+    while (search < line.length) {
+      if (line[search] !== '`') {
+        search += 1
+        continue
+      }
+      let runLength = 1
+      while (line[search + runLength] === '`') runLength += 1
+      if (runLength === openingLength) {
+        closing = search
+        break
+      }
+      search += runLength
+    }
+
+    if (closing === -1) {
+      output += line.slice(index)
+      break
+    }
+    index = closing + openingLength
+  }
+  return output
 }
 
 /** True for external URLs, mailto links, and same-document anchors. */

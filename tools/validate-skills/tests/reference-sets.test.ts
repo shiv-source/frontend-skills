@@ -212,6 +212,24 @@ test('inline code links are ignored in set parts and indexes', (t) => {
   assert.deepEqual(validateSkillDir(dir).errors, [])
 })
 
+test('inline code links with multiple backticks are ignored in set parts', (t) => {
+  const root = createTempRepo(t)
+  const dir = writeSkill(root, 'demo', {
+    skillMd: defaultSkillMd('demo', '19.1-to-19.2/index.md'),
+    reference: null,
+    sets: [
+      rootSet({
+        parts: {
+          'checklist.md': partDoc('Checklist', 'Inline code example: ``[security.md](security.md)``.'),
+          'security.md': partDoc('Security'),
+        },
+      }),
+    ],
+  })
+
+  assert.deepEqual(validateSkillDir(dir).errors, [])
+})
+
 test('layout errors are reported for invalid set layouts and name the path', (t) => {
   const root = createTempRepo(t)
 
