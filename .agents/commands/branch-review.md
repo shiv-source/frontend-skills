@@ -15,3 +15,5 @@ not resolve to a commit or has no merge-base with `HEAD`, stop with a clear mess
 Review committed changes since the merge-base plus staged, unstaged, and untracked changes against that base. Never
 edit, stage, commit, reset, switch branches, or push. Follow the skill's read-only contract, scope exclusions, and
 report template at `.agents/skills/code-review/references/review-report-template.md`.
+
+Run the review in a subagent only; the parent session must not perform the review inline.

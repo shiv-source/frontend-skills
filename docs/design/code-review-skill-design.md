@@ -41,6 +41,8 @@ at [.agents/commands/pr-review.md](../../.agents/commands/pr-review.md) and
 - Make `branch-review` include committed, staged, unstaged, and untracked changes against `main`.
 - Require every finding to cite `file:line`, explain why it matters, and include evidence and a concrete fix.
 - Require a clear verdict (`Ready to merge? Yes | No | With fixes`), strengths, and a list of declined-to-judge items.
+- Run both commands in a dedicated read-only subagent only; the parent session relays the report without reviewing
+  inline.
 - Keep the review read-only and report-only by default.
 - Stay standalone: the skill works without the global superpowers plugin or another repository skill.
 
@@ -57,6 +59,7 @@ at [.agents/commands/pr-review.md](../../.agents/commands/pr-review.md) and
 The skill fails if it:
 
 - edits or stages files during a review;
+- performs the review inline in the parent session instead of delegating to a read-only subagent;
 - posts a GitHub review, comment, or approval without an explicit user request;
 - skips uncommitted or untracked files in branch mode;
 - gives vague feedback without `file:line` evidence or feedback on files it did not read;
@@ -162,6 +165,8 @@ reasoning once.
 ## Review contract
 
 - **Read-only:** never edit, stage, commit, switch branches, push, or post review comments during the review.
+- **Subagent only:** run the review in a dedicated read-only subagent; the parent session does not perform the review
+  inline and only relays the returned report.
 - **Evidence first:** read the changed files and relevant surrounding code, tests, docs, and configuration before
   reporting; every finding cites `file:line`.
 - **Scope exclusions:** do not review vendored skills listed in `skills-lock.json`, their `.claude/skills` symlinks, or
@@ -206,9 +211,9 @@ reasoning once.
 - `docs/design/index.md` lists this record as approved, and this record links the implemented skill and canonical
   command files.
 - Validation passed with `pnpm run validate` and `pnpm test` (227 tests). Command templates were checked for canonical
-  targets, symlink resolution, shared frontmatter, `$ARGUMENTS` placement, and absence of `!` shell blocks. Branch
-  review collection was smoke-tested against a temporary repository with committed, staged, unstaged, and untracked
-  changes; a live GitHub PR review was not exercised in this workspace.
+  targets, symlink resolution, shared frontmatter, `$ARGUMENTS` placement, subagent-only wording, and absence of `!`
+  shell blocks. Branch review collection was smoke-tested against a temporary repository with committed, staged,
+  unstaged, and untracked changes; a live GitHub PR review was not exercised in this workspace.
 
 ## Implementation status
 

@@ -13,6 +13,8 @@ files, relevant surrounding code, and repository rules before reporting.
 ## Non-negotiables
 
 - **Read-only:** never edit, stage, commit, switch branches, push, or post review comments during the review.
+- **Subagent only:** run the review in a dedicated read-only subagent; do not perform the review inline in the parent
+  session. The subagent reads this skill, the target reference, and the report template, then returns the final report.
 - **Evidence first:** read the changed files and surrounding context before reporting; every finding cites `file:line`,
   explains why it matters, and includes evidence and a fix.
 - **Scope exclusions:** do not review vendored skills listed in `skills-lock.json`, their `.claude/skills` symlinks, or
