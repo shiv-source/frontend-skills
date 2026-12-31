@@ -111,9 +111,12 @@ pnpm-lock.yaml, tsconfig.json      # workspace lockfile and TypeScript config
 .markdownlint-cli2.jsonc           # Markdown lint configuration
 .prettierrc                        # Prettier formatting (printWidth 120)
 .agents/skills/                    # local and vendored skills; vendored skills in skills-lock.json are read-only
+.agents/commands/                  # canonical repo-local command templates
+.claude/commands/                  # discovery symlinks for canonical commands
+.opencode/commands/                # discovery symlinks for canonical commands
 ```
 
-Authored skills live under `skills/`. Repo-local and vendored skills live under `.agents/skills/`; vendored skills
+Authored skills live under `skills/`. Repo-local skills and canonical commands live under `.agents/`; vendored skills
 listed in `skills-lock.json` and its entries are not modified by authored skill tasks.
 
 ## Validation

@@ -22,8 +22,10 @@ This document supersedes the research proposals in [research/architecture.md](re
 ## Repository layout
 
 Authored skills live under `skills/<name>/`. Locally installed and vendored skills remain under `.agents/skills/` and
-are never modified or reviewed by authored skill tasks. `.claude/skills/` links repo-local and vendored skills;
-`skills-lock.json` is the lockfile for vendored skills and records their provenance; do not modify it.
+are never modified or reviewed by authored skill tasks. Canonical repo-local command templates live under
+`.agents/commands/` and are symlinked per file into `.claude/commands/` and `.opencode/commands/`. `.claude/skills/`
+links repo-local and vendored skills; `skills-lock.json` is the lockfile for vendored skills and records their
+provenance; do not modify it.
 
 ```text
 skills/<name>/
@@ -40,9 +42,13 @@ docs/
   research/                 # dated, source-backed evidence (not installed guidance)
   design/                   # design records for authored and repository-local skills
 .agents/skills/             # local and vendored skills; vendored skills in skills-lock.json are read-only
+.agents/commands/           # canonical repo-local command templates
+.claude/commands/           # discovery symlinks for canonical commands
+.opencode/commands/         # discovery symlinks for canonical commands
 ```
 
 Do not create `.claude/skills` entries for authored skills unless the user explicitly asks for local discovery.
+`.claude/commands` and `.opencode/commands` entries are symlinks to canonical `.agents/commands/*.md` files.
 
 ## Ownership matrix
 
@@ -188,9 +194,10 @@ relative links must resolve inside the skill directory.
   `pnpm run validate` and `pnpm run validate:all`.
 - Every authored skill file passes `pnpm run lint:md` and `pnpm run format:check`.
 - Diagrams use Mermaid fenced code blocks (for example `flowchart` or `sequenceDiagram`), never ASCII art.
-- `docs/research/`, `.claude/`, and vendored skills under `.agents/skills/` listed in `skills-lock.json` are excluded
-  from linting and formatting so existing research and vendor content stay intact; repo-local skills under
-  `.agents/skills/` follow lint and format checks.
+- `docs/research/`, `.claude/`, `.opencode/commands/`, and vendored skills under `.agents/skills/` listed in
+  `skills-lock.json` are excluded from linting and formatting so existing research, symlink adapters, and vendor content
+  stay intact; repo-local skills under `.agents/skills/` and commands under `.agents/commands/` follow lint and format
+  checks.
 
 ## Validation strategy
 

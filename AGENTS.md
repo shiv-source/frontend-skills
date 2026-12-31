@@ -17,7 +17,7 @@ docs/
   authoring.md                  # editorial and verification rules
   metadata.md                   # docs frontmatter contract
   research/                     # dated, source-backed evidence
-  design/                       # design records for authored skills
+  design/                       # design records for authored and repository-local skills
   tools/                        # CLI tool guides
   integration-recipes.md        # cross-skill composition recipes
   scripts.md                    # validator/tooling architecture
@@ -33,7 +33,10 @@ scripts/
 .husky/                         # Git hooks (pre-commit branch/validation guard)
 schemas/                        # JSON Schema for frontend-skills-lock.json
 .agents/skills/                 # repo-local skills and vendored skills
+.agents/commands/               # canonical repo-local command templates
 .claude/skills/                 # discovery symlinks for local/vendored skills
+.claude/commands/               # discovery symlinks for canonical commands
+.opencode/commands/             # discovery symlinks for canonical commands
 .github/                        # CI workflow and PR template
 frontend-skills-lock.json       # package version manifest (single source of truth)
 skills-lock.json                # lockfile for vendored skills
@@ -56,12 +59,15 @@ README.md                       # skill catalog and consumption guide
 - Implement only the active task's declared scope; preserve unrelated user changes and never overwrite them.
 - Authored skills live in `skills/`; local and vendored skills stay in `.agents/skills/`. Do not modify or review
   vendored skills listed in `skills-lock.json` or their `.claude/skills` symlinks; never edit `skills-lock.json`.
+- Canonical local command templates live in `.agents/commands/` and are symlinked per file into `.claude/commands/` and
+  `.opencode/commands/`; edit only the canonical files.
 - No skill may require or link to a sibling skill. Optional handoffs name the companion and include a fallback.
 - Follow the version gates in `docs/authoring.md`; deprecated or experimental APIs appear only in labeled migration or
   anti-pattern notes.
 - Use Prettier (`printWidth` 120) and `markdownlint-cli2`; use Mermaid diagrams, not ASCII art. Do not reformat
-  `docs/research/`, `.claude/`, or vendored skills under `.agents/skills/` listed in `skills-lock.json`; repo-local
-  skills under `.agents/skills/` are maintained source.
+  `docs/research/`, `.claude/`, `.opencode/commands/`, or vendored skills under `.agents/skills/` listed in
+  `skills-lock.json`; repo-local skills under `.agents/skills/` and commands under `.agents/commands/` are maintained
+  source.
 - Every authored skill reference under `skills/` ends with primary sources and an access date.
 - Do not copy forward: Redux's `force-dynamic` example, RTK Query's Pages Router `next-redux-wrapper` SSR recipe,
   WAI-ARIA 1.3 (target 1.2), or Next.js 16.5 experimental defaults.

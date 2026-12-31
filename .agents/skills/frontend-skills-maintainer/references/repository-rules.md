@@ -30,6 +30,8 @@ conflict rules.
 - Do not modify or review vendored skills listed in `skills-lock.json` or their `.claude/skills` symlinks; never edit
   `skills-lock.json` (the lockfile for vendored skills).
 - Keep `.claude/skills` links limited to local skill discovery, following the existing `git-workflow` pattern.
+- Canonical local command templates live in `.agents/commands/` and are symlinked per file into `.claude/commands/` and
+  `.opencode/commands/`; edit only the canonical files, never divergent copies.
 - Keep local plans under `.superpowers/plans/<YYYY-DD-MM>-<NNN>-<slug>.md`; `.superpowers/` is ignored scratch.
 
 ## Skill rules
@@ -53,8 +55,9 @@ conflict rules.
 
 - Authored Markdown uses Prettier `printWidth` 120 and must pass `markdownlint-cli2` with `.markdownlint-cli2.jsonc`.
 - Diagrams use Mermaid fenced blocks, not ASCII art.
-- Do not reformat `docs/research/`, `.claude/`, or vendored skills under `.agents/skills/` listed in `skills-lock.json`.
-  Repo-local skills under `.agents/skills/` are maintained source and follow Prettier and markdownlint.
+- Do not reformat `docs/research/`, `.claude/`, `.opencode/commands/`, or vendored skills under `.agents/skills/` listed
+  in `skills-lock.json`. Repo-local skills under `.agents/skills/` and commands under `.agents/commands/` are maintained
+  source and follow Prettier and markdownlint.
 - Documentation under `docs/` follows [docs/metadata.md](../../../../docs/metadata.md) for frontmatter fields, status
   values, tags, and related paths.
 - Update `updatedAt` in docs frontmatter when editing a document; use repo-root-relative paths in `related`.

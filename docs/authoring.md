@@ -61,8 +61,9 @@ flowchart LR
 - Headings must describe a user task or concept; generic headings such as `## Notes` or `## Misc` fail validation.
   `## Read this when` must not be empty.
 - Documentation Markdown under `docs/` uses the frontmatter contract in [Documentation metadata](metadata.md).
-- Do not edit `docs/research/`, `.claude/`, or vendored skills under `.agents/skills/` listed in `skills-lock.json` for
-  formatting reasons; repo-local skills under `.agents/skills/` are maintained source and follow lint/format checks.
+- Do not edit `docs/research/`, `.claude/`, `.opencode/commands/`, or vendored skills under `.agents/skills/` listed in
+  `skills-lock.json` for formatting reasons; repo-local skills under `.agents/skills/` and commands under
+  `.agents/commands/` are maintained source and follow lint/format checks.
 
 ## Skill structure rules
 

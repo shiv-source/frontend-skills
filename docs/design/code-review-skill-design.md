@@ -29,6 +29,10 @@ into the skill.
 changes, and untracked files. `pr-review` reviews the checked-out PR or an explicitly named PR through the GitHub CLI.
 Neither command edits files, commits, pushes, or posts review comments unless the user explicitly asks afterward.
 
+Implemented at [.agents/skills/code-review/SKILL.md](../../.agents/skills/code-review/SKILL.md), with canonical commands
+at [.agents/commands/pr-review.md](../../.agents/commands/pr-review.md) and
+[.agents/commands/branch-review.md](../../.agents/commands/branch-review.md).
+
 ## Goals
 
 - Provide one reusable review skill for PR reviews and local branch reviews without duplicating the review rubric.

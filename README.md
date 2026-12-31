@@ -112,6 +112,9 @@ docs/research/                     # dated, source-backed research
 scripts/protect-main-branch.sh     # pre-commit guard that blocks direct commits on main
 AGENTS.md                          # repository policy and agent pointer
 .agents/skills/                    # local and vendored skills; vendored skills in skills-lock.json are read-only
+.agents/commands/                  # canonical repo-local command templates
+.claude/commands/                  # discovery symlinks for canonical commands
+.opencode/commands/                # discovery symlinks for canonical commands
 tools/                             # validators, harness, shared modules, co-located tests
 ```
 
@@ -137,9 +140,9 @@ hook.
 - `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
 
 Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint-cli2` via `.markdownlint-cli2.jsonc` /
-`.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.claude/`, and vendored skills
-under `.agents/skills/` listed in `skills-lock.json` are excluded from lint/format; repo-local skills under
-`.agents/skills/` are maintained source.
+`.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.claude/`, `.opencode/commands/`,
+and vendored skills under `.agents/skills/` listed in `skills-lock.json` are excluded from lint/format; repo-local
+skills under `.agents/skills/` and commands under `.agents/commands/` are maintained source.
 
 ## Maintenance and refresh
 
