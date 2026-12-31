@@ -1,0 +1,47 @@
+---
+name: code-review
+description:
+  Use when reviewing a pull request, reviewing a branch or working-tree diff, running /pr-review or /branch-review, or
+  performing a read-only code review.
+---
+
+# Code Review
+
+Review changes for bugs, regressions, missing tests, and documentation drift without editing files. Read the changed
+files, relevant surrounding code, and repository rules before reporting.
+
+## Non-negotiables
+
+- **Read-only:** never edit, stage, commit, switch branches, push, or post review comments during the review.
+- **Evidence first:** read the changed files and surrounding context before reporting; every finding cites `file:line`,
+  explains why it matters, and includes evidence and a fix.
+- **Scope exclusions:** do not review vendored skills listed in `skills-lock.json`, their `.claude/skills` symlinks, or
+  ignored scratch paths such as `.superpowers/`; summarize vendored or generated changes without treating them as review
+  targets.
+- **One report shape:** use [references/review-report-template.md](references/review-report-template.md) exactly,
+  including its single top-level `Ready to merge?` verdict and required sections in order.
+- **Honest limits:** if the diff is too large for one pass, review in passes and state coverage gaps; when there are no
+  findings, say so without inventing issues.
+- **No automatic follow-up:** fixing findings is a separate task only after the user explicitly asks.
+
+## Route the task
+
+| Task                                                                | Read                                                       |
+| ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Review an open pull request or the current branch's PR              | [references/pr-review.md](references/pr-review.md)         |
+| Review the current branch, including committed and uncommitted work | [references/branch-review.md](references/branch-review.md) |
+
+Read the target reference and [references/review-report-template.md](references/review-report-template.md) before
+reporting.
+
+## Severity calibration
+
+- **Critical (Must Fix):** bugs, security issues, data loss, or broken functionality.
+- **Important (Should Fix):** architecture problems, missing features, weak error handling, or test gaps.
+- **Minor (Nice to Have):** style, optimization opportunities, or documentation polish. Do not inflate nitpicks.
+
+## Standalone fallback
+
+This skill is self-contained and does not require the global superpowers plugin or another repository skill. If target
+resolution or evidence collection cannot complete, stop and report the limitation and what remains unreviewed instead of
+guessing.
