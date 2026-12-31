@@ -73,8 +73,7 @@ pnpm run validate:all
 
 ## Repository checks
 
-- [ ] Diff contains only declared scope files plus `.plan/PLAN.md` status/plan updates (and verified research
-      corrections)
+- [ ] Diff contains only declared scope files (and verified research corrections)
 - [ ] `.agents/skills/`, `.claude/skills`, and `skills-lock.json` are untouched
 - [ ] No secrets, credentials, tokens, or unrelated changes are included
 - [ ] Commits follow Conventional Commits and each task is independently reviewable

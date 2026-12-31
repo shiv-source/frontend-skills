@@ -1,8 +1,21 @@
-# Skill Conventions
+---
+title: Skill Conventions
+description: Research evidence for directory layout, frontmatter, progressive disclosure, and repository placement of authored skills.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - conventions
+  - architecture
+  - markdown
+owner_of: directory layout, frontmatter, progressive disclosure, and repository placement for the authored skills.
+related:
+  - docs/research/index.md
+  - docs/research/architecture.md
+---
 
-**Verified:** 2026-12-30  
-**Scope:** directory layout, frontmatter, progressive disclosure, and repository
-placement for the eight authored skills.
+# Skill Conventions
 
 ## Repository observations
 

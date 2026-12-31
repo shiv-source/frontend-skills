@@ -1,6 +1,6 @@
 {
   // Markdown lint rules for authored skills and repository guides.
-  // docs/research/, .plan/, and vendored paths are excluded from linting.
+  // docs/research/ and vendored paths are excluded from linting.
   "config": {
     "default": true,
     "MD013": {
@@ -13,18 +13,21 @@
     "MD024": {
       "siblings_only": true
     },
+    "MD025": {
+      "front_matter_title": ""
+    },
     "MD033": false,
-    "MD041": true
+    "MD041": {
+      "front_matter_title": ""
+    }
   },
   "globs": ["**/*.md"],
   "ignores": [
-    ".agents/**",
+    ".agents/skills/modern-web-guidance/**",
     ".claude/**",
-    ".plans/**",
     ".superpowers/**",
     "node_modules/**",
     "tools/verify-examples/deps/node_modules/**",
-    "docs/research/**",
-    ".plan/**"
+    "docs/research/**"
   ]
 }

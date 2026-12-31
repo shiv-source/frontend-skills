@@ -1,12 +1,25 @@
+---
+title: Frontend Skills Version Manifest
+description: Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - manifest
+  - versioning
+  - tooling
+related:
+  - docs/authoring.md
+  - docs/research/version-matrix.md
+  - docs/scripts.md
+  - docs/tools/version-manifest.md
+---
+
 # Frontend Skills Version Manifest
 
 [`frontend-skills-lock.json`](../frontend-skills-lock.json) at the repository root is the single source of truth for the
 package versions the skills target and are verified against. Root `package.json` holds repository tooling only. Example
 verification installs the generated workspace under `tools/verify-examples/deps/`, and the weekly release watch compares
 npm releases with the manifest.
-
-**Related:** [Authoring guide](authoring.md), [version matrix](research/version-matrix.md),
-[tooling layout](scripts.md), [`version-manifest` CLI guide](tools/version-manifest.md).
 
 ## Manifest shape
 

@@ -1,3 +1,20 @@
+---
+title: Validation Scripts and Tooling Layout
+description:
+  TypeScript validator and example harness architecture, entry points, layout, and change workflow under tools/.
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - tooling
+  - validation
+  - typescript
+  - examples
+related:
+  - docs/tools/index.md
+  - docs/skill-architecture.md
+  - docs/authoring.md
+---
+
 # Validation Scripts and Tooling Layout
 
 Reference for contributors changing the TypeScript validators, example harness, or tests under `tools/`. Per-tool usage
@@ -27,7 +44,9 @@ tools/
     validator.ts                 # validateDocs orchestrator
     discover.ts                  # Markdown file discovery and exclusions
     markdown.ts                  # relative link + heading anchor parsing
+    metadata.ts                  # frontmatter validation, status enums, tags, area mapping
     types.ts                     # docs validation result types
+    tests/metadata.test.ts
     tests/validate-docs.test.ts
   validate-skills/
     index.ts                     # executable bootstrap only
@@ -123,7 +142,7 @@ ordering, and diagnostics. Entry files contain only bootstrap wiring.
 
 Skill-specific contract rules, frontmatter/heading/link parsing, example path naming, validation rules, reports,
 workspace orchestration, and fixtures stay inside their owning tool. `validate-docs` owns its doc-specific Markdown
-parsing under `validate-docs/markdown.ts`.
+parsing under `validate-docs/markdown.ts` and frontmatter validation under `validate-docs/metadata.ts`.
 
 ## Dependency direction
 
@@ -179,11 +198,12 @@ Rules enforced by `tools/architecture.test.ts` and review:
   unchanged.
 - Run `pnpm exec tsx --test tools/verify-examples/tests/*.test.ts`, then `pnpm run verify:examples`.
 
-### Change documentation link validation
+### Change documentation validation
 
-Edit `tools/validate-docs/validator.ts`, `markdown.ts`, or `discover.ts`; keep them dependency-free beyond Node
-built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
-`pnpm exec tsx --test tools/validate-docs/tests/validate-docs.test.ts && pnpm run validate:docs`.
+Edit `tools/validate-docs/validator.ts`, `markdown.ts`, `metadata.ts`, or `discover.ts`; keep dependencies limited to
+Node built-ins and the pinned `yaml` dev dependency, and update `tools/validate-docs/tests/validate-docs.test.ts` or
+`tools/validate-docs/tests/metadata.test.ts`. Run
+`pnpm exec tsx --test tools/validate-docs/tests/*.test.ts && pnpm run validate:docs`.
 
 ### Add a new tool module
 
@@ -195,14 +215,14 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 
 ## Testing map
 
-| Test file                                         | Covers                                                                  |
-| ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `tools/validate-skills/tests/*.test.ts`           | Frontmatter, structure, sources, code examples, reference sets, CLI     |
-| `tools/validate-docs/tests/validate-docs.test.ts` | Relative links, anchors, plan discovery, excluded directories, CLI      |
-| `tools/verify-examples/tests/*.test.ts`           | Baseline, integration, reference sets, CI workflow, Tier 3 regressions  |
-| `tools/version-manifest/tests/*.test.ts`          | Manifest schema, drift (flat and reference sets), CLI, issues, workflow |
-| `tools/shared/tests/*.test.ts`                    | Skill reference discovery, freshness, registry, issue planning, GitHub  |
-| `tools/architecture.test.ts`                      | One-way imports, no validate-skills dependency, CLI bootstrap smoke     |
+| Test file                                | Covers                                                                  |
+| ---------------------------------------- | ----------------------------------------------------------------------- |
+| `tools/validate-skills/tests/*.test.ts`  | Frontmatter, structure, sources, code examples, reference sets, CLI     |
+| `tools/validate-docs/tests/*.test.ts`    | Links, anchors, frontmatter metadata, status enums, plan discovery, CLI |
+| `tools/verify-examples/tests/*.test.ts`  | Baseline, integration, reference sets, CI workflow, Tier 3 regressions  |
+| `tools/version-manifest/tests/*.test.ts` | Manifest schema, drift (flat and reference sets), CLI, issues, workflow |
+| `tools/shared/tests/*.test.ts`           | Skill reference discovery, freshness, registry, issue planning, GitHub  |
+| `tools/architecture.test.ts`             | One-way imports, no validate-skills dependency, CLI bootstrap smoke     |
 
 ## Commands
 

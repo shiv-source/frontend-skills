@@ -1,9 +1,25 @@
+---
+title: Skill Architecture
+description: Research-backed proposal for skill ownership, dependency direction, composition, and validation, superseded by the normative skill architecture and authoring guide.
+status: research
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - architecture
+  - ownership
+related:
+  - docs/research/conventions.md
+  - docs/research/version-matrix.md
+  - docs/research/index.md
+  - docs/skill-architecture.md
+  - docs/authoring.md
+---
+
 # Skill Architecture
 
-**Status:** research-backed proposal; superseded by the normative
-`docs/skill-architecture.md` and `docs/authoring.md` once T02 creates them.
-
-**Verified inputs:** [conventions.md](conventions.md),
+This research-backed proposal is superseded by the normative
+[Skill Architecture](../skill-architecture.md) and
+[Authoring Guide](../authoring.md). Its inputs were [conventions.md](conventions.md),
 [version-matrix.md](version-matrix.md), and the topic files linked from
 [index.md](index.md).
 

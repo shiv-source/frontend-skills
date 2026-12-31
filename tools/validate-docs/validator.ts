@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { collectMarkdownFiles } from './discover.ts'
 import { extractHeadingAnchors, extractRelativeLinks } from './markdown.ts'
+import { validateDocMetadata } from './metadata.ts'
 import type { DocsValidationError, DocsValidationResult } from './types.ts'
 
 /** Validate relative links and Markdown anchor fragments across documentation. */
@@ -18,6 +19,8 @@ export function validateDocs(root: string): DocsValidationResult {
   }
   for (const file of files) {
     const content = fs.readFileSync(file, 'utf8')
+    const relativeFile = path.relative(root, file).replaceAll('\\', '/')
+    errors.push(...validateDocMetadata(relativeFile, content, root))
     for (const rawTarget of extractRelativeLinks(content)) {
       const [withoutQuery, rawFragment] = rawTarget.split('#')
       const cleanTarget = withoutQuery.split('?')[0]

@@ -1,7 +1,22 @@
-# React Migration Skill Design
+---
+title: React Migration Skill Design
+description:
+  'Design record for the standalone react-migration skill: rationale, reference-set contract, goals, non-goals, and
+  boundaries.'
+status: approved
+verified: '2026-12-31'
+updatedAt: '2027-01-01'
+tags:
+  - design
+  - migration
+  - react
+related:
+  - docs/research/react-migration.md
+  - docs/authoring.md
+  - docs/skill-architecture.md
+---
 
-**Date:** 2026-12-31  
-**Status:** Approved
+# React Migration Skill Design
 
 ## Intent
 
@@ -14,6 +29,8 @@ unrelated cleanup.
 
 The skill executes upgrades; it does not teach React. The `react` skill continues to own current React usage. This skill
 owns the decision procedure and the compatibility work specific to each supported step.
+
+Implemented at [skills/react-migration/SKILL.md](../../skills/react-migration/SKILL.md).
 
 ## Goals
 
@@ -403,7 +420,7 @@ has primary sources and an access date. No source allowlist change is planned.
 
 The atomic ninth-skill and reference-set change updates current-facing ownership, authoring, catalog, integration
 recipes, validation, tool, CI, and pull-request documentation. This includes at least `README.md`, `AGENTS.md`,
-`CLAUDE.md`, `docs/index.md`, `docs/skill-architecture.md`, `docs/authoring.md`, `docs/integration-recipes.md`,
+`AGENTS.md`, `docs/index.md`, `docs/skill-architecture.md`, `docs/authoring.md`, `docs/integration-recipes.md`,
 `docs/scripts.md`, current tool guides, and the pull-request template. Counts and sample output are corrected or made
 non-specific. Dated audit reports and completed plans are left as history. The research index gains the new evidence
 note.
@@ -412,9 +429,9 @@ The existing `react` skill gets one narrow handoff: below-gate guidance names `r
 19.0, 19.1, and 19.2 projects and keeps the external upgrade guide as fallback. Its API guidance does not change.
 Ownership and optional dependency direction add the same handoff while keeping both skills standalone.
 
-The work is tracked in a dedicated plan registered from `.plan/PLAN.md`. Documentation validation is extended to check
-that plan, or its links are verified by an equivalent command. Every plan task is one validated commit with
-`validate:all`, `verify:examples`, and task-specific evidence recorded in the body.
+The work was tracked in a dedicated implementation plan. Documentation validation is extended to check that plan, or its
+links are verified by an equivalent command. Every plan task is one validated commit with `validate:all`,
+`verify:examples`, and task-specific evidence recorded in the body.
 
 ## What remains for the implementation plan
 

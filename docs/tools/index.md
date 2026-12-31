@@ -1,3 +1,18 @@
+---
+title: Tool Guides
+description: Reference index of CLI guides for the tools under tools/.
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - index
+  - navigation
+  - tooling
+related:
+  - docs/authoring.md
+  - docs/scripts.md
+  - docs/version-manifest.md
+---
+
 # Tool Guides
 
 Reference guides for the command-line tools under `tools/`. Each tool has a thin `index.ts` entry point, a `cli.ts`

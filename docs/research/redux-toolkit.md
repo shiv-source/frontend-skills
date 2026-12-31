@@ -1,9 +1,23 @@
-# Redux Toolkit 2.17 Research
+---
+title: Redux Toolkit 2.17 Research
+description: Research evidence for Redux Toolkit 2.17 store design, TypeScript, React bindings, and SSR/Next.js integration.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - redux
+  - typescript
+target: "@reduxjs/toolkit 2.17.x with React Redux 9.3.x and TypeScript."
+owner_of: application state modeling, store and slice design, selectors, middleware, React Redux bindings, and SSR/Next.js store integration.
+related:
+  - docs/research/index.md
+  - docs/research/rtk-query.md
+  - docs/research/react.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** `@reduxjs/toolkit` 2.17.x with React Redux 9.3.x and TypeScript.  
-**Owner of:** application state modeling, store and slice design, selectors,
-middleware, React Redux bindings, and SSR/Next.js store integration.
+# Redux Toolkit 2.17 Research
 
 ## Version and requirements
 

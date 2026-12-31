@@ -1,3 +1,19 @@
+---
+title: version-manifest
+description:
+  'CLI guide for version-manifest: usage, flags, checks, output, exit codes, and tests for the manifest validator and
+  freshness tool.'
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - tooling
+  - manifest
+  - versioning
+related:
+  - docs/tools/index.md
+  - docs/version-manifest.md
+---
+
 # version-manifest
 
 Validates `frontend-skills-lock.json`, its generated pnpm workspace, repository version drift, and every tracked package

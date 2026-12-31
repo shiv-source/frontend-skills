@@ -49,6 +49,30 @@ export function headingSlug(text: string): string {
     .replace(/\s+/g, '-')
 }
 
+/** Extract the first H1 heading text outside fenced code blocks, or null when absent. */
+export function extractH1(content: string): string | null {
+  const lines = content.split(/\r?\n/)
+  let fence: { char: string; length: number } | null = null
+  for (const line of lines) {
+    const fenceMatch = FENCE_RE.exec(line)
+    if (fenceMatch) {
+      const marker = fenceMatch[2]
+      if (!fence) {
+        fence = { char: marker[0], length: marker.length }
+        continue
+      }
+      if (marker[0] === fence.char && marker.length >= fence.length) {
+        fence = null
+        continue
+      }
+    }
+    if (fence) continue
+    const heading = /^#\s+(.+?)\s*$/.exec(line)
+    if (heading) return heading[1]
+  }
+  return null
+}
+
 /** Collect unique heading anchors outside fenced code blocks. */
 export function extractHeadingAnchors(content: string): string[] {
   const anchors: string[] = []

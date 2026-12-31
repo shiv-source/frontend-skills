@@ -1,8 +1,14 @@
-# Local scratch (plans, task briefs)
-.plans/
-
 # Dependencies
 node_modules/
+.pnpm-store/
+
+# Build and test output
+coverage/
+*.tsbuildinfo
+
+# Environment
+.env*
+!.env.example
 
 # OS and editor files
 .DS_Store
@@ -10,3 +16,7 @@ node_modules/
 
 # Local tool configuration
 .mwgrc
+
+# Local agent scratch
+.superpowers/
+.plans/

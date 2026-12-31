@@ -1,10 +1,21 @@
-# Accessibility Research
+---
+title: Accessibility Research
+description: Research evidence for WCAG 2.2 AA, WAI-ARIA 1.2, APG patterns, and accessibility testing.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - accessibility
+  - wcag
+target: WCAG 2.2 Level AA and WAI-ARIA 1.2.
+owner_of: accessible semantics, names and states, keyboard and focus behavior, forms and errors, ARIA usage, visual and motion accommodations, assistive-technology testing, and WCAG conformance evidence.
+related:
+  - docs/research/index.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** WCAG 2.2 Level AA and WAI-ARIA 1.2.  
-**Owner of:** accessible semantics, names and states, keyboard and focus
-behavior, forms and errors, ARIA usage, visual and motion accommodations,
-assistive-technology testing, and WCAG conformance evidence.
+# Accessibility Research
 
 Accessibility is independent of React, Next.js, Redux, and Tailwind versions.
 Framework skills own how to implement behavior; this skill owns what must be

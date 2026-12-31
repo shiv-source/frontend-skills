@@ -1,7 +1,25 @@
+---
+title: Integration Recipes
+description:
+  Cross-skill composition recipes for React, React migration, Next.js, Redux Toolkit, RTK Query, Tailwind CSS,
+  accessibility, performance, and debugging.
+status: guide
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - recipes
+  - react
+  - nextjs
+  - redux
+related:
+  - docs/research/version-matrix.md
+  - docs/skill-architecture.md
+---
+
 # Integration Recipes
 
-**Verified:** 2026-12-30 **Baselines:** React 19.3.1, Next.js 16.5.3, Redux Toolkit 2.17.0, React Redux 9.3.3, Tailwind
-CSS 4.3.5, TypeScript 7.1.2. See [version-matrix.md](research/version-matrix.md).
+Baselines: React 19.3.1, Next.js 16.5.3, Redux Toolkit 2.17.0, React Redux 9.3.3, Tailwind CSS 4.3.5, TypeScript 7.1.2.
+See [version-matrix.md](research/version-matrix.md).
 
 These recipes show how the nine standalone skills compose without violating ownership. Each skill still works alone;
 optional handoffs name companions and include local fallbacks.

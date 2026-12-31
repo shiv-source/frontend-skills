@@ -1,12 +1,22 @@
-# Next.js 16.5 Research
+---
+title: Next.js 16.5 Research
+description: Research evidence for Next.js 16.5 App Router, Cache Components, boundaries, security, and tooling.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - nextjs
+  - react
+target: Next.js 16.5.x App Router with TypeScript.
+owner_of: App Router routing and file conventions, Server/Client Component boundaries, data fetching and streaming, Cache Components, navigation and prefetching, Server Actions/forms, Route Handlers and Proxy, error handling, security/auth, metadata/SEO, styling and assets, testing, and Next.js build/runtime/deployment behavior.
+related:
+  - docs/research/index.md
+  - docs/research/react.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** Next.js 16.5.x App Router with TypeScript.  
-**Owner of:** App Router routing and file conventions, Server/Client Component
-boundaries, data fetching and streaming, Cache Components, navigation and
-prefetching, Server Actions/forms, Route Handlers and Proxy, error handling,
-security/auth, metadata/SEO, styling and assets, testing, and Next.js
-build/runtime/deployment behavior.
+# Next.js 16.5 Research
 
 Pages Router recipes are out of scope for current guidance. They remain useful
 only as upgrade notes.

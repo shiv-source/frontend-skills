@@ -1,10 +1,22 @@
-# React 19.3 Research
+---
+title: React 19.3 Research
+description: Research evidence for React 19.3 APIs, React Compiler, rendering, forms, SSR, and testing considerations.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - react
+  - typescript
+target: React and React DOM 19.3.x in strict TypeScript.
+owner_of: React component and hook semantics, client rendering, React DOM, Actions, transitions, Suspense, the React Compiler workflow, and standalone React SSR primitives.
+related:
+  - docs/research/index.md
+  - docs/research/react-migration.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** React and React DOM 19.3.x in strict TypeScript.  
-**Owner of:** React component and hook semantics, client rendering, React DOM,
-Actions, transitions, Suspense, the React Compiler workflow, and standalone
-React SSR primitives.
+# React 19.3 Research
 
 ## Version timeline
 

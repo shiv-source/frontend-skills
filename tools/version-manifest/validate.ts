@@ -14,6 +14,7 @@ export const ROOT_TOOLING = new Set([
   'tsx',
   'prettier',
   'markdownlint-cli2',
+  'husky',
   'yaml',
   '@types/node',
 ])
