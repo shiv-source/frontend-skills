@@ -6,7 +6,7 @@
 
 **Research:** [docs/research/index.md](../docs/research/index.md)
 
-**Active follow-on plan:** [React Migration Skill](REACT-MIGRATION-PLAN.md)
+**Completed follow-on plan:** [React Migration Skill](REACT-MIGRATION-PLAN.md)
 
 **Verified baseline date:** 2026-12-30
 

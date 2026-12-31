@@ -20,7 +20,7 @@
 | 3    | Done    |
 | 4    | Done    |
 | 5    | Done    |
-| 6    | Pending |
+| 6    | Done    |
 
 ## Global Constraints
 

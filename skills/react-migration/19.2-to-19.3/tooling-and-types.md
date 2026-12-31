@@ -36,4 +36,3 @@
 
 - [React 19.3 release post](https://react.dev/blog/2026/09/09/react-19-3) (accessed 2026-12-31).
 - [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md) (accessed 2026-12-31).
-- [`useActionState` reference](https://react.dev/reference/react/useActionState) (accessed 2026-12-31).
