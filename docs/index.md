@@ -112,6 +112,7 @@ pnpm-lock.yaml, tsconfig.json      # workspace lockfile and TypeScript config
 .prettierrc                        # Prettier formatting (printWidth 120)
 .agents/skills/                    # local and vendored skills; vendored skills in skills-lock.json are read-only
 .agents/commands/                  # canonical repo-local command templates
+.claude/skills/                    # discovery symlinks for local/vendored skills
 .claude/commands/                  # discovery symlinks for canonical commands
 .opencode/commands/                # discovery symlinks for canonical commands
 ```

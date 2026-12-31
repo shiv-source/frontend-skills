@@ -83,8 +83,10 @@ The skill fails if it:
   explicit base argument overrides the default after validating that it resolves to a commit.
 - Branch mode compares the working tree and commits against the merge-base with the resolved base, then reads untracked
   files from `git ls-files --others --exclude-standard`; ignored files are excluded.
-- PR mode uses the GitHub CLI (`gh`) to resolve the PR, its base/head refs, diff, commits, checks, and body. If `gh` is
-  unavailable or unauthenticated, it reports the limitation and offers `/branch-review` instead of guessing.
+- PR mode uses the GitHub CLI (`gh`) to resolve an open PR in the current repository, its base/head OIDs, diff, commits,
+  checks, body, and state. If `gh` is unavailable or unauthenticated, it reports the limitation and offers
+  `/branch-review` instead of guessing. Findings are based on local files only when `HEAD` matches `headRefOid` and the
+  worktree is clean; otherwise the report uses immutable PR objects and records the mismatch as a coverage limit.
 - Canonical code-review Markdown under `.agents/skills/` and `.agents/commands/` follows Prettier and
   `markdownlint-cli2` like other maintained Markdown. Docs under `docs/` follow
   [documentation metadata](../metadata.md). Symlink adapters must not be linted or formatted as duplicate sources;
@@ -154,7 +156,8 @@ The skill fails if it:
    limits.
 4. `Strengths` — specific strengths with `file:line` references.
 5. `Issues` — grouped as `Critical (Must Fix)`, `Important (Should Fix)`, and `Minor (Nice to Have)`; each finding
-   carries `Where`, `Problem`, `Impact`, `Evidence`, and `Fix`; empty groups show `None.`
+   carries `Where`, `Problem`, `Impact`, `Evidence`, and `Fix`; empty groups show `_None._` and findings use `C1`/`I1`/
+   `M1` IDs.
 6. `Declined to judge` — considered behavior and the reason it was set aside.
 7. `Recommendations` — optional non-blocking improvements.
 8. `Open questions` — assumptions or author questions; omitted when none.
@@ -166,7 +169,8 @@ reasoning once.
 
 - **Read-only:** never edit, stage, commit, switch branches, push, or post review comments during the review.
 - **Subagent only:** run the review in a dedicated read-only subagent; the parent session does not perform the review
-  inline and only relays the returned report.
+  inline and only relays the returned report. If no subagent capability is available, stop with a clear message instead
+  of reviewing inline.
 - **Evidence first:** read the changed files and relevant surrounding code, tests, docs, and configuration before
   reporting; every finding cites `file:line`.
 - **Scope exclusions:** do not review vendored skills listed in `skills-lock.json`, their `.claude/skills` symlinks, or

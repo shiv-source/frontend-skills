@@ -28,9 +28,10 @@
 
 ## Issues
 
-### Critical (Must Fix)
+If a severity group has no findings, replace its entries with `_None._`; otherwise use numbered findings with `C1`,
+`I1`, and `M1` IDs.
 
-_None._
+### Critical (Must Fix)
 
 1. **C1 — <concise title>**
    - **Where:** `<file>:<line>`

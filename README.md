@@ -114,6 +114,7 @@ scripts/protect-main-branch.sh     # pre-commit guard that blocks direct commits
 AGENTS.md                          # repository policy and agent pointer
 .agents/skills/                    # local and vendored skills; vendored skills in skills-lock.json are read-only
 .agents/commands/                  # canonical repo-local command templates
+.claude/skills/                    # discovery symlinks for local/vendored skills
 .claude/commands/                  # discovery symlinks for canonical commands
 .opencode/commands/                # discovery symlinks for canonical commands
 tools/                             # validators, harness, shared modules, co-located tests
