@@ -15,7 +15,8 @@ Use only when the user explicitly asks to create a GitHub issue.
   criteria, and scope/constraints. Never include secrets, tokens, or personal data.
 - Discover existing labels before creating: `gh label list --limit 100 --json name --jq '.[].name'`. Use exact names;
   never invent or substitute labels.
-- Apply an existing type label when relevant: `bug`, `enhancement`, `documentation`, `question`, `accessibility`.
+- Apply an existing type label when relevant: `bug`, `enhancement`, `feature-request`, `documentation`, `question`,
+  `accessibility`.
 - When priority labels exist, every new issue gets exactly one priority label from the table below. If the user did not
   specify priority, ask; if the matching label is missing, stop and ask; never invent, substitute, or implicitly create
   a label. If no priority labels exist, stop and ask whether to proceed without priority; never create labels or

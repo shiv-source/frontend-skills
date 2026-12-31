@@ -243,7 +243,7 @@ case "$*" in
   *"issue list"*) printf '%s\n' "${GH_ISSUES:-[]}" ;;
   *"label list"*)
     if [ "${GH_SCENARIO:-}" = "labelfail" ]; then echo "labels failed" >&2; exit 1; fi
-    printf 'bug\nenhancement\npriority: P2\n'
+    printf 'bug\nenhancement\nfeature-request\npriority: P2\n'
     ;;
   *"issue create"*) printf 'https://github.com/example/repo/issues/102\n' ;;
   *) echo "unexpected gh args: $*" >&2; exit 1 ;;
@@ -356,14 +356,14 @@ fi
 python3 - "$tmpdir/issue.sh" "$tmpdir/issue-success.sh" <<'PY'
 import sys
 text = open(sys.argv[1]).read()
-text = text.replace('type_label="<verified-type-label>"', 'type_label="bug"')
+text = text.replace('type_label="<verified-type-label>"', 'type_label="feature-request"')
 text = text.replace('priority_label="<verified-priority-label>"', 'priority_label="priority: P2"')
 text = text.replace('# Write the issue body to "$body".', 'printf "Body\\n" > "$body"')
 open(sys.argv[2], 'w').write(text)
 PY
 : > "$tmpdir/calls"
 out="$(cd "$tmpdir/issue-work" && PATH="$tmpdir/bin:$PATH" GH_CALLS="$tmpdir/calls" GH_ISSUES='[]' bash "$tmpdir/issue-success.sh" 2>&1)"
-if grep -Fq -- "--label bug --label priority: P2" "$tmpdir/calls" && grep -Fq "https://github.com/example/repo/issues/102" <<<"$out"; then
+if grep -Fq -- "--label feature-request --label priority: P2" "$tmpdir/calls" && grep -Fq "https://github.com/example/repo/issues/102" <<<"$out"; then
   pass "confirmed verified issue labels are passed and URL reported"
 else
   fail "confirmed verified issue labels are passed and URL reported (out=$out)"
@@ -376,6 +376,12 @@ if rg -Fq "after the user confirms" "$repo_root/.agents/skills/git-workflow/refe
   pass "push-main confirmation and combined push+PR route documented"
 else
   fail "push-main confirmation and combined push+PR route documented"
+fi
+
+if rg -Fq '`feature-request`' "$repo_root/.agents/skills/git-workflow/references/issue-creation.md"; then
+  pass "feature-request is a documented issue type label"
+else
+  fail "feature-request is a documented issue type label"
 fi
 
 if [ "$failures" -ne 0 ]; then
