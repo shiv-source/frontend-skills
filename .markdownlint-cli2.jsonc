@@ -1,6 +1,6 @@
 {
   // Markdown lint rules for authored skills and repository guides.
-  // docs/research/ and vendored paths are excluded from linting.
+  // docs/research/, symlink adapter dirs, and vendored paths are excluded from linting.
   "config": {
     "default": true,
     "MD013": {
@@ -25,6 +25,7 @@
   "ignores": [
     ".agents/skills/modern-web-guidance/**",
     ".claude/**",
+    ".opencode/commands/**",
     ".superpowers/**",
     "node_modules/**",
     "tools/verify-examples/deps/node_modules/**",

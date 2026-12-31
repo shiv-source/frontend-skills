@@ -1,5 +1,6 @@
 .agents/skills/modern-web-guidance/
 .claude/
+.opencode/commands/
 .superpowers/
 node_modules/
 tools/verify-examples/deps/node_modules/
