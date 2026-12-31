@@ -16,7 +16,9 @@ files, relevant surrounding code, and repository rules before reporting.
 - **Subagent only:** run the review in a dedicated read-only subagent; the parent session must not review inline and
   only relays the returned report. If the harness cannot spawn a subagent, stop with a clear message and do not fall
   back to an inline review. The subagent reads this skill, the target reference, and the report template, then returns
-  the final report.
+  the final report. When the review is judged too large for one reviewer in one pass, coordinate **2–5 non-overlapping
+  read-only reviewer subagents** and synthesize one final report following
+  [references/large-review.md](references/large-review.md).
 - **Evidence first:** read the changed files and surrounding context before reporting; every finding cites `file:line`,
   explains why it matters, and includes evidence and a fix.
 - **Scope exclusions:** do not review vendored skills listed in `skills-lock.json`, their `.claude/skills` symlinks, or
@@ -24,8 +26,9 @@ files, relevant surrounding code, and repository rules before reporting.
   targets.
 - **One report shape:** use [references/review-report-template.md](references/review-report-template.md) exactly,
   including its single top-level `Ready to merge?` verdict and required sections in order.
-- **Honest limits:** if the diff is too large for one pass, review in passes and state coverage gaps; when there are no
-  findings, say so without inventing issues.
+- **Honest limits:** use [references/large-review.md](references/large-review.md) when the review is judged too large
+  for one reviewer in one pass; record any remaining coverage gaps, and when there are no findings, say so without
+  inventing issues.
 - **No automatic follow-up:** fixing findings is a separate task only after the user explicitly asks.
 
 ## Route the task
@@ -34,9 +37,10 @@ files, relevant surrounding code, and repository rules before reporting.
 | ------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Review an open pull request or the current branch's PR              | [references/pr-review.md](references/pr-review.md)         |
 | Review the current branch, including committed and uncommitted work | [references/branch-review.md](references/branch-review.md) |
+| Coordinate a review judged too large for one reviewer in one pass   | [references/large-review.md](references/large-review.md)   |
 
-Read the target reference and [references/review-report-template.md](references/review-report-template.md) before
-reporting.
+Read the target reference, [references/large-review.md](references/large-review.md) when splitting a large review, and
+[references/review-report-template.md](references/review-report-template.md) before reporting.
 
 ## Severity calibration
 

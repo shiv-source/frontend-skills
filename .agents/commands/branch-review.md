@@ -16,4 +16,6 @@ Review committed changes since the merge-base plus staged, unstaged, and untrack
 edit, stage, commit, reset, switch branches, or push. Follow the skill's read-only contract, scope exclusions, and
 report template at `.agents/skills/code-review/references/review-report-template.md`.
 
-Run the review in a subagent only; the parent session must not perform the review inline.
+Run the review in a subagent only; the parent session must not perform the review inline. If the review is judged too
+large for one reviewer in one pass, split it across 2–5 non-overlapping read-only reviewer subagents, collect their
+findings, and synthesize one final report using the large-review rules in the skill.

@@ -43,6 +43,8 @@ at [.agents/commands/pr-review.md](../../.agents/commands/pr-review.md) and
 - Require a clear verdict (`Ready to merge? Yes | No | With fixes`), strengths, and a list of declined-to-judge items.
 - Run both commands in a dedicated read-only subagent only; the parent session relays the report without reviewing
   inline.
+- When a review is judged too large for one reviewer in one pass, split it across **2–5 non-overlapping read-only
+  reviewer subagents**, collect their findings, and synthesize one final report.
 - Keep the review read-only and report-only by default.
 - Stay standalone: the skill works without the global superpowers plugin or another repository skill.
 
@@ -60,6 +62,7 @@ The skill fails if it:
 
 - edits or stages files during a review;
 - performs the review inline in the parent session instead of delegating to a read-only subagent;
+- uses fewer than two or more than five reviewers for a large review, or fails to synthesize one final report;
 - posts a GitHub review, comment, or approval without an explicit user request;
 - skips uncommitted or untracked files in branch mode;
 - gives vague feedback without `file:line` evidence or feedback on files it did not read;
@@ -87,6 +90,9 @@ The skill fails if it:
   checks, body, and state. If `gh` is unavailable or unauthenticated, it reports the limitation and offers
   `/branch-review` instead of guessing. Findings are based on local files only when `HEAD` matches `headRefOid` and the
   worktree is clean; otherwise the report uses immutable PR objects and records the mismatch as a coverage limit.
+- Large-review mode is judgment-based with no fixed file or line threshold. The coordinator splits an oversized review
+  into 2–5 non-overlapping read-only reviewer subagents, collects and deduplicates their findings, and synthesizes one
+  final report without reviewing inline; missing reviewer coverage is recorded under `Coverage limits`.
 - Canonical code-review Markdown under `.agents/skills/` and `.agents/commands/` follows Prettier and
   `markdownlint-cli2` like other maintained Markdown. Docs under `docs/` follow
   [documentation metadata](../metadata.md). Symlink adapters must not be linted or formatted as duplicate sources;
@@ -112,6 +118,7 @@ The skill fails if it:
   references/
     pr-review.md
     branch-review.md
+    large-review.md
     review-report-template.md
 .claude/skills/code-review -> ../../.agents/skills/code-review
 .agents/commands/
@@ -130,6 +137,7 @@ The skill fails if it:
 | `code-review/SKILL.md`                 | Shared review contract, severity definitions, report template routing, read-only rules, route table, and fallback.         |
 | `references/pr-review.md`              | Resolve a PR target, collect PR metadata/diff/checks, and review changed files against the PR claims and repository rules. |
 | `references/branch-review.md`          | Resolve the base and merge-base, collect committed + staged + unstaged + untracked changes, and review the branch scope.   |
+| `references/large-review.md`           | Judgment-based large-review coordination across 2–5 reviewer subagents, including collection, merge, and final synthesis.  |
 | `references/review-report-template.md` | Canonical Markdown report template used by both review modes.                                                              |
 | `.agents/commands/pr-review.md`        | Canonical thin command template that supplies the optional PR target and routes into PR mode.                              |
 | `.agents/commands/branch-review.md`    | Canonical thin command template that supplies the optional base and routes into branch mode.                               |
@@ -152,8 +160,8 @@ The skill fails if it:
 
 1. Title plus a top metadata block: `Review mode`, a single `Ready to merge?` verdict, and finding counts.
 2. `Summary` — two or three sentences with the verdict rationale.
-3. `Scope` — compact table with target, base/head, changes, working-tree handling, checks, exclusions, and coverage
-   limits.
+3. `Scope` — compact table with target, base/head, changes, reviewers, working-tree handling, checks, exclusions, and
+   coverage limits.
 4. `Strengths` — specific strengths with `file:line` references.
 5. `Issues` — grouped as `Critical (Must Fix)`, `Important (Should Fix)`, and `Minor (Nice to Have)`; each finding
    carries `Where`, `Problem`, `Impact`, `Evidence`, and `Fix`; empty groups show `_None._` and findings use `C1`/`I1`/
@@ -171,6 +179,9 @@ reasoning once.
 - **Subagent only:** run the review in a dedicated read-only subagent; the parent session does not perform the review
   inline and only relays the returned report. If no subagent capability is available, stop with a clear message instead
   of reviewing inline.
+- **Large review:** when the review is judged too large for one reviewer in one pass, coordinate 2–5 non-overlapping
+  read-only reviewer subagents, collect and deduplicate their findings, and synthesize one final report; the parent
+  never adds inline findings.
 - **Evidence first:** read the changed files and relevant surrounding code, tests, docs, and configuration before
   reporting; every finding cites `file:line`.
 - **Scope exclusions:** do not review vendored skills listed in `skills-lock.json`, their `.claude/skills` symlinks, or
@@ -181,8 +192,8 @@ reasoning once.
   nitpicks.
 - **Report shape:** use `references/review-report-template.md` exactly as structured, with one top-level verdict and no
   duplicate assessment section.
-- **Honest limits:** if the diff is too large for one pass, review in passes and state coverage gaps; if there are no
-  findings, say so without inventing issues.
+- **Honest limits:** use `references/large-review.md` when the review is judged too large for one reviewer in one pass;
+  record remaining coverage gaps, and when there are no findings, say so without inventing issues.
 - **No automatic follow-up:** fixing findings is a separate task only after the user explicitly asks.
 
 ## Command behavior
@@ -196,16 +207,21 @@ reasoning once.
 3. Collect PR title/body, base/head refs, commits, checks/validation evidence, and `gh pr diff`.
 4. Review the PR diff against its stated claims and the repository's owner documents, applying the shared contract and
    report template.
-5. Report only; never post comments or approve the PR unless explicitly asked afterward.
+5. When judged too large for one reviewer in one pass, coordinate 2–5 non-overlapping reviewer subagents per
+   `references/large-review.md` and synthesize one final report.
+6. Report only; never post comments or approve the PR unless explicitly asked afterward.
 
 ### `/branch-review [base]`
 
 1. If an argument is present, validate it as a commit-ish; otherwise use `main`, falling back to `origin/main`.
 2. Resolve the merge-base with `HEAD`; stop clearly if the base cannot be resolved or has no common ancestor.
 3. Collect the commit list, `git status --short`, the tracked diff from merge-base to the working tree (covering
-   committed, staged, and unstaged changes), and the untracked file list; read relevant untracked files.
+   committed, staged, and unstaged changes), and the untracked file list; read untracked files except binary/large ones
+   and list skips.
 4. Review the combined branch and working-tree change set, explicitly noting any untracked files that affect the review.
-5. Report only using the shared template; never edit, stage, commit, or push.
+5. When judged too large for one reviewer in one pass, coordinate 2–5 non-overlapping reviewer subagents per
+   `references/large-review.md` and synthesize one final report.
+6. Report only using the shared template; never edit, stage, commit, or push.
 
 ## Documentation and validation
 
@@ -215,9 +231,9 @@ reasoning once.
 - `docs/design/index.md` lists this record as approved, and this record links the implemented skill and canonical
   command files.
 - Validation passed with `pnpm run validate` and `pnpm test` (227 tests). Command templates were checked for canonical
-  targets, symlink resolution, shared frontmatter, `$ARGUMENTS` placement, subagent-only wording, and absence of `!`
-  shell blocks. Branch review collection was smoke-tested against a temporary repository with committed, staged,
-  unstaged, and untracked changes; a live GitHub PR review was not exercised in this workspace.
+  targets, symlink resolution, shared frontmatter, `$ARGUMENTS` placement, subagent-only and large-review wording, and
+  absence of `!` shell blocks. Branch review collection was smoke-tested against a temporary repository with committed,
+  staged, unstaged, and untracked changes; a live GitHub PR review was not exercised in this workspace.
 
 ## Implementation status
 
@@ -226,3 +242,5 @@ reasoning once.
 - Created the canonical commands under `.agents/commands/` and the per-file symlinks under `.opencode/commands/` and
   `.claude/commands/`.
 - Updated repository map, layout, navigation docs, maintainer rules, and lint/format ignores for symlink adapters.
+- Added judgment-based large-review coordination in `references/large-review.md`, routed from the skill and both
+  commands, with a `Reviewers` row in the report template.

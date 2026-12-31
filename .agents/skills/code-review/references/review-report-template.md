@@ -17,6 +17,7 @@
 | Target          | <PR #N \| branch name>                                                             |
 | Base...head     | `<base-sha>` ... `<head-sha>`                                                      |
 | Changes         | <N> commits · <N> files · +<A>/-<D>                                                |
+| Reviewers       | <1 reviewer \| 2–5 subagents with scopes>                                          |
 | Working tree    | <PR: not applicable \| Branch: committed + staged + unstaged + untracked reviewed> |
 | Checks          | <commands/PR checks observed and outcomes; or "Not run: reason">                   |
 | Exclusions      | <vendored skills, ignored files, binary/large files skipped>                       |

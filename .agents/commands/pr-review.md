@@ -14,7 +14,9 @@ or URL with `gh`; require an open PR in the current repository. Never create a p
 approve it. If no matching open PR exists or `gh` is unavailable or unauthenticated, stop with a clear message and
 suggest `/branch-review`.
 
-Run the review in a subagent only; the parent session must not perform the review inline.
+Run the review in a subagent only; the parent session must not perform the review inline. If the review is judged too
+large for one reviewer in one pass, split it across 2–5 non-overlapping read-only reviewer subagents, collect their
+findings, and synthesize one final report using the large-review rules in the skill.
 
 Follow the skill's read-only contract, scope exclusions, and report template at
 `.agents/skills/code-review/references/review-report-template.md`.

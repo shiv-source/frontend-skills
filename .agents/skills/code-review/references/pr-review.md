@@ -33,5 +33,7 @@ Use when the review target is an open pull request, including `/pr-review`.
 
 - Apply the shared contract in [../SKILL.md](../SKILL.md), including exclusions, severity calibration, and standalone
   fallback.
+- If the scope is judged too large for one reviewer in one pass, follow [large-review.md](large-review.md) to coordinate
+  2–5 non-overlapping read-only reviewer subagents and synthesize the final report.
 - Produce the report using [review-report-template.md](review-report-template.md) with `Review mode` set to `PR review`.
 - Report only; leave the working tree and GitHub state unchanged.

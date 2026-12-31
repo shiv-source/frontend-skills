@@ -31,6 +31,8 @@ The review scope includes both committed and uncommitted work against the merge-
 - Review the combined branch and working-tree change set, explicitly noting untracked files that affect the review.
 - Apply the shared contract in [../SKILL.md](../SKILL.md), including exclusions, severity calibration, and standalone
   fallback.
+- If the scope is judged too large for one reviewer in one pass, follow [large-review.md](large-review.md) to coordinate
+  2–5 non-overlapping read-only reviewer subagents and synthesize the final report.
 - Produce the report using [review-report-template.md](review-report-template.md) with `Review mode` set to
   `Branch review`.
 - Report only; never edit, stage, commit, reset, switch branches, or push.
