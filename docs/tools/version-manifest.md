@@ -7,9 +7,9 @@ against npm. By default it emits a JSON report and can create deduplicated GitHu
 
 ```bash
 pnpm run validate:manifest
-pnpm run validate:manifest -- --text
-pnpm run validate:manifest -- --fail-on-outdated
-pnpm run validate:manifest -- --create-issues
+pnpm run validate:manifest --text
+pnpm run validate:manifest --fail-on-outdated
+pnpm run validate:manifest --create-issues
 pnpm run sync:example-deps
 pnpm exec tsx tools/version-manifest/index.ts [flags]
 ```
@@ -140,7 +140,7 @@ version. Issue bodies use a Markdown table with package, tracked line, verified 
 kind, skills, and release/source links. Registry, pagination, origin, loop, and timeout errors prevent issue writes.
 
 The scheduled `Release Watch` workflow runs Sundays at 03:00 UTC and on manual dispatch with
-`pnpm run validate:manifest -- --create-issues`.
+`pnpm run validate:manifest --create-issues`.
 
 ## Generated dependency workspace
 

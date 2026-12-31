@@ -20,7 +20,7 @@ interface ParsedArgs {
   help: boolean
 }
 
-const USAGE = `Usage: pnpm run validate:manifest -- [--text] [--fail-on-outdated] [--create-issues] [--write]
+const USAGE = `Usage: pnpm run validate:manifest [--text] [--fail-on-outdated] [--create-issues] [--write]
 
 Options:
   --text              Print a human-readable checklist instead of JSON
