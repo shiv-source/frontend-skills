@@ -4,16 +4,16 @@
 
 ## Read this when
 
-- Security-surface triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state serialization, or server/client
-  data boundaries, or a `R19.1-11`/`R19.1-12`/`R19.1-13` trigger appears.
+- Security/advisory preflight or triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state, or data boundaries,
+  or a `R19.1-11`/`R19.1-12`/`R19.1-13` trigger appears.
 
 ## Advisory preflight
 
 Before the step, inventory `react-server-dom-webpack`, `react-server-dom-parcel`, and `react-server-dom-turbopack` and
-check React advisories. CVE-2025-55182 (RCE) is fixed in 19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184,
-CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5, and 19.2.4 (earlier patches were incomplete). Patch
-immediately, even within the same minor; never treat a vulnerable start as a normal step. Framework users must also
-apply the framework advisory version.
+check React advisories. RSC packages below 19.0.4/19.1.5/19.2.4 are vulnerable: CVE-2025-55182 (RCE) is fixed in
+19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184, CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5,
+and 19.2.4 (earlier patches incomplete). Patch immediately, even same-minor; framework users apply the framework
+advisory too.
 
 ## Mandatory triage
 
@@ -39,8 +39,8 @@ and assets on one verified target. If RSC is absent, record not applicable.
 
 If a Trusted Types policy is present, verify untrusted HTML never reaches `dangerouslySetInnerHTML` and trusted values
 still pass through. For SSR, verify serialized state is minimal, escaped when hand-built, and free of secrets/tokens or
-unfiltered user data. Verify server/client data boundaries and atomic cutover of server renderer, client assets, and
-cached HTML; block if cutover is not atomic.
+unfiltered user data. Verify data boundaries and atomic cutover of server renderer, client assets, pre-rendered HTML,
+CDN/edge, and service-worker caches; block if not atomic.
 
 ## Sources
 

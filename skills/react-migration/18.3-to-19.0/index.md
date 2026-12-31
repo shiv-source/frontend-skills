@@ -17,12 +17,12 @@ Load `index.md` + `checklist.md` for the routine step; `coverage.md` at closeout
 | Routine step, `R19.0-11` preflight, all rows     | [checklist.md](checklist.md)                                 |
 | `R19.0-08/09` JSX transform, types, tooling      | [tooling-and-types.md](tooling-and-types.md)                 |
 | `R19.0-04/05/06/07` runtime, refs, StrictMode    | [runtime-compatibility.md](runtime-compatibility.md)         |
-| `R19.0-10/14/15` CSP, URLs, SSR/RSC security     | [security.md](security.md)                                   |
+| `R19.0-10/14/15` advisory, CSP, RSC security     | [security.md](security.md)                                   |
 | `R19.0-01/02/03` removals, deprecations, handoff | [deprecations-and-removals.md](deprecations-and-removals.md) |
 | `R19.0-12/13` deferred React/DOM features        | [new-features.md](new-features.md)                           |
 | `R19.0-NN` closeout, deferred APIs, non-goals    | [coverage.md](coverage.md)                                   |
 
-Unmatched trigger: stop or load coverage.
+Unmatched: stop or load coverage.
 
 ## Sources
 

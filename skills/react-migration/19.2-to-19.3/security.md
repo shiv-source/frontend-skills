@@ -4,16 +4,16 @@
 
 ## Read this when
 
-- Security-surface triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state serialization, or server/client
-  data boundaries, or a `R19.3-05`, `R19.3-06`, or `R19.3-12` trigger appears.
+- Security/advisory preflight or triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state, or data boundaries,
+  or a `R19.3-05`, `R19.3-06`, or `R19.3-12` trigger appears.
 
 ## Advisory preflight
 
 Before the step, inventory `react-server-dom-webpack`, `react-server-dom-parcel`, and `react-server-dom-turbopack` and
-check React advisories. CVE-2025-55182 (RCE) is fixed in 19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184,
-CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5, and 19.2.4 (earlier patches were incomplete). Patch
-immediately, even within the same minor; never treat a vulnerable start as a normal step. Framework users must also
-apply the framework advisory version.
+check React advisories. RSC packages below 19.0.4/19.1.5/19.2.4 are vulnerable: CVE-2025-55182 (RCE) is fixed in
+19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184, CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5,
+and 19.2.4 (earlier patches incomplete). Patch immediately, even same-minor; framework users apply the framework
+advisory too.
 
 ## Mandatory triage
 
@@ -40,8 +40,8 @@ distinguish the fixed false positive from a real mismatch.
 If RSC is present, confirm framework support for exact target 19.3.1 and matching server/client runtimes. The window
 includes the advisories above, hardening/transport improvements, and `Error.cause`/`AggregateError.errors` transport;
 test payloads, errors, and Server Function round-trips; never mix server/client patches. Verify serialized SSR state is
-minimal/escaped and free of secrets, and that server renderer, client assets, and cached HTML cut over together; block
-otherwise.
+minimal/escaped and free of secrets, and that server renderer, client assets, pre-rendered HTML, CDN/edge, and
+service-worker caches cut over together; block otherwise.
 
 ## Sources
 

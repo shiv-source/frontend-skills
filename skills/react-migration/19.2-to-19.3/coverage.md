@@ -9,11 +9,12 @@
 
 ## Change ownership and disposition
 
-At closeout assign every row one disposition: not applicable with a reason, required and done, verified, or deliberately
-deferred. This list records the canonical owner and step treatment; it does not restate fix instructions.
+At closeout assign each row one disposition: not applicable, required/done, verified, or deferred. This list records the
+canonical owner and step treatment; it does not restate fix instructions.
 
 - **R19.3-01** (runtime-compatibility): Required Strict Mode hydration effect check.
-- **R19.3-02** (runtime-compatibility): Required conditional `use()` warning check.
+- **R19.3-02** (runtime-compatibility): Required post-suspension `use()` bypass check; always call `use()` for the same
+  promise; conditional `use()` remains valid.
 - **R19.3-03** (runtime-compatibility): Required form reset, submitter, and FormData check.
 - **R19.3-04** (runtime-compatibility): Required resize batching check.
 - **R19.3-05** (security): Required when Trusted Types, HTML, SSR, or data-boundary surface is present.

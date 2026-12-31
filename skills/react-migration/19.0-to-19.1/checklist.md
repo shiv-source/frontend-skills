@@ -8,14 +8,14 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework/peer support, baseline (may be
-   red), security/advisory triage (unknown present). Stop on mixed/non-target copies, missing framework support/upgrade,
-   or unverified window.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework, peer/dependency compatibility,
+   baseline (may be red), security/advisory triage (unknown present). Stop on mixed/non-target copies, missing framework
+   support/upgrade, incompatible peer/library, or unverified window.
 2. **Apply only the step:** set React/React DOM and lockfile to 19.1.10 (or pin), type packages matching React minor
    line; companion tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete applicable `R19.1-NN` rows; classify every ID.
 4. **Verification floor:** run existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
-   client path, render/hydration for each rendering mode. New errors/warnings/mismatches block.
+   client path, render/hydration for each applicable rendering mode. New errors/warnings/mismatches block.
 5. **Security gate:** if any surface exists, complete matching `security.md` checks; config outside application code
    counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.1-NN` one disposition. Deferred deprecations go to
@@ -50,9 +50,9 @@
 
 ## Stop conditions
 
-Stop if window/target unverified, second/mixed React copy executes, framework support is missing, required security
-check blocked/unknown, no executable runtime check can run, a new error/warning/mismatch remains, any coverage ID
-unclassified, or release validation/atomic cutover unverifiable.
+Stop if window/target unverified, extra React copy, framework support missing, incompatible peer/library, security
+blocked/unknown, no executable runtime check, new error/warning/mismatch, unclassified coverage, or release/cutover
+unverifiable.
 
 ## Sources
 

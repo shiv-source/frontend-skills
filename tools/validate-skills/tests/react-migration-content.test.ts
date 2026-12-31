@@ -15,7 +15,7 @@ function read(relativePath: string): string {
 test('security preflight covers RSC advisories and emergency patching', () => {
   const skill = read('SKILL.md')
   assert.match(skill, /react-server-dom-\*/)
-  assert.match(skill, /advisories?/i)
+  assert.match(skill, /React and `react-server-dom-\*` advisories/)
   assert.match(skill, /before (the|any) step/i)
 
   const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
@@ -27,12 +27,18 @@ test('security preflight covers RSC advisories and emergency patching', () => {
 
   for (const step of steps) {
     assert.match(read(`${step}/checklist.md`), /security\/advisory\s+triage/i)
+    assert.match(read(`${step}/index.md`), /advisory/i)
     const security = read(`${step}/security.md`)
+    assert.match(security, /advisory preflight or triage/i)
     assert.match(security, /CVE-2025-55182/)
-    for (const version of ['19.0.4', '19.1.5', '19.2.4']) {
+    for (const version of ['19.0.1', '19.1.2', '19.2.1', '19.0.4', '19.1.5', '19.2.4']) {
       assert.ok(security.includes(version), `${step}/security.md must name fixed version ${version}`)
     }
-    assert.match(security, /react-server-dom-(webpack|parcel|turbopack)/)
+    for (const pkg of ['react-server-dom-webpack', 'react-server-dom-parcel', 'react-server-dom-turbopack']) {
+      assert.ok(security.includes(pkg), `${step}/security.md must name ${pkg}`)
+    }
+    assert.match(security, /below 19\.0\.4\/19\.1\.5\/19\.2\.4/i)
+    assert.match(security, /patch immediately/i)
   }
 })
 
@@ -40,6 +46,9 @@ test('type packages match the React minor line and TypeScript support', () => {
   const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
   assert.match(research, /types? .*minor line|minor line.*types?/i)
   assert.match(research, /TypeScript 5\.[126]/)
+  assert.match(research, /npm view @types\/react@19\.0/i)
+  const versionMatrix = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'version-matrix.md'), 'utf8')
+  assert.doesNotMatch(versionMatrix, /use matching `@types\/react` and `@types\/react-dom` 19\.x/i)
 
   for (const step of steps) {
     const checklist = read(`${step}/checklist.md`)
@@ -50,19 +59,22 @@ test('type packages match the React minor line and TypeScript support', () => {
     assert.match(tooling, /matching (React )?minor/i)
     assert.match(tooling, /TypeScript (version|support)|minimum TypeScript/i)
     assert.match(tooling, /peer dependenc/i)
+    assert.match(tooling, /upgrade TypeScript as a prerequisite/i)
+    assert.match(tooling, /never use types from a later minor/i)
   }
 })
 
 test('19.3 conditional use warning targets bypassing use, not conditional use', () => {
   const checklist = read('19.2-to-19.3/checklist.md')
   const runtime = read('19.2-to-19.3/runtime-compatibility.md')
+  const coverage = read('19.2-to-19.3/coverage.md')
   const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
   const design = fs.readFileSync(path.join(repoRoot, 'docs', 'design', 'react-migration-skill-design.md'), 'utf8')
 
-  for (const doc of [checklist, runtime, research, design]) {
+  for (const doc of [checklist, runtime, coverage, research, design]) {
     assert.doesNotMatch(
       doc,
-      /valid component boundaries|invalid `use` placement|invalid use placement|move suspending reads/i,
+      /valid component boundaries|invalid `use` placement|invalid use placement|move suspending reads|conditional `use\(\)` warning check/i,
     )
   }
   assert.match(runtime, /conditional\s+`?use\(\)`?\s+is\s+valid|use\(\)?\s+can\s+be\s+called\s+conditionally/i)
@@ -70,6 +82,9 @@ test('19.3 conditional use warning targets bypassing use, not conditional use', 
   assert.match(runtime, /bypass/i)
   assert.match(runtime, /did not call `?use\(\)?`?/i)
   assert.match(checklist, /always call `use\(/i)
+  assert.match(checklist, /library.*(upgrade|patch|handoff)/i)
+  assert.match(coverage, /post-suspension.*use\(\)|use\(\).*after suspension/i)
+  assert.match(coverage, /conditional.*use.*valid/i)
 })
 
 test('18.3 to 19.0 covers removed server/legacy APIs and the early-18 prerequisite', () => {
@@ -80,7 +95,11 @@ test('18.3 to 19.0 covers removed server/legacy APIs and the early-18 prerequisi
 
   const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
   assert.match(research, /renderToNodeStream/)
-  assert.match(read('18.3-to-19.0/checklist.md'), /renderToNodeStream/)
+  assert.match(research, /node -e.*renderToNodeStream/i)
+  const checklist183 = read('18.3-to-19.0/checklist.md')
+  assert.match(checklist183, /renderToNodeStream/)
+  assert.match(checklist183, /React\.unstable_act/)
+  assert.match(checklist183, /unstable_act.*act.*react/i)
 
   const skill = read('SKILL.md')
   assert.match(skill, /18\.0[–-]18\.2/)
@@ -104,7 +123,9 @@ test('migration requires peer compatibility and names official codemods', () => 
   assert.match(tooling190, /npx types-react-codemod@latest preset-19/)
 
   for (const step of steps) {
-    assert.match(read(`${step}/checklist.md`), /peer|dependency compatib/i)
+    const checklist = read(`${step}/checklist.md`)
+    assert.match(checklist, /peer\/dependency/i)
+    assert.match(checklist, /incompatible peer\/library/i)
     const tooling = read(`${step}/tooling-and-types.md`)
     assert.match(tooling, /peer dependenc/i)
     assert.match(tooling, /--force/)
@@ -118,10 +139,14 @@ test('verification covers each rendering mode, RSC round trip, and cache cutover
     assert.match(skill, pattern)
   }
   for (const step of steps) {
-    assert.match(read(`${step}/checklist.md`), /each\s+rendering\s+mode|applicable\s+rendering\s+modes/i)
-    assert.match(read(`${step}/security.md`), /Server\s+Function.*round-trip|round-trip.*Server\s+Function/i)
+    assert.match(read(`${step}/checklist.md`), /each\s+applicable\s+rendering\s+mode/i)
+    const security = read(`${step}/security.md`)
+    assert.match(security, /Server\s+Function.*round-trip|round-trip.*Server\s+Function/i)
+    assert.match(security, /service[- ]worker/i)
+    assert.match(security, /CDN\/edge/i)
   }
   assert.match(read('19.1-to-19.2/runtime-compatibility.md'), /run.*prerender|prerender.*runtime/i)
+  assert.match(read('19.1-to-19.2/checklist.md'), /run existing `prerender` callers/i)
 })
 
 test('coverage includes missing official behavior and deferred APIs', () => {

@@ -672,3 +672,8 @@ Source recheck (2026-12-31): `react`/`react-dom` latest `19.3.1`; line heads `18
 Validation: `pnpm test` 221/221 passed; `pnpm run typecheck` passed; `pnpm run validate:all` passed (9 skills, 121/121
 references dated); `pnpm run verify:examples` passed (69 workspaces across 8 skills, 0 failures); `pnpm run
 validate:manifest --text` passed (28 packages); `pnpm run lint:md` passed; `pnpm run format:check` passed.
+
+Final whole-branch review fixes: checklist names `React.unstable_act` → `act`; coverage and checklist align the 19.3
+post-suspension `use()` diagnosis and library handoff; advisory routing/ranges, peer stop conditions, static-prerender
+runtime checks, service-worker/CDN cutover, the version-matrix type note, research `npm view`/probe commands, and their
+regression assertions are complete.

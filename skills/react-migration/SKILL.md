@@ -78,10 +78,10 @@ checklist and coverage.
 
 ### Security triage
 
-Every step starts with security/advisory preflight: check `react-server-dom-*` advisories and patch vulnerable packages
-before the step, even same-minor; then inventory CSP/nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`,
-SSR state serialization, and data boundaries. Config outside app code counts; unknown is present. Complete them before
-gate.
+Every step starts with security/advisory preflight: check React and `react-server-dom-*` advisories and patch vulnerable
+packages before the step, even same-minor; then inventory CSP/nonces, Trusted Types, untrusted HTML or
+`dangerouslySetInnerHTML`, SSR state serialization, and data boundaries. Config outside app code counts; unknown is
+present. Complete them first.
 
 ### Verification floor and rendering modes
 

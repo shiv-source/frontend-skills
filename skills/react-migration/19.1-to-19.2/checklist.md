@@ -8,14 +8,14 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework/peer, baseline (may be red),
-   security/advisory triage (unknown present). Stop on mixed/multi/non-target copies, missing framework support/upgrade,
-   or unverified window.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework, peer/dependency compatibility,
+   baseline (may be red), security/advisory triage (unknown present). Stop on mixed/multi/non-target copies, missing
+   framework support/upgrade, incompatible peer/library, or unverified window.
 2. **Apply only the step:** set React/React DOM and lockfile to 19.2.9 (or pinned reviewed patch), type packages
    matching React minor line; tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete applicable `R19.2-NN` rows; classify every ID.
 4. **Verification floor:** existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
-   client path, render/hydration for each rendering mode. New errors/warnings/mismatches block.
+   client path, render/hydration for each applicable rendering mode. New errors/warnings/mismatches block.
 5. **Security gate:** complete matching `security.md` checks for present surfaces; config outside app code counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.2-NN` one disposition. Deferred deprecations go to
    tracker/change description/handoff. Verify release-validation, then accept, ship, or revert the whole step
@@ -34,7 +34,7 @@
 - **R19.2-05:** Confirm lint/compiler/test/build tools install, parse, and build target; make minimal required tooling
   changes; keep optional compiler/lint adoption separate; no suppressed diagnostics. For RSC, verify 19.2.2
   `react-server-dom-webpack/*.unbundled` is not imported; stop if a dependency relies on the old private path.
-- **R19.2-06:** Inspect existing `prerender` callers for `{ prelude, postponed }`; verify existing SSR.
+- **R19.2-06:** Run existing `prerender` callers at runtime; verify `{ prelude, postponed }` and SSR output.
 - **R19.2-07:** Deferred Node Web Streams SSR and resume/partial pre-rendering APIs: recognize, keep existing Node
   Streams, and do not adopt.
 - **R19.2-08:** Deferred `<Activity>`, `useEffectEvent`, `cacheSignal`, and Performance Tracks: recognize, do not adopt,
@@ -50,9 +50,9 @@
 
 ## Stop conditions
 
-Stop if window/target unverified, second/mixed React copy executes, framework support is missing, required security
-check blocked/unknown, no executable runtime check can run, a new error/warning/mismatch remains, any coverage ID
-unclassified, RSC dependency uses old private path, or release validation/atomic cutover cannot be verified.
+Stop if window/target unverified, extra React copy, framework support missing, incompatible peer/library, security
+blocked/unknown, no executable runtime check, new error/warning/mismatch, unclassified coverage, RSC dependency uses old
+private path, or release/cutover unverifiable.
 
 ## Sources
 

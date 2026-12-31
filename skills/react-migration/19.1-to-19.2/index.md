@@ -13,17 +13,17 @@ claim coverage from a range.
 Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-| Trigger / change IDs                          | Load                                                         |
-| --------------------------------------------- | ------------------------------------------------------------ |
-| Routine step, all `R19.2-NN` rows             | [checklist.md](checklist.md)                                 |
-| `R19.2-05` tooling, workspaces, RSC path      | [tooling-and-types.md](tooling-and-types.md)                 |
-| `R19.2-01/03/04/06/09` runtime, `useId`, SSR  | [runtime-compatibility.md](runtime-compatibility.md)         |
-| `R19.2-02/10/11/12` CSP, SSR/RSC security     | [security.md](security.md)                                   |
-| Deprecated APIs, replacements, handoff        | [deprecations-and-removals.md](deprecations-and-removals.md) |
-| `R19.2-07/08` deferred SSR/Activity/DevTools  | [new-features.md](new-features.md)                           |
-| `R19.2-NN` closeout, deferred APIs, non-goals | [coverage.md](coverage.md)                                   |
+| Trigger / change IDs                            | Load                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| Routine step, all `R19.2-NN` rows               | [checklist.md](checklist.md)                                 |
+| `R19.2-05` tooling, workspaces, RSC path        | [tooling-and-types.md](tooling-and-types.md)                 |
+| `R19.2-01/03/04/06/09` runtime, `useId`, SSR    | [runtime-compatibility.md](runtime-compatibility.md)         |
+| `R19.2-02/10/11/12` advisory, CSP, RSC security | [security.md](security.md)                                   |
+| Deprecated APIs, replacements, handoff          | [deprecations-and-removals.md](deprecations-and-removals.md) |
+| `R19.2-07/08` deferred SSR/Activity/DevTools    | [new-features.md](new-features.md)                           |
+| `R19.2-NN` closeout, deferred APIs, non-goals   | [coverage.md](coverage.md)                                   |
 
-Unmatched trigger: stop for triage or load coverage.
+Unmatched: stop for triage or load coverage.
 
 ## Sources
 

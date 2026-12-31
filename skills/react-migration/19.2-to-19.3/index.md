@@ -18,12 +18,12 @@ trigger matches:
 | Routine step, all `R19.3-NN` rows             | [checklist.md](checklist.md)                                 |
 | Tooling/package/type failure                  | [tooling-and-types.md](tooling-and-types.md)                 |
 | `R19.3-01/02/03/04/09/10/11` runtime, fixes   | [runtime-compatibility.md](runtime-compatibility.md)         |
-| `R19.3-05/06/12` Trusted Types, CSP, security | [security.md](security.md)                                   |
+| `R19.3-05/06/12` advisory, CSP, security      | [security.md](security.md)                                   |
 | Deprecated APIs, replacements, handoff        | [deprecations-and-removals.md](deprecations-and-removals.md) |
 | `R19.3-07/08` deferred features               | [new-features.md](new-features.md)                           |
 | `R19.3-NN` closeout, deferred APIs, non-goals | [coverage.md](coverage.md)                                   |
 
-Unmatched trigger: stop for triage or load coverage.
+Unmatched: stop for triage or load coverage.
 
 ## Sources
 

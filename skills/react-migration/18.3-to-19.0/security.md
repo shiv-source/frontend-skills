@@ -4,16 +4,16 @@
 
 ## Read this when
 
-- Security-surface triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state serialization, URL handling, or
-  server/client data boundaries, or a `R19.0-10`/`R19.0-14`/`R19.0-15` trigger appears.
+- Security/advisory preflight or triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state, URL handling, or
+  data boundaries, or a `R19.0-10`/`R19.0-14`/`R19.0-15` trigger appears.
 
 ## Advisory preflight
 
 Before the step, inventory `react-server-dom-webpack`, `react-server-dom-parcel`, and `react-server-dom-turbopack` and
-check React advisories. CVE-2025-55182 (RCE) is fixed in 19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184,
-CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5, and 19.2.4 (earlier patches were incomplete). Patch
-immediately, even within the same minor; never treat a vulnerable start as a normal step. Framework users must also
-apply the framework advisory version.
+check React advisories. RSC packages below 19.0.4/19.1.5/19.2.4 are vulnerable: CVE-2025-55182 (RCE) is fixed in
+19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184, CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5,
+and 19.2.4 (earlier patches incomplete). Patch immediately, even same-minor; framework users apply the framework
+advisory too.
 
 ## Mandatory triage
 
@@ -38,8 +38,8 @@ Function round-trip, payload, and error paths; never deploy mixed patches. If RS
 
 ## Atomic cutover
 
-Verify server renderer, client bundle, and pre-rendered or cached HTML cut over together. Version, purge, or bypass
-prior-version HTML caches; block if cutover cannot be atomic.
+Verify server renderer, client bundle, pre-rendered HTML, CDN/edge and service-worker caches cut over together. Version,
+purge, or bypass prior caches; block if cutover is not atomic.
 
 ## Sources
 

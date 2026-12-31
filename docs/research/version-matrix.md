@@ -9,7 +9,7 @@ official release notes and documentation for requirements and behavior.
 | Package / standard | Current stable | Verified requirements or notes |
 | --- | --- | --- |
 | `react` | **19.3.1** | 19.3.0 released 2026-09-09; 19.3.1 released 2026-10-14. React Compiler 1.0.0 is a separate build-time package. |
-| `react-dom` | **19.3.1** | Ships with React; use matching `@types/react` and `@types/react-dom` 19.x. |
+| `react-dom` | **19.3.1** | Ships with React; match the React minor line for types and TypeScript support (see type rows below). |
 | `next` | **16.5.3** | 16.5 released 2026-12-02. Engines: Node.js ≥ 20.9.0. Next.js 16 requires TypeScript ≥ 5.1 and modern browsers (Chrome/Edge/Firefox 111+, Safari 16.4+). |
 | `@reduxjs/toolkit` | **2.17.0** | Released 2026-12-22. RTK 2.x requires TypeScript ≥ 5.4. Included RTK Query and Reselect; Immer 11.2.x. |
 | `react-redux` | **9.3.3** | Peer dependencies include React 18/19 and Redux 5. |

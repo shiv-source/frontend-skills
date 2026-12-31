@@ -16,7 +16,7 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 18.3.1, 19.0.
 
 ### Type package lines
 
-Type packages use the matching React minor line, not runtime patch numbers: `@types/react` 19.0.14/19.1.17/19.2.18/19.3.4 and `@types/react-dom` 19.0.6/19.1.11/19.2.7/19.3.0. They declare minimum TypeScript 5.1/5.2/5.6/5.6 respectively; verify `@types/react-dom` peer requirements and upgrade TypeScript as a prerequisite when needed.
+Type packages use the matching React minor line, not runtime patch numbers: `@types/react` 19.0.14/19.1.17/19.2.18/19.3.4 and `@types/react-dom` 19.0.6/19.1.11/19.2.7/19.3.0. They declare minimum TypeScript 5.1/5.2/5.6/5.6 respectively; verify `@types/react-dom` peer requirements and upgrade TypeScript as a prerequisite when needed. Verified with `npm view @types/react@19.0 version`, `npm view @types/react-dom@19.0 version` (and the 19.1–19.3 lines) plus each package's `typeScriptVersion` and peer metadata.
 
 ### RSC security advisories
 
@@ -214,7 +214,7 @@ const { pipe } = renderToPipeableStream(React.createElement(App), {
 
 **Streaming Suspense reveal timing probe** (`probe-stream.mjs`, two sibling Suspense boundaries resolving at 10 ms and 25 ms): `19.1.10`, `19.2.0`, and `19.2.9` each resolved content at approximately 13–14 ms and 28–29 ms in three runs. This simple Node stream did not expose the documented client/browser batching difference; `R19.2-01` remains source-verified for the browser reveal heuristic.
 
-**Removed API probe** (2026-12-31): 18.3.1 exports `renderToNodeStream`, `renderToStaticNodeStream`, and `React.unstable_act`; 19.0.0–19.0.9 omit both stream exports and `unstable_act`.
+**Removed API probe** (2026-12-31): 18.3.1 exports `renderToNodeStream`, `renderToStaticNodeStream`, and `React.unstable_act`; 19.0.0–19.0.9 omit both stream exports and `unstable_act`. Probe commands: `node -e "console.log(typeof require('react-dom/server').renderToNodeStream, typeof require('react-dom/server').renderToStaticNodeStream)"` and `node -e "console.log(typeof require('react').unstable_act)"`.
 
 **DOM/browser-only probes**: `node -e "if (typeof document === 'undefined') { console.error('ReferenceError: document is not defined'); process.exit(1) }"` and the equivalent `trustedTypes` check exited 1. Strict Mode hydration double-effects, conditional `use()` warning, form reset/submitter events, resize batching, container-text warning, and Trusted Types passthrough were therefore not runtime-observed in this workspace and remain source-verified for the checklist.
 

@@ -8,29 +8,28 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run project check; confirm window, runtime/framework/peer, baseline (may be red),
-   security/advisory triage (unknown present). Start at 18.3.1; stop on mixed/non-target copies, missing framework
-   support, or unverified window.
+1. **Preconditions:** run project check; confirm window, runtime/framework, peer/dependency compatibility, baseline (may
+   be red), security/advisory triage (unknown present). Start at 18.3.1; stop on mixed/non-target copies, missing
+   framework support, incompatible peer/library, or unverified window.
 2. **Apply step only:** set React/React DOM and lockfile to 19.0.9 (or pin), type packages matching React minor line;
    tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Rows:** complete applicable `R19.0-NN` actions and classify every ID.
 4. **Verification floor:** existing checks + TS typecheck, prod build, dev Strict Mode warnings, prod client, each
-   rendering mode's render/hydration. New errors/warnings/mismatches block.
+   applicable rendering mode's render/hydration. New errors/warnings/mismatches block.
 5. **Security gate:** complete `security.md` checks for present surfaces; config outside app code counts.
 6. **Closeout:** give every `R19.0-NN` a disposition in `coverage.md`; defer deprecations to tracker/change description.
    Verify release-validation; accept, ship, or revert.
 
 ## Row actions
 
-- **R19.0-01:** Remove legacy React APIs (propTypes, defaultProps, legacy Context, string refs, factories,
-  createFactory, shallow renderer, react-is, UMD, element symbol); fix blockers.
+- **R19.0-01:** Remove legacy React APIs (propTypes, defaultProps, Context, refs, factories, shallow renderer, react-is,
+  UMD, element symbol, `React.unstable_act` → `act` from `react`); fix blockers.
 - **R19.0-02:** Replace removed DOM APIs (render/hydrate/unmountComponentAtNode/findDOMNode, test-utils, unstable,
-  renderToNodeStream/renderToStaticNodeStream) with createRoot/hydrateRoot/root.unmount/DOM
-  refs/act/renderToPipeableStream.
+  renderToNodeStream/renderToStaticNodeStream) with createRoot/hydrateRoot/root.unmount/DOM refs/act/pipeable stream.
 - **R19.0-03:** Review element.ref/test-renderer warnings; use element.props.ref/modern testing only as needed; defer
   refactors.
-- **R19.0-04:** Verify render errors use window.reportError/console.error and root callbacks
-  (onUncaughtError/onCaughtError/onRecoverableError); no duplicate-log assumptions; drop layout-effect-warning checks.
+- **R19.0-04:** Verify render errors use window.reportError/console.error and root callbacks; no duplicate-log
+  assumptions; drop SSR layout-effect checks.
 - **R19.0-05:** Verify ref cleanup: no implicit returns; cleanup on unmount; no stale null-call checks; defer
   ref-as-prop.
 - **R19.0-06:** Exercise StrictMode double render/ref callbacks; memo reuse, cleanup idempotent; no new warnings.
@@ -47,15 +46,15 @@
   shorthand, ref-as-prop, RSC/Server Functions, BigInt; recognize/defer.
 - **R19.0-13:** Deferred metadata, style precedence, async scripts, preload, custom elements, static prerender,
   inert/Popover; recognize/defer.
-- **R19.0-14:** If RSC/Server Functions present, confirm framework support and matching runtimes; test payload/errors;
-  no mixed patches.
+- **R19.0-14:** If RSC/Server Functions present, confirm framework/runtime matching; test payload/errors; no mixed
+  patches.
 - **R19.0-15:** If Server Functions use FormData or RSC transport applies, confirm 19.0.7+ (FormData)/19.0.9 (transport)
   and matching runtimes; test payloads/errors.
 
 ## Stop conditions
 
-Stop if window/target unverified, second/mixed React copy, missing framework support, security check blocked/unknown, no
-executable runtime check, new error/warning/mismatch, coverage ID unclassified, or release validation/cutover
+Stop if window/target unverified, extra React copy, missing framework support, incompatible peer/library, security
+blocked/unknown, no executable runtime check, new error/warning/mismatch, unclassified coverage, or release/cutover
 unverifiable.
 
 ## Sources
