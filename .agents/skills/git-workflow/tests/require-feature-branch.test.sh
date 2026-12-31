@@ -47,7 +47,7 @@ run_expect_failure "Invalid branch name" "$guard" "feat/Update-Docs"
 run_expect_failure "Invalid branch name" "$guard" \
   "feat/aaaaaaaaaa-bbbbbbbbbb-cccccccccc-dddddddddd-eeeeeeeeee"
 
-tmpdir="$(mktemp -d /private/var/folders/hl/97w77gjx61x8w8hgxbk5w0h80000gn/T/opencode/git-workflow-guard.XXXXXX)"
+tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/git-workflow-guard.XXXXXX")"
 trap 'rm -rf "$tmpdir"' EXIT
 
 git -C "$tmpdir" init -q

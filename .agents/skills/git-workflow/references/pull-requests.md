@@ -26,9 +26,15 @@ body="$(mktemp)" || { echo "mktemp failed" >&2; exit 1; }
 trap 'rm -f "$body"' EXIT
 cp .github/pull_request_template.md "$body" || { echo "Template copy failed" >&2; exit 1; }
 
-# Edit "$body" to fill the template.
+# Edit "$body" to fill the template, then replace the title placeholder.
+title="<type>[(scope)][!]: <imperative lowercase summary>"
+cmp -s "$body" .github/pull_request_template.md &&
+  { echo "Body still matches the template: fill it before creating the PR" >&2; exit 1; }
+case "$title" in
+  *'<'*|*'>'*) echo "Fill the PR title before creating it" >&2; exit 1 ;;
+esac
 gh pr create --base main --head "$branch" \
-  --title "<type>[(scope)][!]: <imperative lowercase summary>" \
+  --title "$title" \
   --body-file "$body" ||
   { echo "PR was not created" >&2; exit 1; }
 ```
@@ -73,11 +79,19 @@ gh pr view "$pr" --json body --jq .body > "$existing" ||
 cp .github/pull_request_template.md "$body" ||
   { echo "Template copy failed" >&2; exit 1; }
 
-# Fill "$body" for the pushed head using "$existing"; keep the current template structure.
-gh pr edit "$pr" --body-file "$body" ||
+# Read "$existing" before rebuilding "$body" for the pushed head.
+# If type, scope, or summary changed, uncomment and fill the title argument before editing:
+title_args=()
+# title_args=(--title "<type>[(scope)][!]: <updated summary>")
+if [ "${#title_args[@]}" -gt 0 ]; then
+  case "${title_args[1]:-}" in
+    *'<'*|*'>'*) echo "Fill the updated PR title before editing" >&2; exit 1 ;;
+  esac
+fi
+cmp -s "$body" .github/pull_request_template.md &&
+  { echo "Body still matches the template: fill it before editing the PR" >&2; exit 1; }
+gh pr edit "$pr" --body-file "$body" "${title_args[@]}" ||
   { echo "PR update failed; do not claim updated" >&2; exit 1; }
-# If type, scope, or summary changed, also pass:
-#   --title "<type>[(scope)][!]: <updated summary>"
 ```
 
 Re-run validation on the pushed head and update Summary, Changes, Validation, checkboxes, and Notes. If there is no open

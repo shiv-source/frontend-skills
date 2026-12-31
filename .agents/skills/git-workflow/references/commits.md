@@ -85,6 +85,23 @@ else
   exit 1
 fi
 
+upstream_remote="$(git config --get "branch.$branch.remote")"
+config_status=$?
+if [ "$config_status" -gt 1 ]; then
+  echo "Could not inspect upstream remote: stop and ask" >&2
+  exit 1
+fi
+upstream_merge="$(git config --get "branch.$branch.merge")"
+config_status=$?
+if [ "$config_status" -gt 1 ]; then
+  echo "Could not inspect upstream merge ref: stop and ask" >&2
+  exit 1
+fi
+if [ -n "$upstream_remote" ] || [ -n "$upstream_merge" ]; then
+  echo "Configured upstream exists; amend only with an explicit force-push request" >&2
+  exit 1
+fi
+
 remote_ref="$(git ls-remote --heads origin "refs/heads/$branch")" ||
   { echo "Remote branch check failed: stop and ask" >&2; exit 1; }
 if [ -n "$remote_ref" ]; then
@@ -102,5 +119,6 @@ Skip the pushed-state guard only when the user explicitly requested a force-push
 - Branch is not `main` and passes the guard; the index was clean before staging and staged paths exactly match the
   declared files.
 - Header matches the contract; body explains what/why; `Validation:` reflects real commands/outcomes; footers are valid.
-- Staging, commit, amend, and remote-branch checks fail closed with a clear “not committed/amended” outcome.
+- Staging, commit, configured-upstream, amend, and remote-branch checks fail closed with a clear “not committed/amended”
+  outcome.
 - After commit, `git status --short` is clean for staged files and `git show --stat --format=fuller HEAD` is correct.

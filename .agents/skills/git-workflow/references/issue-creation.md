@@ -38,33 +38,66 @@ Use only labels that already exist in the repository; verify exact names before 
 
 ## Create an issue
 
+**Check for duplicates and stop on any result:**
+
 ```bash
-gh issue list --state all --search "<distinctive keywords>" --limit 20 --json number,title,state,url ||
+duplicates="$(gh issue list --state all --search "<distinctive keywords>" --limit 20 --json number,title,state,url)" ||
   { echo "Duplicate search failed; no issue created" >&2; exit 1; }
-# Review results. If a duplicate exists, stop and ask before creating another issue.
+if [ -n "$duplicates" ] && [ "$duplicates" != "[]" ]; then
+  printf '%s\n' "$duplicates"
+  echo "Potential duplicate found: stop and ask before creating another issue" >&2
+  exit 1
+fi
+```
 
-gh label list --limit 100 --json name --jq '.[].name' ||
+**After confirming priority with the user, discover labels, set only verified user-confirmed labels, write the body, and
+create:**
+
+```bash
+existing_labels="$(gh label list --limit 100 --json name --jq '.[].name')" ||
   { echo "Label lookup failed; no issue created" >&2; exit 1; }
-# Confirm exact existing labels and user-confirmed priority before continuing.
-# Omit the type label argument only when no existing type label applies.
-# The priority label is required when priority labels exist and must never be guessed.
 
+# Set only user-confirmed, existing labels; leave type_label empty when no type label applies.
 type_label="<verified-type-label>"
 priority_label="<verified-priority-label>"
+omit_priority=0
+# Set omit_priority=1 only after the user confirms proceeding because no priority labels exist.
+case "$type_label" in
+  *'<'*|*'>'*) echo "Set a verified type label or leave it empty" >&2; exit 1 ;;
+esac
+case "$priority_label" in
+  *'<'*|*'>'*) echo "Set a verified priority label before creating" >&2; exit 1 ;;
+esac
+if [ -z "$priority_label" ] && [ "$omit_priority" -ne 1 ]; then
+  echo "Priority label missing; ask before creating" >&2; exit 1
+fi
+
+labels=()
+if [ -n "$type_label" ]; then
+  grep -Fxq "$type_label" <<<"$existing_labels" ||
+    { echo "Type label not found: $type_label" >&2; exit 1; }
+  labels+=(--label "$type_label")
+fi
+if [ -n "$priority_label" ]; then
+  grep -Fxq "$priority_label" <<<"$existing_labels" ||
+    { echo "Priority label not found: $priority_label" >&2; exit 1; }
+  labels+=(--label "$priority_label")
+fi
 
 body="$(mktemp)" || { echo "mktemp failed" >&2; exit 1; }
 trap 'rm -f "$body"' EXIT
 # Write the issue body to "$body".
+[ -s "$body" ] || { echo "Write the issue body before creating" >&2; exit 1; }
 
 gh issue create --title "<concise specific title>" --body-file "$body" \
-  --label "$type_label" --label "$priority_label" ||
+  "${labels[@]}" ||
   { echo "Issue creation failed; issue not created" >&2; exit 1; }
 ```
 
 ## Validation
 
 - An issue was created only because the user explicitly requested it, duplicate search succeeded, and no existing match
-  was found.
+  was found; any duplicate result stopped before label lookup or creation.
 - Title is specific; body covers context, expected outcome or acceptance criteria, and scope; no secrets are included.
 - Type and priority labels were verified existing; exactly one priority label was applied when priority labels exist;
   missing required labels or a repository with no priority labels stopped and asked instead of guessing or omitting.
