@@ -15,7 +15,10 @@ are never edited by authored skill tasks. `.claude/skills/modern-web-guidance` i
 ```text
 skills/<name>/
   SKILL.md                  # judgment layer and router
-  references/<concern>.md   # one concern per file, loaded on demand
+  references/<concern>.md   # optional flat references, one concern per file
+  <major>.<minor>-to-<major>.<minor>/
+    index.md                # routes one concern part at a time
+    <concern>.md            # flat sibling part linked by the index
 docs/
   index.md                  # documentation map
   skill-architecture.md     # this document
@@ -101,10 +104,11 @@ machine-checkable parts.
 ### File budgets
 
 - `SKILL.md`: **hard cap 9,500 characters and 500 lines**; target the smaller end by routing depth to references.
-- Each reference: **hard cap 9,500 characters and 500 lines**.
-- References are one concern per file. A task routes to one or two references, never a chain.
-- If one reference cannot cover its assigned surface within the cap without thinning guidance, split it into another
-  focused reference and update the coverage map; never raise the cap or drop required coverage.
+- Each flat reference, set index, and set part: **hard cap 9,500 characters and 500 lines**.
+- References and set parts are one concern per file. A task routes to one or two entries, never a chain; a root set
+  index loads one owning part at a time after the checklist triggers it.
+- If one reference or set part cannot cover its assigned surface within the cap without thinning guidance, split it into
+  another focused file and update the coverage map; never raise the cap or drop required coverage.
 
 ### `SKILL.md` structure
 
@@ -114,24 +118,35 @@ Required elements:
 - A short core principle.
 - `## Project check` — inspect installed versions, framework/compiler configuration, existing conventions, and available
   validation commands before applying guidance; define the upgrade path below the version gate.
-- `## Route the task` — a table mapping tasks to one or two references; every `references/*.md` file is linked directly
-  here.
+- `## Route the task` — a table mapping tasks to one or two standalone entries: a flat `references/*.md` reference or a
+  root-level `<major>.<minor>-to-<major>.<minor>/index.md` set index. Every entry is linked directly here exactly once;
+  a route link to a set part is invalid.
 - `## Scope and fallback` — what the skill owns and excludes, optional companion skills named without links, and a
   self-contained fallback when a companion is unavailable.
 - `## Validation` — concrete checks/commands and source-verification expectations.
 
 ### Reference structure
 
-Every reference has:
+A skill may contain flat references under `references/`, root-level reference sets, or both. Existing flat references
+remain valid without adopting sets.
 
-- a title, then `## Read this when` early in the file;
+Every flat reference, set index, and set part has:
+
+- a title, then `## Read this when` as the first level-2 section;
 - a `**Version:**` line;
 - focused guidance, examples, best practices, labeled anti-patterns, and validation guidance;
 - a final `## Sources` section with at least one primary-source URL and an `Accessed YYYY-MM-DD` date.
 
+A root-level reference set is a directory named `<major>.<minor>-to-<major>.<minor>` containing one `index.md` and at
+least one flat sibling Markdown part. A set index links only to its own parts, each exactly once, using bare relative
+paths with no query string or fragment. Every set Markdown file is either the index or an indexed part. Parts contain no
+relative links and cannot route to each other. Orphans, missing indexes, nested directories, non-Markdown files in set
+directories, and unexpected top-level files or directories fail validation.
+
 Primary sources are official product documentation, official release notes, W3C/WHATWG specifications, official package
-registry metadata, and official organization release notes. Blogs are supplemental. A reference must not link to another
-reference or to another skill; only `SKILL.md` routes. All relative links must resolve inside the skill directory.
+registry metadata, and official organization release notes. Blogs are supplemental. Flat references and set parts must
+not link to another reference or skill; only `SKILL.md` routes entries, and only a set index routes its own parts. All
+relative links must resolve inside the skill directory.
 
 ### Content rules
 
@@ -143,7 +158,8 @@ reference or to another skill; only `SKILL.md` routes. All relative links must r
 - Every skill covers the current-surface items and traps in its matching `docs/research/` topic or explicitly justifies
   an exclusion.
 - Type guidance lives beside the API or workflow it types; standalone TypeScript-only reference files are not introduced
-  unless the user explicitly requests one.
+  unless the user explicitly requests one. A migration `tooling-and-types.md` part owns migration tooling, type-package,
+  compiler, lint, test, and build constraints; it is not a standalone TypeScript API reference.
 
 ### Formatting and diagrams
 
@@ -157,9 +173,10 @@ reference or to another skill; only `SKILL.md` routes. All relative links must r
 
 ## Validation strategy
 
-1. **Machine checks:** validator rules for frontmatter and naming, description length, file-size limits, one-level
-   references, every reference routed, relative links resolve, no cross-skill links, no forbidden markers, code-fence
-   balance, required reference headers/version/Sources, primary sources, and access dates.
+1. **Machine checks:** validator rules for frontmatter and naming, description length, file-size limits, shared flat and
+   root-set discovery/layout, entry routing (never to set parts), role-aware link checks, relative links resolve, no
+   cross-skill links, no forbidden markers, code-fence balance, required reference headers/version/Sources, primary
+   sources, and access dates. Freshness, budget, source-link, and drift reports see the same discovered files.
 2. **Formatting checks:** `pnpm run lint:md` and `pnpm run format:check`.
 3. **Source audit:** every technical claim checked against the official sources recorded in `docs/research/`; examples
    checked against current TypeScript types and release notes.

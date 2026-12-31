@@ -17,7 +17,7 @@ function checkUrlWithCurl(args: string[]): { status: number; body: string } {
 }
 
 /** Collect unique source URLs referenced by all selected skills. */
-function collectSkillSourceUrls(skillDirs: string[]): string[] {
+export function collectSkillSourceUrls(skillDirs: string[]): string[] {
   const urls = new Set<string>()
   for (const dir of skillDirs) {
     for (const fullPath of referenceFilesFor(dir)) {

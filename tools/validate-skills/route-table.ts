@@ -26,6 +26,7 @@ function validateRouteTableRow(
   file: string,
   errors: ValidationError[],
   routeCounts: Map<string, number>,
+  validEntries: ReadonlySet<string>,
 ): void {
   if (cells.length < 2) {
     errors.push({
@@ -56,11 +57,11 @@ function validateRouteTableRow(
       continue
     }
     const cleanTarget = target.split('#')[0].split('?')[0]
-    if (!cleanTarget.startsWith('references/') || !cleanTarget.endsWith('.md')) {
+    if (!validEntries.has(cleanTarget)) {
       errors.push({
         file,
         rule: 'route-link',
-        message: `Route table row at line ${index + 1} must link to a references/*.md file ("${target}")`,
+        message: `Route table row at line ${index + 1} must link to a references/*.md entry or a <set>/index.md entry ("${target}")`,
       })
       continue
     }
@@ -68,15 +69,14 @@ function validateRouteTableRow(
   }
 }
 
-/** Ensure every reference file is routed exactly once from the route table. */
+/** Ensure every reference entry is routed exactly once from the route table. */
 function validateReferenceRouting(
-  referenceFiles: string[],
+  referenceEntries: readonly string[],
   routeCounts: Map<string, number>,
   file: string,
   errors: ValidationError[],
 ): void {
-  for (const name of referenceFiles) {
-    const expected = `references/${name}`
+  for (const expected of referenceEntries) {
     const count = routeCounts.get(expected) ?? 0
     if (count === 0) {
       errors.push({
@@ -98,7 +98,7 @@ function validateReferenceRouting(
 export function validateRouteTable(
   content: string,
   headings: Heading[],
-  referenceFiles: string[],
+  referenceEntries: readonly string[],
   errors: ValidationError[],
   file: string,
 ): Set<number> {
@@ -109,6 +109,7 @@ export function validateRouteTable(
   const lines = content.split(/\r?\n/)
   const endLine = nextHeading ? nextHeading.lineIndex : lines.length
   const routeCounts = new Map<string, number>()
+  const validEntries = new Set(referenceEntries)
   let sawHeader = false
   let rowCount = 0
 
@@ -121,11 +122,11 @@ export function validateRouteTable(
     }
     rowCount += 1
     tableLines.add(index)
-    validateRouteTableRow(cells, index, file, errors, routeCounts)
+    validateRouteTableRow(cells, index, file, errors, routeCounts, validEntries)
   }
   if (rowCount === 0) {
     errors.push({ file, rule: 'route-table', message: '"## Route the task" must contain a task-to-reference table' })
   }
-  validateReferenceRouting(referenceFiles, routeCounts, file, errors)
+  validateReferenceRouting(referenceEntries, routeCounts, file, errors)
   return tableLines
 }

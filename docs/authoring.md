@@ -60,11 +60,18 @@ flowchart LR
   (string-to-string map), and `allowed-tools` (string or list of strings). Unknown keys fail.
 - `**Version:**` appears before the first required section. `## Project check`, `## Route the task`,
   `## Scope and fallback`, and `## Validation` are required, non-empty, and must appear in that order.
-- The `## Route the task` table maps each row's task text to one or two `references/*.md` links. Every reference is
-  routed exactly once. Relative Markdown links are allowed only in the route table; anchors (`#...`) and external URLs
-  remain allowed elsewhere. References must not contain relative links.
-- References start with a title, then a non-empty `## Read this when` as the first level-2 section, include
-  `**Version:**`, and end with `## Sources`.
+- The `## Route the task` table maps each row's task text to one or two standalone entries: `references/*.md` links or
+  root-level `<major>.<minor>-to-<major>.<minor>/index.md` set-index links. Every entry is routed exactly once; a route
+  link to a set part is invalid. Relative Markdown links are allowed only in the route table and from a set index to its
+  own parts; anchors (`#...`) and external URLs remain allowed elsewhere.
+- A root-level reference set contains `index.md` and flat sibling Markdown parts. The index links only its own parts,
+  each exactly once, using bare relative paths with no query or fragment. Flat references and set parts contain no
+  relative links. Every set Markdown file must be the index or an indexed part; missing indexes, nested directories,
+  unexpected files, and orphans fail.
+- References, set indexes, and set parts start with a title, then a non-empty `## Read this when` as the first level-2
+  section, include `**Version:**`, and end with `## Sources`. Existing flat references remain valid.
+- A migration `tooling-and-types.md` part is a migration tooling concern (types, compiler, lint, test, and build
+  constraints), not a standalone TypeScript API reference.
 
 ## Version gates
 
