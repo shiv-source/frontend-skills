@@ -13,12 +13,13 @@ pnpm exec tsx tools/verify-examples/index.ts [--update-baseline]
 
 ### Flags
 
-| Flag                | Effect                                                                                                                                                                                       |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--update-baseline` | Rewrites `tools/verify-examples/verify-examples-baseline.json` with current unlabeled fences, deprecated-API fences, and known example failures, then reports whether the baseline is clean. |
-| `--help`            | Not currently supported; use this guide or `tools/verify-examples/args.ts`.                                                                                                                  |
+| Flag                | Effect                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------- |
+| `--update-baseline` | Rewrite the known-failure baseline from current convention debt and example failures. |
 
-Unknown flags print `Unknown flag: <flag>`; positional arguments print `Unexpected argument: <arg>` and exit 1.
+`--update-baseline` exits 1 without modifying the baseline when unattributed workspace failures exist; otherwise it
+writes the sorted baseline entries and exits 0. There is no `--help` flag; unknown flags print `Unknown flag: <flag>`
+and positional arguments print `Unexpected argument: <arg>`, both exiting 1.
 
 ## What it checks
 

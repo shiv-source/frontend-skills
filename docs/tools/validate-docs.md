@@ -9,7 +9,10 @@ pnpm run validate:docs
 pnpm exec tsx tools/validate-docs/index.ts
 ```
 
-The validator accepts no flags or positional arguments; unknown flags print `Unknown flag: <flag>` and exit 1.
+### Flags
+
+None. The validator accepts no flags or positional arguments; unknown flags print `Unknown flag: <flag>` and unexpected
+arguments print `Unexpected argument: <arg>`, both exiting 1.
 
 ## What it checks
 
@@ -25,7 +28,7 @@ The validator accepts no flags or positional arguments; unknown flags print `Unk
   `Documentation validation failed with N error(s) in M file(s)`.
 
 ```text
-Validated 22 documentation file(s): no issues
+Validated 28 documentation file(s): no issues
 ```
 
 ## Files and tests

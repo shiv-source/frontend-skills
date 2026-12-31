@@ -18,16 +18,21 @@ pnpm exec tsx tools/version-manifest/index.ts [flags]
 
 ### Flags
 
-| Flag                 | Effect                                                                                                                                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--text`             | Print the human-readable checklist and freshness summary instead of JSON.                                                                                                                      |
-| `--fail-on-outdated` | Exit 1 when any package is behind npm. Without it, outdated packages are reported with `upToDate: false` and exit 0 when consistency/freshness checks pass.                                    |
-| `--create-issues`    | After validation and freshness pass, open one issue per package/group and target version. Requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; creates nothing on validation or freshness failure. |
-| `--write`            | Regenerate `tools/verify-examples/deps/package.json`, refresh `pnpm-lock.yaml`, and reinstall the workspace before validating. Equivalent to `sync:example-deps`.                              |
-| `--help`             | Print usage and exit 0.                                                                                                                                                                        |
+| Flag                 | Effect                                                                       |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `--text`             | Print the human-readable checklist and freshness summary instead of JSON.    |
+| `--fail-on-outdated` | Exit 1 when any tracked package is behind npm.                               |
+| `--create-issues`    | Open deduplicated issues for behind packages and target versions.            |
+| `--write`            | Regenerate and reinstall the example dependency workspace before validating. |
+| `--help`             | Print text usage and exit 0.                                                 |
 
-There is no offline mode: freshness against npm is always checked. Unknown flags print `Unknown flag: <flag>` and
-exit 1.
+- Outdated packages are reported with `upToDate: false` and exit 0 unless `--fail-on-outdated` is set.
+- `--create-issues` requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; it creates one issue per package/group and target
+  version only after consistency and freshness checks pass.
+- `--write` is equivalent to `sync:example-deps`: it writes `tools/verify-examples/deps/package.json`, refreshes
+  `pnpm-lock.yaml`, and runs `pnpm install --frozen-lockfile` before validating.
+- There is no offline mode: freshness against npm is always checked. Unknown flags print `Unknown flag: <flag>` and
+  exit 1.
 
 ## JSON report
 

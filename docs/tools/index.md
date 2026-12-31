@@ -18,7 +18,7 @@ For repository validation workflow and commands, see the [authoring guide](../au
 
 ## Running tools directly
 
-All tools can be invoked through their npm scripts or directly with `tsx`:
+All tools can be invoked through their pnpm scripts or directly with `tsx`:
 
 ```bash
 pnpm exec tsx tools/validate-skills/index.ts skills/react
@@ -35,6 +35,7 @@ installed.
 Reusable primitives live in `tools/shared/`:
 
 - `cli.ts` — `CliOptions`, `CliStream`, and `isEntryPoint`
+- `json.ts` — `JsonObject` type and `isJsonObject` guard for unknown JSON data
 - `markdown.ts` — fenced-code extraction
 - `examples.ts` — example baseline loading, hashing, and path-labeled segment extraction
 - `example-conventions.ts` — shared example path and deprecated-API conventions

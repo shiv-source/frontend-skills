@@ -18,13 +18,14 @@ pnpm exec tsx tools/validate-skills/index.ts skills/react skills/nextjs
 
 ### Flags
 
-| Flag            | Effect                                                                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--require-all` | Requires the exact eight expected skill directories; fails on missing or unexpected skills.                                                    |
-| `--isolation`   | Validates each skill in an isolated copy workspace to catch accidental dependencies on sibling files.                                          |
-| `--check-links` | After offline validation passes, checks source URLs over the network, including `#fragment` anchors. Transient network failures are tolerated. |
+| Flag            | Effect                                                                                |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `--require-all` | Require the exact eight expected skill directories.                                   |
+| `--isolation`   | Validate each skill in an isolated workspace to catch sibling-file coupling.          |
+| `--check-links` | Check source URLs and `#fragment` anchors over the network after offline checks pass. |
 
-Unknown flags print `Unknown flag: <flag>` to stderr and exit 1. Paths outside `skills/` are rejected.
+Transient network failures during `--check-links` are tolerated. Unknown flags print `Unknown flag: <flag>` to stderr
+and exit 1. Paths outside `skills/` are rejected.
 
 ## What it checks
 
