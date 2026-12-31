@@ -71,7 +71,7 @@ README.md                       # skill catalog and consumption guide
 - Every authored skill reference under `skills/` ends with primary sources and an access date.
 - Do not copy forward: Redux's `force-dynamic` example, RTK Query's Pages Router `next-redux-wrapper` SSR recipe,
   WAI-ARIA 1.3 (target 1.2), or Next.js 16.5 experimental defaults.
-- Keep local plans under `.superpowers/plans/<YYYY-DD-MM>-<NNN>-<slug>.md`; `.superpowers/` is ignored scratch. Stage
+- Keep local plans under `.superpowers/plans/<YYYY-MM-DD>-<NNN>-<slug>.md`; `.superpowers/` is ignored scratch. Stage
   explicit files only; never commit unrelated files. Never push unless explicitly requested.
 - Never bypass pre-commit hooks with `--no-verify` or `HUSKY=0`; fix the failing check or move to a feature branch.
 - Keep docs in sync with code, and update this Repository map whenever files or directories are added, removed, or

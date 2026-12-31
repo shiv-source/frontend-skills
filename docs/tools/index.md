@@ -21,7 +21,7 @@ orchestrator, focused modules, and co-located tests.
 | Tool                                                               | Command                                                     | Guide                                   |
 | ------------------------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------- |
 | Skill validator                                                    | `pnpm run validate:skills`                                  | [validate-skills](validate-skills.md)   |
-| Documentation link validator                                       | `pnpm run validate:docs`                                    | [validate-docs](validate-docs.md)       |
+| Documentation link and metadata validator                          | `pnpm run validate:docs`                                    | [validate-docs](validate-docs.md)       |
 | Version manifest validator, freshness, issues, and dependency sync | `pnpm run validate:manifest` / `pnpm run sync:example-deps` | [version-manifest](version-manifest.md) |
 | Example verification harness                                       | `pnpm run verify:examples`                                  | [verify-examples](verify-examples.md)   |
 

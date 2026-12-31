@@ -16,8 +16,8 @@ related:
 
 # Version Matrix
 
-Verified with `npm view <package> version` for exact latest stable releases, plus official release notes and
-documentation for requirements and behavior.
+**Method:** `npm view <package> version` for exact latest stable releases, plus
+official release notes and documentation for requirements and behavior.
 
 ## Runtime and framework baseline
 

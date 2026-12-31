@@ -42,6 +42,9 @@ test('maps each area to its status enum', () => {
     DesignDocStatus.Superseded,
   ])
   assert.deepEqual(allowedStatusesForFile('docs/design/index.md'), [DocsStatus.Guide])
+  assert.deepEqual(allowedStatusesForFile('docs/authoring.md'), [DocsStatus.Normative])
+  assert.deepEqual(allowedStatusesForFile('docs/skill-architecture.md'), [DocsStatus.Normative])
+  assert.deepEqual(allowedStatusesForFile('docs/metadata.md'), [DocsStatus.Normative])
   assert.deepEqual(allowedStatusesForFile('README.md'), [])
 })
 
@@ -73,6 +76,40 @@ function designRecord(overrides: Record<string, string> = {}): string {
 test('valid design metadata passes', (t) => {
   const root = createMetadataFixture(t)
   assert.deepEqual(validateDocMetadata('docs/design/record.md', designRecord(), root), [])
+})
+
+test('quoted dates with inline comments and flow mappings pass', (t) => {
+  const root = createMetadataFixture(t)
+  assert.deepEqual(
+    validateDocMetadata('docs/design/record.md', designRecord({ updatedAt: "'2027-01-01' # edited" }), root),
+    [],
+  )
+  const flow = `---
+{
+  title: Record,
+  description: 'A design record.',
+  status: approved,
+  verified: '2026-12-30',
+  updatedAt: '2027-01-01',
+  tags: [design, react],
+  related: [docs/index.md]
+}
+---
+
+# Record
+`
+  assert.deepEqual(validateDocMetadata('docs/design/record.md', flow, root), [])
+})
+
+test('normative owner documents require normative status', (t) => {
+  const root = createMetadataFixture(t)
+  for (const file of ['docs/authoring.md', 'docs/skill-architecture.md', 'docs/metadata.md']) {
+    const errors = validateDocMetadata(file, designRecord({ status: 'guide' }), root)
+    assert.ok(
+      errors.some((error) => /"status" must be one of: normative/.test(error.message)),
+      `${file} should reject status: guide`,
+    )
+  }
 })
 
 test('metadata outside docs/ is not validated', (t) => {

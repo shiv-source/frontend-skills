@@ -420,20 +420,21 @@ has primary sources and an access date. No source allowlist change is planned.
 
 The atomic ninth-skill and reference-set change updates current-facing ownership, authoring, catalog, integration
 recipes, validation, tool, CI, and pull-request documentation. This includes at least `README.md`, `AGENTS.md`,
-`AGENTS.md`, `docs/index.md`, `docs/skill-architecture.md`, `docs/authoring.md`, `docs/integration-recipes.md`,
-`docs/scripts.md`, current tool guides, and the pull-request template. Counts and sample output are corrected or made
-non-specific. Dated audit reports and completed plans are left as history. The research index gains the new evidence
-note.
+`docs/index.md`, `docs/skill-architecture.md`, `docs/authoring.md`, `docs/integration-recipes.md`, `docs/scripts.md`,
+current tool guides, and the pull-request template. Counts and sample output are corrected or made non-specific. Dated
+audit reports and completed plans are left as history. The research index gains the new evidence note.
 
 The existing `react` skill gets one narrow handoff: below-gate guidance names `react-migration` as optional for 18.3,
 19.0, 19.1, and 19.2 projects and keeps the external upgrade guide as fallback. Its API guidance does not change.
 Ownership and optional dependency direction add the same handoff while keeping both skills standalone.
 
-The work was tracked in a dedicated implementation plan. Documentation validation is extended to check that plan, or its
-links are verified by an equivalent command. Every plan task is one validated commit with `validate:all`,
-`verify:examples`, and task-specific evidence recorded in the body.
+At the time, the work was tracked in a dedicated implementation plan that was later removed; documentation validation no
+longer checks plan files. Each plan task was one validated commit with `validate:all`, `verify:examples`, and
+task-specific evidence recorded in the body.
 
-## What remains for the implementation plan
+## Implementation handoff (historical)
+
+The removed implementation plan listed these remaining items:
 
 - Verify exact patch windows, compatibility items, and security behavior for all four steps from official sources.
 - Set stable change IDs and map every item to one owner part and checklist action.

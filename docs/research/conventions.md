@@ -28,7 +28,8 @@ related:
   moved to `.plans/task.md`.
 - Git was initialized on branch `main` during planning. The existing scaffold
   is recorded in a baseline commit before authored work begins.
-- The implementation plan lives at `.plan/PLAN.md`.
+- At planning time, the implementation plan lived at `.plan/PLAN.md`; that scratch
+  directory has since been removed.
 
 These files are existing local state. The vendored skill and lockfile must not
 be modified as part of authoring the eight skills.

@@ -218,7 +218,7 @@ Node built-ins and the pinned `yaml` dev dependency, and update `tools/validate-
 | Test file                                | Covers                                                                  |
 | ---------------------------------------- | ----------------------------------------------------------------------- |
 | `tools/validate-skills/tests/*.test.ts`  | Frontmatter, structure, sources, code examples, reference sets, CLI     |
-| `tools/validate-docs/tests/*.test.ts`    | Links, anchors, frontmatter metadata, status enums, plan discovery, CLI |
+| `tools/validate-docs/tests/*.test.ts`    | Links, anchors, frontmatter metadata, status enums, CLI                 |
 | `tools/verify-examples/tests/*.test.ts`  | Baseline, integration, reference sets, CI workflow, Tier 3 regressions  |
 | `tools/version-manifest/tests/*.test.ts` | Manifest schema, drift (flat and reference sets), CLI, issues, workflow |
 | `tools/shared/tests/*.test.ts`           | Skill reference discovery, freshness, registry, issue planning, GitHub  |
@@ -228,8 +228,8 @@ Node built-ins and the pinned `yaml` dev dependency, and update `tools/validate-
 
 - `pnpm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/tests/*.test.ts`.
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
-- `pnpm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
-- `pnpm run validate:all` — strict nine-skill manifest, isolation check, docs links, lint, format.
+- `pnpm run validate` — typecheck, docs links and metadata, existing skills, Markdown lint, Prettier check.
+- `pnpm run validate:all` — strict nine-skill manifest, isolation check, docs links and metadata, lint, format.
 - `pnpm run validate:manifest` — validate the manifest, generated deps, root tooling, drift, and npm freshness; `--text`
   selects the checklist, `--fail-on-outdated` fails on behind packages, `--create-issues` opens issues.
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.

@@ -124,8 +124,10 @@ listed in `skills-lock.json` and its entries are not modified by authored skill 
 
 - `pnpm test` — validator tests.
 - `pnpm run typecheck` — TypeScript typecheck for tools/.
-- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
-- `pnpm run validate:all` — strict nine-skill validation, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, existing skills, Markdown lint, Prettier
+  format check.
+- `pnpm run validate:all` — strict nine-skill validation, copy-isolation smoke check, docs links and metadata, lint,
+  format.
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.

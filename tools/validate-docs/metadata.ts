@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { parseDocument } from 'yaml'
+import { Scalar, isScalar, parseDocument } from 'yaml'
 import { extractH1 } from './markdown.ts'
 import type { DocsValidationError } from './types.ts'
 
@@ -60,10 +60,18 @@ export function docsAreaForFile(relativePath: string): DocsArea | null {
   return DocsArea.Docs
 }
 
+const FIXED_DOC_STATUSES: Readonly<Record<string, readonly DocsStatus[]>> = {
+  'docs/authoring.md': [DocsStatus.Normative],
+  'docs/skill-architecture.md': [DocsStatus.Normative],
+  'docs/metadata.md': [DocsStatus.Normative],
+  'docs/design/index.md': [DocsStatus.Guide],
+}
+
 /** Return the allowed status values for a repo-relative documentation path. */
 export function allowedStatusesForFile(relativePath: string): readonly DocsStatus[] {
   const normalized = relativePath.replaceAll('\\', '/')
-  if (normalized === 'docs/design/index.md') return [DocsStatus.Guide]
+  const fixed = FIXED_DOC_STATUSES[normalized]
+  if (fixed) return fixed
   const area = docsAreaForFile(normalized)
   return area ? DocsStatusByArea[area] : []
 }
@@ -136,9 +144,9 @@ function isValidIsoDate(value: unknown): value is string {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
 }
 
-function isQuotedDateField(frontmatter: string, field: string): boolean {
-  const match = new RegExp(`^${field}:[ \\t]*(.+?)[ \\t]*$`, 'm').exec(frontmatter)
-  return match !== null && /^(['"])\d{4}-\d{2}-\d{2}\1$/.test(match[1])
+function isQuotedDateField(document: ReturnType<typeof parseDocument>, field: string): boolean {
+  const node = document.get(field, true)
+  return isScalar(node) && (node.type === Scalar.QUOTE_SINGLE || node.type === Scalar.QUOTE_DOUBLE)
 }
 
 function extractFrontmatter(content: string): { yaml: string; body: string } | null {
@@ -202,7 +210,7 @@ export function validateDocMetadata(relativePath: string, content: string, root:
   for (const field of ['verified', 'updatedAt'] as const) {
     if (!(field in data)) continue
     if (!isValidIsoDate(data[field])) fail(`"${field}" must be an ISO YYYY-MM-DD date`)
-    else if (!isQuotedDateField(frontmatter.yaml, field)) {
+    else if (!isQuotedDateField(document, field)) {
       fail(`"${field}" must be a quoted ISO YYYY-MM-DD string`)
     }
   }

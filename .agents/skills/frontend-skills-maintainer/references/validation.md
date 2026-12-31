@@ -24,14 +24,16 @@ enables the tracked `.husky/pre-commit` hook.
 | Authored skill content             | `pnpm run validate:all`; add `pnpm run verify:examples` when code examples or fences change              |
 | Validators or tooling under tools/ | `pnpm test`, `pnpm run typecheck`, `pnpm run validate`                                                   |
 | Manifest or version updates        | `pnpm run validate:manifest`, `pnpm run sync:example-deps` when dependencies change, `pnpm run validate` |
-| Any change before completion       | `pnpm run validate`                                                                                      |
+| Any change before completion       | `pnpm test`, `pnpm run validate`                                                                         |
 
 ## Commands
 
 - `pnpm test` — validator unit tests.
 - `pnpm run typecheck` — TypeScript typecheck for tools/.
-- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, and Prettier check.
-- `pnpm run validate:all` — strict nine-skill validation, isolation smoke check, docs validation, lint, and formatting.
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, existing skills, Markdown lint, and
+  Prettier check.
+- `pnpm run validate:all` — strict nine-skill validation, isolation smoke check, docs validation (links and metadata),
+  lint, and formatting.
 - `pnpm run validate:manifest` — manifest/drift validation plus npm freshness; use `--text`, `--fail-on-outdated`, or
   `--create-issues` with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.

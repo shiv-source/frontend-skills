@@ -204,7 +204,8 @@ reasoning once.
    the current branch.
 2. Stop with a clear message when no matching open PR exists, when `gh` is unavailable/unauthenticated, or when the PR
    base/head cannot be read; suggest `/branch-review` instead of creating or guessing a PR.
-3. Collect PR title/body, base/head refs, commits, checks/validation evidence, and `gh pr diff`.
+3. Collect PR title/body, base/head refs, commits, checks/validation evidence, and the resolved PR's diff with
+   `gh pr diff "<pr>"`.
 4. Review the PR diff against its stated claims and the repository's owner documents, applying the shared contract and
    report template.
 5. When judged too large for one reviewer in one pass, coordinate 2–5 non-overlapping reviewer subagents per

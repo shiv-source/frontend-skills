@@ -20,7 +20,8 @@ Use when the review target is an open pull request, including `/pr-review`.
 ## Collect evidence
 
 - Record the PR URL and `baseRefOid` ... `headRefOid` in the report Scope.
-- Read PR title, body, base/head refs, commits, checks/validation evidence, and `gh pr diff`.
+- Read PR title, body, base/head refs, commits, checks/validation evidence, and the resolved PR's diff with
+  `gh pr diff "<pr>"`.
 - Compare `git rev-parse HEAD` with `headRefOid` and inspect `git status --short` for staged, unstaged, and untracked
   changes.
 - Read local changed files and surrounding code only when the checkout matches `headRefOid` and the worktree is clean.

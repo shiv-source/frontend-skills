@@ -290,8 +290,10 @@ Run these before every task commit:
 - `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` — skill contract.
 - `pnpm test` — TypeScript validator and harness tests executed with `tsx`.
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/`.
-- `pnpm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
-- `pnpm run validate:all` — strict nine-skill check with isolation and docs validation (used from T12 onward and in CI).
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, all existing skills, Markdown lint, and
+  formatting.
+- `pnpm run validate:all` — strict nine-skill check with isolation and docs validation (links and metadata) (used from
+  T12 onward and in CI).
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.

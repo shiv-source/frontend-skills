@@ -128,8 +128,10 @@ hook.
 
 - `pnpm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
 - `pnpm run typecheck` — `tsc --noEmit` over tools/.
-- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
-- `pnpm run validate:all` — strict nine-skill manifest, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, existing skills, Markdown lint, Prettier
+  format check.
+- `pnpm run validate:all` — strict nine-skill manifest, copy-isolation smoke check, docs links and metadata, lint,
+  format.
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
