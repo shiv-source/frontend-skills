@@ -18,7 +18,9 @@ Use only when the user explicitly asks to create a GitHub issue.
   never invent or substitute labels.
 - Apply an existing type label when relevant: `bug`, `enhancement`, `documentation`, `question`, `accessibility`.
 - When priority labels exist, every new issue gets exactly one priority label from the table below. If the user did not
-  specify priority, ask; never guess. If the matching label is missing, stop and ask; never create labels implicitly.
+  specify priority, ask; if the matching label is missing, stop and ask; never invent, substitute, or implicitly create
+  a label. If no priority labels exist, stop and ask whether to proceed without priority; never create labels or
+  silently omit priority.
 - Add assignees or a milestone only when requested or clearly required by repository convention.
 - Report only the issue number and URL returned by `gh issue create`. If `gh` fails or is unauthenticated, provide the
   prepared title/body and say the issue was not created; never claim success or invent a number.
@@ -35,29 +37,40 @@ Use only labels that already exist in the repository; verify exact names before 
 | `priority: P2` | Medium   | Normal bug or feature; scheduled work                       |
 | `priority: P3` | Low      | Nice-to-have, minor cleanup, documentation polish           |
 
-If priority labels are absent, do not create them implicitly; ask the user or omit priority and say so.
+If no priority labels exist, stop and ask whether to proceed without priority; never create labels or silently omit
+priority.
 
 ## Create an issue
 
 ```bash
-gh issue list --state all --search "<distinctive keywords>" --limit 20 --json number,title,state,url
-# Review the results. If a duplicate exists, stop and ask before creating another issue.
+gh issue list --state all --search "<distinctive keywords>" --limit 20 --json number,title,state,url ||
+  { echo "Duplicate search failed; no issue created" >&2; exit 1; }
+# Review results. If a duplicate exists, stop and ask before creating another issue.
 
-gh label list --limit 100 --json name --jq '.[].name'
-# Confirm the exact type and priority labels exist before passing them.
+gh label list --limit 100 --json name --jq '.[].name' ||
+  { echo "Label lookup failed; no issue created" >&2; exit 1; }
+# Confirm exact existing labels and user-confirmed priority before continuing.
+# Omit the type label argument only when no existing type label applies.
+# The priority label is required when priority labels exist and must never be guessed.
+
+type_label="<verified-type-label>"
+priority_label="<verified-priority-label>"
 
 body="$(mktemp)" || { echo "mktemp failed" >&2; exit 1; }
 trap 'rm -f "$body"' EXIT
 # Write the issue body to "$body".
 
 gh issue create --title "<concise specific title>" --body-file "$body" \
-  --label "bug" --label "priority: P1"
+  --label "$type_label" --label "$priority_label" ||
+  { echo "Issue creation failed; issue not created" >&2; exit 1; }
 ```
 
 ## Validation
 
-- An issue was created only because the user explicitly requested it, and duplicate search found no existing match.
+- An issue was created only because the user explicitly requested it, duplicate search succeeded, and no existing match
+  was found.
 - Title is specific; body covers context, expected outcome or acceptance criteria, and scope; no secrets are included.
-- Type and priority labels were verified existing; exactly one priority label was applied when priority labels exist; no
-  labels were invented or implicitly created.
-- The reported number/URL came from `gh issue create`; a failed command is reported as not created.
+- Type and priority labels were verified existing; exactly one priority label was applied when priority labels exist;
+  missing required labels or a repository with no priority labels stopped and asked instead of guessing or omitting.
+- Duplicate search, label lookup, and issue creation failures all stop with “issue not created”; the reported number/URL
+  came only from a successful `gh issue create`.
