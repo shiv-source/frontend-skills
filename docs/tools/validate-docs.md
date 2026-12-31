@@ -28,8 +28,15 @@ arguments print `Unexpected argument: <arg>`, both exiting 1.
   `Documentation validation failed with N error(s) in M file(s)`.
 
 ```text
-Validated 28 documentation file(s): no issues
+Validated 27 documentation file(s): no issues
 ```
+
+## Troubleshooting
+
+- **Missing link target:** ensure relative paths are relative to the Markdown file containing the link and point at an
+  existing file.
+- **Broken `#fragment`:** add or correct the heading; validator anchors come from heading text.
+- **Links inside examples:** fenced code blocks and inline code are intentionally ignored.
 
 ## Files and tests
 

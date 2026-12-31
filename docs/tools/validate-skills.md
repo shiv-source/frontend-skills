@@ -49,6 +49,15 @@ Freshness: 89/89 reference(s) dated; 0 stale (>180 days)
 Validated 8 skill(s): no issues
 ```
 
+## Troubleshooting
+
+- **Budget target warning:** non-failing; tighten the reference or split it into focused files before exceeding the
+  9,500-character/500-line hard cap.
+- **Stale baseline entry:** remove or refresh `tools/verify-examples/verify-examples-baseline.json` with
+  `pnpm exec tsx tools/verify-examples/index.ts --update-baseline`.
+- **Network link failures:** rerun with `--check-links`; transient 403/429/5xx responses are reported as warnings and
+  tolerated.
+
 ## Files and tests
 
 - Entry: `tools/validate-skills/index.ts`; CLI: `tools/validate-skills/cli.ts`

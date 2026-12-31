@@ -28,8 +28,8 @@ and positional arguments print `Unexpected argument: <arg>`, both exiting 1.
 - Extracts runnable `ts`/`tsx` fences (excluding `anti-pattern`, `migration`, `fragment`, and `text` fences), assembles
   path-labeled multi-file examples in temporary workspaces outside the repository, and symlinks the generated
   `node_modules`.
-- Runs strict `tsc --noEmit` with TypeScript 7.1.2 and React JSX; for `nextjs` runs `next typegen` first so generated
-  route types are checked.
+- Runs strict `tsc --noEmit` with the generated workspace's TypeScript version and React JSX; for `nextjs` runs
+  `next typegen` first so generated route types are checked.
 - Executes `ts test` fences with Vitest.
 - Runs Tailwind CSS CLI compilation and a minimal Next.js build fixture when the corresponding skills are present.
 - Scans convention debt (unlabeled/deprecated fences) and compares failures with the baseline; stale baseline entries
@@ -49,6 +49,14 @@ Verified Next.js minimal build fixture
 Known-failure baseline: 0 unlabeled fence(s), 0 deprecated-API fence(s), 0 example failure(s); 0 example failure(s) currently observed
 Verified 69 example workspace(s) across 8 skill(s) with strict TypeScript 7.1.2
 ```
+
+## Troubleshooting
+
+- **Missing installation:** run `pnpm install --frozen-lockfile`; example binaries come from
+  `tools/verify-examples/deps/node_modules`.
+- **Unbaselined failure:** fix the example, or refresh the baseline with `--update-baseline` after reviewing the diff.
+- **Stale baseline entry:** remove the stale entry or update the baseline; stale entries fail so the baseline only
+  ratchets down.
 
 ## Files and tests
 

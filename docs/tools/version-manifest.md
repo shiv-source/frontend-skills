@@ -86,7 +86,14 @@ Field semantics:
   newer `major.minor` line (`in-line` for the tracked `line`, `new-line` for other lines). `latest` and `inLineLatest`
   are `null` when no stable version exists.
 - `issues` (only with `--create-issues`): `{ "created": number[], "skipped": string[] }`, where `created` holds new
-  GitHub issue numbers and `skipped` holds markers suppressed by existing open or closed issues.
+  GitHub issue numbers and `skipped` holds markers suppressed by existing open or closed issues:
+
+  ```json
+  "issues": {
+    "created": [42, 43],
+    "skipped": ["<!-- version-watch:pkg:react@19.3.2 -->"]
+  }
+  ```
 
 ## Checks
 
@@ -125,12 +132,12 @@ Manifest valid: 28 packages
 
 ## Issue creation
 
-`--create-issues` requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; missing values produce a JSON error report with
-`valid: false`, empty `issues`, exit 1, and no network calls. After all registry calls and analysis succeed, it lists
-all open and closed issues, plans one issue per package/group and target version, creates the `version-watch` label if
-needed, and creates only new plans. Group members combine only when they share the same target version. Issue bodies use
-a Markdown table with package, tracked line, verified version/timestamp, target line/version, kind, skills, and
-release/source links. Registry, pagination, origin, loop, and timeout errors prevent issue writes.
+`--create-issues` requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; missing values produce an error report (JSON by
+default) with `valid: false`, empty `issues`, exit 1, and no network calls. After all registry calls and analysis
+succeed, it lists all open and closed issues, plans one issue per package/group and target version, creates the
+`version-watch` label if needed, and creates only new plans. Group members combine only when they share the same target
+version. Issue bodies use a Markdown table with package, tracked line, verified version/timestamp, target line/version,
+kind, skills, and release/source links. Registry, pagination, origin, loop, and timeout errors prevent issue writes.
 
 The scheduled `Release Watch` workflow runs Sundays at 03:00 UTC and on manual dispatch with
 `pnpm run validate:manifest -- --create-issues`.
@@ -140,6 +147,15 @@ The scheduled `Release Watch` workflow runs Sundays at 03:00 UTC and on manual d
 `pnpm run sync:example-deps` writes `tools/verify-examples/deps/package.json`, runs
 `pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile` and `pnpm install --frozen-lockfile`, then
 validates the workspace. Do not hand-edit generated files.
+
+## Troubleshooting
+
+- **Generated deps drift:** run `pnpm run sync:example-deps` and review the generated files and lockfile diff.
+- **Version drift:** update the manifest, version matrix, authoring baseline, and skill/reference `**Version:**` lines
+  together.
+- **Registry failure:** check `checks.freshness.errors`; validation exits 1 and `--create-issues` creates nothing when
+  npm is unavailable.
+- **Missing issue token/repo:** set `GITHUB_TOKEN` and `GITHUB_REPOSITORY` before running `--create-issues`.
 
 ## Files and tests
 

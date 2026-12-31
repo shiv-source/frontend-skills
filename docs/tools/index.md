@@ -28,7 +28,14 @@ pnpm exec tsx tools/verify-examples/index.ts
 ```
 
 Run `pnpm install --frozen-lockfile` first so both repository tooling and the generated example dependency workspace are
-installed.
+installed. Typical local sequence:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run validate:all
+pnpm run verify:examples
+```
 
 ## Shared tool modules
 
