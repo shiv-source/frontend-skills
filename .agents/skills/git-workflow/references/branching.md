@@ -65,9 +65,8 @@ git switch --no-track -c "$branch" origin/main ||
   { echo "Branch creation failed: stop and ask" >&2; exit 1; }
 ```
 
-Stop and ask if the tree is dirty, fetch fails, `origin/main` is missing, the local `main` comparison cannot be
-verified, local `main` is ahead of `origin/main`, or the branch exists. Never overwrite or reset an existing branch and
-never rewrite `main`. `--no-track` keeps `origin/main` from becoming the new branch's upstream.
+Never overwrite or reset an existing branch or rewrite `main`. `--no-track` keeps `origin/main` from becoming the new
+branch's upstream.
 
 ## Validation
 

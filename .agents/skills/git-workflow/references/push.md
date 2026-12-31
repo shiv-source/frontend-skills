@@ -6,8 +6,6 @@ Use when pushing commits, deciding whether a push is allowed, or handling a forc
 
 ## Rules
 
-- Push only when explicitly requested, or when an explicit PR creation request requires pushing its feature branch; push
-  only the current valid feature branch.
 - Never push `main`: no `git push origin main`, `HEAD:main`, `refs/heads/main`, `--all`, `--mirror`, or force-pushing
   `main`.
 - **Asked to push `main`:** never run a command targeting `main`. If on a valid feature branch, explain that `main` is
@@ -35,8 +33,6 @@ branch="$(.agents/skills/git-workflow/scripts/require-feature-branch.sh)" || exi
 git push --force-with-lease origin "HEAD:refs/heads/$branch" ||
   { echo "Force-push failed; do not claim pushed" >&2; exit 1; }
 ```
-
-Never use `--all`, `--mirror`, plain `--force`, or any refspec targeting `main`.
 
 ## Validation
 

@@ -6,7 +6,6 @@ Use only when the user explicitly asks to create a GitHub issue.
 
 ## Rules
 
-- Create an issue only on explicit request; never create one as a side effect of committing, pushing, or opening a PR.
 - Check for duplicates first with a distinctive search; if a duplicate exists, report it and ask before creating
   another.
 - Use `.github/ISSUE_TEMPLATE/` when the repository provides one; this repository has none currently, so do not invent a
@@ -36,9 +35,6 @@ Use only labels that already exist in the repository; verify exact names before 
 | `priority: P1` | High     | Core workflow broken; handle next                           |
 | `priority: P2` | Medium   | Normal bug or feature; scheduled work                       |
 | `priority: P3` | Low      | Nice-to-have, minor cleanup, documentation polish           |
-
-If no priority labels exist, stop and ask whether to proceed without priority; never create labels or silently omit
-priority.
 
 ## Create an issue
 

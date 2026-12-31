@@ -6,10 +6,8 @@ Use when staging, reviewing, committing, or amending changes.
 
 ## Rules
 
-- Never commit on `main`; stop and ask instead. If local `main` has commits not on `origin/main`, stop and ask before
-  any history rewrite.
-- Run relevant checks first. Stage only declared files; leave unrelated changes untouched. Unstage with
-  `git restore --staged <path>`; never use `git add -A/--all/-u/.`, wildcards, or `git commit -a/--all`.
+- If local `main` has commits not on `origin/main`, stop and ask before any history rewrite.
+- Run relevant checks first. Unstage with `git restore --staged <path>`; never use wildcards or bulk staging forms.
 - Allowed types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`, `style`, `revert`.
 - Header: `<type>[(scope)][!]: <imperative lowercase summary>`; scope optional/lowercase; no trailing period; ≤72 chars.
 - Body is required: explain what changed and why, wrapped near 72 columns, after a blank line; do not just list files.

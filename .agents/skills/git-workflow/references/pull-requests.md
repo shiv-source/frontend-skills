@@ -7,16 +7,14 @@ template.
 
 ## Rules
 
-- Open a PR only when explicitly requested. After any push to a branch with an open PR, update that PR as required
-  below.
 - Base is `main`; head is the current valid feature branch, never `main`.
 - Title: same constraints as the commit header: `<type>[(scope)][!]: <imperative lowercase summary>`, no trailing
   period, `<= 72` characters.
 - Body: use the current `.github/pull_request_template.md`; never replace it with an ad hoc summary.
-- An explicit PR creation request permits pushing its feature branch if needed; push only with the guarded command below
-  and never push `main`.
-- After every push to a branch with an open PR, update the PR body (and title if type, scope, or summary changed) to
-  match the pushed head; never leave the PR stale.
+- An explicit PR creation request permits pushing its feature branch if needed; use the guarded command below and never
+  push `main`.
+- After every push to a branch with an open PR, update the body (and title if type, scope, or summary changed) to match
+  the pushed head; never leave the PR stale.
 
 ## Create or fill a PR
 
@@ -82,10 +80,9 @@ gh pr edit "$pr" --body-file "$body" ||
 #   --title "<type>[(scope)][!]: <updated summary>"
 ```
 
-Re-run relevant validation on the pushed head and update Summary, Changes, Validation, checkboxes, and Notes. Keep the
-template structure; leave unrun boxes unchecked with an explanation. If there is no open PR, do not create one unless
-asked. If `gh` is unavailable or unauthenticated, give the user the updated body and say the PR still needs updating;
-never claim it was updated.
+Re-run validation on the pushed head and update Summary, Changes, Validation, checkboxes, and Notes. If there is no open
+PR, do not create one unless asked. If `gh` is unavailable or unauthenticated, give the user the updated body and say
+the PR still needs updating; never claim it was updated.
 
 ## Validation
 
