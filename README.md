@@ -114,11 +114,10 @@ repository tooling and the generated example dependency workspace.
 - `pnpm run typecheck` — `tsc --noEmit` over tools/.
 - `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
 - `pnpm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
-- `pnpm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
-  drift in docs and skills.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
-- `pnpm run check:releases` — report newer in-line and new-line package releases from npm; add `--create-issues` (with
-  `GITHUB_TOKEN` and `GITHUB_REPOSITORY` or `--repo`) to open deduplicated GitHub issues.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
 - `pnpm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
   build fixtures against the generated workspace installed by `pnpm install --frozen-lockfile`.
 - `pnpm exec tsx tools/validate-skills/index.ts --check-links` — scheduled/non-blocking network source status/fragment

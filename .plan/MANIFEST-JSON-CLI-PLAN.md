@@ -1,5 +1,7 @@
 # Manifest JSON CLI and Freshness Issue Workflow Implementation Plan
 
+**Status:** Tasks 1–8 implemented on `feat/version-manifest`; JSON-first `validate:manifest`, npm freshness, issue creation, shared modules, and tool docs are complete.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make `validate:manifest` JSON-first, always check tracked packages against npm latest
@@ -102,17 +104,17 @@ package/group and target version, no `--offline`); no separate spec file.
   else `new-line`. `inLineLatest` is `semver.maxSatisfying(stable, pkg.line)` or `null`; `latest`
   is the overall max stable or `null`; `status` is `outdated` iff `updates.length > 0`.
 
-- [ ] **Step 1: Write failing tests** covering: verified current version with older versions is
+- [x] **Step 1: Write failing tests** covering: verified current version with older versions is
   `current`; `19.3.1` with `19.3.2` gives one `in-line` update; `19.3.1` with `19.3.2`, `19.4.0`,
   `20.0.0` gives three updates in order with kinds `in-line`, `new-line`, `new-line`; prereleases,
   build metadata, `v`-prefixed, malformed, and lower versions are ignored; `latest` and
   `inLineLatest` are computed correctly (including null for empty input).
-- [ ] **Step 2: Run** `pnpm exec tsx --test tools/shared/tests/package-freshness.test.ts` and
+- [x] **Step 2: Run** `pnpm exec tsx --test tools/shared/tests/package-freshness.test.ts` and
   confirm failure.
-- [ ] **Step 3: Implement** the shared analyzer. Leave the legacy `tools/check-releases/`
+- [x] **Step 3: Implement** the shared analyzer. Leave the legacy `tools/check-releases/`
   implementation untouched until Task 7 retires it.
-- [ ] **Step 4: Run** the new test and `pnpm run typecheck`. Expected: pass.
-- [ ] **Step 5: Commit**
+- [x] **Step 4: Run** the new test and `pnpm run typecheck`. Expected: pass.
+- [x] **Step 5: Commit**
 
 ```bash
 git add tools/shared/package-freshness.ts tools/shared/tests/package-freshness.test.ts
@@ -136,15 +138,15 @@ git commit -m "feat(shared): add per-line package freshness analysis" \
   Preserve exact current behavior: URL-encode package names, non-2xx/invalid JSON/missing versions
   map throw, request signal aborts on timeout.
 
-- [ ] **Step 1: Write failing tests** (moved/adapted from existing registry tests) for version
+- [x] **Step 1: Write failing tests** (moved/adapted from existing registry tests) for version
   keys, scoped URL encoding, non-2xx, invalid JSON, missing versions map, and aborting timeout
   signal.
-- [ ] **Step 2: Run** the new test and confirm failure.
-- [ ] **Step 3: Move implementation** into `tools/shared/npm-registry.ts`; leave the legacy
+- [x] **Step 2: Run** the new test and confirm failure.
+- [x] **Step 3: Move implementation** into `tools/shared/npm-registry.ts`; leave the legacy
   `tools/check-releases/` files untouched until Task 7 retires that tool.
-- [ ] **Step 4: Run** `pnpm exec tsx --test tools/shared/tests/npm-registry.test.ts`,
+- [x] **Step 4: Run** `pnpm exec tsx --test tools/shared/tests/npm-registry.test.ts`,
   `pnpm run typecheck`. Expected: pass.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tools/shared/npm-registry.ts tools/shared/tests/npm-registry.test.ts
@@ -184,17 +186,17 @@ git commit -m "refactor(shared): promote npm registry fetching" \
   where Links contains `[release notes](releaseUrl) · [source](sourceUrl)`, plus the checklist
   (sync, update manifest/docs/skills, validate, verify) and marker. Escape `|`/newlines in cells.
 
-- [ ] **Step 1: Write failing tests** covering: one issue per package/target version for multiple
+- [x] **Step 1: Write failing tests** covering: one issue per package/target version for multiple
   updates (`19.3.2`, `20.0.0`); lockstep group packages at the same target version combine into
   one issue; same target version deduped by an open or closed marker; a different target version
   still plans; table header/row and links present; skills formatted as `skills/<name>`; sorted
   titles; labels include `version-watch`.
-- [ ] **Step 2: Run** the new test and confirm failure.
-- [ ] **Step 3: Implement** the shared planner; leave the legacy `tools/check-releases/` planner
+- [x] **Step 2: Run** the new test and confirm failure.
+- [x] **Step 3: Implement** the shared planner; leave the legacy `tools/check-releases/` planner
   untouched until Task 7.
-- [ ] **Step 4: Run** `pnpm exec tsx --test tools/shared/tests/release-issues.test.ts`,
+- [x] **Step 4: Run** `pnpm exec tsx --test tools/shared/tests/release-issues.test.ts`,
   `pnpm run typecheck`. Expected: pass.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tools/shared/release-issues.ts tools/shared/tests/release-issues.test.ts
@@ -223,15 +225,15 @@ git commit -m "refactor(shared): plan issues per package and target version" \
   - shared error messages/headers unchanged. `ExistingIssue` type imported from
     `tools/shared/release-issues.ts`.
 
-- [ ] **Step 1: Write failing tests** (move/adapt existing github tests) for pagination, headers,
+- [x] **Step 1: Write failing tests** (move/adapt existing github tests) for pagination, headers,
   timeout signal, PR/null-body filtering, external pagination URL rejection, loop rejection,
   label creation/idempotence, issue creation/error.
-- [ ] **Step 2: Run** the new test and confirm failure.
-- [ ] **Step 3: Move implementation** into `tools/shared/github-issues.ts`; leave the legacy
+- [x] **Step 2: Run** the new test and confirm failure.
+- [x] **Step 3: Move implementation** into `tools/shared/github-issues.ts`; leave the legacy
   `tools/check-releases/` files untouched until Task 7.
-- [ ] **Step 4: Run** `pnpm exec tsx --test tools/shared/tests/github-issues.test.ts`,
+- [x] **Step 4: Run** `pnpm exec tsx --test tools/shared/tests/github-issues.test.ts`,
   `pnpm run typecheck`. Expected: pass.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tools/shared/github-issues.ts tools/shared/tests/github-issues.test.ts \
@@ -273,7 +275,7 @@ git commit -m "refactor(shared): promote GitHub issue client" \
   `ok:false`/relevant error, `errors:[message]`, empty packages, exit 1 (and `--text` prints
   errors). `--help` remains text.
 
-- [ ] **Step 1: Write failing tests** in `tools/version-manifest/tests/cli.test.ts` using a fake
+- [x] **Step 1: Write failing tests** in `tools/version-manifest/tests/cli.test.ts` using a fake
   fetch: test default stdout parses as JSON with exact top-level keys and `packages` entries
   (current and outdated, per-line updates, `inLineLatest`, `latest`, timestamps/URLs untouched);
   `--text` prints checklist and outdated summary; `--fail-on-outdated` exits 1; validation error
@@ -281,14 +283,14 @@ git commit -m "refactor(shared): promote GitHub issue client" \
   `checks.freshness.ok:false`; `--help` still plain text; `--write` still calls the existing
   sync behavior via injected runner. Use fake versions derived from the manifest so tests never
   hit the network.
-- [ ] **Step 2: Run** `pnpm exec tsx --test tools/version-manifest/tests/*.test.ts` and confirm
+- [x] **Step 2: Run** `pnpm exec tsx --test tools/version-manifest/tests/*.test.ts` and confirm
   failure.
-- [ ] **Step 3: Implement** async CLI/report/format helpers, wire shared registry + freshness,
+- [x] **Step 3: Implement** async CLI/report/format helpers, wire shared registry + freshness,
   update cli tests and any existing tests expecting the old `Manifest valid` output.
-- [ ] **Step 4: Run** `pnpm exec tsx --test tools/version-manifest/tests/*.test.ts`,
+- [x] **Step 4: Run** `pnpm exec tsx --test tools/version-manifest/tests/*.test.ts`,
   `pnpm test`, `pnpm run typecheck`, `pnpm run validate:manifest` (real registry JSON output).
   Expected: pass and valid JSON.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tools/version-manifest/cli.ts tools/version-manifest/tests/cli.test.ts \
@@ -325,17 +327,17 @@ git commit -m "feat(manifest): make validate:manifest JSON-first with freshness"
   permissions); update workflow tests to assert the new command, pnpm setup/install ordering,
   pinned actions, and no `check:releases` or npm usage.
 
-- [ ] **Step 1: Write failing tests** for: `--create-issues` creates one issue per package/group
+- [x] **Step 1: Write failing tests** for: `--create-issues` creates one issue per package/group
   and target version and prints created numbers/skipped markers; existing open/closed marker
   suppresses; group packages at same target version combine; missing token/repo exits 1 JSON with
   no network; validation/freshness failure exits 1 with `issues` absent/created empty and zero
   GitHub writes; workflow YAML test expects `pnpm run validate:manifest -- --create-issues`.
-- [ ] **Step 2: Run** targeted tests and confirm failure.
-- [ ] **Step 3: Implement** issue flag/env handling, issue planning/creation, JSON `issues`
+- [x] **Step 2: Run** targeted tests and confirm failure.
+- [x] **Step 3: Implement** issue flag/env handling, issue planning/creation, JSON `issues`
   output; update workflow YAML and workflow test.
-- [ ] **Step 4: Run** targeted tests, `pnpm test`, `pnpm run typecheck`, `actionlint
+- [x] **Step 4: Run** targeted tests, `pnpm test`, `pnpm run typecheck`, `actionlint
   .github/workflows/*.yaml`. Expected: pass.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add tools/version-manifest/cli.ts tools/version-manifest/tests/cli.test.ts \
@@ -365,15 +367,15 @@ git commit -m "feat(release-watch): create issues from manifest freshness report
 - No cross-tool imports remain; `tools/check-releases/` is removed; architecture tests list only
   current CLIs.
 
-- [ ] **Step 1: Update package/docs/tests** for alias and current commands; remove stale
+- [x] **Step 1: Update package/docs/tests** for alias and current commands; remove stale
   `check:releases` CLI references and update `docs/scripts.md` module/test map (include shared
   freshness/registry/release-issues/github-issues modules and tests).
-- [ ] **Step 2: Delete remaining check-releases files** after verifying no imports remain
+- [x] **Step 2: Delete remaining check-releases files** after verifying no imports remain
   (`grep -rn "check-releases" tools package.json .github docs`).
-- [ ] **Step 3: Run** `pnpm test`, `pnpm run typecheck`, `pnpm run validate:all`,
+- [x] **Step 3: Run** `pnpm test`, `pnpm run typecheck`, `pnpm run validate:all`,
   `pnpm run verify:examples` (installed workspace), `pnpm run check:releases`, `actionlint
   .github/workflows/*.yaml`. Expected: pass.
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add package.json tools/architecture.test.ts tools/version-manifest/tests \
@@ -397,24 +399,24 @@ git commit -m "refactor(manifest): retire duplicate check-releases CLI" \
 - Consumes: final JSON report shape, flags, failure/exit behavior, issue granularity, and
   weekly workflow from Tasks 1–7.
 
-- [ ] **Step 1: Create `docs/tools/version-manifest.md`** as the canonical CLI guide: usage,
+- [x] **Step 1: Create `docs/tools/version-manifest.md`** as the canonical CLI guide: usage,
   default JSON example and field/check table, `packages[].updates` semantics, exit-code rules,
   `--text`, `--fail-on-outdated`, `--create-issues`, `--write`, `--help`, freshness failure
   behavior, shared modules, and links to `docs/version-manifest.md` / `tools/version-manifest/`.
   Link it from `docs/index.md` and `docs/scripts.md`; keep `docs/version-manifest.md` focused on
   manifest format/workflow and point it to the tool guide.
-- [ ] **Step 2: Update `docs/version-manifest.md`** with the default JSON report example/field
+- [x] **Step 2: Update `docs/version-manifest.md`** with the default JSON report example/field
   table, `--text`, `--fail-on-outdated`, `--create-issues`, `--write`, `--help`, exit-code rules,
   per-line `updates`, registry failure behavior, and one issue per package/group and target
   version. Remove `--offline`/old human-default descriptions; keep generated deps/pnpm workflow
   accurate.
-- [ ] **Step 3: Update README/AGENTS/CLAUDE/docs/scripts** command lists and workflow summary
+- [x] **Step 3: Update README/AGENTS/CLAUDE/docs/scripts** command lists and workflow summary
   (`validate:manifest` primary, `check:releases` alias, `validate:manifest --create-issues` in
   release-watch).
-- [ ] **Step 4: Run full verification** `pnpm test`, `pnpm run typecheck`, `pnpm run
+- [x] **Step 4: Run full verification** `pnpm test`, `pnpm run typecheck`, `pnpm run
   validate:all`, `pnpm run verify:examples`, `pnpm run check:releases`, `actionlint
   .github/workflows/*.yaml`. Expected: pass.
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docs/tools/version-manifest.md docs/version-manifest.md docs/index.md docs/scripts.md \

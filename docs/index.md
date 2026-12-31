@@ -99,11 +99,10 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 - `pnpm run typecheck` — TypeScript typecheck for tools/.
 - `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
 - `pnpm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
-- `pnpm run validate:manifest` — validate `frontend-skills-lock.json`, generated example deps, root tooling, and version
-  drift in docs and skills.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.
-- `pnpm run check:releases` — report newer in-line and new-line package releases from npm; `--create-issues` opens
-  deduplicated GitHub issues.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
 - `pnpm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks against the
   generated dependency workspace.
 - `pnpm run lint:md` / `pnpm run format:check` — Markdown lint and Prettier check.

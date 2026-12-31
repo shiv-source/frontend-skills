@@ -257,11 +257,10 @@ Run these before every task commit:
 - `pnpm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
 - `pnpm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in
   CI).
-- `pnpm run validate:manifest` — schema, semver lines, skill references, generated example deps, root tooling drift, and
-  version drift in docs and skills.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
-- `pnpm run check:releases` — report newer in-line and new-line package versions from npm; `--create-issues` opens
-  deduplicated GitHub issues.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
 - `pnpm run verify:examples` — strict example verification harness with Tier 2/3 checks (baseline-aware; empty baseline
   at H23).
 - `pnpm exec tsx tools/validate-skills/index.ts --check-links` — opt-in network source-status/fragment check for the

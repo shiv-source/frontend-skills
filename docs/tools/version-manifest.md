@@ -1,63 +1,149 @@
 # version-manifest
 
-Validates `frontend-skills-lock.json` and its generated dependency workspace, and validates version drift between the
-manifest and repository docs/skills.
+Validates `frontend-skills-lock.json`, its generated pnpm workspace, repository version drift, and every tracked package
+against npm. By default it emits a JSON report and can create deduplicated GitHub issues from that same report.
 
 ## Usage
 
 ```bash
 pnpm run validate:manifest
+pnpm run validate:manifest -- --text
+pnpm run validate:manifest -- --fail-on-outdated
+pnpm run validate:manifest -- --create-issues
 pnpm run sync:example-deps
-pnpm exec tsx tools/version-manifest/index.ts [--write]
+pnpm exec tsx tools/version-manifest/index.ts [flags]
 ```
+
+`pnpm run check:releases` is a thin alias for `validate:manifest --text`.
 
 ### Flags
 
-| Flag      | Effect                                                                                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--write` | Regenerate `tools/verify-examples/deps/package.json`, refresh `pnpm-lock.yaml`, and reinstall the workspace before validating. Equivalent to `sync:example-deps`. |
-| `--help`  | Print usage and exit 0.                                                                                                                                           |
+| Flag                 | Effect                                                                                                                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--text`             | Print the human-readable checklist and freshness summary instead of JSON.                                                                                                                      |
+| `--fail-on-outdated` | Exit 1 when any package is behind npm. Without it, outdated packages are reported with `upToDate: false` and exit 0 when consistency/freshness checks pass.                                    |
+| `--create-issues`    | After validation and freshness pass, open one issue per package/group and target version. Requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; creates nothing on validation or freshness failure. |
+| `--write`            | Regenerate `tools/verify-examples/deps/package.json`, refresh `pnpm-lock.yaml`, and reinstall the workspace before validating. Equivalent to `sync:example-deps`.                              |
+| `--help`             | Print usage and exit 0.                                                                                                                                                                        |
 
-Unknown flags print `Unknown flag: <flag>` and exit 1.
+There is no offline mode: freshness against npm is always checked. Unknown flags print `Unknown flag: <flag>` and
+exit 1.
 
-## What it checks
+## JSON report
 
-- Schema and metadata in `frontend-skills-lock.json`: package-name keys, `line`, `verified`, `verifiedAt`, `releaseUrl`,
-  `sourceUrl`, `skills`, optional `group`, top-level `description`, and non-future ISO timestamps.
-- Semver lines, lockstep groups (`tailwind`, `next`, `axe`) sharing line and verified version, skill references, and
-  HTTPS URL parsing.
-- Generated `tools/verify-examples/deps/package.json` exact contents and the `tools/verify-examples/deps` importer in
-  root `pnpm-lock.yaml`.
-- Root `package.json` tooling allowlist, shared-version drift, disallowed dependency maps, and the root pnpm importer.
+Default stdout is pretty-printed JSON with one trailing newline and no human text mixed in:
+
+```json
+{
+  "schemaVersion": 1,
+  "command": "validate:manifest",
+  "manifest": "frontend-skills-lock.json",
+  "valid": true,
+  "upToDate": false,
+  "packageCount": 28,
+  "outdatedCount": 1,
+  "checks": {
+    "schema": { "ok": true, "errors": [] },
+    "deps": { "ok": true, "errors": [] },
+    "root": { "ok": true, "errors": [] },
+    "drift": { "ok": true, "errors": [] },
+    "freshness": { "ok": true, "errors": [] }
+  },
+  "packages": [
+    {
+      "name": "react",
+      "line": "19.3.x",
+      "verified": "19.3.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "latest": "20.0.0",
+      "inLineLatest": "19.3.2",
+      "status": "outdated",
+      "updates": [
+        { "line": "19.3.x", "version": "19.3.2", "kind": "in-line" },
+        { "line": "19.4.x", "version": "19.4.0", "kind": "new-line" },
+        { "line": "20.0.x", "version": "20.0.0", "kind": "new-line" }
+      ],
+      "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
+      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    }
+  ],
+  "errors": []
+}
+```
+
+Field semantics:
+
+- `valid`: schema, generated dependencies, root tooling, and drift checks all passed.
+- `upToDate`: freshness check succeeded and `outdatedCount` is 0.
+- `checks`: each check has `ok` and `errors`; `errors` is flattened from the non-freshness checks.
+- `packages`: one entry per manifest package in sorted name order; `updates` lists the latest stable version for each
+  newer `major.minor` line (`in-line` for the tracked `line`, `new-line` for other lines). `latest` and `inLineLatest`
+  are `null` when no stable version exists.
+- `issues` (only with `--create-issues`): `{ "created": number[], "skipped": string[] }`, where `created` holds new
+  GitHub issue numbers and `skipped` holds markers suppressed by existing open or closed issues.
+
+## Checks
+
+- Manifest schema and metadata: package-name keys, `line`, `verified`, `verifiedAt`, `releaseUrl`, `sourceUrl`,
+  `skills`, optional `group`, top-level `description`, real non-future timestamps, HTTPS URLs.
+- Semver lines, lockstep group consistency (`tailwind`, `next`, `axe`), skill references, and skill coverage.
+- Generated `tools/verify-examples/deps/package.json` exact contents, the `tools/verify-examples/deps` importer in root
+  `pnpm-lock.yaml`, and the root importer.
+- Root `package.json` tooling allowlist, shared-version drift, and disallowed dependency maps.
 - Version drift in `docs/research/version-matrix.md`, `docs/authoring.md`, skill `**Version:**` lines, and reference
-  `**Version:**` lines; every skill directory must be mapped.
-- Skill `**Version:**` tokens must match manifest verified versions for that skill, ignoring Node.js runtime floors in
-  reference lines.
+  `**Version:**` lines.
+- npm freshness: full registry version list per tracked package, ignoring prereleases, build metadata, `v`-prefixed, and
+  malformed versions. Registry/network failure sets `checks.freshness.ok` to `false` and exits 1.
 
-## Output and exit codes
+## Exit codes
 
-- Exit `0`: `Manifest valid: N packages`
-- Exit `1`: validation errors on stderr and `Manifest validation failed with N error(s)` on stdout; file read/parse
-  failures print an error and exit 1.
+- `0`: consistency valid; freshness succeeded; either all packages current or behind packages reported without
+  `--fail-on-outdated`.
+- `1`: consistency failure, freshness failure, or outdated packages with `--fail-on-outdated`. On failure with
+  `--create-issues`, `issues.created` is empty and no GitHub writes occur.
+- `--help` always prints text usage and exits 0.
+
+## Human output
+
+`--text` prints a checklist and lists behind packages:
 
 ```text
-$ pnpm run validate:manifest
 Manifest valid: 28 packages
+  ✓ Schema and metadata
+  ✓ Generated example deps and pnpm lockfile importer
+  ✓ Root tooling and pnpm root importer
+  ✓ Skill, reference, and docs drift
+  ⚠ npm freshness: 1 package(s) behind
+    react: verified 19.3.1 (line 19.3.x); in-line 19.3.2; latest 20.0.0
 ```
+
+## Issue creation
+
+`--create-issues` requires `GITHUB_TOKEN` and `GITHUB_REPOSITORY`; missing values produce a JSON error report with
+`valid: false`, empty `issues`, exit 1, and no network calls. After all registry calls and analysis succeed, it lists
+all open and closed issues, plans one issue per package/group and target version, creates the `version-watch` label if
+needed, and creates only new plans. Group members combine only when they share the same target version. Issue bodies use
+a Markdown table with package, tracked line, verified version/timestamp, target line/version, kind, skills, and
+release/source links. Registry, pagination, origin, loop, and timeout errors prevent issue writes.
+
+The scheduled `Release Watch` workflow runs Sundays at 03:00 UTC and on manual dispatch with
+`pnpm run validate:manifest -- --create-issues`.
 
 ## Generated dependency workspace
 
 `pnpm run sync:example-deps` writes `tools/verify-examples/deps/package.json`, runs
 `pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile` and `pnpm install --frozen-lockfile`, then
-validates the workspace. It is the only supported way to refresh the pinned example dependency workspace; do not
-hand-edit generated files.
+validates the workspace. Do not hand-edit generated files.
 
 ## Files and tests
 
 - Entry: `tools/version-manifest/index.ts`; CLI: `tools/version-manifest/cli.ts`
+- Report formatting: `tools/version-manifest/report.ts`
 - Validation: `validate.ts`, `deps.ts`, `drift.ts`
-- Manifest types/loader: `tools/shared/version-manifest.ts`
-- Tests: `tools/version-manifest/tests/*.test.ts`
+- Shared modules: `tools/shared/package-freshness.ts`, `npm-registry.ts`, `release-issues.ts`, `github-issues.ts`,
+  `version-manifest.ts`
+- Tests: `tools/version-manifest/tests/*.test.ts`, `tools/shared/tests/*.test.ts`
 - Format guide: [version manifest guide](../version-manifest.md)
 
 ## Related

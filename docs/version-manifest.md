@@ -87,10 +87,12 @@ Do not add `group` to packages that release independently; a one-package group a
    affected skill `**Version:**` lines.
 4. Run `pnpm run validate:manifest`, then `pnpm test` and `pnpm run verify:examples`.
 
-`pnpm run validate:manifest` checks the schema, package semver lines and `verifiedAt` timestamps, skill references,
-release URLs, exact generated dependency files and root `pnpm-lock.yaml` importer, shared root tooling versions, and
-drift in the version matrix, authoring table, skill version lines, and reference version lines. Root `package.json` may
-only list repository tooling; a tracked skill package in root devDependencies fails.
+`pnpm run validate:manifest` emits a JSON report by default. It checks the schema, package semver lines and `verifiedAt`
+timestamps, skill references, release URLs, exact generated dependency files and root `pnpm-lock.yaml` importer, shared
+root tooling versions, and drift in the version matrix, authoring table, skill version lines, and reference version
+lines. It also checks every tracked package against npm, listing the latest stable version per newer `major.minor` line
+(`updates`); see the [`version-manifest` CLI guide](tools/version-manifest.md). Root `package.json` may only list
+repository tooling; a tracked skill package in root devDependencies fails.
 
 ## Generated example dependencies
 
@@ -105,27 +107,30 @@ pnpm install --frozen-lockfile
 
 ## Release watch
 
-`pnpm run check:releases` reads every published version for each tracked package from npm and ignores prereleases, build
-metadata, and malformed versions. For each package it reports:
+`pnpm run validate:manifest` reads every published version for each tracked package from npm and ignores prereleases,
+build metadata, and malformed versions. Every package entry in its JSON report has `latest`, `inLineLatest`, `status`
+(`current` or `outdated`), and `updates` with the latest stable version for each newer `major.minor` line. For example,
+`react 19.3.1` against `19.3.2`, `19.4.0`, and `20.0.0` lists all three updates (`in-line`, `new-line`, `new-line`).
+Behind packages are reported with `upToDate: false` and `outdatedCount`; add `--fail-on-outdated` to exit 1, or `--text`
+for the human checklist. A registry failure sets `checks.freshness.ok` to `false` and exits 1.
 
-- **In-line update:** a newer stable version inside `line` (for example `19.3.1` to `19.3.2`), including backport
-  patches published after a newer major line exists. Verify the skill and bump `verified`.
-- **New-line update:** the newest stable version outside `line` (for example `20.0.0`). Decide whether the skill's
-  baseline should move, including any breaking-change review.
-
-The `Release Watch` workflow runs every Sunday at 03:00 UTC and on manual dispatch with `issues: write` permission. With
-`--create-issues` it fetches and analyzes every package before any write, lists all issues open and closed, and opens
-one issue per group or ungrouped package and target version. Each issue body ends with a hidden marker such as
-`<!-- version-watch:pkg:react@19.3.2 -->` or `<!-- version-watch:group:tailwind@4.3.6 -->`; an existing open or closed
-issue with that marker suppresses a duplicate, so closing an issue means "seen or decided". A newer target version still
-opens a new issue. Issues carry the `version-watch` label and render affected packages as a Markdown table with each
-package's manifest `releaseUrl` linked for upstream release notes.
+The `Release Watch` workflow runs every Sunday at 03:00 UTC and on manual dispatch with `issues: write` permission. It
+runs `pnpm run validate:manifest -- --create-issues`. After validation and freshness succeed, the CLI fetches all
+existing issues (open and closed), plans one issue per package/group and target version, and writes only new plans.
+Validation or freshness failure creates no issues. Each issue body uses a Markdown table with tracked line, verified
+version/timestamp, target line/version, kind, skills, and release/source links, and ends with a hidden marker such as
+`<!-- version-watch:pkg:react@19.3.2 -->` or `<!-- version-watch:group:tailwind@4.3.6 -->`. An existing open or closed
+issue with that marker suppresses a duplicate, so closing an issue means "seen or decided"; a newer target version still
+opens a new issue. Issues carry the `version-watch` label.
 
 ## Commands
 
-| Command                                      | Purpose                                                                                        |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `pnpm run validate:manifest`                 | Validate the manifest, schema, generated deps, root tooling, and docs/skill drift.             |
-| `pnpm run sync:example-deps`                 | Regenerate the pinned example dependency workspace from the manifest.                          |
-| `pnpm run check:releases`                    | Report newer in-line and new-line package versions without changing GitHub.                    |
-| `pnpm run check:releases -- --create-issues` | Open deduplicated issues; needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY` or `--repo owner/name`. |
+| Command                                            | Purpose                                                                    |
+| -------------------------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm run validate:manifest`                       | JSON validation report plus npm freshness per package/release line.        |
+| `pnpm run validate:manifest -- --text`             | Human checklist and freshness summary.                                     |
+| `pnpm run validate:manifest -- --fail-on-outdated` | Exit 1 when any tracked package is behind npm.                             |
+| `pnpm run validate:manifest -- --create-issues`    | Open deduplicated issues; needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.    |
+| `pnpm run validate:manifest -- --write`            | Regenerate and install the example dependency workspace before validating. |
+| `pnpm run sync:example-deps`                       | Regenerate the pinned example dependency workspace from the manifest.      |
+| `pnpm run check:releases`                          | Alias for `validate:manifest --text`.                                      |
