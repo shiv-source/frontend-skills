@@ -52,7 +52,7 @@ and exit 1. Paths outside `skills/` are rejected.
 - Exit `1`: validation errors printed to stderr with file/rule details and a failure summary.
 
 ```text
-Freshness: 110/110 reference(s) dated; 0 stale (>180 days)
+Freshness: 117/117 reference(s) dated; 0 stale (>180 days)
 Validated 9 skill(s): no issues
 ```
 

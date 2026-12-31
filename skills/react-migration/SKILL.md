@@ -1,22 +1,22 @@
 ---
 name: react-migration
 description:
-  Use when upgrading React 19.0 to 19.1, 19.1 to 19.2, or 19.2 to 19.3 in one hop, checking compatibility, deprecations,
-  security-sensitive behavior, tooling constraints, or verifying a stepwise migration.
+  Use when upgrading React 18.3 to 19.0, 19.0 to 19.1, 19.1 to 19.2, or 19.2 to 19.3 in one hop, checking compatibility,
+  deprecations, security, tooling, or verifying a stepwise migration.
 ---
 
 # React Migration
 
-**Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Hops: React 19.0.x → 19.1.x,
-19.1.x → 19.2.x, and 19.2.x → 19.3.x.
+**Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Hops: React 18.3.x → 19.0.x,
+19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x.
 
-Apply one hop at a time; keep failures attributable to one release and do not combine hops, adoption, or cleanup.
+Apply one hop at a time; keep failures attributable to one release; do not combine hops, adoption, or cleanup.
 
 ## Project check
 
 - **Eligibility:** inspect exact installed `react`/`react-dom`, package manager, lockfile, workspaces, rendering roots,
-  type packages, compiler/lint setup, framework, existing validation commands, and current minor. Accept only 19.0.x →
-  19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 19.0, at or beyond the target, or on React
+  type packages, compiler/lint setup, framework, existing validation commands, and current minor. Accept only 18.3.x →
+  19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 18.3, at or beyond the target, or on React
   Native/Expo/non-DOM renderers.
 - **Verified windows:** read hop index for floor, target, reviewed patches, and trigger. Resolve actual start/target
   patches. Within the window, proceed. Later target: pin the verified target or review every intervening patch, add to
@@ -53,17 +53,18 @@ triage. Never load multiple hop sets in one task.
 
 | Task            | Index                                |
 | --------------- | ------------------------------------ |
+| 18.3.x → 19.0.x | [18.3 → 19.0](18.3-to-19.0/index.md) |
 | 19.0.x → 19.1.x | [19.0 → 19.1](19.0-to-19.1/index.md) |
 | 19.1.x → 19.2.x | [19.1 → 19.2](19.1-to-19.2/index.md) |
 | 19.2.x → 19.3.x | [19.2 → 19.3](19.2-to-19.3/index.md) |
 
 ## Scope and fallback
 
-Web/React DOM only. Do not upgrade frameworks, migrate React 18, support React Native/Expo/non-DOM, teach new APIs,
-adopt features, fix unrelated bugs, modernize build tooling, or create tracking files in the consumer project. New APIs
-are named only to recognize and defer. `react` owns current API usage; `nextjs-migration` will own framework upgrades.
-Without `react`, follow this skill and the official upgrade guide. Without `nextjs-migration`, stop at the framework
-support and effective-runtime checks.
+Web/React DOM only. Do not upgrade frameworks, migrate React 18.0–18.2, support React Native/Expo/non-DOM, teach APIs,
+adopt features, fix unrelated bugs, modernize tooling, or create tracking files. New APIs are named only to recognize
+and defer. `react` owns current API usage; `nextjs-migration` will own framework upgrades. Without `react`, follow this
+skill and the official upgrade guide. Without `nextjs-migration`, stop at the framework support and effective-runtime
+checks.
 
 ### Ownership
 
@@ -107,9 +108,9 @@ rollback is a failed migration. Never overwrite unrelated work.
 
 ## Validation
 
-Before applying, confirm window and effective runtime; after applying, run the floor and matching checklist checks,
-compare to baseline, and load `coverage.md` for closeout. Recheck the hop line's official patches before shipping; a new
-patch invalidates the claim until reviewed or pinned. Record source date, exact versions, commands, and results. Do not
-accept a hop without its gate and release verification. Sources:
-[React 19.2](https://react.dev/blog/2025/10/01/react-19-2), [React 19.3](https://react.dev/blog/2026/09/09/react-19-3),
+Before applying, confirm window and runtime; after applying, run the floor and checklist checks, compare to baseline,
+and load `coverage.md` for closeout. Recheck the hop line's official patches before shipping; a new patch invalidates
+the claim until reviewed or pinned. Record source date, exact versions, commands, and results. Do not accept without
+gate and release verification. Sources: [React 19.2](https://react.dev/blog/2025/10/01/react-19-2),
+[React 19.3](https://react.dev/blog/2026/09/09/react-19-3),
 [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) (accessed 2026-12-31).

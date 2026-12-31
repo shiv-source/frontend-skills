@@ -94,9 +94,9 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | `web-performance` | Stable Core Web Vitals                   | Metric definitions independent of framework versions          |
 | `debugging`       | Current stable framework/tool lines      | Use version-matched docs bundled with the installed framework |
 
-`react-migration` owns the verified 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x hop windows. Historical hop
-lines are evidence in the research note and hop files, not manifest entries; the parsed Target baseline cell above
-contains only the current manifest line.
+`react-migration` owns the verified 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x hop windows.
+Historical hop lines are evidence in the research note and hop files, not manifest entries; the parsed Target baseline
+cell above contains only the current manifest line.
 
 - Detect installed versions and configuration in `## Project check`; never assume the baseline. The validator requires
   each `SKILL.md` to contain a concrete version-gate/upgrade cue (for example below-gate guidance, migration notes, or a

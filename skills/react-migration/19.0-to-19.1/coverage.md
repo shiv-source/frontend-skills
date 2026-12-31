@@ -35,9 +35,9 @@ belongs to the `react` skill after the hop.
 
 ## Explicit non-goals
 
-Do not include React 19.1 → 19.2 or 19.2 → 19.3, React 18 migration, framework upgrades, React Native/Expo/non-DOM
-renderers, feature adoption, optional compiler or lint-rule adoption, unrelated bug fixes, build/package-manager
-modernization, or consumer tracking files in this hop.
+Do not include React 18.3 → 19.0, React 19.1 → 19.2 or 19.2 → 19.3, React 18.0–18.2 migration, framework upgrades, React
+Native/Expo/non-DOM renderers, feature adoption, optional compiler or lint-rule adoption, unrelated bug fixes,
+build/package-manager modernization, or consumer tracking files in this hop.
 
 ## Sources
 

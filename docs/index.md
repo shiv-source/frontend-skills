@@ -49,21 +49,21 @@ Verified on **2026-12-30** from npm metadata, official documentation, and releas
 The research directory is the evidence base for skill claims. It is not the operational skill guidance and is not
 installed into consumer projects.
 
-| Document                                       | Use it for                                                                                            |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [Research index](research/index.md)            | Topic map, baseline snapshot, open issues, and the rules for reading the corpus.                      |
-| [Conventions](research/conventions.md)         | Agent Skills layout, frontmatter limits, progressive disclosure, and repository placement rules.      |
-| [Version matrix](research/version-matrix.md)   | Current versions, minimum requirements, deprecated APIs, and proposed skill version gates.            |
-| [Architecture](research/architecture.md)       | Skill ownership, dependency direction, composition scenarios, and validation strategy.                |
-| [React](research/react.md)                     | React 19.3 APIs, compiler, rendering, forms, SSR, and testing considerations.                         |
-| [React migration](research/react-migration.md) | Stepwise React 19.0 → 19.1, 19.1 → 19.2, and 19.2 → 19.3 patch evidence, probes, and required checks. |
-| [Next.js](research/nextjs.md)                  | Next.js 16.5 App Router, Cache Components, boundaries, security, and tooling.                         |
-| [Redux Toolkit](research/redux-toolkit.md)     | Store design, TypeScript, React bindings, SSR, and Next.js integration.                               |
-| [RTK Query](research/rtk-query.md)             | Endpoint cache, current 2.x behavior, framework integration, and SSR limits.                          |
-| [Tailwind CSS](research/tailwind-css.md)       | v4.3 setup, CSS-first configuration, tokens, variants, and source scanning.                           |
-| [Accessibility](research/accessibility.md)     | WCAG 2.2 AA, WAI-ARIA 1.2, APG patterns, and testing.                                                 |
-| [Web performance](research/web-performance.md) | Core Web Vitals, field and lab diagnosis, and optimization levers.                                    |
-| [Debugging](research/debugging.md)             | Investigation workflow and current browser, React, Next.js, and Redux tools.                          |
+| Document                                       | Use it for                                                                                                |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [Research index](research/index.md)            | Topic map, baseline snapshot, open issues, and the rules for reading the corpus.                          |
+| [Conventions](research/conventions.md)         | Agent Skills layout, frontmatter limits, progressive disclosure, and repository placement rules.          |
+| [Version matrix](research/version-matrix.md)   | Current versions, minimum requirements, deprecated APIs, and proposed skill version gates.                |
+| [Architecture](research/architecture.md)       | Skill ownership, dependency direction, composition scenarios, and validation strategy.                    |
+| [React](research/react.md)                     | React 19.3 APIs, compiler, rendering, forms, SSR, and testing considerations.                             |
+| [React migration](research/react-migration.md) | Stepwise React 18.3 → 19.0, 19.0 → 19.1, 19.1 → 19.2, and 19.2 → 19.3 patch evidence, probes, and checks. |
+| [Next.js](research/nextjs.md)                  | Next.js 16.5 App Router, Cache Components, boundaries, security, and tooling.                             |
+| [Redux Toolkit](research/redux-toolkit.md)     | Store design, TypeScript, React bindings, SSR, and Next.js integration.                                   |
+| [RTK Query](research/rtk-query.md)             | Endpoint cache, current 2.x behavior, framework integration, and SSR limits.                              |
+| [Tailwind CSS](research/tailwind-css.md)       | v4.3 setup, CSS-first configuration, tokens, variants, and source scanning.                               |
+| [Accessibility](research/accessibility.md)     | WCAG 2.2 AA, WAI-ARIA 1.2, APG patterns, and testing.                                                     |
+| [Web performance](research/web-performance.md) | Core Web Vitals, field and lab diagnosis, and optimization levers.                                        |
+| [Debugging](research/debugging.md)             | Investigation workflow and current browser, React, Next.js, and Redux tools.                              |
 
 ## Repository layout
 

@@ -5,8 +5,8 @@
 
 ## Intent
 
-Add a standalone `react-migration` skill that lets a coding agent move a web React application from React 19.0.x to
-19.1.x, then 19.1.x to 19.2.x, and then 19.2.x to 19.3.x, one hop at a time.
+Add a standalone `react-migration` skill that lets a coding agent move a web React application from React 18.3.x to
+19.0.x, then 19.0.x to 19.1.x, then 19.1.x to 19.2.x, and then 19.2.x to 19.3.x, one hop at a time.
 
 Each hop is a separate, reviewable, revertible change that passes its own gate before the next hop starts. The point is
 to keep failures attributable to one minor release instead of combining two releases, new-feature adoption, and
@@ -28,10 +28,10 @@ owns the decision procedure and the compatibility work specific to each supporte
 
 ## Non-goals
 
-- Migrating React 18, or React 19.3 to a later minor.
+- Migrating React 18.0–18.2, or React 19.3 to a later minor.
 - Upgrading Next.js, Remix, React Router, or another framework.
 - React Native, Expo, or non-DOM renderers.
-- Teaching new React 19.1, 19.2, or 19.3 APIs or rewriting applications to use them.
+- Teaching new React 19.0–19.3 APIs or rewriting applications to use them.
 - Fixing unrelated bugs, upgrading a package manager, or modernizing build tooling.
 - Modifying a consumer project from this repository. The skill guides an agent working in that project.
 
@@ -39,7 +39,7 @@ owns the decision procedure and the compatibility work specific to each supporte
 
 The skill fails if it:
 
-- jumps from 19.0 to 19.2 or from 19.1 to 19.3 in one step;
+- jumps from 18.3 to 19.1, 19.0 to 19.2, or 19.1 to 19.3 in one step;
 - certifies a migration from `package.json` while a server or client root still executes another React copy;
 - claims coverage for a patch or framework runtime that was not verified;
 - treats every new API in a release as part of the upgrade;
@@ -81,6 +81,14 @@ The skill fails if it:
 ```text
 skills/react-migration/
   SKILL.md
+  18.3-to-19.0/
+    index.md
+    checklist.md
+    tooling-and-types.md
+    runtime-compatibility.md
+    security.md
+    deprecations-and-removals.md
+    coverage.md
   19.0-to-19.1/
     index.md
     checklist.md
@@ -149,8 +157,8 @@ index to its own parts, nowhere else.
 
 Before changing versions, determine the installed exact React and React DOM versions, package manager, lockfile,
 workspaces, rendering roots, type packages, compiler and lint setup, framework, existing validation commands, and
-current minor. Accept only 19.0.x → 19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 19.0, at or beyond the
-target, or on an unsupported renderer.
+current minor. Accept only 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 18.3, at
+or beyond the target, or on an unsupported renderer.
 
 Each hop declares an evidence window: the oldest supported starting patch, the verified target patch, and every official
 patch release between them that was reviewed. Version lines still use `X.Y.x`; exact patches live in the index body and
@@ -291,6 +299,12 @@ default. Closeout always loads `coverage.md`. Loading more than one hop set in o
 
 ## Hop boundaries
 
+The 18.3-to-19.0 set covers the React 19 breaking-change and warning baseline: removed legacy React and React DOM APIs,
+new deprecations, render error reporting, ref-as-prop and cleanup behavior, StrictMode changes, Suspense/hydration
+reporting, the modern JSX transform and TypeScript breaking changes, URL/error-info security changes, and RSC patch
+hardening. 18.3.1 warnings are the preflight inventory; new 19.0 features are defer-only unless existing behavior
+requires investigation.
+
 The 19.0-to-19.1 set covers only the delta introduced in 19.1 that affects an application already on 19.0. Initial
 source review shows development-only Owner Stacks and `captureOwnerStack`, broadened Suspense/hydration support, the
 `useId` format change, a development effect warning, production `act` removal, HTML comment container removal, the
@@ -351,10 +365,10 @@ The example harness walks all Markdown under a skill, so new set files enter it 
 `migration` fence label; no unlabelled TypeScript or TypeScript-like snippet is added, and the example baseline is not
 expanded to accommodate the skill.
 
-The shared example environment is pinned to React 19.3, so it cannot prove 19.0, 19.1, or 19.2 behavior. Historical
-behavior is verified in temporary workspaces with the exact starting and target versions, with commands and results
-recorded in the research note and task commit. `validate:all` and `verify:examples` are both required before each commit
-because the latter is not part of the former.
+The shared example environment is pinned to React 19.3, so it cannot prove 18.3, 19.0, 19.1, or 19.2 behavior.
+Historical behavior is verified in temporary workspaces with the exact starting and target versions, with commands and
+results recorded in the research note and task commit. `validate:all` and `verify:examples` are both required before
+each commit because the latter is not part of the former.
 
 ### Version manifest and sources
 
@@ -379,9 +393,9 @@ recipes, validation, tool, CI, and pull-request documentation. This includes at 
 non-specific. Dated audit reports and completed plans are left as history. The research index gains the new evidence
 note.
 
-The existing `react` skill gets one narrow handoff: below-gate guidance names `react-migration` as optional for 19.0,
-19.1, and 19.2 projects and keeps the external upgrade guide as fallback. Its API guidance does not change. Ownership
-and optional dependency direction add the same handoff while keeping both skills standalone.
+The existing `react` skill gets one narrow handoff: below-gate guidance names `react-migration` as optional for 18.3,
+19.0, 19.1, and 19.2 projects and keeps the external upgrade guide as fallback. Its API guidance does not change.
+Ownership and optional dependency direction add the same handoff while keeping both skills standalone.
 
 The work is tracked in a dedicated plan registered from `.plan/PLAN.md`. Documentation validation is extended to check
 that plan, or its links are verified by an equivalent command. Every plan task is one validated commit with

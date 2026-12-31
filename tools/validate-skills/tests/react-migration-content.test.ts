@@ -33,4 +33,9 @@ test('index routes each change ID to one owner and deprecations do not duplicate
   assert.equal((index190.match(/R19\.1-08/g) ?? []).length, 1)
   const deprecations190 = read('19.0-to-19.1/deprecations-and-removals.md')
   assert.doesNotMatch(deprecations190, /R19\.1-0[56]/)
+
+  const index183 = read('18.3-to-19.0/index.md')
+  assert.equal((index183.match(/R19\.0-08/g) ?? []).length, 1)
+  const deprecations183 = read('18.3-to-19.0/deprecations-and-removals.md')
+  assert.doesNotMatch(deprecations183, /R19\.0-(0[4-9]|1[0-5])/)
 })

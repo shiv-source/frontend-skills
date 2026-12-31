@@ -36,9 +36,9 @@ R19.3-07 and R19.3-08 cover stable View Transitions (`<ViewTransition>`, `addTra
 
 ## Explicit non-goals
 
-Do not include any further React minor, React 18 migration, earlier hops (19.0 → 19.1 or 19.1 → 19.2), framework
-upgrades, React Native/Expo/non-DOM renderers, feature adoption, optional compiler or lint-rule adoption, unrelated bug
-fixes, build/package-manager modernization, or consumer tracking files in this hop.
+Do not include any further React minor, React 18.0–18.2 migration, earlier hops (18.3 → 19.0, 19.0 → 19.1, or 19.1 →
+19.2), framework upgrades, React Native/Expo/non-DOM renderers, feature adoption, optional compiler or lint-rule
+adoption, unrelated bug fixes, build/package-manager modernization, or consumer tracking files in this hop.
 
 ## Sources
 
