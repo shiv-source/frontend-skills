@@ -8,9 +8,9 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run project check; confirm window, runtime/framework, baseline (may be red), security/advisory
-   triage (unknown present). Start at 18.3.1 warnings; stop on mixed/non-target copies, missing framework support, or
-   unverified window.
+1. **Preconditions:** run project check; confirm window, runtime/framework/peer, baseline (may be red),
+   security/advisory triage (unknown present). Start at 18.3.1; stop on mixed/non-target copies, missing framework
+   support, or unverified window.
 2. **Apply step only:** set React/React DOM and lockfile to 19.0.9 (or pin), type packages matching React minor line;
    tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Rows:** complete applicable `R19.0-NN` actions and classify every ID.

@@ -10,7 +10,7 @@ description:
 **Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Upgrades: React 18.3.x →
 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x.
 
-Do one step at a time; keep failures attributable to one release; do not combine steps, adoption, or cleanup.
+One step at a time; keep failures attributable to one release; do not combine steps, adoption, or cleanup.
 
 ## Project check
 
@@ -27,13 +27,14 @@ Do one step at a time; keep failures attributable to one release; do not combine
   pairing. Do not use overrides, forced resolutions, or peer overrides. Scope to one workspace or all sharing the copy.
   Framework React requires published support for exact target line and patch; a peer range can reject but not authorize.
   Verify server/client use target; stop if framework pins, vendors, patches another runtime, or requires an upgrade.
-  `nextjs-migration` will own framework upgrades; fallback is published support plus effective resolution.
-- **Tooling boundary:** change companion tooling during the step only when the existing tool cannot install, parse, or
-  build against target and the change is required to pass. Move a required upgrade with unrelated diagnostics to a
-  separate prerequisite. React Compiler upgrades and optional lint-rule adoption are separate tasks, never mixed into
-  the step. Track new diagnostics; do not suppress them.
+  `nextjs-migration` owns framework upgrades; fallback is published support plus effective resolution. Verify
+  third-party React peer dependency compatibility; never use `--force`/`--legacy-peer-deps`; incompatible libraries
+  stop.
+- **Tooling boundary:** change companion tooling only when it cannot install, parse, or build target and the change is
+  required. Move required upgrades with unrelated diagnostics to a prerequisite. Keep React Compiler and optional lint
+  adoption separate; track diagnostics, never suppress them.
 - **Baseline:** record checkout state, exact versions, commands, exit codes, and a normalized list of existing failures
-  and warnings. The baseline may be red; the gate compares against it.
+  and warnings. Baseline may be red; gate compares against it.
 
 ### Loading one step
 

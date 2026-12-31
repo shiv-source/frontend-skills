@@ -94,6 +94,24 @@ test('18.3 to 19.0 covers removed server/legacy APIs and the early-18 prerequisi
   assert.match(checklist193, /no API removal requires a source edit/i)
 })
 
+test('migration requires peer compatibility and names official codemods', () => {
+  const skill = read('SKILL.md')
+  assert.match(skill, /peer dependenc/i)
+  assert.match(skill, /--force|--legacy-peer-deps/)
+
+  const tooling190 = read('18.3-to-19.0/tooling-and-types.md')
+  assert.match(tooling190, /npx codemod@latest react\/19\/migration-recipe/)
+  assert.match(tooling190, /npx types-react-codemod@latest preset-19/)
+
+  for (const step of steps) {
+    assert.match(read(`${step}/checklist.md`), /peer|dependency compatib/i)
+    const tooling = read(`${step}/tooling-and-types.md`)
+    assert.match(tooling, /peer dependenc/i)
+    assert.match(tooling, /--force/)
+    assert.match(tooling, /--legacy-peer-deps/)
+  }
+})
+
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')
   assert.doesNotMatch(skill, /If start predates the floor or target resolves later/)

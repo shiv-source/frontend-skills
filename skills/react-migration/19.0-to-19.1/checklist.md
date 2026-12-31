@@ -8,9 +8,9 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be red),
-   security/advisory triage (unknown present). Stop on mixed/non-target copies, missing framework support/upgrade, or
-   unverified window.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework/peer support, baseline (may be
+   red), security/advisory triage (unknown present). Stop on mixed/non-target copies, missing framework support/upgrade,
+   or unverified window.
 2. **Apply only the step:** set React/React DOM and lockfile to 19.1.10 (or pin), type packages matching React minor
    line; companion tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete applicable `R19.1-NN` rows; classify every ID.

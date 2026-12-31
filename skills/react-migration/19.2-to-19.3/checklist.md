@@ -8,9 +8,9 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be red),
-   security/advisory triage (unknown present). Stop on mixed/multi/non-target copies, missing framework support/upgrade,
-   or unverified window.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework/peer support, baseline (may be
+   red), security/advisory triage (unknown present). Stop on mixed/multi/non-target copies, missing framework
+   support/upgrade, or unverified window.
 2. **Apply only the step:** set React/React DOM and lockfile to 19.3.1 (or pinned reviewed patch), type packages
    matching React minor line; verify tooling installs, parses, and builds target; tooling changes only under tooling
    boundary. No API removal requires a source edit; behavior/security checks may still need fixes; no feature adoption.

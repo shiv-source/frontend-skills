@@ -184,8 +184,9 @@ until reviewed or explicitly pinned.
 A declared dependency is not proof of the executing React. For each affected workspace and each server and client
 rendering root, enumerate every resolved `react` and `react-dom` copy. Stop on a second copy, a non-target copy, a
 workspace left on another minor, or a mixed server/client pairing. Do not use overrides, forced resolutions, or peer
-overrides to make the graph look correct. Scope the step to one workspace or to every workspace that shares the React
-copy.
+overrides to make the graph look correct. Audit third-party React peer dependencies and internals users; never use
+`--force` or `--legacy-peer-deps`; stop if a library lacks target support. Scope the step to one workspace or to every
+workspace that shares the React copy.
 
 For framework-managed React, published support for the exact target line and patch is required. A peer range can reject
 a step but cannot authorize one. Verify that both server and client rendering use the target React runtime; if the
@@ -193,9 +194,9 @@ framework pins, vendors, or patches a different runtime, or if the target requir
 `nextjs-migration` skill owns framework upgrades and prerequisites; the fallback here is the published-support and
 effective-resolution check.
 
-Type packages are chosen by published compatibility with the target runtime, not by matching runtime patch numbers.
-React Compiler, lint plugins, testing tools, and other companions must still install, parse, and build against the
-target before the step starts.
+Type packages use the matching React minor line, not runtime patch numbers, and must support the project's TypeScript
+version. React Compiler, lint plugins, testing tools, and other companions must still install, parse, and build against
+the target before the step starts.
 
 ### Tooling boundary
 
