@@ -1,9 +1,9 @@
 ---
 name: tailwind-css
 description:
-  Use when setting up, configuring, or reviewing Tailwind CSS 4.3 — CSS-first setup, build integrations, @theme tokens,
-  dark mode/runtime theming, source scanning, utilities, responsive/container queries, variants/states, class
-  composition, cascade/layers, forms/controls, v3 migration, or accessible-state and output mechanics.
+  Use when setting up, configuring, or reviewing Tailwind CSS — CSS-first setup, build integrations, @theme tokens, dark
+  mode/runtime theming, source scanning, utilities, responsive/container queries, variants/states, class composition,
+  cascade/layers, forms/controls, v3 migration, or accessible-state and output mechanics.
 ---
 
 # Tailwind CSS Engineering

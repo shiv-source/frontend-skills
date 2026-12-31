@@ -1,8 +1,8 @@
 ---
 name: redux-toolkit
 description:
-  Use when designing, reviewing, or integrating Redux Toolkit 2.17 client state — store and slice design, selectors,
-  entity adapters, thunks and listener middleware, React Redux bindings, per-request SSR stores, persistence/migration,
+  Use when designing, reviewing, or integrating Redux Toolkit client state — store and slice design, selectors, entity
+  adapters, thunks and listener middleware, React Redux bindings, per-request SSR stores, persistence/migration,
   middleware/DevTools, large-store architecture, or the Next.js App Router client-store boundary.
 ---
 

@@ -1,10 +1,10 @@
 ---
 name: react
 description:
-  Use when building, reviewing, or debugging React 19 applications — component architecture and file layout, one
-  component per file, custom/async/external-store hooks and Effects, memory and cleanup safety, components and state,
-  Actions and forms with useActionState/useOptimistic, transitions and Suspense, Activity/ViewTransition, React Compiler
-  and Rules-of-React linting, error boundaries, RSC and Server Function semantics, DOM/SSR hydration, security and CSP,
+  Use when building, reviewing, or debugging React applications — component architecture and file layout, one component
+  per file, custom/async/external-store hooks and Effects, memory and cleanup safety, components and state, Actions and
+  forms with useActionState/useOptimistic, transitions and Suspense, Activity/ViewTransition, React Compiler and
+  Rules-of-React linting, error boundaries, RSC and Server Function semantics, DOM/SSR hydration, security and CSP,
   TypeScript patterns, or React testing.
 ---
 

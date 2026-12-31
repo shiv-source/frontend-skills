@@ -1,7 +1,7 @@
 ---
 name: rtk-query
 description:
-  Use when designing, reviewing, or integrating RTK Query 2.17 server-state cache — API endpoints, base queries, cache
+  Use when designing, reviewing, or integrating RTK Query server-state cache — API endpoints, base queries, cache
   lifecycle, tag invalidation, mutations, optimistic updates, streaming updates, infinite queries/pagination, Standard
   Schema validation, retry/auth-refresh base queries, code splitting/multi-API, lazy hooks, React/Next.js client
   fetching, or SSR limits.

@@ -1,8 +1,8 @@
 ---
 name: react-migration
 description:
-  Use when upgrading React 18.3 to 19.0, 19.0 to 19.1, 19.1 to 19.2, or 19.2 to 19.3 in one hop, checking compatibility,
-  deprecations, security, tooling, or verifying a stepwise migration.
+  Use when upgrading React one minor version at a time, checking compatibility, deprecations, security, tooling, or
+  verifying a migration across supported versions.
 ---
 
 # React Migration
