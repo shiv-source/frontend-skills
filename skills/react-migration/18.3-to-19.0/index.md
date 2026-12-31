@@ -13,18 +13,15 @@ claim coverage from a range.
 Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-- Routine step, `R19.0-11` baseline preflight, and all `R19.0-NN` mandatory actions → [checklist.md](checklist.md)
-- `R19.0-08/09`, modern JSX transform, TypeScript/type errors, compiler/lint/test/build resolution →
-  [tooling-and-types.md](tooling-and-types.md)
-- `R19.0-04/05/06/07`, render-error reporting, ref cleanup, StrictMode, Suspense/hydration →
-  [runtime-compatibility.md](runtime-compatibility.md)
-- `R19.0-10/14/15`, CSP/nonce, Trusted Types, SSR/data boundary, `javascript:` URLs, RSC/Server Functions security or
-  transport → [security.md](security.md)
-- `R19.0-01/02/03`, legacy API removals, new deprecations, replacements, fix-now vs handoff timing →
-  [deprecations-and-removals.md](deprecations-and-removals.md)
-- `R19.0-12/13`, new React/RSC or React DOM/static feature triggers, deferred adoption →
-  [new-features.md](new-features.md)
-- Any `R19.0-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
+| Trigger / change IDs                                                | Load                                                         |
+| ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Routine step, `R19.0-11` baseline preflight, all `R19.0-NN` actions | [checklist.md](checklist.md)                                 |
+| `R19.0-08/09` JSX transform, types, tooling resolution              | [tooling-and-types.md](tooling-and-types.md)                 |
+| `R19.0-04/05/06/07` errors, refs, StrictMode, Suspense/hydration    | [runtime-compatibility.md](runtime-compatibility.md)         |
+| `R19.0-10/14/15` CSP, Trusted Types, URLs, SSR/RSC security         | [security.md](security.md)                                   |
+| `R19.0-01/02/03` legacy removals, deprecations, handoff             | [deprecations-and-removals.md](deprecations-and-removals.md) |
+| `R19.0-12/13` deferred React/RSC and DOM features                   | [new-features.md](new-features.md)                           |
+| `R19.0-NN` closeout, deferred APIs, non-goals                       | [coverage.md](coverage.md)                                   |
 
 Unmatched trigger: stop for triage or load coverage.
 

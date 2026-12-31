@@ -13,18 +13,15 @@ claim coverage from a range.
 Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-- Routine step and all `R19.2-NN` mandatory actions → [checklist.md](checklist.md)
-- `R19.2-05`, package resolution, lockfile/workspaces, types, compiler/lint/test/build install or parse failure →
-  [tooling-and-types.md](tooling-and-types.md)
-- `R19.2-01/03/04/06/09`, streaming SSR Suspense reveal, `useId` prefix, container text warning, prerender return,
-  documented fixes → [runtime-compatibility.md](runtime-compatibility.md)
-- `R19.2-02/10/11/12`, CSP/nonce, SSR/data boundary, RSC/Server Functions security or transport →
-  [security.md](security.md)
-- Deprecated or removed APIs, replacement timing, fix-now vs deferred handoff →
-  [deprecations-and-removals.md](deprecations-and-removals.md)
-- `R19.2-07/08`, new React/DevTools/SSR/partial pre-rendering API triggers, deferred adoption →
-  [new-features.md](new-features.md)
-- Any `R19.2-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
+| Trigger / change IDs                                                     | Load                                                         |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| Routine step, all `R19.2-NN` actions                                     | [checklist.md](checklist.md)                                 |
+| `R19.2-05` packages, workspaces, lint/compiler tooling                   | [tooling-and-types.md](tooling-and-types.md)                 |
+| `R19.2-01/03/04/06/09` SSR reveal, `useId`, containers, prerender, fixes | [runtime-compatibility.md](runtime-compatibility.md)         |
+| `R19.2-02/10/11/12` CSP, SSR/data boundaries, RSC security/transport     | [security.md](security.md)                                   |
+| Deprecated APIs, replacement timing, handoff                             | [deprecations-and-removals.md](deprecations-and-removals.md) |
+| `R19.2-07/08` deferred Activity, SSR, partial pre-rendering, DevTools    | [new-features.md](new-features.md)                           |
+| `R19.2-NN` closeout, deferred APIs, non-goals                            | [coverage.md](coverage.md)                                   |
 
 Unmatched trigger: stop for triage or load coverage.
 
