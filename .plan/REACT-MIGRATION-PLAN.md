@@ -635,3 +635,10 @@ the added `new-features.md` part records new APIs only to recognize and defer ad
 checklist, concern parts, coverage inventory, and index. The original task records and validation evidence above remain
 history. Current scope and evidence are recorded in `docs/design/react-migration-skill-design.md`,
 `docs/research/react-migration.md`, and `skills/react-migration/SKILL.md`.
+
+Follow-up review updates (2027-01-01): frontmatter descriptions across all nine skills are intentionally version-agnostic
+trigger descriptions, with exact versions kept in `**Version:**` lines; this supersedes the Task 5 wording that named
+specific upgrade lines in the `react-migration` description. Historical dated research snapshots
+(`docs/research/conventions.md` and `docs/research/architecture.md`) keep their period-specific eight-skill counts as
+history; current-facing docs carry nine skills. `tools/validate-skills/tests/react-migration-content.test.ts` enforces the
+design working targets, and the reference validator ignores inline code spans when checking links.

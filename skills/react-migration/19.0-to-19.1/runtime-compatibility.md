@@ -22,9 +22,10 @@ code only for real regressions.
 
 ## `useId` format (R19.1-03)
 
-`useId` now returns valid CSS selectors using the `«r123»` format instead of `:r123:`. Affected surfaces are generated
-DOM IDs, snapshots, CSS/JS selectors, and hydration mismatches. Confirm the server and client render the same tree with
-the same `identifierPrefix`; update only assumptions about the old colon format.
+`useId` now returns valid CSS selectors using the `«r123»` format instead of `:r123:`. Server-rendered probes returned
+uppercase `«R0»`; compare actual server/client output rather than assuming case. Affected surfaces are generated DOM
+IDs, snapshots, CSS/JS selectors, and hydration mismatches. Confirm the server and client render the same tree with the
+same `identifierPrefix`; update only assumptions about the old colon format.
 
 ## Development effect warning (R19.1-04)
 
@@ -40,11 +41,10 @@ replace comment containers with element containers for `createRoot`/`hydrateRoot
 
 ## Documented fixes (R19.1-10)
 
-Review empty `href` double warnings, hoistable-root detection when the container is a Document, responsive image
-preloads using HTML rather than headers, flattened positional-child key warnings in development, Portal component name
-resolution, passive-effect scheduling, dev/prod consistency, React Native Offscreen asserts, and RSC stream hangs,
-double-counted pending chunks, and custom error-name replay. Fix only failures explained by these fixes and review every
-warning or snapshot difference.
+Review empty `href` double warnings, Document hoistable-root detection, HTML responsive image preloads, flattened key
+warnings, Portal component names, passive-effect scheduling, dev/prod consistency, React Native Offscreen asserts, RSC
+stream hangs, double-counted chunks, and custom error-name replay. Fix only explained failures and review every warning
+or snapshot difference.
 
 ## Sources
 

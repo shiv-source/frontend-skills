@@ -89,9 +89,10 @@ export function extractMarkdownLinks(content: string): string[] {
       }
     }
     if (fence) continue
+    const cleaned = stripInlineCode(line)
     LINK_RE.lastIndex = 0
     let match: RegExpExecArray | null
-    while ((match = LINK_RE.exec(line)) !== null) {
+    while ((match = LINK_RE.exec(cleaned)) !== null) {
       links.push(match[1])
     }
   }

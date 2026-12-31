@@ -10,8 +10,9 @@
 
 Errors in render are no longer caught and re-thrown. Uncaught errors report to `window.reportError`; errors caught by an
 Error Boundary report to `console.error`. `createRoot` and `hydrateRoot` accept `onUncaughtError`, `onCaughtError`, and
-`onRecoverableError` callbacks. Affected surfaces are global error handlers, error reporting, tests asserting thrown
-errors or duplicate logs, and SSR recovery. Review custom reporting and tests; do not assume the old re-throw path.
+`onRecoverableError` callbacks. The layout-effect warning during SSR is removed; remove assumptions or tests that expect
+it. Affected surfaces are global error handlers, error reporting, tests asserting thrown errors or duplicate logs, SSR
+recovery, and SSR layout-effect snapshots. Review custom reporting and tests; do not assume the old re-throw path.
 
 ## Ref cleanup compatibility (R19.0-05)
 
@@ -27,13 +28,15 @@ StrictMode double-invokes ref callbacks on initial mount to simulate Suspense re
 development refs/effects and memoized values. Ensure ref callbacks and cleanup handle repeated invocation; do not
 suppress StrictMode.
 
-## Suspense, hydration, and extensions (R19.0-07)
+## Suspense, hydration, extensions, and scheduling (R19.0-07)
 
 When a component suspends, React commits the nearest fallback first, then renders suspended siblings to pre-warm lazy
 requests. Hydration now reports a single message with a mismatch diff, and unexpected tags inserted by third-party
 scripts or browser extensions in `<head>`/`<body>` are skipped; extension stylesheets are preserved during a full
-rerender. Affected surfaces are Suspense fallback timing, hydration error tests/snapshots, and extension/script
-interoperability. Review differences, fix real mismatches, and do not hide new warnings.
+rerender. Popstate transitions are synchronous, sync/default/continuous lanes batch together, and infinite render-phase
+update loops are detected. Affected surfaces are Suspense fallback timing, hydration error tests/snapshots,
+extension/script interoperability, popstate timing, lane batching, and loop warnings. Review differences, fix real
+mismatches or loop warnings, and do not hide new warnings.
 
 ## Sources
 

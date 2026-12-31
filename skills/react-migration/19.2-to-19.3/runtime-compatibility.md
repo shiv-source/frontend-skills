@@ -33,8 +33,9 @@ entanglement.
 Re-run affected surfaces for Fast Refresh (`lazy`, `memo`, component kind), context propagation through Suspense,
 `useDeferredValue` recovery, `useSyncExternalStore` in hidden Activity trees, `useEffectEvent` latest values in
 `forwardRef`/`memo`, form status reset, title hoisting, focus restore, `FragmentInstance` listener leaks,
-`<ViewTransition>` Safari/SuspenseList crashes, number input `defaultValue`, unchanged `innerHTML`, Deno server hangs,
-and SSR/RSC fixes. Fix only failures explained by these fixes.
+`<ViewTransition>` Safari/SuspenseList crashes, Strict Mode moved-children effects, `<select>` parser rules, synthetic
+`toggle` `source`, number input `defaultValue`, unchanged `innerHTML`, Deno server hangs, and SSR/RSC fixes. Fix only
+failures explained by these fixes.
 
 `useActionState` error text now says “action state” instead of “form state”. Review snapshots and log assertions; update
 only those asserting the old wording. Do not broaden error-handling changes.

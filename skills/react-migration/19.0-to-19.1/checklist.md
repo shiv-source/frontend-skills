@@ -8,28 +8,27 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run the `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be
-   red), and security triage (unknown counts present). Stop on mixed/non-target React copies, missing framework
-   support/required upgrade, or unverified window.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be red),
+   security triage (unknown present). Stop on mixed/non-target copies, missing framework support/upgrade, or unverified
+   window.
 2. **Apply only the step:** set React/React DOM/types and lockfile to 19.1.10 (or pinned patch); change companion
-   tooling only under tooling boundary. No feature adoption/cleanup.
+   tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete every applicable `R19.1-NN` row; classify every ID in `coverage.md`.
-4. **Verification floor:** run existing checks plus TS typecheck when used, production build, dev Strict Mode warnings,
-   production client path, streaming SSR+hydration for SSR apps including changed surfaces. New
-   errors/warnings/mismatches block.
+4. **Verification floor:** run existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
+   client path, streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.
 5. **Security gate:** if any surface exists, complete matching `security.md` checks; config outside application code
    counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.1-NN` one disposition. Deferred deprecations go to
-   project tracker or change description/final handoff; create no tracking file. Verify in release-validation, then
-   accept, ship, or revert the whole step (lockfile/config/generated/snapshots).
+   tracker/change description/handoff; no tracking file. Verify release-validation, then accept, ship, or revert the
+   whole step (lockfile/config/generated/snapshots).
 
 ## Row actions
 
 - **R19.1-01:** Review dev error/Owner Stack snapshots; production component stacks unchanged; defer
   `captureOwnerStack`.
 - **R19.1-02:** Exercise client/server/hydration Suspense and streaming SSR; review fallback/reveal changes.
-- **R19.1-03:** Review `useId` snapshots/selectors; confirm matching server/client tree/prefix; update only old `:r:`
-  assumptions for `«…»`.
+- **R19.1-03:** Review `useId` snapshots/selectors; confirm matching server/client tree/prefix; update only old
+  `:r:`/`:R:` assumptions for `«…»`.
 - **R19.1-04:** Capture dev null/undefined warnings in `useEffect`/`useInsertionEffect`/`useLayoutEffect`; fix effect
   returns/cleanup; no suppression.
 - **R19.1-05:** Confirm production code/build do not rely on `React.act` or dev-only exports; keep `act` in test/dev.
@@ -41,7 +40,8 @@
 - **R19.1-09:** Deferred RSC capabilities (`unstable_prerender`, edge streaming, `registerServerReference`, Parcel
   package, wire-format hints): recognize/defer, record disposition.
 - **R19.1-10:** Re-run fixes (empty `href` warning, Document hoistable root, responsive preloads, flattened key
-  warnings, Portal name, Waiting for Paint, passive scheduling, RSC stream/error names); edit only explained failures.
+  warnings, Portal name, Waiting for Paint, passive scheduling, dev/prod consistency, RSC stream/error names); edit only
+  explained failures.
 - **R19.1-11:** If RSC/Server Functions present, confirm framework support for exact target and matching runtimes; test
   payload/error paths; no mixed patches/private unbundled imports.
 - **R19.1-12:** If Server Functions use `FormData`, confirm target 19.1.8+ and matching runtime; exercise payloads.

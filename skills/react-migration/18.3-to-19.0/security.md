@@ -30,8 +30,7 @@ The 19.0 patch window adds loop and cycle protections, Server Functions/Server C
 hardening (19.0.1–19.0.6), fixes lost Server Function `FormData` entries (19.0.7), and improves RSC decoding performance
 and transport protocol (19.0.8/19.0.9). If Server Components or Server Functions are present, confirm framework support
 for the exact target patch and matching server/client RSC runtimes. Exercise form-data payloads, errors, and transport
-paths; do not deploy mixed patch levels or import old private unbundled paths. If RSC is absent, record those rows not
-applicable with that reason.
+paths; do not deploy mixed patch levels. If RSC is absent, record those rows not applicable with that reason.
 
 ## Atomic cutover
 

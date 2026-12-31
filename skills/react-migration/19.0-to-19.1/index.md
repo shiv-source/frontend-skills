@@ -13,15 +13,15 @@ Never claim coverage from a range.
 Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-| Trigger / change IDs                                                                           | Load                                                         |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Routine step, all `R19.1-NN` actions                                                           | [checklist.md](checklist.md)                                 |
-| `R19.1-08` packages, workspaces, tooling                                                       | [tooling-and-types.md](tooling-and-types.md)                 |
-| `R19.1-01/02/03/04/05/06/10` Owner Stack, Suspense, `useId`, effects, `act`, containers, fixes | [runtime-compatibility.md](runtime-compatibility.md)         |
-| `R19.1-11/12/13` CSP, SSR/data boundaries, RSC security/transport                              | [security.md](security.md)                                   |
-| Deprecated APIs, replacement timing, handoff                                                   | [deprecations-and-removals.md](deprecations-and-removals.md) |
-| `R19.1-07/09` deferred DOM/RSC features, `captureOwnerStack`                                   | [new-features.md](new-features.md)                           |
-| `R19.1-NN` closeout, deferred APIs, non-goals                                                  | [coverage.md](coverage.md)                                   |
+| Trigger / change IDs                          | Load                                                         |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| Routine step, all `R19.1-NN` rows             | [checklist.md](checklist.md)                                 |
+| `R19.1-08` packages, workspaces, tooling      | [tooling-and-types.md](tooling-and-types.md)                 |
+| `R19.1-01/02/03/04/05/06/10` runtime, fixes   | [runtime-compatibility.md](runtime-compatibility.md)         |
+| `R19.1-11/12/13` CSP, SSR/RSC security        | [security.md](security.md)                                   |
+| Deprecated APIs, replacements, handoff        | [deprecations-and-removals.md](deprecations-and-removals.md) |
+| `R19.1-07/09` deferred DOM/RSC features       | [new-features.md](new-features.md)                           |
+| `R19.1-NN` closeout, deferred APIs, non-goals | [coverage.md](coverage.md)                                   |
 
 Unmatched trigger: stop for triage or load coverage.
 

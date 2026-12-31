@@ -60,3 +60,26 @@ test('each step routes a deferred new-features part and owns deferred IDs there'
     }
   }
 })
+
+test('step files stay within the design working targets', () => {
+  const limits: Array<[RegExp, number, string]> = [
+    [/^SKILL\.md$/, 8000, 'SKILL.md'],
+    [/^[^/]+\/index\.md$/, 2000, 'step index'],
+    [/^[^/]+\/checklist\.md$/, 4000, 'checklist'],
+    [/^[^/]+\/[^/]+\.md$/, 3000, 'detail part'],
+  ]
+  const files = ['SKILL.md']
+  for (const entry of fs.readdirSync(skillRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue
+    for (const file of fs.readdirSync(path.join(skillRoot, entry.name))) {
+      if (file.endsWith('.md')) files.push(`${entry.name}/${file}`)
+    }
+  }
+  for (const file of files) {
+    const count = [...read(file)].length
+    const rule = limits.find(([pattern]) => pattern.test(file))
+    assert.ok(rule, `unexpected skill file ${file}`)
+    const [, limit, label] = rule
+    assert.ok(count <= limit, `${file} is ${count} characters; ${label} working target is ${limit}`)
+  }
+})

@@ -8,26 +8,23 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run the `SKILL.md` project check. Confirm window, effective runtime/framework support, baseline
-   (may be red), and security triage (unknown counts present). Stop on mixed/multi/non-target React copies, missing
-   framework support or required upgrade, or unverified window.
-2. **Apply only the step:** set React/React DOM/types and lockfile to 19.2.9 (or pinned reviewed patch); change
-   companion tooling only under tooling boundary. No feature adoption or unrelated cleanup.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework, baseline (may be red), security
+   triage (unknown present). Stop on mixed/multi/non-target copies, missing framework support/upgrade, or unverified
+   window.
+2. **Apply only the step:** set React/React DOM/types and lockfile to 19.2.9 (or pinned reviewed patch); tooling changes
+   only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete every applicable `R19.2-NN` row; classify every ID in `coverage.md`.
-4. **Verification floor:** run existing checks plus TS typecheck when used, production build, dev Strict Mode with
-   console warnings, production client path, and streaming SSR+hydration for SSR apps including changed surfaces. New
-   errors/warnings/mismatches block.
-5. **Security gate:** if any surface exists, complete matching `security.md` checks; configuration outside application
-   code counts.
-6. **Closeout and acceptance:** load `coverage.md` and give every `R19.2-NN` one disposition. Deferred deprecations go
-   to project tracker or change description/final handoff; create no tracking file. Verify in release-validation
-   environment, then accept, ship, or revert the whole step (lockfile/config/generated/reviewed snapshots). Do not start
-   19.2 → 19.3 until accepted.
+4. **Verification floor:** existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
+   client path, and streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.
+5. **Security gate:** complete matching `security.md` checks for present surfaces; config outside app code counts.
+6. **Closeout and acceptance:** load `coverage.md`; give every `R19.2-NN` one disposition. Deferred deprecations go to
+   tracker/change description/handoff; no tracking file. Verify release-validation, then accept, ship, or revert the
+   whole step (lockfile/config/generated/snapshots). Accept before starting 19.2 → 19.3.
 
 ## Row actions
 
-- **R19.2-01:** Exercise streaming SSR routes with multiple Suspense boundaries; review fallback/reveal and snapshot
-  diffs; explain changes by batching.
+- **R19.2-01:** Exercise streaming SSR routes with multiple Suspense boundaries; review reveal/snapshot diffs; explain
+  changes by batching.
 - **R19.2-02:** If CSP/nonce/style hoisting is present, pass matching style nonce to renderer, verify emitted style
   nonce, and clear the warning.
 - **R19.2-03:** Review `useId` snapshots/selectors; confirm matching server/client tree and `identifierPrefix`; update
@@ -35,14 +32,15 @@
 - **R19.2-04:** Inspect root containers; use an empty dedicated container for React-owned nodes; no container-text
   warning.
 - **R19.2-05:** Confirm lint/compiler/test/build tools install, parse, and build target; make minimal required tooling
-  changes; keep optional compiler/lint adoption separate; no suppressed diagnostics.
+  changes; keep optional compiler/lint adoption separate; no suppressed diagnostics. For RSC, verify 19.2.2
+  `react-server-dom-webpack/*.unbundled` is not imported; stop if a dependency relies on the old private path.
 - **R19.2-06:** Inspect existing `prerender` callers for `{ prelude, postponed }`; verify existing SSR.
 - **R19.2-07:** Deferred Node Web Streams SSR and resume/partial pre-rendering APIs: recognize, keep existing Node
   Streams, and do not adopt.
 - **R19.2-08:** Deferred `<Activity>`, `useEffectEvent`, `cacheSignal`, and Performance Tracks: recognize, do not adopt,
   record disposition.
-- **R19.2-09:** Re-run forms, `useDeferredValue`, lazy `use`, SSR Suspense, and abort; edit only failures explained by
-  documented fixes; review snapshot diffs.
+- **R19.2-09:** Re-run forms, `useDeferredValue`, lazy `use`, SSR Suspense, abort, and RSC diagnostics; edit only
+  failures explained by documented fixes; review snapshot diffs.
 - **R19.2-10:** If RSC/Server Functions present, confirm framework support for exact target and matching server/client
   runtime; test payload/error paths; no mixed patches.
 - **R19.2-11:** If Server Functions use `FormData`, confirm target 19.2.7+ and matching server/client runtime; exercise
@@ -54,7 +52,7 @@
 
 Stop if window/target unverified, second/mixed React copy executes, framework support is missing, required security
 check blocked/unknown, no executable runtime check can run, a new error/warning/mismatch remains, any coverage ID
-unclassified, or release validation/atomic cutover cannot be verified.
+unclassified, RSC dependency uses old private path, or release validation/atomic cutover cannot be verified.
 
 ## Sources
 

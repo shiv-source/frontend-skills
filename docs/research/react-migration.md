@@ -42,7 +42,7 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 18.3.1, 19.0.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R19.1-01 | React 19.1 adds development-only Owner Stacks and `captureOwnerStack`; 19.1.1 fixes Owner Stacks for ES2015 `function.name` semantics. | behavior | runtime-compatibility | Development error overlays/Owner Stack snapshots; `captureOwnerStack` API. | Verify dev error overlays and stack snapshots; production component stacks stay unchanged; defer `captureOwnerStack` adoption. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [19.1.1 release](https://github.com/react/react/releases/tag/v19.1.1), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.1-02 | Suspense boundaries gain broadened client/server/hydration support, improved hydration scheduling, higher client-boundary priority, fixed frozen fallbacks, retry GC improvements, and removal of the spurious “Waiting for Paint” log. | behavior | runtime-compatibility | Client, server, and hydration Suspense routes; fallback/reveal timing; hydration scheduling; dev logs. | Exercise Suspense in applicable rendering modes and review fallback/reveal/snapshot changes; edit only real regressions. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
-| R19.1-03 | `useId` output changed from `:r123:` to the CSS-valid `«r123»` format. | behavior | runtime-compatibility | Generated IDs; snapshots, selectors, hydration mismatches. | Confirm server/client tree and `identifierPrefix`; review snapshots/selectors; update old `:r:` assumptions only. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-03 | `useId` output changed from `:r123:` to the CSS-valid `«r123»` format (server-rendered probes returned `«R0»`). | behavior | runtime-compatibility | Generated IDs; server `«R»` vs client `«r»` casing; snapshots, selectors, hydration mismatches. | Confirm server/client tree and `identifierPrefix`; review snapshots/selectors; update old `:r:`/`:R:` assumptions only. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.1-04 | Development-only warning added for `null`/`undefined` created in `useEffect`, `useInsertionEffect`, and `useLayoutEffect`. | behavior | runtime-compatibility | Development effect warnings for null/undefined values. | Capture warnings, inspect effect setup/cleanup/returns, fix the owning effect; no suppression. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.1-05 | Dev-only methods no longer exported in production builds; `React.act` is unavailable in production. | behavior | runtime-compatibility | Production builds/code importing or calling `React.act` or other dev-only exports. | Keep `act` in test/dev code; verify production build and runtime do not rely on dev-only exports. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.1-06 | Support for using HTML comments as DOM containers was removed. | required | runtime-compatibility | `createRoot`/`hydrateRoot` container is an HTML comment node. | Inspect root targets; replace comment containers with element containers; verify mount/hydration. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
@@ -60,13 +60,13 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 18.3.1, 19.0.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R19.2-01 | React DOM batches Suspense boundary reveals during streaming SSR to align with client behavior and blocks on Suspensey Fonts during reveal of server-rendered content. | behavior | runtime-compatibility | Streaming SSR routes with multiple Suspense boundaries and fonts; fallback replacement timing or reveal animations. | Run streaming SSR routes and review Suspense/font reveal differences; accept batching behavior and fix only app regressions. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.2-02 | React DOM allows `nonce` on hoistable styles and warns when a `precedence` style has a `nonce` prop without the matching render option. | security | security | CSP nonces and hoistable styles; warning begins “React encountered a style tag with `precedence`” and says to provide the same style nonce value as a render option. | Inventory CSP/style-hoisting configuration; verify the renderer `nonce` option includes the style nonce and emitted style tags include it; do not suppress the warning. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
-| R19.2-03 | `useId` default prefix changed from `:r:`/`«r»` to `_r_`. | behavior | runtime-compatibility | `useId` generated IDs; snapshots, CSS/JS selectors, and hydration ID mismatches. | Review snapshots and selectors; ensure server/client use identical `identifierPrefix` and the same tree; accept the new ID shape where no consumer depends on the old syntax. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [`useId`](https://react.dev/reference/react/useId) |
+| R19.2-03 | `useId` default prefix changed from `:r:`/`«r»` to `_r_`; server-rendered probes returned uppercase `_R_0_` while release notes name the client prefix `_r_`. | behavior | runtime-compatibility | `useId` generated IDs; ID casing; snapshots, CSS/JS selectors, and hydration ID mismatches. | Review snapshots and selectors; ensure server/client use identical `identifierPrefix` and the same tree; compare actual server/client casing; accept the new ID shape where no consumer depends on the old syntax. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [`useId`](https://react.dev/reference/react/useId) |
 | R19.2-04 | React DOM warns when a React-owned container node also has text content. | behavior | runtime-compatibility | `createRoot`/`hydrateRoot` container warning for a React-owned node with text content. | Inspect root containers; use an empty dedicated root and move existing text into the app; do not suppress the warning. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.2-05 | `eslint-plugin-react-hooks` v6 makes flat config the `recommended` default and adds opt-in compiler rules; `recommended-legacy` remains for legacy config. 19.2.2 moves `react-server-dom-webpack/*.unbundled` to private `react-server-dom-unbundled`. | behavior | tooling-and-types | ESLint config using `plugin:react-hooks/recommended`; peer/plugin install or parse failure with target React; private unbundled imports in RSC apps. | Keep optional lint-rule/compiler adoption separate; adjust only if the existing tool cannot install, parse, or build against target, or if a dependency relies on the removed private path; document any required prerequisite. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [v19.2.2](https://github.com/react/react/releases/tag/v19.2.2) |
 | R19.2-06 | `prerender`/`prerenderToNodeStream` APIs return a `postponed` state alongside the prelude. | required | runtime-compatibility | `react-dom/static` `prerender`/`prerenderToNodeStream` callers and `postponed` return handling. | Inspect existing prerender callers for return-shape changes and adapt them. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.2-07 | Node.js gains Web Streams SSR support and `renderToReadableStream`/`prerender`, plus resume/partial pre-rendering APIs (`resume`, `resumeToPipeableStream`, `resumeAndPrerender`, `resumeAndPrerenderToNodeStream`). | deferred | new-features | Node SSR using Web Streams APIs or resume/partial pre-rendering APIs. | Recognize as new capabilities; do not adopt during the step. Keep existing Node Stream APIs and retain Node Streams as the documented Node recommendation. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [`renderToReadableStream`](https://react.dev/reference/react-dom/server/renderToReadableStream) |
 | R19.2-08 | New React features: `<Activity>`, `useEffectEvent`, `cacheSignal`, and Performance Tracks. | deferred | new-features | Named APIs and DevTools feature. | Recognize and do not adopt during the compatibility step; record deferred disposition and leave adoption guidance to `react` after the step. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
-| R19.2-09 | Notable React/React DOM fixes and diagnostics include Client Actions form submit crash, `useDeferredValue` popstate/initial-value bugs, dehydrated Suspense resuspend, `React.use` in `React.lazy`, `progressiveChunkSize` SSR option, nested Suspense SSR, abort-hang handling, ARIA 1.3 attribute warning removal, context/component-stack stringification, and text-hydration wording. | behavior | runtime-compatibility | Matching failures or changed warning/stack text in forms, deferred values, SSR Suspense, lazy `use`, abort paths, ARIA props, or hydration diagnostics. | Re-run existing tests and targeted surfaces; update snapshots only for explained documented changes; fix only explained failures; do not modify passing code. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.2-09 | Notable React/React DOM/RSC fixes and diagnostics include Client Actions form submit crash, `useDeferredValue` popstate/initial-value bugs, dehydrated Suspense resuspend, `React.use` in `React.lazy`, `progressiveChunkSize` SSR option, nested Suspense SSR, abort-hang handling, ARIA 1.3 attribute warning removal, context/component-stack stringification, text-hydration wording, RSC production-element error logging, Temporary reference returns from Server Functions, and a wrong missing-key warning. | behavior | runtime-compatibility | Matching failures or changed warning/stack text in forms, deferred values, SSR Suspense, lazy `use`, abort paths, ARIA props, hydration diagnostics, or RSC warnings. | Re-run existing tests and targeted surfaces; update snapshots only for explained documented changes; fix only explained failures; do not modify passing code. | 19.2.0–19.2.9 | [19.2 release post](https://react.dev/blog/2025/10/01/react-19-2), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.2-10 | Server Components/Server Functions patch hardening: loop/cycle protections, DoS mitigations, and type hardening (19.2.1–19.2.6; corresponding fixes also appear on the 19.1 line; private unbundled-path move is owned by R19.2-05). | security | security | Server Components or Server Functions in use; framework/server runtime pinned below target patch. | Verify the framework and both server/client runtimes support the exact verified target patch; verify RSC/server-function payloads and error paths; do not expose mixed patch levels. | 19.2.1–19.2.9 | [v19.2.1](https://github.com/react/react/releases/tag/v19.2.1), [v19.2.2](https://github.com/react/react/releases/tag/v19.2.2), [v19.2.3](https://github.com/react/react/releases/tag/v19.2.3), [v19.2.4](https://github.com/react/react/releases/tag/v19.2.4), [v19.2.5](https://github.com/react/react/releases/tag/v19.2.5), [v19.2.6](https://github.com/react/react/releases/tag/v19.2.6) |
 | R19.2-11 | Missing `FormData` entries in Server Functions were fixed in 19.2.7 after a regression in 19.2.6 (mirrored by 19.1.8). | security | security | Server Functions receiving `FormData`, especially on patched 19.2.6/19.1.7 histories. | Confirm exact server/client patch is 19.2.7+ and test form-data payloads; do not claim compatibility from a range alone. | 19.2.7–19.2.9 | [v19.2.7](https://github.com/react/react/releases/tag/v19.2.7), [v19.1.8](https://github.com/react/react/releases/tag/v19.1.8) |
 | R19.2-12 | RSC decoding performance and transport protocol improved in 19.2.8/19.2.9 (mirrored by 19.1.9/19.1.10). | security | security | Server Components/Server Functions transport; server and client on different patch levels. | Keep server and client RSC packages and rendered HTML/assets on the same verified target; verify framework support before upgrading. | 19.2.8–19.2.9 | [v19.2.8](https://github.com/react/react/releases/tag/v19.2.8), [v19.2.9](https://github.com/react/react/releases/tag/v19.2.9), [v19.1.9](https://github.com/react/react/releases/tag/v19.1.9), [v19.1.10](https://github.com/react/react/releases/tag/v19.1.10) |
@@ -84,7 +84,7 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 18.3.1, 19.0.
 | R19.3-07 | Stable new React/RSC features: `<ViewTransition>`, `addTransitionType`, Fragment Refs, `browser()` plus `onBrowserBailout`, direct `<Context>` rendering in Server Components, and `<Activity>` in Flight. | deferred | new-features | Named APIs, components, and server options. | Recognize and do not adopt during the compatibility step; record deferred disposition; adoption guidance belongs to `react`. | 19.3.0–19.3.1 | [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [`browser`](https://react.dev/reference/react-dom/browser), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.3-08 | New DOM surface additions: `onFullscreenChange`/`onFullscreenError`, `maskType` SVG prop, module `fetchPriority`, and `credentialless` iframe boolean attribute. | deferred | new-features | Named event props and DOM attributes. | Recognize and do not adopt during the step; record deferred disposition. | 19.3.0–19.3.1 | [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.3-09 | Transitions render independently instead of being entangled in one render, so a slow transition no longer holds up unrelated transitions. | behavior | runtime-compatibility | Transition timing, loading states, tests asserting related transition render order. | Exercise transition interactions; adjust assertions only where they encoded entangled timing; do not rewrite passing transitions. | 19.3.0–19.3.1 | [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
-| R19.3-10 | Notable fixes include Fast Refresh (`lazy`, `memo`, component kind), context propagation through Suspense, `useDeferredValue` recovery, `useSyncExternalStore` updates and error/portal/metadata behavior in hidden Activity trees, `useEffectEvent` latest values in `forwardRef`/`memo`, form status reset, `<title>` hoisting in Activity, focus restore, `FragmentInstance` listener leak, `<ViewTransition>` Mobile Safari/SuspenseList crashes, number input `defaultValue`, unchanged `innerHTML`, Deno server hang, and SSR/RSC fixes. | behavior | runtime-compatibility | Matching symptoms in Fast Refresh, Suspense context, deferred values, external stores, hidden Activity, effects/forms, focus, document metadata, inputs, transitions, SSR, or RSC. | Re-run existing tests and targeted surfaces; fix only failures explained by these documented fixes; investigate new warnings before the gate. | 19.3.0–19.3.1 | [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.3-10 | Notable fixes include Fast Refresh (`lazy`, `memo`, component kind), context propagation through Suspense, `useDeferredValue` recovery, `useSyncExternalStore` updates and error/portal/metadata behavior in hidden Activity trees, `useEffectEvent` latest values in `forwardRef`/`memo`, form status reset, `<title>` hoisting in Activity, focus restore, `FragmentInstance` listener leak, `<ViewTransition>` Mobile Safari/SuspenseList crashes, Strict Mode moved-children effects, `<select>` parser rules, synthetic `toggle` `source`, number input `defaultValue`, unchanged `innerHTML`, Deno server hang, and SSR/RSC fixes. | behavior | runtime-compatibility | Matching symptoms in Fast Refresh, Suspense context, deferred values, external stores, hidden Activity, effects/forms, focus, document metadata, inputs, Strict Mode moved children, `<select>`/toggle events, transitions, SSR, or RSC. | Re-run existing tests and targeted surfaces; fix only failures explained by these documented fixes; investigate new warnings before the gate. | 19.3.0–19.3.1 | [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.3-11 | `useActionState` error text changed from “form state” to “action state”. | behavior | runtime-compatibility | Error message/log snapshots asserting the old wording. | Review affected snapshots/log assertions and update only where they assert the old message; do not broaden error handling. | 19.3.0–19.3.1 | [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 | R19.3-12 | Server Components/Server Functions hardening, Flight transport protocol improvements in 19.3.1, and transport of `Error.cause` and `AggregateError.errors`. | security | security | Server Components or Server Functions in use; framework/server runtime pinned below target; server/client patch mismatch; serialized server errors. | Verify framework support for exact target patch 19.3.1 and both server/client RSC runtimes; test Server Function payloads and error serialization/redaction; do not mix server/client patches. | 19.3.0–19.3.1 | [v19.3.1](https://github.com/react/react/releases/tag/v19.3.1), [19.3 release post](https://react.dev/blog/2026/09/09/react-19-3), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
 
@@ -97,19 +97,111 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 18.3.1, 19.0.
 
 ## Historical verification
 
-`npm view` on 2026-12-31 returned the line heads and patch lists in Scope and verified windows. Temporary workspaces outside the repository installed exact `react` and `react-dom` versions with `npm install --no-audit --no-fund --save-exact`.
+`npm view` on 2026-12-31 returned the line heads and patch lists in Scope and verified windows. Temporary workspaces outside the repository installed exact `react` and `react-dom` versions with the setup and probe commands below.
 
-**18.3 → 19.0 API and `useId` probe**: a temporary workspace rendered a `useId` span with `react-dom/server` and logged `typeof React.act`, `typeof ReactDOM.render`, and `typeof ReactDOM.findDOMNode`; exact installs ran for `18.3.1`, `19.0.0`, and `19.0.9`. Results: `18.3.1` produced `useId=:R0:`, `reactAct=function`, `reactDomRender=function`, `reactDomFindDOMNode=function`; `19.0.0` and `19.0.9` produced `useId=:R0:`, `reactAct=function`, `reactDomRender=undefined`, `reactDomFindDOMNode=undefined`.
+**Node probe setup:** in a temporary directory outside the repository, install each exact version pair and run the probe script(s). For example, for 19.2.9:
 
-**19.0 → 19.1 `useId` and Owner Stack probe**: a temporary workspace rendered a `useId` span with `react-dom/server` and logged `typeof React.captureOwnerStack`; exact installs ran for `19.0.7`, `19.0.9`, `19.1.0`, `19.1.1`, and `19.1.10`. Results: `19.0.7` and `19.0.9` produced `useId=:R0:` and `captureOwnerStack=undefined`; `19.1.0`, `19.1.1`, and `19.1.10` produced `useId=«R0»` and `captureOwnerStack=function`.
+```bash
+npm init -y >/dev/null
+npm install --no-audit --no-fund --save-exact react@19.2.9 react-dom@19.2.9
+node probe-api.mjs
+node probe-style.mjs
+node probe-stream.mjs
+```
 
-**SSR `useId` and style-nonce probe** (`renderToString` and a component containing `useId` and a precedence style with `nonce="probe-nonce"`):
+The same three scripts were rerun after replacing the exact `react`/`react-dom` pair with each version listed in the results below. The probe scripts were:
+
+```js
+// probe-api.mjs
+import * as React from 'react'
+import * as ReactDOM from 'react-dom'
+import { renderToString } from 'react-dom/server'
+
+function Probe() {
+  return React.createElement('span', null, React.useId())
+}
+
+console.log('useId=' + renderToString(React.createElement(Probe)))
+console.log({
+  reactAct: typeof React.act,
+  reactDomRender: typeof ReactDOM.render,
+  reactDomFindDOMNode: typeof ReactDOM.findDOMNode,
+  captureOwnerStack: typeof React.captureOwnerStack,
+})
+```
+
+```js
+// probe-style.mjs: hoistable style requires href and precedence for the 19.2 warning
+import * as React from 'react'
+import { renderToPipeableStream, renderToString } from 'react-dom/server'
+
+function StyleProbe() {
+  return React.createElement(
+    'style',
+    { href: 'probe.css', precedence: 'default', nonce: 'probe-nonce' },
+    React.useId(),
+  )
+}
+
+console.log(renderToString(React.createElement(StyleProbe)))
+
+const { pipe } = renderToPipeableStream(React.createElement(StyleProbe), {
+  nonce: { script: 'probe-nonce', style: 'probe-nonce' },
+  onAllReady() {
+    pipe(process.stdout)
+  },
+})
+```
+
+```js
+// probe-stream.mjs: two sibling Suspense boundaries resolving at 10 ms and 25 ms
+import * as React from 'react'
+import { renderToPipeableStream } from 'react-dom/server'
+
+const start = Date.now()
+const Wait = ({ ms, children }) => {
+  const promise = React.useMemo(() => new Promise((resolve) => setTimeout(resolve, ms)), [ms])
+  React.use(promise)
+  process.stderr.write(`${Date.now() - start}ms resolved ${ms}ms\n`)
+  return children
+}
+
+function App() {
+  return React.createElement(
+    'div',
+    null,
+    React.createElement(
+      React.Suspense,
+      { fallback: React.createElement('p', null, 'loading') },
+      React.createElement(Wait, { ms: 10 }, React.createElement('main', null, 'content-10')),
+    ),
+    React.createElement(
+      React.Suspense,
+      { fallback: React.createElement('p', null, 'loading') },
+      React.createElement(Wait, { ms: 25 }, React.createElement('main', null, 'content-25')),
+    ),
+  )
+}
+
+const { pipe } = renderToPipeableStream(React.createElement(App), {
+  onAllReady() {
+    pipe(process.stdout)
+  },
+})
+```
+
+**18.3 → 19.0 API and `useId` probe** (`probe-api.mjs`; exact installs ran for `18.3.1`, `19.0.0`, and `19.0.9`): Results: `18.3.1` produced `useId=:R0:`, `reactAct=function`, `reactDomRender=function`, `reactDomFindDOMNode=function`; `19.0.0` and `19.0.9` produced `useId=:R0:`, `reactAct=function`, `reactDomRender=undefined`, `reactDomFindDOMNode=undefined`.
+
+**19.0 → 19.1 `useId` and Owner Stack probe** (`probe-api.mjs`; exact installs ran for `19.0.7`, `19.0.9`, `19.1.0`, `19.1.1`, and `19.1.10`): Results: `19.0.7` and `19.0.9` produced `useId=:R0:` and `captureOwnerStack=undefined`; `19.1.0`, `19.1.1`, and `19.1.10` produced `useId=«R0»` and `captureOwnerStack=function`.
+
+**SSR `useId` and style-nonce probe** (`probe-style.mjs`; the style tag must use `href="probe.css"` with `precedence="default"` for the warning to fire; an inline `<style precedence nonce>` child without `href` did not warn):
 
 - `react@19.1.8`, `19.1.10`: `useId` observed as `«R0»`; no style-tag nonce; no style-nonce warning.
 - `react@19.2.7`, `19.2.9`, `19.3.0`, `19.3.1`: `useId` observed as `_R_0_`; warning observed: `React encountered a style tag with \`precedence\` "default" and \`nonce\` "probe-nonce". When React manages style rules using \`precedence\` it will only include a nonce attributes if you also provide the same style nonce value as a render option.`
 - With `renderToPipeableStream` and `nonce: { script: 'probe-nonce', style: 'probe-nonce' }`: `react@19.1.8` emitted no style nonce; `react@19.2.0` and `19.2.9` emitted `<style nonce="probe-nonce" ...>`. This confirms the security-relevant nonce behavior at exact boundaries.
+- Server-rendered `useId` uses uppercase `R` (`«R0»` in 19.1 and `_R_0_` in 19.2+) while the release notes describe the client prefix as lowercase `r`; snapshot and selector checks must compare actual server/client output rather than assuming case.
 
-**Streaming Suspense reveal timing probe** (`renderToPipeableStream`, two Suspense boundaries resolving at 10 ms and 25 ms): `19.1.10`, `19.2.0`, and `19.2.9` each emitted content chunks at approximately 13–14 ms and 28–29 ms in three runs. This simple Node stream did not expose the documented client/browser batching difference; `R19.2-01` remains source-verified for the browser reveal heuristic.
+**Streaming Suspense reveal timing probe** (`probe-stream.mjs`, two sibling Suspense boundaries resolving at 10 ms and 25 ms): `19.1.10`, `19.2.0`, and `19.2.9` each resolved content at approximately 13–14 ms and 28–29 ms in three runs. This simple Node stream did not expose the documented client/browser batching difference; `R19.2-01` remains source-verified for the browser reveal heuristic.
 
 **DOM/browser-only probes**: `node -e "if (typeof document === 'undefined') { console.error('ReferenceError: document is not defined'); process.exit(1) }"` and the equivalent `trustedTypes` check exited 1. Strict Mode hydration double-effects, conditional `use()` warning, form reset/submitter events, resize batching, container-text warning, and Trusted Types passthrough were therefore not runtime-observed in this workspace and remain source-verified for the checklist.
 

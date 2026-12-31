@@ -190,6 +190,28 @@ test('a set part with a relative link fails with reference-link', (t) => {
   assert.ok(validateSkillDir(dir).errors.some((error) => error.rule === 'reference-link'))
 })
 
+test('inline code links are ignored in set parts and indexes', (t) => {
+  const root = createTempRepo(t)
+  const dir = writeSkill(root, 'demo', {
+    skillMd: defaultSkillMd('demo', '19.1-to-19.2/index.md'),
+    reference: null,
+    sets: [
+      rootSet({
+        index: indexDoc(['checklist.md', 'security.md']).replace(
+          '## Sources',
+          'Literal `[security](security.md)` example.\n\n## Sources',
+        ),
+        parts: {
+          'checklist.md': partDoc('Checklist', 'Literal `[security](security.md)` example.'),
+          'security.md': partDoc('Security'),
+        },
+      }),
+    ],
+  })
+
+  assert.deepEqual(validateSkillDir(dir).errors, [])
+})
+
 test('layout errors are reported for invalid set layouts and name the path', (t) => {
   const root = createTempRepo(t)
 

@@ -53,7 +53,8 @@ The skill fails if it:
 ## Constraints
 
 - The repository skill contract applies: frontmatter, required sections, primary sources, access dates, one concern per
-  file, and the 9,500-character and 500-line hard caps.
+  file, and the 9,500-character and 500-line hard caps. Frontmatter descriptions stay version-agnostic and focus on
+  trigger keywords; exact versions live in `**Version:**` lines.
 - Reference sets live at the skill root, without a `references/` directory. The contract and validator must support this
   layout without changing existing flat references.
 - The validator requires an exact set of skill directories. The skill addition, the new expected manifest, and the tests
@@ -289,16 +290,18 @@ New APIs are named only so the agent can recognize and defer them. Adoption guid
 
 Load `SKILL.md` and the current step's `index.md`, then load the checklist. The allowed working sets are:
 
-| Need                                                      | Load                                                                          |
-| --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Perform or verify the step                                | `index.md` plus `checklist.md`                                                |
-| A checklist escalation key matches                        | Return to `index.md`, then add exactly one owning concern part                |
-| Decide scope, check a proposed new API, or audit coverage | `index.md` plus `coverage.md`; add `checklist.md` when making a gate decision |
+| Need                               | Load                                                                          |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| Perform or verify the step         | `index.md` plus `checklist.md`                                                |
+| A checklist escalation key matches | Return to `index.md`, then add exactly one owning concern part                |
+| A new or deferred API appears      | `index.md` plus `new-features.md`                                             |
+| Decide scope or audit coverage     | `index.md` plus `coverage.md`; add `checklist.md` when making a gate decision |
 
 The concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, `deprecations-and-removals.md`,
 and `new-features.md`. The index maps concrete symptoms, warning text, API names, and change IDs to exactly one owning
-part. A checklist item carries the change ID or trigger as text, not a link. An unmatched trigger goes to `coverage.md`
-or stops for triage; the agent does not guess by loading several parts.
+part. New APIs route to `new-features.md` for recognition and deferral; `coverage.md` records their disposition at
+closeout. A checklist item carries the change ID or trigger as text, not a link. An unmatched trigger goes to
+`coverage.md` or stops for triage; the agent does not guess by loading several parts.
 
 A routine step loads the index and checklist. Detail parts load sequentially when triggered and are not kept together by
 default. Closeout always loads `coverage.md`. Loading more than one reference set in one task is never allowed.

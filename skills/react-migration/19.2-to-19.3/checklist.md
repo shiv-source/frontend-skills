@@ -8,21 +8,20 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run the `SKILL.md` project check. Confirm window, effective runtime/framework support, baseline
-   (may be red), and security triage (unknown counts present). Stop on mixed/multi/non-target React copies, missing
-   framework support/required upgrade, or unverified window.
+1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be red),
+   security triage (unknown present). Stop on mixed/multi/non-target copies, missing framework support/upgrade, or
+   unverified window.
 2. **Apply only the step:** set React/React DOM/types and lockfile to 19.3.1 (or pinned reviewed patch); verify existing
-   tooling installs, parses, and builds target; change companion tooling only under tooling boundary. No feature
-   adoption or cleanup.
+   tooling installs, parses, and builds target; change companion tooling only under tooling boundary. This inventory has
+   no required source edit; no feature adoption or cleanup.
 3. **Row actions:** complete every applicable `R19.3-NN` row; classify every ID in `coverage.md`.
-4. **Verification floor:** run existing checks plus TS typecheck when used, production build, dev Strict Mode with
-   console warnings, production client path, and streaming SSR+hydration for SSR apps including changed surfaces. New
-   errors/warnings/mismatches block.
+4. **Verification floor:** run existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
+   client path, and streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.
 5. **Security gate:** if any surface exists, complete matching `security.md` checks; configuration outside application
    code counts.
-6. **Closeout and acceptance:** load `coverage.md` and give every `R19.3-NN` one disposition. Deferred deprecations go
-   to project tracker or change description/final handoff; create no tracking file. Verify in release-validation
-   environment, then accept, ship, or revert the whole step (lockfile/config/generated/snapshots).
+6. **Closeout and acceptance:** load `coverage.md`; give every `R19.3-NN` one disposition. Deferred deprecations go to
+   tracker/change description/handoff; no tracking file. Verify release-validation, then accept, ship, or revert the
+   whole step (lockfile/config/generated/snapshots).
 
 ## Row actions
 
@@ -43,7 +42,8 @@
   adopt, record disposition.
 - **R19.3-09:** Exercise transitions and timing-sensitive tests; update assertions only for old entangled timing.
 - **R19.3-10:** Re-run Fast Refresh, Suspense context, deferred value, Activity, `useEffectEvent`, forms, focus,
-  transitions, title, number input, `innerHTML`, SSR/RSC fixes; edit only explained failures.
+  transitions, title, Strict Mode moved children, select parser, toggle `source`, number input, `innerHTML`, SSR/RSC
+  fixes; edit only explained failures.
 - **R19.3-11:** Review `useActionState` snapshots/logs; update only assertions expecting “form state”.
 - **R19.3-12:** If RSC/Server Functions present, confirm framework support for exact 19.3.1 and matching server/client
   runtime; test payloads/errors; no mixed patches.
