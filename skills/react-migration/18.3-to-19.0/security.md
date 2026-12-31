@@ -9,10 +9,17 @@
 
 ## Mandatory triage
 
-Inventory CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization,
-URL handling, and server/client data boundaries before applying the step. Configuration outside application code counts,
-including CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the
-gate can pass.
+Inventory these surfaces before applying the step:
+
+- CSP headers and nonces
+- Trusted Types
+- Untrusted HTML or `dangerouslySetInnerHTML`
+- SSR state serialization
+- URL handling
+- Server/client data boundaries
+
+Configuration outside application code counts, including CDN, proxy, server, or framework settings. Unknown counts as
+present; complete the relevant checks before the gate can pass.
 
 ## URLs, error info, and data boundaries (R19.0-10)
 

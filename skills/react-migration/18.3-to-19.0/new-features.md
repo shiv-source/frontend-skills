@@ -9,17 +9,29 @@
 
 ## Deferred React and RSC features (R19.0-12)
 
-Recognize these as React 19 additions; do not adopt or rewrite working code to use them during the compatibility step:
-Actions/async transitions, form `action`/`formAction`, `requestFormReset`, `useActionState`, `useOptimistic`,
-`useFormStatus`, `use`, `useDeferredValue` initialValue, Context provider shorthand, ref-as-prop adoption, and stable
-Server Components/Server Functions. If an existing usage blocks the target, fix only the blocking compatibility use;
-leave broader adoption to the `react` skill after the step is accepted.
+Recognize these React 19 additions; do not adopt or rewrite working code to use them during the compatibility step:
+
+- Actions and async transitions
+- Form `action`/`formAction` and `requestFormReset`
+- `useActionState`, `useOptimistic`, `useFormStatus`, and `use`
+- `useDeferredValue` initialValue
+- Context provider shorthand and ref-as-prop adoption
+- Stable Server Components and Server Functions
+
+If an existing usage blocks the target, fix only the blocking compatibility use; leave broader adoption to the `react`
+skill after acceptance.
 
 ## Deferred React DOM and static features (R19.0-13)
 
-Recognize and defer document metadata tags, stylesheet precedence, async scripts, resource preloading APIs, custom
-elements, and static `prerender`/`prerenderToNodeStream`. Existing calls to removed DOM APIs are compatibility work
-owned by `deprecations-and-removals.md`, not feature adoption.
+Recognize and defer these additions:
+
+- Document metadata tags
+- Stylesheet precedence and async scripts
+- Resource preloading APIs
+- Custom elements
+- Static `prerender` and `prerenderToNodeStream`
+
+Existing calls to removed DOM APIs are compatibility work owned by `deprecations-and-removals.md`, not feature adoption.
 
 ## Sources
 

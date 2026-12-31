@@ -17,11 +17,11 @@ use and explain it in the step change description; otherwise record a handoff.
 
 ## Timing and handoff
 
-Fix now only when an existing deprecated or removed API blocks the target or a required gate. Otherwise defer it: use
-the consumer project's issue tracker when one exists; otherwise put it in the change description and final handoff. The
-skill creates no tracking file. Do not turn a deferred deprecation into a broad refactor, duplicate another owner's
-compatibility or tooling instructions, or start the next step while a blocking deprecation or warning remains
-unresolved.
+- **Fix now:** only when an existing deprecated or removed API blocks the target or a required gate.
+- **Otherwise:** defer. Use the consumer project's issue tracker when one exists; otherwise put it in the change
+  description and final handoff. The skill creates no tracking file. Do not turn a deferred deprecation into a broad
+  refactor, duplicate another owner's compatibility or tooling instructions, or start the next step while a blocking
+  deprecation or warning remains unresolved.
 
 ## Sources
 

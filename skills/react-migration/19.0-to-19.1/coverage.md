@@ -28,10 +28,12 @@ deferred. This list records the canonical owner and step treatment; it does not 
 
 ## Deferred features
 
-R19.1-07 covers `<script>`/`<template>` inside `<select>` and dialog `beforetoggle`/`toggle` events. R19.1-09 covers
-`unstable_prerender`, edge streaming, `registerServerReference`, the Parcel package, and wire-format hint changes.
-`captureOwnerStack` adoption belongs to R19.1-01 but is deferred. Recognize these only to defer them; adoption guidance
-belongs to the `react` skill after the step.
+- **R19.1-07:** `<script>`/`<template>` inside `<select>` and dialog `beforetoggle`/`toggle` events.
+- **R19.1-09:** `unstable_prerender`, edge streaming, `registerServerReference`, the Parcel package, and wire-format
+  hint changes.
+- **`captureOwnerStack` (`R19.1-01`):** deferred; do not add debug tooling during the step.
+
+Recognize these only to defer them; adoption guidance belongs to the `react` skill after the step.
 
 ## Explicit non-goals
 

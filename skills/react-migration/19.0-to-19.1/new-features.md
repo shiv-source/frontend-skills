@@ -9,13 +9,24 @@
 
 ## Deferred DOM additions (R19.1-07)
 
-Recognize `<script>`/`<template>` allowed inside `<select>` and dialog `beforetoggle`/`toggle` events; do not adopt or
-rewrite working UI for them during the compatibility step.
+Recognize and defer:
+
+- `<script>`/`<template>` inside `<select>`
+- Dialog `beforetoggle`/`toggle` events
+
+Do not adopt or rewrite working UI for them during the compatibility step.
 
 ## Deferred RSC capabilities (R19.1-09)
 
-Recognize `unstable_prerender`, edge streaming, `registerServerReference` in client builds, the
-`react-server-dom-parcel` package, and wire-format hint/console.log changes; do not adopt them during the step.
+Recognize and defer:
+
+- `unstable_prerender`
+- Edge streaming
+- `registerServerReference` in client builds
+- `react-server-dom-parcel`
+- Wire-format hint and console.log changes
+
+Do not adopt them during the step.
 
 ## Deferred Owner Stack adoption (R19.1-01)
 

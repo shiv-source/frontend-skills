@@ -17,8 +17,8 @@
 - `react-test-renderer/shallow` is removed; install `react-shallow-renderer` or migrate tests to Testing Library.
 - `react-is` removes the deprecated `isConcurrentMode` and `isAsyncMode` helpers; remove reliance on them.
 - UMD builds are removed; use an ESM build or ESM CDN instead of a UMD script.
-- Libraries that import React internals (`SECRET_INTERNALS...`) must update because the secret suffix was renamed; this
-  is not a public compatibility API.
+- Libraries importing React internals (`SECRET_INTERNALS...`) must update after the secret suffix rename; this is not
+  public compatibility API.
 
 ## Removed legacy React DOM APIs (R19.0-02)
 
@@ -33,16 +33,18 @@
 
 ## New deprecations (R19.0-03)
 
-`element.ref` access warns (`Accessing element.ref is no longer supported. ref is now a regular prop…`); read
-`element.props.ref` instead. `react-test-renderer` logs a deprecation warning and uses concurrent rendering; migrate
-tests to `@testing-library/react` or another supported testing approach.
+- `element.ref` access warns (`Accessing element.ref is no longer supported. ref is now a regular prop…`); read
+  `element.props.ref` instead.
+- `react-test-renderer` logs a deprecation warning and uses concurrent rendering; migrate tests to
+  `@testing-library/react` or another supported testing approach.
 
 ## Timing and handoff
 
-Fix now only when a removed or deprecated API blocks the target, build, or tests. Otherwise defer: use the consumer
-project's issue tracker when one exists; otherwise put it in the change description and final handoff. The skill creates
-no tracking file. Do not turn this step into a broad testing or architecture rewrite, and do not duplicate runtime,
-tooling, or security instructions owned elsewhere.
+- **Fix now:** only when a removed or deprecated API blocks the target, build, or tests.
+- **Otherwise:** defer. Use the consumer project's issue tracker when one exists; otherwise put it in the change
+  description and final handoff. The skill creates no tracking file.
+- **Keep the step bounded:** do not turn it into a broad testing or architecture rewrite, and do not duplicate runtime,
+  tooling, or security instructions.
 
 ## Sources
 
