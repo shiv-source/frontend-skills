@@ -46,6 +46,7 @@ Reusable primitives live in `tools/shared/`:
 - `markdown.ts` — fenced-code extraction
 - `examples.ts` — example baseline loading, hashing, and path-labeled segment extraction
 - `example-conventions.ts` — shared example path and deprecated-API conventions
+- `skill-references.ts` — shared flat-reference and root-level hop-set discovery
 - `version-manifest.ts` — typed `frontend-skills-lock.json` loader and normalized packages
 - `package-freshness.ts` — per-line npm freshness analysis
 - `npm-registry.ts` — npm version fetch and request timeouts

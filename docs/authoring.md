@@ -85,6 +85,7 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | Skill             | Target baseline                          | Floor for current guidance                                    |
 | ----------------- | ---------------------------------------- | ------------------------------------------------------------- |
 | `react`           | React and React DOM 19.3.x               | 19.3+; route older projects to the React upgrade guide        |
+| `react-migration` | React and React DOM 19.3.x               | Below 19.3, use React migration hop guidance (prose below)    |
 | `nextjs`          | Next.js 16.5.x App Router                | 16.5+; Pages Router patterns are migration-only               |
 | `redux-toolkit`   | Redux Toolkit 2.17.x + React Redux 9.3.x | 2.17+ and 9.3+                                                |
 | `rtk-query`       | RTK Query in Redux Toolkit 2.17.x        | 2.17+; call out 2.15+ per-store runtime                       |
@@ -92,6 +93,10 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | `accessibility`   | WCAG 2.2 AA / WAI-ARIA 1.2               | Standards-based; versions independent of packages             |
 | `web-performance` | Stable Core Web Vitals                   | Metric definitions independent of framework versions          |
 | `debugging`       | Current stable framework/tool lines      | Use version-matched docs bundled with the installed framework |
+
+`react-migration` owns the verified 19.1.x → 19.2.x and 19.2.x → 19.3.x hop windows. Historical hop lines are evidence
+in the research note and hop files, not manifest entries; the parsed Target baseline cell above contains only the
+current manifest line.
 
 - Detect installed versions and configuration in `## Project check`; never assume the baseline. The validator requires
   each `SKILL.md` to contain a concrete version-gate/upgrade cue (for example below-gate guidance, migration notes, or a
@@ -271,8 +276,7 @@ Run these before every task commit:
 - `pnpm test` — TypeScript validator and harness tests executed with `tsx`.
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/`.
 - `pnpm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
-- `pnpm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in
-  CI).
+- `pnpm run validate:all` — strict nine-skill check with isolation and docs validation (used from T12 onward and in CI).
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.

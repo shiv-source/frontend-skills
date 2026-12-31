@@ -25,15 +25,16 @@ and positional arguments print `Unexpected argument: <arg>`, both exiting 1.
 
 - Requires `tools/verify-examples/deps/node_modules` (installed by the pnpm workspace) and reads the known-failure
   baseline.
-- Extracts runnable `ts`/`tsx` fences (excluding `anti-pattern`, `migration`, `fragment`, and `text` fences), assembles
+- Recursively scans every Markdown file under `skills/`, including root-level hop sets and their parts; extracts
+  runnable `ts`/`tsx` fences (excluding `anti-pattern`, `migration`, `fragment`, and `text` fences), assembles
   path-labeled multi-file examples in temporary workspaces outside the repository, and symlinks the generated
   `node_modules`.
 - Runs strict `tsc --noEmit` with the generated workspace's TypeScript version and React JSX; for `nextjs` runs
   `next typegen` first so generated route types are checked.
 - Executes `ts test` fences with Vitest.
 - Runs Tailwind CSS CLI compilation and a minimal Next.js build fixture when the corresponding skills are present.
-- Scans convention debt (unlabeled/deprecated fences) and compares failures with the baseline; stale baseline entries
-  fail so the baseline ratchets down.
+- Scans convention debt (unlabeled/deprecated fences) across the same recursive skill Markdown, including root-set
+  files, and compares failures with the baseline; stale baseline entries fail so the baseline ratchets down.
 
 ## Output and exit codes
 

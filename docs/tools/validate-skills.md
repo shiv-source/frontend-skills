@@ -20,7 +20,7 @@ pnpm exec tsx tools/validate-skills/index.ts skills/react skills/nextjs
 
 | Flag            | Effect                                                                                |
 | --------------- | ------------------------------------------------------------------------------------- |
-| `--require-all` | Require the exact eight expected skill directories.                                   |
+| `--require-all` | Require the exact nine expected skill directories.                                    |
 | `--isolation`   | Validate each skill in an isolated workspace to catch sibling-file coupling.          |
 | `--check-links` | Check source URLs and `#fragment` anchors over the network after offline checks pass. |
 
@@ -52,8 +52,8 @@ and exit 1. Paths outside `skills/` are rejected.
 - Exit `1`: validation errors printed to stderr with file/rule details and a failure summary.
 
 ```text
-Freshness: 89/89 reference(s) dated; 0 stale (>180 days)
-Validated 8 skill(s): no issues
+Freshness: 103/103 reference(s) dated; 0 stale (>180 days)
+Validated 9 skill(s): no issues
 ```
 
 ## Troubleshooting

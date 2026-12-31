@@ -10,6 +10,7 @@ export interface ValidationError {
 /** Exact skill directory names required by strict validation. */
 export const SKILL_MANIFEST: readonly string[] = Object.freeze([
   'react',
+  'react-migration',
   'nextjs',
   'accessibility',
   'web-performance',

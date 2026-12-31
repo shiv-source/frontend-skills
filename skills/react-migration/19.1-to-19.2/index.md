@@ -1,0 +1,35 @@
+# React 19.1 → 19.2 Hop
+
+**Version:** React 19.1.x → 19.2.x.
+
+## Read this when
+
+- You are upgrading React/React DOM from 19.1.x to 19.2.x and need the window, loading route, or owning part.
+
+Verified window: start floor 19.1.8; target 19.2.9; reviewed 19.1.8–19.1.10 and 19.2.0–19.2.9. A new 19.1.x/19.2.x patch
+invalidates the window until official notes and research/inventory/coverage/probes are updated; or pin 19.2.9. Never
+claim coverage from a range.
+
+Load `index.md` + `checklist.md` for the routine hop; load `coverage.md` at closeout. Load one concern part only when a
+trigger matches:
+
+- Routine hop and all `R19.2-NN` mandatory actions → [checklist.md](checklist.md)
+- `R19.2-05`, package resolution, lockfile/workspaces, types, compiler/lint/test/build install or parse failure →
+  [tooling-and-types.md](tooling-and-types.md)
+- `R19.2-01/03/04/06/09`, streaming SSR Suspense reveal, `useId` prefix, container text warning, prerender return,
+  documented fixes → [runtime-compatibility.md](runtime-compatibility.md)
+- `R19.2-02/10/11/12`, CSP/nonce, SSR/data boundary, RSC/Server Actions security or transport →
+  [security.md](security.md)
+- `R19.2-05` legacy lint config, deprecated or removed APIs, fix-now vs handoff timing →
+  [deprecations-and-removals.md](deprecations-and-removals.md)
+- Any `R19.2-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
+
+New APIs `<Activity>`, `useEffectEvent`, `cacheSignal`, Performance Tracks, Node Web Streams SSR, and resume/partial
+pre-rendering APIs are deferred (`R19.2-07/08`): recognize and defer. Unmatched trigger: stop for triage or load
+coverage.
+
+## Sources
+
+- [React 19.2 release post](https://react.dev/blog/2025/10/01/react-19-2) (accessed 2026-12-31).
+- [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md) (accessed 2026-12-31).
+- [React 19.2.9 release](https://github.com/react/react/releases/tag/v19.2.9) (accessed 2026-12-31).

@@ -62,7 +62,7 @@
 <!-- Paste commands and outcomes. If a check is not applicable or was not run, explain why instead of checking it. -->
 
 - [ ] `pnpm test`
-- [ ] `pnpm run validate:all` (typecheck, docs links, strict eight-skill manifest, isolation, lint, format)
+- [ ] `pnpm run validate:all` (typecheck, docs links, strict nine-skill manifest, isolation, lint, format)
 - [ ] `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` for changed skills while iterating (optional subset)
 - [ ] Example verification procedure completed and recorded in the commit body (code-bearing skill tasks)
 

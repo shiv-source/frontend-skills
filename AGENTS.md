@@ -1,6 +1,6 @@
 # Repository Policy for Agents
 
-This repository authors eight standalone, version-gated frontend skills under `skills/`. Read
+This repository authors nine standalone, version-gated frontend skills under `skills/`. Read
 [.plan/PLAN.md](.plan/PLAN.md) for the active task, then use the normative documents below. Do not duplicate their rules
 elsewhere.
 
@@ -48,7 +48,7 @@ On a fresh clone, run `pnpm install --frozen-lockfile` before tests or example v
 
 - `pnpm test` — validator unit tests.
 - `pnpm run validate` — docs links, manifest checks, existing skills, Markdown lint, formatting.
-- `pnpm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.
+- `pnpm run validate:all` — strict nine-skill validation, isolation smoke check, docs validation, lint, and formatting.
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.

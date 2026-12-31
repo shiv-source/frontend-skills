@@ -21,8 +21,8 @@ routing, caching, Server Action transport, and deployment.
 Inspect before applying guidance:
 
 - **Versions:** check `react` and `react-dom` in `package.json`; require 19.3+. Treat 19.0–19.2 projects as below the
-  gate: route them to the React upgrade guide and use only APIs available in their version. Require `@types/react` 19.x
-  and `@types/react-dom` 19.x.
+  gate: use only available APIs. 19.1–19.2: optional `react-migration` sequences hops; else use the upgrade guide.
+  Require `@types/react` 19.x and `@types/react-dom` 19.x.
 
   | Version | APIs/features                                                                                                                                                  |
   | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -72,10 +72,10 @@ testing.
 **Excludes:** Next.js routing/caching/Cache Components/Server Action security; Redux/RTK Query state/cache; Tailwind
 syntax; WCAG criteria; Core Web Vitals budgets; general debugging workflow.
 
-**Optional companions (named, not required):** `nextjs` for framework routing/caching/Server Actions; `redux-toolkit`
-for client state; `rtk-query` for server-state cache; `accessibility` for WCAG/focus; `web-performance` for budgets;
-`debugging` for evidence-first investigation. Fallback floor: use this skill's React DOM SSR guidance, native semantics
-and labels, measure before optimizing, and reproduce before changing one variable.
+**Optional companions:** `react-migration` for upgrade hops; `nextjs` for framework routing/caching/Server Actions;
+`redux-toolkit` for client state; `rtk-query` for server-state cache; `accessibility` for WCAG/focus; `web-performance`
+for budgets; `debugging` for evidence-first debugging. Fallback: use React DOM SSR guidance, native semantics/labels,
+measure before optimizing, reproduce before changing a variable.
 
 ## Validation
 
