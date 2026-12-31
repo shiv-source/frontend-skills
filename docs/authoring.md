@@ -251,6 +251,15 @@ the file with `pnpm exec tsx tools/verify-examples/index.ts --update-baseline` (
 `pnpm run format`), or edit entries by hand. The final hardening gate (H23) requires the baseline to be empty and
 removed, and `pnpm run verify:examples` is a separate script — it is not folded into `pnpm run validate:all`.
 
+### Historical-version verification
+
+The shared example environment is pinned to the current React line (React and React DOM 19.3.1, `@types/react` 19.3.4,
+and `@types/react-dom` 19.3.0). It cannot prove behavior that existed only in React 19.1 or 19.2. Historical hop
+verification must use a temporary workspace outside the repository with the exact starting and target versions, record
+the commands, versions, and observed results in `docs/research/react-migration.md` and the task commit body, and delete
+the workspace afterward. That evidence does not enter `frontend-skills-lock.json`, the manifest schema, the generated
+`tools/verify-examples/deps/` workspace, or release watch.
+
 ## Validation commands
 
 On a fresh clone, run `pnpm install --frozen-lockfile` first; the pnpm workspace installs both repository tooling and
