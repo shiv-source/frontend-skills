@@ -13,5 +13,6 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["tools/**/*.ts"]
+  "include": ["tools/**/*.ts"],
+  "exclude": ["node_modules", "tools/**/node_modules"]
 }

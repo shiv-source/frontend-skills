@@ -1,7 +1,9 @@
 .agents/
 .claude/
 .plans/
+.superpowers/
 node_modules/
-package-lock.json
+tools/verify-examples/deps/node_modules/
+pnpm-lock.yaml
 docs/research/
 .plan/

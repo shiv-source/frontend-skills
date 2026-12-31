@@ -14,8 +14,10 @@ function walkTypeScriptFiles(dir: string): string[] {
   const files: string[] = []
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) files.push(...walkTypeScriptFiles(fullPath))
-    else if (entry.isFile() && entry.name.endsWith('.ts')) files.push(fullPath)
+    if (entry.isDirectory()) {
+      if (entry.name === 'node_modules') continue
+      files.push(...walkTypeScriptFiles(fullPath))
+    } else if (entry.isFile() && entry.name.endsWith('.ts')) files.push(fullPath)
   }
   return files.sort()
 }
@@ -106,6 +108,7 @@ test('CLI entry points execute when invoked directly', () => {
   for (const entry of [
     'tools/validate-skills/index.ts',
     'tools/validate-docs/index.ts',
+    'tools/version-manifest/index.ts',
     'tools/verify-examples/index.ts',
   ]) {
     const result = spawnSync(tsxBin, [entry, '--unknown-flag'], {

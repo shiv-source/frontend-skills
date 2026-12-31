@@ -61,13 +61,18 @@ ignored local scratch and must not be committed.
 
 ## Commands
 
-See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure.
+See [docs/authoring.md](docs/authoring.md) for the validation suite and the example verification procedure. On a fresh
+clone, run `pnpm install --frozen-lockfile` before tests or example verification.
 
-- `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for validator tools.
-- `npm run validate` — typecheck, working-tree documentation, skills, Markdown lint, and formatting checks.
-- `npm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
+- `pnpm test` — validator tests.
+- `pnpm run typecheck` — TypeScript typecheck for validator tools.
+- `pnpm run validate` — typecheck, working-tree documentation, manifest checks, skills, Markdown lint, and formatting.
+- `pnpm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
   formatting.
-- `npm run lint:md` — Markdown lint.
-- `npm run format:check` — Prettier format check; `npm run format` fixes files.
-- `npx tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
+- `pnpm run lint:md` — Markdown lint.
+- `pnpm run format:check` — Prettier format check; `pnpm run format` fixes files.
+- `pnpm exec tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.

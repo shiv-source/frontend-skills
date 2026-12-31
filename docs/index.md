@@ -23,7 +23,9 @@ under `skills/`, the top-level README, integration recipes, validation tooling/t
 | [Integration recipes](integration-recipes.md) | Cross-skill recipes for React/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging.   |
 | [Skill architecture](skill-architecture.md)   | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting. |
 | [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.   |
+| [Version manifest](version-manifest.md)       | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.   |
 | [Validation scripts](scripts.md)              | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.      |
+| [Tool guides](tools/index.md)                 | Usage, flags, checks, output, exit codes, and tests for every CLI tool under `tools/`.                |
 | [Repository policy](../AGENTS.md)             | Rules for agents working in this repository and links to the owner documents.                         |
 | [Implementation plan](../.plan/PLAN.md)       | Task breakdown, progress table, per-task acceptance criteria and validation steps.                    |
 
@@ -66,18 +68,23 @@ installed into consumer projects.
 
 ```text
 README.md                          # skill catalog, install/usage, maintenance
+frontend-skills-lock.json          # tracked skill package versions (single source of truth)
+schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # eight authored skills
 skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # this documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules
+docs/version-manifest.md           # manifest fields, groups, update and release-watch workflow
 docs/scripts.md                    # validator and example harness tooling architecture
+docs/tools/                        # per-tool CLI guides (validate-skills, validate-docs, etc.)
 docs/integration-recipes.md        # cross-skill composition recipes
 docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
 tools/                             # validators, harness, shared modules, co-located tests
-package.json, tsconfig.json        # npm scripts, pinned tooling versions
+package.json, pnpm-workspace.yaml  # pnpm scripts, workspace, pinned tooling
+pnpm-lock.yaml, tsconfig.json      # workspace lockfile and TypeScript config
 .markdownlint-cli2.jsonc           # Markdown lint configuration
 .prettierrc                        # Prettier formatting (printWidth 120)
 .agents/skills/                    # installed/local skills (left intact)
@@ -88,12 +95,17 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
 
 ## Validation
 
-- `npm test` — validator tests.
-- `npm run typecheck` — TypeScript typecheck for tools/.
-- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
-- `npm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
-- `npm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks.
-- `npm run lint:md` / `npm run format:check` — Markdown lint and Prettier check.
+- `pnpm test` — validator tests.
+- `pnpm run typecheck` — TypeScript typecheck for tools/.
+- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
+- `pnpm run validate:all` — strict eight-skill validation, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
+- `pnpm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
+- `pnpm run verify:examples` — strict TypeScript example harness with Vitest/framework fixture checks against the
+  generated dependency workspace.
+- `pnpm run lint:md` / `pnpm run format:check` — Markdown lint and Prettier check.
 
 ## Evidence and maintenance rules
 

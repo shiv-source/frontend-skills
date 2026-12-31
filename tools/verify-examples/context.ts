@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { CliStream } from '../shared/cli.ts'
+import { isJsonObject } from '../shared/json.ts'
 import { loadBaseline, type ExampleBaseline } from '../shared/examples.ts'
 
 export interface VerifierContext {
@@ -11,32 +12,38 @@ export interface VerifierContext {
   packageVersion: string
 }
 
-/** Read the pinned TypeScript devDependency version for the success summary. */
+/** Path to the generated example dependency node_modules directory. */
+export function exampleNodeModules(root: string): string {
+  return path.join(root, 'tools', 'verify-examples', 'deps', 'node_modules')
+}
+
+/** Path to the generated example dependency package.json. */
+function exampleDepsPackageJsonPath(root: string): string {
+  return path.join(root, 'tools', 'verify-examples', 'deps', 'package.json')
+}
+
+/** Read the pinned TypeScript dependency version for the success summary. */
 function readTypeScriptVersion(root: string): string {
   let packageVersion = 'unknown'
   try {
-    const pkg: unknown = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
-    if (typeof pkg === 'object' && pkg !== null && !Array.isArray(pkg)) {
-      const record = pkg as Record<string, unknown>
-      const devDependencies = record.devDependencies
-      if (typeof devDependencies === 'object' && devDependencies !== null && !Array.isArray(devDependencies)) {
-        const version = (devDependencies as Record<string, unknown>).typescript
-        if (typeof version === 'string') packageVersion = version
-      }
+    const depsPackage: unknown = JSON.parse(fs.readFileSync(exampleDepsPackageJsonPath(root), 'utf8'))
+    if (isJsonObject(depsPackage) && isJsonObject(depsPackage.dependencies)) {
+      const version = depsPackage.dependencies.typescript
+      if (typeof version === 'string') packageVersion = version
     }
   } catch {
-    // Keep "unknown" when package.json is unavailable.
+    // Keep "unknown" when the generated deps package.json is unavailable.
   }
   return packageVersion
 }
 
 /** Check required installations and load the baseline before running workspaces. */
 export function loadVerifierContext(root: string, stderr: CliStream): VerifierContext | null {
-  const nodeModules = path.join(root, 'node_modules')
+  const nodeModules = exampleNodeModules(root)
   const tscBin = path.join(nodeModules, 'typescript', 'bin', 'tsc')
   const nextBin = path.join(nodeModules, 'next', 'dist', 'bin', 'next')
   if (!fs.existsSync(tscBin)) {
-    stderr.write(`Missing TypeScript installation at ${tscBin}; run npm ci first\n`)
+    stderr.write(`Missing TypeScript installation at ${tscBin}; run pnpm install --frozen-lockfile first\n`)
     return null
   }
   let baseline: ExampleBaseline

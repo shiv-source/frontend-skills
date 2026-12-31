@@ -88,6 +88,8 @@ workflows.
 ## Repository layout
 
 ```text
+frontend-skills-lock.json          # tracked skill package versions (single source of truth)
+schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # eight authored skills
 skills/<name>/references/*.md      # focused, on-demand references
 docs/index.md                      # documentation map
@@ -105,15 +107,23 @@ tools/                             # validators, harness, shared modules, co-loc
 
 ## Validation
 
-- `npm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
-- `npm run typecheck` — `tsc --noEmit` over tools/.
-- `npm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier format check.
-- `npm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
-- `npm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
-  build fixtures.
-- `npx tsx tools/validate-skills/index.ts --check-links` — scheduled/non-blocking network source status/fragment check.
-- `npm run lint:md` / `npm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
-- `npx tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
+On a fresh clone, run `pnpm install --frozen-lockfile` before the commands below; the pnpm workspace installs both
+repository tooling and the generated example dependency workspace.
+
+- `pnpm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
+- `pnpm run typecheck` — `tsc --noEmit` over tools/.
+- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
+- `pnpm run validate:all` — strict eight-skill manifest, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
+- `pnpm run verify:examples` — strict TypeScript examples, Vitest `ts test` fences, Tailwind compile and minimal Next.js
+  build fixtures against the generated workspace installed by `pnpm install --frozen-lockfile`.
+- `pnpm exec tsx tools/validate-skills/index.ts --check-links` — scheduled/non-blocking network source status/fragment
+  check.
+- `pnpm run lint:md` / `pnpm run format:check` — markdownlint-cli2 and Prettier (`printWidth` 120).
+- `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
 
 Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint-cli2` via `.markdownlint-cli2.jsonc` /
 `.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.plan/PLAN.md`, `.agents/`, and
@@ -128,18 +138,22 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
    [docs/research/index.md](docs/research/index.md) current; correct research notes when official sources contradict
    them.
 4. Keep skill routing/ownership aligned with [docs/skill-architecture.md](docs/skill-architecture.md) and run
-   `npm run validate:all` plus the example verification procedure in [docs/authoring.md](docs/authoring.md).
+   `pnpm run validate:all` plus the example verification procedure in [docs/authoring.md](docs/authoring.md).
 5. Refresh this README and [docs/index.md](docs/index.md) when skills, baselines, or commands change; do not edit
    vendored `.agents/skills/` content or `skills-lock.json`.
-6. Track skill runtime tooling versions in `package.json` `devDependencies` and re-check them with the baseline.
+6. Track skill package versions in [`frontend-skills-lock.json`](frontend-skills-lock.json), not root `package.json`;
+   see the [version manifest guide](docs/version-manifest.md) for fields, lockstep groups, update workflow, and
+   release-watch behavior.
 
 ## Documentation
 
 - [Documentation index](docs/index.md)
+- [Version manifest](docs/version-manifest.md)
 - [Research index](docs/research/index.md)
 - [Version matrix](docs/research/version-matrix.md)
 - [Skill architecture](docs/skill-architecture.md)
 - [Authoring guide](docs/authoring.md)
 - [Validation scripts](docs/scripts.md)
+- [Tool guides](docs/tools/index.md)
 - [Integration recipes](docs/integration-recipes.md)
 - [Implementation plan](.plan/PLAN.md)

@@ -1,0 +1,7 @@
+packages:
+  - tools/verify-examples/deps
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  fsevents: true

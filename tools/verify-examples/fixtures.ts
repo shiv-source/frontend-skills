@@ -2,10 +2,13 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { isJsonObject } from '../shared/json.ts'
+import { exampleNodeModules } from './context.ts'
+import type { ExecFailure } from './types.ts'
 
 /** Run the Tailwind CLI fixture and return an error message, or null on success. */
 export function runTailwindFixture(root: string): string | null {
-  const nodeModules = path.join(root, 'node_modules')
+  const nodeModules = exampleNodeModules(root)
   const cli = path.join(nodeModules, '@tailwindcss', 'cli', 'dist', 'index.mjs')
   if (!fs.existsSync(cli)) return null
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-tailwind-'))
@@ -40,7 +43,7 @@ export function runTailwindFixture(root: string): string | null {
     const missing = expected.filter((selector) => !css.includes(selector))
     return missing.length > 0 ? `missing emitted selectors: ${missing.join(', ')}` : null
   } catch (error) {
-    const failure = error as { stdout?: unknown; stderr?: unknown; message?: string }
+    const failure = error as ExecFailure
     return `${String(failure.stdout ?? '')}${String(failure.stderr ?? '')}`.trim() || failure.message || 'unknown error'
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true })
@@ -49,7 +52,7 @@ export function runTailwindFixture(root: string): string | null {
 
 /** Build a minimal Next.js app with webpack and return an error message, or null. */
 export function runNextFixture(root: string): string | null {
-  const nodeModules = path.join(root, 'node_modules')
+  const nodeModules = exampleNodeModules(root)
   const nextBin = path.join(nodeModules, 'next', 'dist', 'bin', 'next')
   if (!fs.existsSync(nextBin)) return null
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-next-fixture-'))
@@ -101,7 +104,7 @@ export function runNextFixture(root: string): string | null {
     })
     return null
   } catch (error) {
-    const failure = error as { stdout?: unknown; stderr?: unknown; message?: string }
+    const failure = error as ExecFailure
     const detail = `${String(failure.stdout ?? '')}${String(failure.stderr ?? '')}`.trim()
     return detail.slice(-1000) || failure.message || 'unknown error'
   } finally {
@@ -109,18 +112,13 @@ export function runNextFixture(root: string): string | null {
   }
 }
 
-/** True when package.json devDependencies include Next.js. */
+/** True when the generated example deps package includes Next.js. */
 export function hasNextDependency(root: string): boolean {
   try {
-    const pkg: unknown = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
-    if (typeof pkg !== 'object' || pkg === null || Array.isArray(pkg)) return false
-    const devDependencies = (pkg as Record<string, unknown>).devDependencies
-    return (
-      typeof devDependencies === 'object' &&
-      devDependencies !== null &&
-      !Array.isArray(devDependencies) &&
-      typeof (devDependencies as Record<string, unknown>).next === 'string'
-    )
+    const file = path.join(root, 'tools', 'verify-examples', 'deps', 'package.json')
+    const depsPackage: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
+    if (!isJsonObject(depsPackage) || !isJsonObject(depsPackage.dependencies)) return false
+    return typeof depsPackage.dependencies.next === 'string'
   } catch {
     return false
   }

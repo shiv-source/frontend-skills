@@ -1,0 +1,241 @@
+{
+  "$schema": "./schemas/frontend-skills-lock.schema.json",
+  "schemaVersion": 1,
+  "description": "Tracks package versions targeted and verified by the frontend engineering skills.",
+  "packages": {
+    "@axe-core/playwright": {
+      "line": "4.14.x",
+      "verified": "4.14.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/dequelabs/axe-core-npm/releases",
+      "sourceUrl": "https://github.com/dequelabs/axe-core-npm",
+      "skills": ["accessibility"],
+      "group": "axe"
+    },
+    "@next/playwright": {
+      "line": "16.5.x",
+      "verified": "16.5.3",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/vercel/next.js/releases",
+      "sourceUrl": "https://github.com/vercel/next.js",
+      "skills": ["debugging", "nextjs"],
+      "group": "next"
+    },
+    "@playwright/test": {
+      "line": "1.66.x",
+      "verified": "1.66.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/microsoft/playwright/releases",
+      "sourceUrl": "https://github.com/microsoft/playwright",
+      "skills": ["accessibility", "debugging", "nextjs"]
+    },
+    "@reduxjs/toolkit": {
+      "line": "2.17.x",
+      "verified": "2.17.0",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/reduxjs/redux-toolkit/releases",
+      "sourceUrl": "https://github.com/reduxjs/redux-toolkit",
+      "skills": ["debugging", "redux-toolkit", "rtk-query"]
+    },
+    "@standard-schema/spec": {
+      "line": "1.1.x",
+      "verified": "1.1.0",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/standard-schema/standard-schema/releases",
+      "sourceUrl": "https://github.com/standard-schema/standard-schema",
+      "skills": ["rtk-query"]
+    },
+    "@tailwindcss/cli": {
+      "line": "4.3.x",
+      "verified": "4.3.5",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "skills": ["tailwind-css"],
+      "group": "tailwind"
+    },
+    "@tailwindcss/postcss": {
+      "line": "4.3.x",
+      "verified": "4.3.5",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "skills": ["tailwind-css", "nextjs"],
+      "group": "tailwind"
+    },
+    "@tailwindcss/turbopack": {
+      "line": "4.3.x",
+      "verified": "4.3.5",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "skills": ["tailwind-css", "nextjs"],
+      "group": "tailwind"
+    },
+    "@tailwindcss/vite": {
+      "line": "4.3.x",
+      "verified": "4.3.5",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "skills": ["tailwind-css"],
+      "group": "tailwind"
+    },
+    "@tailwindcss/webpack": {
+      "line": "4.3.x",
+      "verified": "4.3.5",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "skills": ["tailwind-css"],
+      "group": "tailwind"
+    },
+    "@testing-library/react": {
+      "line": "16.3.x",
+      "verified": "16.3.3",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/testing-library/react-testing-library/releases",
+      "sourceUrl": "https://github.com/testing-library/react-testing-library",
+      "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "@testing-library/user-event": {
+      "line": "14.6.x",
+      "verified": "14.6.15",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/testing-library/user-event/releases",
+      "sourceUrl": "https://github.com/testing-library/user-event",
+      "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "@types/node": {
+      "line": "26.6.x",
+      "verified": "26.6.12",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://www.npmjs.com/package/@types/node",
+      "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "skills": ["nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "@types/react": {
+      "line": "19.3.x",
+      "verified": "19.3.4",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://www.npmjs.com/package/@types/react",
+      "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "@types/react-dom": {
+      "line": "19.3.x",
+      "verified": "19.3.0",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://www.npmjs.com/package/@types/react-dom",
+      "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "skills": ["debugging", "nextjs", "react"]
+    },
+    "axe-core": {
+      "line": "4.14.x",
+      "verified": "4.14.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/dequelabs/axe-core/releases",
+      "sourceUrl": "https://github.com/dequelabs/axe-core",
+      "skills": ["accessibility"],
+      "group": "axe"
+    },
+    "babel-plugin-react-compiler": {
+      "line": "1.0.x",
+      "verified": "1.0.0",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
+      "skills": ["react"]
+    },
+    "eslint-plugin-react-hooks": {
+      "line": "7.1.x",
+      "verified": "7.1.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
+      "skills": ["react"]
+    },
+    "next": {
+      "line": "16.5.x",
+      "verified": "16.5.3",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/vercel/next.js/releases",
+      "sourceUrl": "https://github.com/vercel/next.js",
+      "skills": ["debugging", "nextjs", "redux-toolkit", "rtk-query"],
+      "group": "next"
+    },
+    "postcss": {
+      "line": "8.5.x",
+      "verified": "8.5.35",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/postcss/postcss/releases",
+      "sourceUrl": "https://github.com/postcss/postcss",
+      "skills": ["nextjs", "tailwind-css"]
+    },
+    "react": {
+      "line": "19.3.x",
+      "verified": "19.3.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
+      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "react-dom": {
+      "line": "19.3.x",
+      "verified": "19.3.1",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/facebook/react/releases",
+      "sourceUrl": "https://github.com/facebook/react",
+      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "react-redux": {
+      "line": "9.3.x",
+      "verified": "9.3.3",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/reduxjs/react-redux/releases",
+      "sourceUrl": "https://github.com/reduxjs/react-redux",
+      "skills": ["debugging", "redux-toolkit", "rtk-query"]
+    },
+    "tailwindcss": {
+      "line": "4.3.x",
+      "verified": "4.3.5",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/tailwindlabs/tailwindcss/releases",
+      "sourceUrl": "https://github.com/tailwindlabs/tailwindcss",
+      "skills": ["nextjs", "tailwind-css"],
+      "group": "tailwind"
+    },
+    "typescript": {
+      "line": "7.1.x",
+      "verified": "7.1.2",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/microsoft/TypeScript/releases",
+      "sourceUrl": "https://github.com/microsoft/TypeScript",
+      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "vite": {
+      "line": "8.4.x",
+      "verified": "8.4.6",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/vitejs/vite/releases",
+      "sourceUrl": "https://github.com/vitejs/vite",
+      "skills": ["tailwind-css"]
+    },
+    "vitest": {
+      "line": "5.1.x",
+      "verified": "5.1.2",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/vitest-dev/vitest/releases",
+      "sourceUrl": "https://github.com/vitest-dev/vitest",
+      "skills": ["accessibility", "debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+    },
+    "web-vitals": {
+      "line": "6.2.x",
+      "verified": "6.2.3",
+      "verifiedAt": "2026-12-30T18:03:07.000Z",
+      "releaseUrl": "https://github.com/GoogleChrome/web-vitals/releases",
+      "sourceUrl": "https://github.com/GoogleChrome/web-vitals",
+      "skills": ["nextjs", "web-performance"]
+    }
+  }
+}

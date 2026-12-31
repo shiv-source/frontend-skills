@@ -1,73 +1,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import React from 'react'
-import { renderToString } from 'react-dom/server'
-import { runVerifyExamples } from '../cli.ts'
+import { REPO_ROOT, createRepo, guideWith, run } from './helpers.ts'
 
-const REPO_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
-const REPO_NODE_MODULES = path.join(REPO_ROOT, 'node_modules')
-
-function createRepo(t: TestContext, guide: string, skill = 'demo'): string {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tier3-fixture-'))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  fs.symlinkSync(REPO_NODE_MODULES, path.join(root, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir')
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ devDependencies: { typescript: '7.1.2' } }))
-  const full = path.join(root, 'skills', skill, 'references', 'guide.md')
-  fs.mkdirSync(path.dirname(full), { recursive: true })
-  fs.writeFileSync(full, guide)
-  return root
+function createTier3Repo(t: TestContext, fence: string, skill?: string): string {
+  return createRepo(t, { [`skills/${skill ?? 'demo'}/references/guide.md`]: guideWith([fence]) })
 }
-
-function guideWith(fence: string): string {
-  return [
-    '# Guide',
-    '',
-    '**Version:** Demo 1.0.1.',
-    '',
-    '## Read this when',
-    '',
-    '- Verifying examples.',
-    '',
-    '## Guidance',
-    '',
-    fence,
-    '',
-    '## Sources',
-    '',
-    '- [React docs](https://react.dev/docs) (accessed 2026-12-30).',
-    '',
-  ].join('\n')
-}
-
-function run(root: string): { code: number; out: string; err: string } {
-  let out = ''
-  let err = ''
-  const code = runVerifyExamples([], {
-    cwd: root,
-    stdout: {
-      write(chunk: string) {
-        out += chunk
-      },
-    },
-    stderr: {
-      write(chunk: string) {
-        err += chunk
-      },
-    },
-  })
-  return { code, out, err }
-}
-
-test('SSR render smoke produces expected markup', () => {
-  const html = renderToString(React.createElement('main', { 'data-testid': 'app' }, 'Hello SSR'))
-  assert.match(html, /data-testid="app"/)
-  assert.match(html, /Hello SSR/)
-})
 
 test('streaming/SSE helper closes listeners when cleanup runs', async () => {
   class FakeEventSource {
@@ -238,7 +178,7 @@ const regressionFixtures: Array<{ name: string; fence: string; skill?: string; p
 
 for (const fixture of regressionFixtures) {
   test(`regression fixture fails harness: ${fixture.name}`, (t) => {
-    const root = createRepo(t, guideWith(fixture.fence), fixture.skill)
+    const root = createTier3Repo(t, fixture.fence, fixture.skill)
     const result = run(root)
     assert.equal(result.code, 1, `${fixture.name} unexpectedly passed: ${result.out}`)
     assert.match(result.err, fixture.pattern ?? /Unbaselined (?:example failure|unlabeled TS\/TSX fence)/)

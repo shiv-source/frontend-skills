@@ -44,10 +44,16 @@ the hardening plan's mirror).
 
 ## Validation
 
-- `npm test` — validator unit tests.
-- `npm run validate` — docs links, existing skills, Markdown lint, formatting.
-- `npm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.
-- `npx tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
+On a fresh clone, run `pnpm install --frozen-lockfile` before tests or example verification.
+
+- `pnpm test` — validator unit tests.
+- `pnpm run validate` — docs links, manifest checks, existing skills, Markdown lint, formatting.
+- `pnpm run validate:all` — strict eight-skill validation, isolation smoke check, docs validation, lint, and formatting.
+- `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
+  `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
+- `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
+- `pnpm exec tsx tools/validate-skills/index.ts <skill-path>` — validate one skill.
 - Run the example verification procedure in [docs/authoring.md](docs/authoring.md) for code-bearing skill tasks and
   record results in the commit body.
 

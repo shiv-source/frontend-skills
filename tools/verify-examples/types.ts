@@ -28,3 +28,10 @@ export interface ConventionDebt {
   unlabeledFences: BaselineUnlabeledEntry[]
   deprecatedApiFences: BaselineDeprecatedEntry[]
 }
+
+/** Child-process or runtime failure details captured from external tools. */
+export interface ExecFailure {
+  stdout?: unknown
+  stderr?: unknown
+  message?: string
+}
