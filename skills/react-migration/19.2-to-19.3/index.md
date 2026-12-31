@@ -17,15 +17,14 @@ trigger matches:
 - Package/type or tooling failure; tooling boundary (no R19.3 tooling ID) → [tooling-and-types.md](tooling-and-types.md)
 - `R19.3-01/02/03/04/09/10/11`, Strict Mode hydration, conditional `use`, forms, resize batching, transitions,
   documented fixes, action wording → [runtime-compatibility.md](runtime-compatibility.md)
-- `R19.3-05/06/12`, Trusted Types, CSP nonce/import maps, SSR/data boundary, RSC/Server Actions security or transport →
-  [security.md](security.md)
+- `R19.3-05/06/12`, Trusted Types, CSP nonce/import maps, SSR/data boundary, RSC/Server Functions security or transport
+  → [security.md](security.md)
 - Deprecated or removed APIs, replacement timing, deferred handoff, no new runtime removals in this window →
   [deprecations-and-removals.md](deprecations-and-removals.md)
+- `R19.3-07/08`, new React/DOM/RSC feature triggers, deferred adoption → [new-features.md](new-features.md)
 - Any `R19.3-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
 
-Stable APIs `<ViewTransition>`, `addTransitionType`, Fragment Refs, `browser()`, direct Server Component `<Context>`
-(`R19.3-07`) and new DOM props/events (`R19.3-08`) are deferred: recognize and defer. Unmatched trigger: stop for triage
-or load coverage.
+Unmatched trigger: stop for triage or load coverage.
 
 ## Sources
 

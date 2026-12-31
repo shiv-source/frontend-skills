@@ -39,3 +39,24 @@ test('index routes each change ID to one owner and deprecations do not duplicate
   const deprecations183 = read('18.3-to-19.0/deprecations-and-removals.md')
   assert.doesNotMatch(deprecations183, /R19\.0-(0[4-9]|1[0-5])/)
 })
+
+test('each step routes a deferred new-features part and owns deferred IDs there', () => {
+  const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
+  for (const step of ['18.3-to-19.0', '19.0-to-19.1', '19.1-to-19.2', '19.2-to-19.3']) {
+    const index = read(`${step}/index.md`)
+    assert.equal((index.match(/\[new-features\.md\]\(new-features\.md\)/g) ?? []).length, 1)
+    const newFeatures = read(`${step}/new-features.md`)
+    assert.match(newFeatures, /## Read this when/)
+    assert.match(newFeatures, /do not adopt/i)
+    const coverage = read(`${step}/coverage.md`)
+    const deferredIds = [...coverage.matchAll(/^- \*\*(R19\.\d-\d+)\*\* \(new-features\)/gm)].map((match) => match[1])
+    assert.ok(deferredIds.length > 0)
+    for (const id of deferredIds) {
+      assert.match(
+        research,
+        new RegExp(`\\| ${id.replace('.', '\\.')} \\|[^\\n]*\\| deferred \\| new-features \\|`),
+        `${id} should be owned by new-features in the research inventory`,
+      )
+    }
+  }
+})

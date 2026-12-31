@@ -1,9 +1,9 @@
 # Frontend Skills Research Index
 
-Evidence base for the eight frontend engineering skills. Facts were verified on
+Evidence base for the nine frontend engineering skills. Facts were verified on
 **2026-12-30** from official documentation, release notes, and npm package
 metadata. This directory is research input, not an installed skill and not the
-final operating guidance. The eight authored skills under `skills/` own the instructions.
+final operating guidance. The nine authored skills under `skills/` own the instructions.
 
 ## Read this first
 
@@ -71,7 +71,7 @@ Detailed versions, minimums, and deprecations are in
   inventing one.
 - Next.js 16.5 ships experimental Go Route Handlers, Go Proxy, offline
   behavior, and image-optimization safe mode. These are not baseline guidance.
-- Git was initialized on branch `main` during planning. The eight skills are
+- Git was initialized on branch `main` during planning. The nine skills are
   authored and hardened on `feat/frontend-skills-hardening`; research notes are
   evidence input and owning skills hold the current instructions.
 - No compile-fixture workspace is committed. The plan requires representative

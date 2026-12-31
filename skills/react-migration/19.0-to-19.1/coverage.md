@@ -18,12 +18,12 @@ deferred. This list records the canonical owner and step treatment; it does not 
 - **R19.1-04** (runtime-compatibility): Capture and fix development effect warnings.
 - **R19.1-05** (runtime-compatibility): Confirm production build does not rely on `React.act`/dev-only exports.
 - **R19.1-06** (runtime-compatibility): Replace HTML comment DOM containers; verify roots.
-- **R19.1-07** (checklist): Deferred DOM additions; do not adopt.
+- **R19.1-07** (new-features): Deferred DOM additions; do not adopt.
 - **R19.1-08** (tooling-and-types): Required package exports/entrypoint compatibility check.
-- **R19.1-09** (checklist): Deferred RSC capabilities; do not adopt.
+- **R19.1-09** (new-features): Deferred RSC capabilities; do not adopt.
 - **R19.1-10** (runtime-compatibility): Verify matching documented fixes; edit only explained failures.
-- **R19.1-11** (security): Required when Server Components/Server Actions are present.
-- **R19.1-12** (security): Required when Server Actions use `FormData`.
+- **R19.1-11** (security): Required when Server Components/Server Functions are present.
+- **R19.1-12** (security): Required when Server Functions use `FormData`.
 - **R19.1-13** (security): Required when RSC transport or server/client patch alignment applies.
 
 ## Deferred features

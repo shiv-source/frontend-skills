@@ -18,21 +18,22 @@ deferred. This list records the canonical owner and step treatment; it does not 
 - **R19.3-04** (runtime-compatibility): Required resize batching check.
 - **R19.3-05** (security): Required when Trusted Types, HTML, SSR, or data-boundary surface is present.
 - **R19.3-06** (security): Required when CSP nonce or import-map surface is present.
-- **R19.3-07** (checklist): Deferred; do not adopt View Transitions, Fragment Refs, `browser()`, or direct Server
-  Component Context.
-- **R19.3-08** (checklist): Deferred; do not adopt new fullscreen events, `maskType`, module `fetchPriority`, or
+- **R19.3-07** (new-features): Deferred; do not adopt View Transitions, Fragment Refs, `browser()`/`onBrowserBailout`,
+  direct Server Component Context, or `<Activity>` in Flight.
+- **R19.3-08** (new-features): Deferred; do not adopt new fullscreen events, `maskType`, module `fetchPriority`, or
   `credentialless`.
 - **R19.3-09** (runtime-compatibility): Verify independent transition rendering; edit only explained timing assertions.
-- **R19.3-10** (runtime-compatibility): Verify matching documented fixes; edit only explained failures.
+- **R19.3-10** (runtime-compatibility): Verify documented fixes across Fast Refresh, Activity, Suspense, forms, focus,
+  transitions, SSR/RSC; edit only explained failures.
 - **R19.3-11** (runtime-compatibility): Review action-state wording snapshots/log assertions.
-- **R19.3-12** (security): Required when Server Components/Server Actions or RSC transport applies.
+- **R19.3-12** (security): Required when Server Components/Server Functions or RSC transport applies.
 
 ## Deferred features
 
-R19.3-07 and R19.3-08 cover stable View Transitions (`<ViewTransition>`, `addTransitionType`), Fragment Refs,
-`browser()`, direct Server Component Context, `onFullscreenChange`/`onFullscreenError`, `maskType`, module
-`fetchPriority`, and `credentialless`. Recognize them only so the agent defers them; adoption guidance belongs to the
-`react` skill after the step.
+R19.3-07 covers stable View Transitions (`<ViewTransition>`, `addTransitionType`), Fragment Refs,
+`browser()`/`onBrowserBailout`, direct Server Component Context, and `<Activity>` in Flight. R19.3-08 covers
+`onFullscreenChange`/`onFullscreenError`, `maskType`, module `fetchPriority`, and `credentialless`. Recognize them only
+so the agent defers them; adoption guidance belongs to the `react` skill after the step.
 
 ## Explicit non-goals
 

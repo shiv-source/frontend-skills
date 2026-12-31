@@ -71,7 +71,8 @@ flowchart LR
 - References, set indexes, and set parts start with a title, then a non-empty `## Read this when` as the first level-2
   section, include `**Version:**`, and end with `## Sources`. Existing flat references remain valid.
 - A migration `tooling-and-types.md` part is a migration tooling concern (types, compiler, lint, test, and build
-  constraints), not a standalone TypeScript API reference.
+  constraints), not a standalone TypeScript API reference. A migration `new-features.md` part records new APIs only to
+  recognize and defer adoption; it is not feature guidance.
 
 ## Version gates
 

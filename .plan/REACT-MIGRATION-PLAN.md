@@ -626,3 +626,12 @@ git commit -m "docs(plan): complete React migration skill"
 ```
 
 Record the final command results and any environment limitation in the commit body.
+
+## Post-completion re-scope (2027-01-01)
+
+The shipped skill was extended beyond the initial two-step scope above to four independently shippable upgrade steps:
+React 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x. Each reference set now contains eight files;
+the added `new-features.md` part records new APIs only to recognize and defer adoption, alongside the existing
+checklist, concern parts, coverage inventory, and index. The original task records and validation evidence above remain
+history. Current scope and evidence are recorded in `docs/design/react-migration-skill-design.md`,
+`docs/research/react-migration.md`, and `skills/react-migration/SKILL.md`.

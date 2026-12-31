@@ -61,7 +61,7 @@ function validateRouteTableRow(
       errors.push({
         file,
         rule: 'route-link',
-        message: `Route table row at line ${index + 1} must link to a references/*.md entry or a <set>/index.md entry ("${target}")`,
+        message: `Route table row at line ${index + 1} must link to a references/*.md entry or a <major>.<minor>-to-<major>.<minor>/index.md entry ("${target}")`,
       })
       continue
     }

@@ -64,7 +64,7 @@ Ownership reference: [skill-architecture.md](skill-architecture.md). Skill entry
 **Boundary:** React owns DOM SSR primitives only. Framework routing, caching, Server Components/Server Functions
 transport, and deployment belong to the framework skill (`nextjs` when using Next.js).
 
-## 3. React 18.3–19.2 upgrade step
+## 3. React 18.3–19.3 upgrade step
 
 **Skills:** `react-migration` (required for the step); `react` for current API semantics after acceptance; a framework
 companion for framework-managed apps.

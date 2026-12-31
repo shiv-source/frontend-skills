@@ -153,7 +153,20 @@ test('reports unexpected top-level directories and files', (t) => {
   assert.ok(layout.errors.some((error) => error.relativePath === 'README.md'))
 })
 
-test('isReferenceSetName accepts only version upgrade set names', () => {
+test('reports non-file top-level and set entries', (t) => {
+  const dir = makeSkill(t)
+  write(dir, '19.1-to-19.2/index.md')
+  write(dir, '19.1-to-19.2/checklist.md')
+  fs.symlinkSync(path.join(dir, '19.1-to-19.2', 'checklist.md'), path.join(dir, '19.1-to-19.2', 'linked.md'))
+  fs.symlinkSync(path.join(dir, '19.1-to-19.2', 'checklist.md'), path.join(dir, 'linked-top.md'))
+
+  const layout = discoverSkillReferences(dir)
+
+  assert.ok(layout.errors.some((error) => error.relativePath === 'linked-top.md'))
+  assert.ok(layout.errors.some((error) => error.relativePath === '19.1-to-19.2/linked.md'))
+})
+
+test('isReferenceSetName accepts only versioned reference-set names', () => {
   assert.equal(isReferenceSetName('19.1-to-19.2'), true)
   assert.equal(isReferenceSetName('19.2-to-19.3'), true)
   assert.equal(isReferenceSetName('references'), false)

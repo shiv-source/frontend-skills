@@ -16,20 +16,22 @@ deferred. This list records the canonical owner and step treatment; it does not 
 - **R19.2-02** (security): Required when CSP or hoistable style nonce surface is present.
 - **R19.2-03** (runtime-compatibility): Required `useId` snapshot, selector, and hydration check.
 - **R19.2-04** (runtime-compatibility): Required container and warning check.
-- **R19.2-05** (tooling-and-types): Required only for tooling compatibility; optional lint/compiler adoption deferred.
-- **R19.2-06** (runtime-compatibility): Required for existing prerender callers; resume APIs deferred.
-- **R19.2-07** (checklist): Deferred; do not adopt Node Web Streams SSR during the step.
-- **R19.2-08** (checklist): Deferred; do not adopt Activity, `useEffectEvent`, `cacheSignal`, or Performance Tracks.
-- **R19.2-09** (runtime-compatibility): Verify matching documented fixes; edit only failures explained by them.
-- **R19.2-10** (security): Required when Server Components/Server Actions are present.
-- **R19.2-11** (security): Required when Server Actions use `FormData`.
+- **R19.2-05** (tooling-and-types): Required for tooling/RSC private-path compatibility; optional lint/compiler adoption
+  deferred.
+- **R19.2-06** (runtime-compatibility): Required for existing prerender callers' `postponed` return handling.
+- **R19.2-07** (new-features): Deferred; do not adopt Node Web Streams SSR or resume/partial pre-rendering APIs during
+  the step.
+- **R19.2-08** (new-features): Deferred; do not adopt Activity, `useEffectEvent`, `cacheSignal`, or Performance Tracks.
+- **R19.2-09** (runtime-compatibility): Verify documented fixes and diagnostic changes; edit only explained failures.
+- **R19.2-10** (security): Required when Server Components/Server Functions are present.
+- **R19.2-11** (security): Required when Server Functions use `FormData`.
 - **R19.2-12** (security): Required when RSC transport or server/client patch alignment applies.
 
 ## Deferred features
 
-R19.2-07 and R19.2-08 cover Node Web Streams SSR, resume/partial pre-rendering APIs, `<Activity>`, `useEffectEvent`,
-`cacheSignal`, and Performance Tracks. Recognize them only so the agent defers them; adoption guidance belongs to the
-`react` skill after the step.
+R19.2-07 covers Node Web Streams SSR and resume/partial pre-rendering APIs. R19.2-08 covers `<Activity>`,
+`useEffectEvent`, `cacheSignal`, and Performance Tracks. Recognize them only so the agent defers them; adoption guidance
+belongs to the `react` skill after the step.
 
 ## Explicit non-goals
 

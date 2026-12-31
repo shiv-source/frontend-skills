@@ -17,17 +17,18 @@ under `skills/`, the top-level README, integration recipes, validation tooling/t
 
 ## Project guides
 
-| Document                                      | Use it for                                                                                                          |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [README](../README.md)                        | Skill catalog, installation/consumption commands, usage prompts, repository layout, maintenance.                    |
-| [Integration recipes](integration-recipes.md) | Cross-skill recipes for React/React migration/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging. |
-| [Skill architecture](skill-architecture.md)   | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting.               |
-| [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.                 |
-| [Version manifest](version-manifest.md)       | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.                 |
-| [Validation scripts](scripts.md)              | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.                    |
-| [Tool guides](tools/index.md)                 | Usage, flags, checks, output, exit codes, and tests for every CLI tool under `tools/`.                              |
-| [Repository policy](../AGENTS.md)             | Rules for agents working in this repository and links to the owner documents.                                       |
-| [Implementation plan](../.plan/PLAN.md)       | Task breakdown, progress table, per-task acceptance criteria and validation steps.                                  |
+| Document                                                         | Use it for                                                                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [README](../README.md)                                           | Skill catalog, installation/consumption commands, usage prompts, repository layout, maintenance.                    |
+| [Integration recipes](integration-recipes.md)                    | Cross-skill recipes for React/React migration/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging. |
+| [Skill architecture](skill-architecture.md)                      | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting.               |
+| [React migration design](design/react-migration-skill-design.md) | Rationale, reference-set contract, and design record for the React migration skill.                                 |
+| [Authoring guide](authoring.md)                                  | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.                 |
+| [Version manifest](version-manifest.md)                          | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.                 |
+| [Validation scripts](scripts.md)                                 | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.                    |
+| [Tool guides](tools/index.md)                                    | Usage, flags, checks, output, exit codes, and tests for every CLI tool under `tools/`.                              |
+| [Repository policy](../AGENTS.md)                                | Rules for agents working in this repository and links to the owner documents.                                       |
+| [Implementation plan](../.plan/PLAN.md)                          | Task breakdown, progress table, per-task acceptance criteria and validation steps.                                  |
 
 ## Current baseline
 
@@ -73,7 +74,7 @@ frontend-skills-lock.json          # tracked skill package versions (single sour
 schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # nine authored skills
 skills/<name>/references/*.md      # focused, on-demand flat references
-skills/<name>/<major>.<minor>-to-<major>.<minor>/ # root-level step set (index + parts)
+skills/<name>/<major>.<minor>-to-<major>.<minor>/ # root-level reference set (index + parts)
 docs/index.md                      # this documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules

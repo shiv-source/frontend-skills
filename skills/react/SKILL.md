@@ -20,9 +20,9 @@ routing, caching, Server Action transport, and deployment.
 
 Inspect before applying guidance:
 
-- **Versions:** check `react` and `react-dom` in `package.json`; require 19.3+. Treat 18.3–19.2 projects as below the
-  gate: use only available APIs. 18.3–19.2: optional `react-migration` sequences upgrades; else use the upgrade guide.
-  Require `@types/react` 19.x and `@types/react-dom` 19.x.
+- **Versions:** check `react` and `react-dom` in `package.json`; require 19.3+. Treat projects below 19.3 as below the
+  gate: use only available APIs. For 18.3–19.2, optional `react-migration` sequences upgrades; otherwise use the upgrade
+  guide. Require `@types/react` 19.x and `@types/react-dom` 19.x.
 
   | Version | APIs/features                                                                                                                                                  |
   | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |

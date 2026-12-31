@@ -25,7 +25,7 @@ and positional arguments print `Unexpected argument: <arg>`, both exiting 1.
 
 - Requires `tools/verify-examples/deps/node_modules` (installed by the pnpm workspace) and reads the known-failure
   baseline.
-- Recursively scans every Markdown file under `skills/`, including root-level step sets and their parts; extracts
+- Recursively scans every Markdown file under `skills/`, including root-level reference sets and their parts; extracts
   runnable `ts`/`tsx` fences (excluding `anti-pattern`, `migration`, `fragment`, and `text` fences), assembles
   path-labeled multi-file examples in temporary workspaces outside the repository, and symlinks the generated
   `node_modules`.

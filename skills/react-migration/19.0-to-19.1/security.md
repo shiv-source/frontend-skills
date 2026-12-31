@@ -14,20 +14,20 @@ and server/client data boundaries before applying the step. Configuration outsid
 CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can
 pass.
 
-## RSC and Server Actions hardening (R19.1-11)
+## RSC and Server Functions hardening (R19.1-11)
 
 The 19.0 patch window (19.0.1–19.0.6) and 19.1 patch window (19.1.2–19.1.7) add loop and cycle protections, Server
 Actions/Server Components DoS mitigations, type hardening, and a webpack unbundled-path move. If Server Components or
-Server Actions are present, confirm published framework support for the exact target patch and matching server/client
+Server Functions are present, confirm published framework support for the exact target patch and matching server/client
 RSC runtimes. Exercise payload and error paths, reject mixed patch levels, and check that no dependency imports the old
 private `react-server-dom-webpack/*.unbundled` path. If RSC is absent, record the row not applicable with that reason.
 
 ## Form-data fix and transport patches (R19.1-12, R19.1-13)
 
-Server Actions `FormData` entries are fixed in 19.0.7 and 19.1.8; decoding performance and transport protocol improve in
-19.0.8/19.0.9 and 19.1.9/19.1.10. If Server Actions use `FormData`, confirm target 19.1.8+ and matching runtimes and
-exercise payloads. Keep RSC/server packages, rendered HTML, and assets on the same verified target; confirm framework
-support and test transport and error paths when RSC applies.
+Server Functions `FormData` entries are fixed in 19.0.7 and 19.1.8; decoding performance and transport protocol improve
+in 19.0.8/19.0.9 and 19.1.9/19.1.10. If Server Functions use `FormData`, confirm target 19.1.8+ and matching runtimes
+and exercise payloads. Keep RSC/server packages, rendered HTML, and assets on the same verified target; confirm
+framework support and test transport and error paths when RSC applies.
 
 ## HTML, Trusted Types, and data boundaries
 

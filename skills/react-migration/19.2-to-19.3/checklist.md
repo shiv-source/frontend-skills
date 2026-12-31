@@ -12,8 +12,8 @@
    (may be red), and security triage (unknown counts present). Stop on mixed/multi/non-target React copies, missing
    framework support/required upgrade, or unverified window.
 2. **Apply only the step:** set React/React DOM/types and lockfile to 19.3.1 (or pinned reviewed patch); verify existing
-   tooling installs, parses, and builds target and change companion tooling only under tooling boundary. No feature
-   adoption or unrelated cleanup.
+   tooling installs, parses, and builds target; change companion tooling only under tooling boundary. No feature
+   adoption or cleanup.
 3. **Row actions:** complete every applicable `R19.3-NN` row; classify every ID in `coverage.md`.
 4. **Verification floor:** run existing checks plus TS typecheck when used, production build, dev Strict Mode with
    console warnings, production client path, and streaming SSR+hydration for SSR apps including changed surfaces. New
@@ -26,33 +26,33 @@
 
 ## Row actions
 
-- **R19.3-01:** Run dev Strict Mode hydration with console capture; make effect setup/cleanup idempotent; double
-  invocation adds no warning/side effect.
+- **R19.3-01:** Run dev Strict Mode hydration with console capture; make effects cleanup-idempotent; double invocation
+  adds no warning/side effect.
 - **R19.3-02:** Inspect conditional `use()` calls; move suspending reads to valid component boundaries; clear the DEV
   warning without suppressing it.
-- **R19.3-03:** Exercise Server Action forms, reset handlers, `onSubmit`, submitter behavior, and `FormData`; change
+- **R19.3-03:** Exercise Server Function forms, reset handlers, `onSubmit`, submitter behavior, and `FormData`; change
   only handlers/tests relying on old behavior.
 - **R19.3-04:** Exercise resize interactions and frame-sensitive tests; change code/tests only for documented batching.
-- **R19.3-05:** Complete Trusted Types/HTML/SSR/data-boundary triage and matching `security.md` checks; verify policies
-  and trusted HTML pass-through; no raw untrusted HTML.
+- **R19.3-05:** Complete Trusted Types/HTML/SSR/data-boundary triage and `security.md` checks; verify policies and
+  trusted pass-through; no raw untrusted HTML.
 - **R19.3-06:** Verify CSP nonce hydration and import-map nonce paths; clear false mismatches without suppressing real
   warnings.
-- **R19.3-07:** Deferred View Transitions, Fragment Refs, `browser()`, direct Server Component Context: recognize, do
-  not adopt, record disposition.
+- **R19.3-07:** Deferred View Transitions, Fragment Refs, `browser()`/`onBrowserBailout`, direct Server Component
+  Context, `<Activity>` in Flight: recognize, do not adopt, record disposition.
 - **R19.3-08:** Deferred fullscreen events, `maskType`, module `fetchPriority`, and `credentialless`: recognize, do not
   adopt, record disposition.
 - **R19.3-09:** Exercise transitions and timing-sensitive tests; update assertions only for old entangled timing.
-- **R19.3-10:** Re-run Suspense context, deferred value, hidden Activity store, `useEffectEvent`, form status, title
-  hoisting, number input, `innerHTML`, and SSR/RSC fixes; edit only explained failures.
+- **R19.3-10:** Re-run Fast Refresh, Suspense context, deferred value, Activity, `useEffectEvent`, forms, focus,
+  transitions, title, number input, `innerHTML`, SSR/RSC fixes; edit only explained failures.
 - **R19.3-11:** Review `useActionState` snapshots/logs; update only assertions expecting “form state”.
-- **R19.3-12:** If RSC/Server Actions present, confirm framework support for exact 19.3.1 and matching server/client
+- **R19.3-12:** If RSC/Server Functions present, confirm framework support for exact 19.3.1 and matching server/client
   runtime; test payloads/errors; no mixed patches.
 
 ## Stop conditions
 
-Stop if window/target unverified, second/mixed React copy executes, framework support is missing, required security
-check blocked/unknown, no executable runtime check can run, a new error/warning/mismatch remains, any coverage ID
-unclassified, or release validation/atomic cutover unverifiable.
+Stop if window/target unverified, second/mixed React copy executes, framework support missing, security check
+blocked/unknown, no executable runtime check, new error/warning/mismatch remains, coverage ID unclassified, or release
+validation/atomic cutover unverifiable.
 
 ## Sources
 

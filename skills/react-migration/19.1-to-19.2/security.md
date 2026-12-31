@@ -22,13 +22,14 @@ the same style nonce value as a render option. Inventory style hoisting and CSP 
 the matching style nonce through the server renderer, and verify emitted style tags carry it. Do not suppress the
 warning or widen `style-src`.
 
-## RSC and Server Actions hardening (R19.2-10, R19.2-11, R19.2-12)
+## RSC and Server Functions hardening (R19.2-10, R19.2-11, R19.2-12)
 
-The 19.2 patch window adds loop and cycle protections, Server Actions/Server Components DoS mitigations, type hardening,
-a `FormData` regression fix, decoding performance work, and transport protocol improvements. If Server Components or
-Server Actions are present, confirm published framework support for the exact target patch and matching server/client
-RSC runtimes. Exercise form-data payloads, Server Action errors, and transport paths; do not deploy mixed patch levels
-or let a framework peer range authorize the step. If RSC is absent, record the row not applicable with that reason.
+The 19.2 patch window adds loop and cycle protections, Server Functions/Server Components DoS mitigations, type
+hardening, a `FormData` regression fix, decoding performance work, and transport protocol improvements. If Server
+Components or Server Functions are present, confirm published framework support for the exact target patch and matching
+server/client RSC runtimes. Exercise form-data payloads, Server Function errors, and transport paths; do not deploy
+mixed patch levels or let a framework peer range authorize the step. If RSC is absent, record the row not applicable
+with that reason.
 
 ## HTML, Trusted Types, and data boundaries
 

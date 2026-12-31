@@ -24,6 +24,7 @@ docs/
   skill-architecture.md     # this document
   authoring.md              # editorial, source, example, and verification rules
   research/                 # dated, source-backed evidence (not installed guidance)
+  design/                   # design records for authored skills
 .plan/PLAN.md               # task breakdown and progress
 .agents/skills/             # installed/vendored skills (left intact)
 ```
@@ -164,7 +165,8 @@ relative links must resolve inside the skill directory.
   an exclusion.
 - Type guidance lives beside the API or workflow it types; standalone TypeScript-only reference files are not introduced
   unless the user explicitly requests one. A migration `tooling-and-types.md` part owns migration tooling, type-package,
-  compiler, lint, test, and build constraints; it is not a standalone TypeScript API reference.
+  compiler, lint, test, and build constraints; it is not a standalone TypeScript API reference. A migration
+  `new-features.md` part records new APIs only to recognize and defer adoption; it is not feature guidance.
 
 ### Formatting and diagrams
 
@@ -197,7 +199,7 @@ relative links must resolve inside the skill directory.
 | Scenario                        | Skill combination                                                                                                                                                                       |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Standalone React SPA            | `react`; add `accessibility`, `web-performance`, `debugging` as needed; `tailwind-css` for styling.                                                                                     |
-| React 18.3–19.2 upgrade         | `react-migration` for one-step sequencing; `react` for current API guidance after acceptance; use the official upgrade guide as fallback.                                               |
+| React 18.3–19.3 upgrade         | `react-migration` for one-step sequencing; `react` for current API guidance after acceptance; use the official upgrade guide as fallback.                                               |
 | Standalone React SSR with Redux | `react` for React DOM SSR; `redux-toolkit` for per-request store and preloaded state; same optional cross-cutting helpers.                                                              |
 | Standalone Next.js app          | `nextjs`; `react` for fundamentals and client component guidance; optional cross-cutting helpers and Tailwind.                                                                          |
 | Next.js + Redux + RTK Query     | `nextjs` owns RSC/server data and Cache Components; `redux-toolkit` owns client store and provider; `rtk-query` owns client API cache. Fetch in RSC; never run RTK Query on the server. |

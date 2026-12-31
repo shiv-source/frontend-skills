@@ -34,21 +34,21 @@
   only old-prefix assumptions.
 - **R19.2-04:** Inspect root containers; use an empty dedicated container for React-owned nodes; no container-text
   warning.
-- **R19.2-05:** Confirm lint/compiler/test/build tools install, parse, and build target; make only minimal required
-  tooling changes; keep optional compiler/lint adoption separate; no suppressed diagnostics.
-- **R19.2-06:** Inspect existing `prerender` callers for `{ prelude, postponed }`; verify existing SSR; resume APIs are
-  deferred.
-- **R19.2-07:** Deferred Node Web Streams SSR: recognize, keep existing Node Streams, and do not adopt.
+- **R19.2-05:** Confirm lint/compiler/test/build tools install, parse, and build target; make minimal required tooling
+  changes; keep optional compiler/lint adoption separate; no suppressed diagnostics.
+- **R19.2-06:** Inspect existing `prerender` callers for `{ prelude, postponed }`; verify existing SSR.
+- **R19.2-07:** Deferred Node Web Streams SSR and resume/partial pre-rendering APIs: recognize, keep existing Node
+  Streams, and do not adopt.
 - **R19.2-08:** Deferred `<Activity>`, `useEffectEvent`, `cacheSignal`, and Performance Tracks: recognize, do not adopt,
   record disposition.
 - **R19.2-09:** Re-run forms, `useDeferredValue`, lazy `use`, SSR Suspense, and abort; edit only failures explained by
   documented fixes; review snapshot diffs.
-- **R19.2-10:** If RSC/Server Actions present, confirm framework support for exact target and matching server/client
+- **R19.2-10:** If RSC/Server Functions present, confirm framework support for exact target and matching server/client
   runtime; test payload/error paths; no mixed patches.
-- **R19.2-11:** If Server Actions use `FormData`, confirm target 19.2.7+ and matching server/client runtime; exercise
+- **R19.2-11:** If Server Functions use `FormData`, confirm target 19.2.7+ and matching server/client runtime; exercise
   payloads.
-- **R19.2-12:** Keep RSC/server packages and HTML/assets on the same verified target; confirm framework support; verify
-  transport/error paths if RSC present.
+- **R19.2-12:** Keep RSC/server packages and HTML/assets on one verified target; confirm framework support; verify
+  transport/error paths if RSC.
 
 ## Stop conditions
 

@@ -26,7 +26,7 @@ export interface SkillReferenceLayout {
 interface TopLevelEntry {
   name: string
   fullPath: string
-  kind: 'file' | 'directory'
+  kind: 'file' | 'directory' | 'other'
 }
 
 /** Return true for root-level reference set directory names such as 19.1-to-19.2. */
@@ -42,7 +42,6 @@ function readTopLevelEntries(dir: string): TopLevelEntry[] {
       fullPath: path.join(dir, entry.name),
       kind: entry.isDirectory() ? ('directory' as const) : entry.isFile() ? ('file' as const) : ('other' as const),
     }))
-    .filter((entry): entry is TopLevelEntry => entry.kind === 'file' || entry.kind === 'directory')
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -68,6 +67,10 @@ export function discoverSkillReferences(skillDir: string): SkillReferenceLayout 
       errors.push({ relativePath: entry.name, message: `Unexpected top-level file "${entry.name}"` })
       continue
     }
+    if (entry.kind === 'other') {
+      errors.push({ relativePath: entry.name, message: `Unexpected non-file entry "${entry.name}"` })
+      continue
+    }
 
     if (entry.name === 'references') {
       const children = fs
@@ -82,7 +85,14 @@ export function discoverSkillReferences(skillDir: string): SkillReferenceLayout 
           })
           continue
         }
-        if (!child.isFile() || !child.name.endsWith('.md')) continue
+        if (!child.isFile()) {
+          errors.push({
+            relativePath: `references/${child.name}`,
+            message: `Non-file entry "${child.name}" is not allowed under references/`,
+          })
+          continue
+        }
+        if (!child.name.endsWith('.md')) continue
         const relativePath = `references/${child.name}`
         files.add(relativePath)
         entries.push({
@@ -98,7 +108,7 @@ export function discoverSkillReferences(skillDir: string): SkillReferenceLayout 
     if (!isReferenceSetName(entry.name)) {
       errors.push({
         relativePath: entry.name,
-        message: `Unexpected top-level directory "${entry.name}"; expected references/ or a version upgrade set`,
+        message: `Unexpected top-level directory "${entry.name}"; expected references/ or a root-level reference set`,
       })
       continue
     }
@@ -119,7 +129,13 @@ export function discoverSkillReferences(skillDir: string): SkillReferenceLayout 
         })
         continue
       }
-      if (!child.isFile()) continue
+      if (!child.isFile()) {
+        errors.push({
+          relativePath,
+          message: `Non-file entry "${child.name}" is not allowed in reference set "${setName}"`,
+        })
+        continue
+      }
       if (!child.name.endsWith('.md')) {
         errors.push({
           relativePath,

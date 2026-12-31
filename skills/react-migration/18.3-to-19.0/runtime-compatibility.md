@@ -13,13 +13,12 @@ Error Boundary report to `console.error`. `createRoot` and `hydrateRoot` accept 
 `onRecoverableError` callbacks. Affected surfaces are global error handlers, error reporting, tests asserting thrown
 errors or duplicate logs, and SSR recovery. Review custom reporting and tests; do not assume the old re-throw path.
 
-## Refs as props and cleanup (R19.0-05)
+## Ref cleanup compatibility (R19.0-05)
 
-`ref` is a regular prop for function components, ref callbacks may return cleanup functions, and React calls that
-cleanup instead of calling the ref with `null` on unmount when a cleanup is returned. TypeScript rejects other return
-values. Affected surfaces are ref callbacks, ref cleanup, `useImperativeHandle`, and implicit arrow returns. Make
-cleanup idempotent, remove implicit returns, and migrate to ref-as-prop only when required; existing passing components
-do not need a broad rewrite.
+Ref callbacks may return cleanup functions, and React calls that cleanup instead of calling the ref with `null` on
+unmount when a cleanup is returned. TypeScript rejects other return values. Affected surfaces are ref callbacks, ref
+cleanup, `useImperativeHandle`, and implicit arrow returns. Make cleanup idempotent and remove implicit returns; do not
+convert working `forwardRef` components during the compatibility step.
 
 ## StrictMode behavior (R19.0-06)
 

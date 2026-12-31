@@ -18,15 +18,15 @@ trigger matches:
   [tooling-and-types.md](tooling-and-types.md)
 - `R19.2-01/03/04/06/09`, streaming SSR Suspense reveal, `useId` prefix, container text warning, prerender return,
   documented fixes → [runtime-compatibility.md](runtime-compatibility.md)
-- `R19.2-02/10/11/12`, CSP/nonce, SSR/data boundary, RSC/Server Actions security or transport →
+- `R19.2-02/10/11/12`, CSP/nonce, SSR/data boundary, RSC/Server Functions security or transport →
   [security.md](security.md)
 - Deprecated or removed APIs, replacement timing, fix-now vs deferred handoff →
   [deprecations-and-removals.md](deprecations-and-removals.md)
+- `R19.2-07/08`, new React/DevTools/SSR/partial pre-rendering API triggers, deferred adoption →
+  [new-features.md](new-features.md)
 - Any `R19.2-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
 
-New APIs `<Activity>`, `useEffectEvent`, `cacheSignal`, Performance Tracks, Node Web Streams SSR, and resume/partial
-pre-rendering APIs are deferred (`R19.2-07/08`): recognize and defer. Unmatched trigger: stop for triage or load
-coverage.
+Unmatched trigger: stop for triage or load coverage.
 
 ## Sources
 

@@ -18,13 +18,15 @@ trigger matches:
   [tooling-and-types.md](tooling-and-types.md)
 - `R19.1-01/02/03/04/05/06/10`, Owner Stack, Suspense/hydration, `useId` format, effect warning, production `act`,
   comment container, documented fixes → [runtime-compatibility.md](runtime-compatibility.md)
-- `R19.1-11/12/13`, CSP/nonce, SSR/data boundary, RSC/Server Actions security or transport → [security.md](security.md)
+- `R19.1-11/12/13`, CSP/nonce, SSR/data boundary, RSC/Server Functions security or transport →
+  [security.md](security.md)
 - Deprecated or removed APIs, replacement timing, deferred handoff →
   [deprecations-and-removals.md](deprecations-and-removals.md)
+- `R19.1-07/09`, new DOM/RSC capability triggers, or deferred `captureOwnerStack` adoption →
+  [new-features.md](new-features.md)
 - Any `R19.1-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
 
-Deferred items: `R19.1-07` DOM additions, `R19.1-09` RSC capabilities, and `captureOwnerStack` adoption within
-`R19.1-01`; recognize and defer. Unmatched trigger: stop for triage or load coverage.
+Unmatched trigger: stop for triage or load coverage.
 
 ## Sources
 

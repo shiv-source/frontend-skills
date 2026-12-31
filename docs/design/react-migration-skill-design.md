@@ -54,8 +54,8 @@ The skill fails if it:
 
 - The repository skill contract applies: frontmatter, required sections, primary sources, access dates, one concern per
   file, and the 9,500-character and 500-line hard caps.
-- Step reference sets live at the skill root, without a `references/` directory. The contract and validator must support
-  this layout without changing existing flat references.
+- Reference sets live at the skill root, without a `references/` directory. The contract and validator must support this
+  layout without changing existing flat references.
 - The validator requires an exact set of skill directories. The skill addition, the new expected manifest, and the tests
   must land atomically so every commit passes validation.
 - The version manifest remains current-line only. Historical step lines are evidence in the skill and research note, not
@@ -69,7 +69,7 @@ The skill fails if it:
 
 ## Approaches considered
 
-1. **Step reference set with an index and concern-specific parts. Chosen.** Each step is a top-level folder. `SKILL.md`
+1. **Reference set with an index and concern-specific parts. Chosen.** Each step is a top-level folder. `SKILL.md`
    routes to its `index.md`; the index sends the agent to only the part needed for the current step.
 2. **One file per step.** Simplest routing and no validator change, but every step loads all compatibility,
    verification, deprecation, and deferred-adoption detail together. Rejected.
@@ -88,6 +88,7 @@ skills/react-migration/
     runtime-compatibility.md
     security.md
     deprecations-and-removals.md
+    new-features.md
     coverage.md
   19.0-to-19.1/
     index.md
@@ -96,6 +97,7 @@ skills/react-migration/
     runtime-compatibility.md
     security.md
     deprecations-and-removals.md
+    new-features.md
     coverage.md
   19.1-to-19.2/
     index.md
@@ -104,6 +106,7 @@ skills/react-migration/
     runtime-compatibility.md
     security.md
     deprecations-and-removals.md
+    new-features.md
     coverage.md
   19.2-to-19.3/
     index.md
@@ -112,6 +115,7 @@ skills/react-migration/
     runtime-compatibility.md
     security.md
     deprecations-and-removals.md
+    new-features.md
     coverage.md
 ```
 
@@ -124,19 +128,20 @@ skills/react-migration/
 | `runtime-compatibility.md`     | Runtime behavior that can break without an automatic edit, why it changes, affected surfaces, and how to resolve failures.                                    |
 | `security.md`                  | Security-sensitive behavior changed or exposed by the step: CSP, nonces, Trusted Types, untrusted HTML, SSR serialization, and server/client data boundaries. |
 | `deprecations-and-removals.md` | APIs deprecated or removed by the step, their replacement, and whether to fix now or record follow-up.                                                        |
+| `new-features.md`              | New APIs and features introduced by the step, recorded only to recognize and defer adoption until after acceptance.                                           |
 | `coverage.md`                  | Stable change IDs for every notable official change, its owner part and disposition, plus new features deliberately deferred until after the step.            |
 
-Future steps add one folder and one route row. They do not add branches to existing step sets.
+Future steps add one folder and one route row. They do not add branches to existing reference sets.
 
 ## Reference set rules
 
-A step set is a top-level directory in the skill named with its version step. It has one `index.md` and flat Markdown
-part files in the same folder.
+A reference set is a top-level directory in the skill named with its version step. It has one `index.md` and flat
+Markdown part files in the same folder.
 
-- A skill may contain standalone references under `references/*.md`, root-level step sets, or both. This skill has no
-  `references/` directory.
-- `SKILL.md` routes to entries only: a standalone reference or a step set's `index.md`. Every entry is routed exactly
-  once. A route link to a part is invalid.
+- A skill may contain standalone references under `references/*.md`, root-level reference sets, or both. This skill has
+  no `references/` directory.
+- `SKILL.md` routes to entries only: a standalone reference or a reference set's `index.md`. Every entry is routed
+  exactly once. A route link to a part is invalid.
 - A set index links only to parts in its own folder, using a bare relative path with no query or fragment. It links each
   part exactly once. It cannot link to another set, a standalone reference, or a skill outside its own folder.
 - Part files contain no relative links and cannot route to each other.
@@ -271,8 +276,8 @@ Each item has one canonical owner:
 - `checklist.md` owns the mandatory action, pass condition, and escalation key.
 - A concern part owns diagnosis, explanation, and resolution detail for its concern.
 - `coverage.md` owns the stable change ID, its owner, and its final disposition. It does not restate fix instructions.
-- `deprecations-and-removals.md` owns replacement and timing for affected APIs, while `coverage.md` records the
-  disposition.
+- `deprecations-and-removals.md` owns replacement and timing for affected APIs, `new-features.md` owns feature
+  recognition and deferral, and `coverage.md` records the disposition.
 
 The checklist may name a change ID or concrete warning text; it never hides a mandatory step in another part. Detail
 parts may expand on why a check matters or how to resolve a failure, but cannot introduce a new mandatory step or change
@@ -290,18 +295,18 @@ Load `SKILL.md` and the current step's `index.md`, then load the checklist. The 
 | A checklist escalation key matches                        | Return to `index.md`, then add exactly one owning concern part                |
 | Decide scope, check a proposed new API, or audit coverage | `index.md` plus `coverage.md`; add `checklist.md` when making a gate decision |
 
-The concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, and
-`deprecations-and-removals.md`. The index maps concrete symptoms, warning text, API names, and change IDs to exactly one
-owning part. A checklist item carries the change ID or trigger as text, not a link. An unmatched trigger goes to
-`coverage.md` or stops for triage; the agent does not guess by loading several parts.
+The concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, `deprecations-and-removals.md`,
+and `new-features.md`. The index maps concrete symptoms, warning text, API names, and change IDs to exactly one owning
+part. A checklist item carries the change ID or trigger as text, not a link. An unmatched trigger goes to `coverage.md`
+or stops for triage; the agent does not guess by loading several parts.
 
 A routine step loads the index and checklist. Detail parts load sequentially when triggered and are not kept together by
-default. Closeout always loads `coverage.md`. Loading more than one step set in one task is never allowed.
+default. Closeout always loads `coverage.md`. Loading more than one reference set in one task is never allowed.
 
 ## Step boundaries
 
 The 18.3-to-19.0 set covers the React 19 breaking-change and warning baseline: removed legacy React and React DOM APIs,
-new deprecations, render error reporting, ref-as-prop and cleanup behavior, StrictMode changes, Suspense/hydration
+new deprecations, render error reporting, ref-callback cleanup behavior, StrictMode changes, Suspense/hydration
 reporting, the modern JSX transform and TypeScript breaking changes, URL/error-info security changes, and RSC patch
 hardening. 18.3.1 warnings are the preflight inventory; new 19.0 features are defer-only unless existing behavior
 requires investigation.
@@ -311,7 +316,7 @@ source review shows development-only Owner Stacks and `captureOwnerStack`, broad
 `useId` format change, a development effect warning, production `act` removal, HTML comment container removal, the
 `use-sync-external-store` exports field, and RSC patch hardening. New DOM/RSC APIs such as `beforetoggle` events, dialog
 improvements, `unstable_prerender`, and edge streaming are defer-only unless an existing behavior requires
-investigation. RSC/Server Actions hardening and transport patches are the security-relevant behavior to verify.
+investigation. RSC/Server Functions hardening and transport patches are the security-relevant behavior to verify.
 
 The 19.1-to-19.2 set covers only the delta introduced in 19.2 that affects an application already on 19.1. Initial
 source review shows the `useId` prefix change, SSR Suspense reveal behavior, container warnings, and the
@@ -321,9 +326,10 @@ security-relevant behavior to verify.
 
 The 19.2-to-19.3 set covers only the 19.3 delta. Initial source review shows stricter development behavior for Effects
 during hydration, the warning for invalid `use` placement, form reset and submit event behavior, and resize-event
-batching. Stable View Transitions, fragment refs, and direct Context rendering in Server Components are defer-only
-unless a compatibility failure points to them. Trusted Types pass-through is the security-relevant behavior to verify;
-it does not justify adopting a new security feature during the step.
+batching. Stable View Transitions, fragment refs, `browser()`/`onBrowserBailout`, direct Context rendering in Server
+Components, new DOM props/events, and `<Activity>` in Flight are defer-only unless a compatibility failure points to
+them. Trusted Types pass-through is the security-relevant behavior to verify; it does not justify adopting a new
+security feature during the step.
 
 These lists are hypotheses for implementation research. The implementation verifies each item against official release
 notes, the full changelog, and relevant reference pages across the declared patch window. If a release has no required
@@ -404,7 +410,7 @@ that plan, or its links are verified by an equivalent command. Every plan task i
 
 ## What remains for the implementation plan
 
-- Verify exact patch windows, compatibility items, and security behavior for all three steps from official sources.
+- Verify exact patch windows, compatibility items, and security behavior for all four steps from official sources.
 - Set stable change IDs and map every item to one owner part and checklist action.
 - Write exact baseline, minimum-floor, closeout, and rollback procedures without making them project-specific.
 - Define the shared reference-set discovery contract and all validator/report tests before the skill uses it.

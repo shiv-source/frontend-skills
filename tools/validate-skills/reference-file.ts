@@ -23,7 +23,7 @@ function validateNonIndexLinks(file: string, content: string, errors: Validation
     errors.push({
       file,
       rule: 'reference-link',
-      message: `Reference parts must not link to other files or skills ("${target}")`,
+      message: `References and set parts must not link to other files or skills ("${target}")`,
     })
   }
 }

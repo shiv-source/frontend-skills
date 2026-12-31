@@ -42,9 +42,9 @@
   package, wire-format hints): recognize/defer, record disposition.
 - **R19.1-10:** Re-run fixes (empty `href` warning, Document hoistable root, responsive preloads, flattened key
   warnings, Portal name, Waiting for Paint, passive scheduling, RSC stream/error names); edit only explained failures.
-- **R19.1-11:** If RSC/Server Actions present, confirm framework support for exact target and matching runtimes; test
+- **R19.1-11:** If RSC/Server Functions present, confirm framework support for exact target and matching runtimes; test
   payload/error paths; no mixed patches/private unbundled imports.
-- **R19.1-12:** If Server Actions use `FormData`, confirm target 19.1.8+ and matching runtime; exercise payloads.
+- **R19.1-12:** If Server Functions use `FormData`, confirm target 19.1.8+ and matching runtime; exercise payloads.
 - **R19.1-13:** Keep RSC/server packages and HTML/assets on same verified target; confirm framework support; verify
   transport/error paths if RSC.
 

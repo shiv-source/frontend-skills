@@ -39,15 +39,16 @@ Apply one step at a time; keep failures attributable to one release; do not comb
 
 Load `SKILL.md`, the current step `index.md`, then `checklist.md`. Allowed working sets:
 
-| Need                                | Load                                                    |
-| ----------------------------------- | ------------------------------------------------------- |
-| Run or verify step                  | `index.md` + `checklist.md`                             |
-| Escalation key matches              | `index.md`, then one owning concern part                |
-| Scope, proposed API, coverage audit | `index.md` + `coverage.md`; add `checklist.md` for gate |
+| Need                       | Load                                                    |
+| -------------------------- | ------------------------------------------------------- |
+| Run or verify step         | `index.md` + `checklist.md`                             |
+| Escalation key matches     | `index.md`, then one owning concern part                |
+| New or deferred API        | `index.md` + `new-features.md`                          |
+| Scope, API, coverage audit | `index.md` + `coverage.md`; add `checklist.md` for gate |
 
-Concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, and `deprecations-and-removals.md`.
-Load them one at a time when triggered, never all by default. An unmatched trigger goes to `coverage.md` or stops for
-triage. Never load multiple step sets in one task.
+Concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, `deprecations-and-removals.md`, and
+`new-features.md`. Load one at a time when triggered, never all by default. An unmatched trigger goes to `coverage.md`
+or stops for triage. Never load multiple reference sets in one task.
 
 ## Route the task
 
@@ -63,42 +64,42 @@ triage. Never load multiple step sets in one task.
 Web/React DOM only. Do not upgrade frameworks, migrate React 18.0–18.2, support React Native/Expo/non-DOM, teach APIs,
 adopt features, fix unrelated bugs, modernize tooling, or create tracking files. New APIs are named only to recognize
 and defer. `react` owns current API usage; `nextjs-migration` will own framework upgrades. Without `react`, follow this
-skill and the official upgrade guide. Without `nextjs-migration`, stop at the framework support and effective-runtime
+skill and the official upgrade guide; without `nextjs-migration`, stop at framework support and effective-runtime
 checks.
 
 ### Ownership
 
 `checklist.md` owns mandatory actions, pass conditions, and escalation keys. Concern parts own diagnosis, explanation,
 and resolution. `coverage.md` owns stable IDs, owners, and final dispositions but not fix instructions.
-`deprecations-and-removals.md` owns replacements and timing. A detail part may diagnose or expand a check but cannot
-introduce a mandatory step or change a pass condition; if it does, update the checklist and coverage inventory.
+`deprecations-and-removals.md` owns replacements and timing; `new-features.md` owns recognition and deferral. A detail
+part may diagnose or expand a check but cannot add a mandatory step or change a pass condition; if it does, update
+checklist and coverage.
 
 ### Security triage
 
-Every step starts with a mandatory inventory: CSP headers and nonces, Trusted Types, untrusted HTML or
-`dangerouslySetInnerHTML`, SSR state serialization, and server/client data boundaries. Configuration outside application
-code counts; unknown counts as present. If any surface is present, complete the relevant `security.md` checks before the
-gate can pass.
+Every step starts with an inventory: CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`,
+SSR state serialization, and server/client data boundaries. Configuration outside app code counts; unknown counts as
+present. If present, complete the relevant `security.md` checks before the gate can pass.
 
 ### Verification floor and rendering modes
 
 Run existing checks first; if missing, the floor requires: TypeScript typechecking when used; a production build; a dev
-Strict Mode render/interaction with console warnings; a production client render or critical path; for server-rendered
-apps, streaming SSR plus hydration including each changed surface; and step checks. If no executable runtime check can
-run, stop. A build and tests alone do not prove a runtime migration. New errors, warnings, and hydration mismatches
-block; investigate third-party warnings. Record an impossible mode as blocked, not passed. Server renderer, client
-bundle, and pre-rendered or cached HTML must cut over together; mixed-version deployment is invalid. Version, purge, or
-bypass prior-HTML caches; stop if cutover is not atomic.
+Strict Mode render/interaction with console warnings; a production client render or critical path; for SSR apps,
+streaming SSR plus hydration with changed surfaces; and step checks. If no executable runtime check can run, stop. A
+build and tests alone do not prove a runtime migration. New errors, warnings, and hydration mismatches block;
+investigate third-party warnings. Record an impossible mode as blocked, not passed. Server renderer, client bundle, and
+pre-rendered or cached HTML must cut over together; mixed-version deployment is invalid. Version, purge, or bypass
+prior-HTML caches; stop if cutover is not atomic.
 
 ### Baseline gate, closeout, and rollback
 
-Record baseline; apply only the step; resolve compatibility within scope; run floor and step checks; compare
-failures/warnings with baseline. Snapshot changes pass only when each difference is reviewed and explained by step
-behavior. Close out against `coverage.md`: every change ID gets one disposition (not applicable with reason,
-required/done, verified, deferred). Deferred deprecations go in the project's issue tracker or change description/final
-handoff; create no tracking file. Accept, ship, or revert the step as one change set; verify in release-validation
-before the next step. Any failed gate, unresolved new warning, or failed release check triggers rollback. Never start
-the next step while this one is unresolved.
+Record baseline; apply only the step; resolve compatibility in scope; run floor/step checks; compare failures/warnings
+with baseline. Snapshot changes pass only when each difference is reviewed and explained by step behavior. Close out
+against `coverage.md`: every change ID gets one disposition (not applicable with reason, required/done, verified,
+deferred). Deferred deprecations go in the project's issue tracker or change description/final handoff; create no
+tracking file. Accept, ship, or revert the step as one change set; verify in release-validation before the next step.
+Any failed gate, unresolved new warning, or failed release check triggers rollback. Never start the next step while this
+one is unresolved.
 
 Rollback acts on the whole step: lockfile, configuration, generated files, reviewed snapshots. Before merge, restore
 recorded baseline and remove complete diff without touching unrelated work; capture dirty baseline as commit or patch
@@ -108,9 +109,9 @@ rollback is a failed migration. Never overwrite unrelated work.
 
 ## Validation
 
-Before applying, confirm window and runtime; after applying, run the floor and checklist checks, compare to baseline,
-and load `coverage.md` for closeout. Recheck the step line's official patches before shipping; a new patch invalidates
-the claim until reviewed or pinned. Record source date, exact versions, commands, and results. Do not accept without
-gate and release verification. Sources: [React 19.2](https://react.dev/blog/2025/10/01/react-19-2),
+Confirm window/runtime before applying; after applying, run floor/checklist checks, compare to baseline, and load
+`coverage.md`. Recheck the step line's official patches before shipping; a new patch invalidates the claim until
+reviewed or pinned. Record source date, exact versions, commands, and results. Never accept without gate/release
+verification. Sources: [React 19.2](https://react.dev/blog/2025/10/01/react-19-2),
 [React 19.3](https://react.dev/blog/2026/09/09/react-19-3),
 [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) (accessed 2026-12-31).

@@ -17,7 +17,7 @@ conditional suspending reads and move them to valid component boundaries; fix th
 
 ## Forms, resize batching, and transitions (R19.3-03, R19.3-04, R19.3-09)
 
-`onReset` now fires when React automatically resets a form after a Server Action; `submit` events include `submitter`,
+`onReset` now fires when React automatically resets a form after a Server Function; `submit` events include `submitter`,
 and `FormData` uses the submitter parameter. Exercise resets, submit handlers, selected submitter state, and form
 payloads; update handlers/tests only where they depended on the old behavior.
 
@@ -30,9 +30,11 @@ entanglement.
 
 ## Documented fixes and wording (R19.3-10, R19.3-11)
 
-Re-run affected surfaces for context propagation through Suspense, `useDeferredValue` recovery, `useSyncExternalStore`
-in hidden Activity trees, `useEffectEvent` latest values in `forwardRef`/`memo`, form status reset, title hoisting,
-number input `defaultValue`, unchanged `innerHTML`, and SSR/RSC fixes. Fix only failures explained by these fixes.
+Re-run affected surfaces for Fast Refresh (`lazy`, `memo`, component kind), context propagation through Suspense,
+`useDeferredValue` recovery, `useSyncExternalStore` in hidden Activity trees, `useEffectEvent` latest values in
+`forwardRef`/`memo`, form status reset, title hoisting, focus restore, `FragmentInstance` listener leaks,
+`<ViewTransition>` Safari/SuspenseList crashes, number input `defaultValue`, unchanged `innerHTML`, Deno server hangs,
+and SSR/RSC fixes. Fix only failures explained by these fixes.
 
 `useActionState` error text now says “action state” instead of “form state”. Review snapshots and log assertions; update
 only those asserting the old wording. Do not broaden error-handling changes.

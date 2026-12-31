@@ -30,13 +30,14 @@ Inventory nonce generation and propagation outside app code, verify script/style
 routes, and confirm server/client nonce consistency. Do not suppress legitimate hydration warnings; distinguish the
 fixed false positive from a real mismatch.
 
-## RSC, Server Actions, and cutover (R19.3-12)
+## RSC, Server Functions, and cutover (R19.3-12)
 
-If Server Components or Server Actions are present, confirm published framework support for exact target patch 19.3.1
+If Server Components or Server Functions are present, confirm published framework support for exact target patch 19.3.1
 and matching server/client RSC runtimes. The verified window includes hardening and transport protocol improvements;
-test payloads, errors, and Server Action paths, and do not deploy mixed server/client patch levels. Verify serialized
-SSR state is minimal, escaped when hand-built, and free of secrets, tokens, or unfiltered user data. Server renderer,
-client assets, and cached HTML must cut over together; if deployment cannot guarantee this, block the step.
+test payloads, errors (including `Error.cause`/`AggregateError.errors` transport), and Server Function paths, and do not
+deploy mixed server/client patch levels. Verify serialized SSR state is minimal, escaped when hand-built, and free of
+secrets, tokens, or unfiltered user data. Server renderer, client assets, and cached HTML must cut over together; if
+deployment cannot guarantee this, block the step.
 
 ## Sources
 

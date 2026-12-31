@@ -26,7 +26,9 @@
   optional lint-rule adoption, package-manager changes, and build modernization stay out of the runtime step.
 - `R19.2-05`: `eslint-plugin-react-hooks` v6 makes flat config the `recommended` default and adds opt-in compiler rules;
   `recommended-legacy` remains for legacy configs. Use a legacy preset only when required for compatibility, not as a
-  permanent diagnostic suppress. Keep new compiler/lint rule adoption separate.
+  permanent diagnostic suppress. Keep new compiler/lint rule adoption separate. For RSC packages, 19.2.2 moves
+  `react-server-dom-webpack/*.unbundled` to private `react-server-dom-unbundled`; check resolution only when the project
+  uses RSC and stop if a dependency relies on the old private path instead of adopting bundler changes.
 - Track new diagnostics with their owner; do not hide them with lint disables, snapshot rewrites, skipped tests, or
   loosened strict TypeScript. Diagnose failures from command output and re-run the full verification floor after a
   required tooling change.

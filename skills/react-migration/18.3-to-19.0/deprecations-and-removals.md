@@ -15,13 +15,19 @@
 - String refs are removed; use callback refs or `createRef`.
 - Module pattern factories and `React.createFactory` are removed; return JSX/elements directly.
 - `react-test-renderer/shallow` is removed; install `react-shallow-renderer` or migrate tests to Testing Library.
+- `react-is` removes the deprecated `isConcurrentMode` and `isAsyncMode` helpers; remove reliance on them.
+- UMD builds are removed; use an ESM build or ESM CDN instead of a UMD script.
+- Libraries that import React internals (`SECRET_INTERNALS...`) must update because the secret suffix was renamed; this
+  is not a public compatibility API.
 
 ## Removed legacy React DOM APIs (R19.0-02)
 
-- `react-dom/test-utils` removes all methods except a deprecated `act` re-export; import `act` from `react` instead.
+- `react-dom/test-utils` moves `act` to `react` and removes the other utilities; the legacy `act` re-export is
+  deprecated and will be removed later, so import `act` from `react` instead.
 - `ReactDOM.render` and `ReactDOM.hydrate` are removed; migrate to `createRoot` and `hydrateRoot`.
 - `ReactDOM.unmountComponentAtNode` is removed; use `root.unmount()`.
 - `ReactDOM.findDOMNode` is removed; use DOM refs.
+- `renderToStaticNodeStream` is removed from `react-dom/server`; migrate to the streaming or static server APIs.
 - Removed unstable DOM APIs (`unstable_flushControlled`, `unstable_createEventHandle`,
   `unstable_renderSubtreeIntoContainer`, `unstable_runWithPriority`) have no compatibility path; remove their use.
 

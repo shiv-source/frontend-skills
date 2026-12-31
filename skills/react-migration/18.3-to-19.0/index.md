@@ -18,14 +18,15 @@ trigger matches:
   [tooling-and-types.md](tooling-and-types.md)
 - `R19.0-04/05/06/07`, render-error reporting, ref cleanup, StrictMode, Suspense/hydration →
   [runtime-compatibility.md](runtime-compatibility.md)
-- `R19.0-10/14/15`, CSP/nonce, Trusted Types, SSR/data boundary, `javascript:` URLs, RSC/Server Actions security or
+- `R19.0-10/14/15`, CSP/nonce, Trusted Types, SSR/data boundary, `javascript:` URLs, RSC/Server Functions security or
   transport → [security.md](security.md)
 - `R19.0-01/02/03`, legacy API removals, new deprecations, replacements, fix-now vs handoff timing →
   [deprecations-and-removals.md](deprecations-and-removals.md)
+- `R19.0-12/13`, new React/RSC or React DOM/static feature triggers, deferred adoption →
+  [new-features.md](new-features.md)
 - Any `R19.0-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
 
-Deferred items: `R19.0-12` React/RSC features and `R19.0-13` React DOM/static features; recognize and defer. Unmatched
-trigger: stop for triage or load coverage.
+Unmatched trigger: stop for triage or load coverage.
 
 ## Sources
 

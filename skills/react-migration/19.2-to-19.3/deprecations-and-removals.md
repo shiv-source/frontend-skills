@@ -4,8 +4,8 @@
 
 ## Read this when
 
-- You are checking deprecated or removed APIs, old wording or API assumptions, or whether a follow-up should be fixed
-  now or handed off during the 19.2 → 19.3 step.
+- You are checking deprecated or removed APIs, API assumptions, or whether a follow-up should be fixed now or handed off
+  during the 19.2 → 19.3 step.
 
 ## Verified window
 
