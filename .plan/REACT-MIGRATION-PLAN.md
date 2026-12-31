@@ -16,7 +16,7 @@
 | ---- | ------- |
 | 0    | Done    |
 | 1    | Done    |
-| 2    | Pending |
+| 2    | Done    |
 | 3    | Pending |
 | 4    | Pending |
 | 5    | Pending |
