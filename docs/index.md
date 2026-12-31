@@ -38,7 +38,7 @@ under `skills/`, the top-level README, integration recipes, validation tooling/t
 | [README](../README.md)                        | Skill catalog, installation/consumption commands, usage prompts, repository layout, maintenance.                    |
 | [Integration recipes](integration-recipes.md) | Cross-skill recipes for React/React migration/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging. |
 | [Skill architecture](skill-architecture.md)   | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting.               |
-| [Design records](design/index.md)             | Index of design records for authored skills: rationale, structure, and ownership boundaries.                        |
+| [Design records](design/index.md)             | Index of design records for authored and repository-local skills: rationale, structure, and boundaries.             |
 | [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.                 |
 | [Documentation metadata](metadata.md)         | Frontmatter fields, status values per directory, tags, and related paths for docs.                                  |
 | [Version manifest](version-manifest.md)       | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.                 |
@@ -100,7 +100,7 @@ docs/version-manifest.md           # manifest fields, groups, update and release
 docs/scripts.md                    # validator and example harness tooling architecture
 docs/tools/                        # per-tool CLI guides (validate-skills, validate-docs, etc.)
 docs/integration-recipes.md        # cross-skill composition recipes
-docs/design/                       # design records for authored skills
+docs/design/                       # design records for authored and repository-local skills
 docs/research/                     # source-backed research
 .github/                           # CI validation workflow and PR template
 .husky/                            # pre-commit branch protection and validation hook

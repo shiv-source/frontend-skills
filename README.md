@@ -105,7 +105,7 @@ docs/authoring.md                  # normative editorial/source/verification rul
 docs/metadata.md                   # documentation frontmatter contract
 docs/scripts.md                    # validator and example harness tooling architecture
 docs/integration-recipes.md        # cross-skill recipes
-docs/design/                       # design records for authored skills
+docs/design/                       # design records for authored and repository-local skills
 docs/research/                     # dated, source-backed research
 .github/                           # CI validation workflow and PR template
 .husky/                            # pre-commit branch protection and validation hook

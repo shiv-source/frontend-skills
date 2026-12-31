@@ -38,7 +38,7 @@ docs/
   authoring.md              # editorial, source, example, and verification rules
   metadata.md               # documentation frontmatter contract
   research/                 # dated, source-backed evidence (not installed guidance)
-  design/                   # design records for authored skills
+  design/                   # design records for authored and repository-local skills
 .agents/skills/             # local and vendored skills; vendored skills in skills-lock.json are read-only
 ```
 

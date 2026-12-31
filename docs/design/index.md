@@ -1,6 +1,8 @@
 ---
 title: Design Records
-description: Index of design records for authored skills, including rationale, goals, non-goals, and constraints.
+description:
+  Index of design records for authored and repository-local skills, including rationale, goals, non-goals, and
+  constraints.
 status: guide
 updatedAt: '2027-01-01'
 tags:
@@ -15,8 +17,8 @@ related:
 
 # Design Records
 
-Design records capture the rationale, goals, non-goals, and constraints for authored skills before implementation. The
-normative rules remain owned by [skill architecture](../skill-architecture.md) and the
+Design records capture the rationale, goals, non-goals, and constraints for authored and repository-local skills before
+implementation. The normative rules remain owned by [skill architecture](../skill-architecture.md) and the
 [authoring guide](../authoring.md).
 
 ## Records
@@ -24,6 +26,7 @@ normative rules remain owned by [skill architecture](../skill-architecture.md) a
 | Design                                                          | Status   | Use it for                                                                                 |
 | --------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
 | [Accessibility skill design](accessibility-skill-design.md)     | Approved | WCAG 2.2 AA coverage, references, and framework-neutral boundaries for `accessibility`.    |
+| [Code review skill design](code-review-skill-design.md)         | Approved | Shared review contract, report template, and thin shared PR/branch commands.               |
 | [Debugging skill design](debugging-skill-design.md)             | Approved | Investigation workflow, tooling references, and ownership boundaries for `debugging`.      |
 | [Next.js skill design](nextjs-skill-design.md)                  | Approved | App Router scope, Cache Components model, and reference set for `nextjs`.                  |
 | [React skill design](react-skill-design.md)                     | Approved | React 19.3 scope, reference responsibilities, and boundaries for `react`.                  |
