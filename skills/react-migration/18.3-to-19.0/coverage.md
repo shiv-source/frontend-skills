@@ -9,8 +9,8 @@
 
 ## Change ownership and disposition
 
-At closeout assign each row one disposition: not applicable with reason, required/done, verified, or deferred. This list
-records the canonical owner and step treatment; it does not restate fix instructions.
+At closeout assign every row one disposition: not applicable with a reason, required and done, verified, or deliberately
+deferred. This list records the canonical owner and step treatment; it does not restate fix instructions.
 
 - **R19.0-01** (deprecations-and-removals): Required when legacy React APIs, removed `react-is` helpers, or UMD builds
   are present.
@@ -31,19 +31,17 @@ records the canonical owner and step treatment; it does not restate fix instruct
 
 ## Deferred features
 
-- **R19.0-12:** Actions/async transitions, form `action`/`formAction`, `requestFormReset`, `useActionState`,
-  `useOptimistic`, `useFormStatus`, `use`, `useDeferredValue` initialValue, Context provider shorthand, ref-as-prop
-  adoption, and RSC/Server Functions.
-- **R19.0-13:** document metadata, stylesheet precedence, async scripts, resource preloading APIs, custom elements, and
-  static prerender APIs.
-
-Recognize them only to defer; adoption guidance belongs to `react` after the step.
+R19.0-12 covers Actions/async transitions, form `action`/`formAction`, `requestFormReset`, `useActionState`,
+`useOptimistic`, `useFormStatus`, `use`, `useDeferredValue` initialValue, Context provider shorthand, ref-as-prop
+adoption, and RSC/Server Functions. R19.0-13 covers document metadata, stylesheet precedence, async scripts, resource
+preloading APIs, custom elements, and static prerender APIs. Recognize these only to defer them; adoption guidance
+belongs to the `react` skill after the step.
 
 ## Explicit non-goals
 
-Exclude React 18.2 or earlier, React 19.0 → 19.1 or later, framework upgrades, React Native/Expo/non-DOM renderers,
-feature adoption, optional compiler/lint adoption, unrelated bug fixes, build/package-manager modernization, and
-tracking files.
+Do not include React 18.2 or earlier, React 19.0 → 19.1 or later, framework upgrades, React Native/Expo/non-DOM
+renderers, feature adoption, optional compiler or lint-rule adoption, unrelated bug fixes, build/package-manager
+modernization, or consumer tracking files in this step.
 
 ## Sources
 

@@ -9,27 +9,15 @@
 
 ## Deferred React, DOM, and RSC features (R19.3-07)
 
-Recognize and defer:
-
-- Stable `<ViewTransition>` and `addTransitionType`
-- Fragment Refs
-- `browser()` and the `onBrowserBailout` server option
-- Direct Server Component `<Context>` rendering
-- `<Activity>` in Flight
-
-Do not adopt or rewrite working code for them during the compatibility step. Trusted Types pass-through is
-compatibility/security work owned by `security.md` (`R19.3-05`), not a reason to add a new policy.
+Recognize stable `<ViewTransition>` and `addTransitionType`, Fragment Refs, `browser()` plus the `onBrowserBailout`
+server option, direct Server Component `<Context>` rendering, and `<Activity>` in Flight; do not adopt or rewrite
+working code for them during the compatibility step. Trusted Types pass-through is compatibility/security work owned by
+`security.md` (`R19.3-05`), not a reason to add a new policy.
 
 ## Deferred DOM surface additions (R19.3-08)
 
-Recognize and defer:
-
-- `onFullscreenChange`/`onFullscreenError`
-- `maskType`
-- Module `fetchPriority`
-- The `credentialless` iframe attribute
-
-Do not adopt them during the step; leave adoption guidance to the `react` skill after acceptance.
+Recognize `onFullscreenChange`/`onFullscreenError`, `maskType`, module `fetchPriority`, and the `credentialless` iframe
+attribute; do not adopt them during the step. Leave adoption guidance to the `react` skill after acceptance.
 
 ## Sources
 

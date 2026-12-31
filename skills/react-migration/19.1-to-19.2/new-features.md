@@ -9,25 +9,15 @@
 
 ## Deferred React features (R19.2-08)
 
-Recognize and defer:
-
-- `<Activity>`
-- `useEffectEvent`
-- `cacheSignal`
-- React Performance Tracks
-
-Do not adopt or rewrite working code for them during the compatibility step; adoption guidance belongs to the `react`
-skill after acceptance.
+Recognize `<Activity>`, `useEffectEvent`, `cacheSignal`, and React Performance Tracks; do not adopt or rewrite working
+code for them during the compatibility step. Leave adoption guidance to the `react` skill after acceptance.
 
 ## Deferred Node Web Streams and partial pre-rendering (R19.2-07)
 
-Recognize and defer:
-
-- Node.js Web Streams SSR: `renderToReadableStream` and `prerender`
-- Partial pre-rendering: `resume`, `resumeToPipeableStream`, `resumeAndPrerender`, and `resumeAndPrerenderToNodeStream`
-
-Keep existing Node Stream APIs and the documented Node Streams recommendation; do not adopt these capabilities during
-the step. Existing `prerender` return-shape handling remains owned by `runtime-compatibility.md` (`R19.2-06`).
+Recognize Node.js Web Streams SSR (`renderToReadableStream` and `prerender`) and the new resume/partial pre-rendering
+APIs (`resume`, `resumeToPipeableStream`, `resumeAndPrerender`, and `resumeAndPrerenderToNodeStream`). Keep existing
+Node Stream APIs and the documented Node Streams recommendation; do not adopt these capabilities during the step.
+Existing `prerender` return-shape handling remains owned by `runtime-compatibility.md` (`R19.2-06`).
 
 ## Sources
 

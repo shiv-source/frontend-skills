@@ -16,11 +16,10 @@ remain owned by the React 19 upgrade guide and are not a reason to expand this s
 
 ## Timing and handoff
 
-- **Fix now:** only when an existing deprecated or removed API blocks the target or a required gate.
-- **Otherwise:** defer. Use the consumer project's issue tracker when one exists; otherwise put it in the change
-  description and final handoff. The skill creates no tracking file. Do not turn a deferred deprecation into a broad
-  refactor, duplicate another owner's compatibility or behavior instructions, or leave the step when a blocking warning
-  or deprecation remains unresolved.
+Fix now only when an existing deprecated or removed API blocks the target or a required gate. Otherwise defer it: use
+the consumer project's issue tracker when one exists; otherwise put it in the change description and final handoff. The
+skill creates no tracking file. Do not turn a deferred deprecation into a broad refactor, duplicate another owner's
+compatibility or behavior instructions, or leave the step when a blocking warning or deprecation remains unresolved.
 
 ## Sources
 

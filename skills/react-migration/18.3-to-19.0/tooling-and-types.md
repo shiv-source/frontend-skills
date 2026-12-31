@@ -16,17 +16,12 @@
 - React 19 requires the modern JSX transform. If the bundle contains an outdated transform, React warns: “Your app (or
   one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform…” Update the compiler
   or Babel configuration to the automatic runtime and verify build/typecheck before proceeding.
-- `R19.0-09` TypeScript changes:
-  - Removed deprecated type aliases (`ReactChild`, `ReactFragment`, `ReactNodeArray`, `ReactText`, `VFC`,
-    `VoidFunctionComponent`) and moved `prop-types`/`create-react-class` types
-  - Ref callbacks must not implicitly return non-cleanup values
-  - `useRef` requires an argument; `MutableRefObject` is deprecated in favor of `RefObject`
-  - `ReactElement` props default to `unknown`
-  - The JSX namespace moves to `React.JSX`
-  - `useReducer` typing changes
-
-  Apply the required codemod or narrow typing fixes and pass strict `tsc --noEmit`; do not use `any`/suppressions to
-  hide errors.
+- `R19.0-09` TypeScript changes include: removed deprecated type aliases (`ReactChild`, `ReactFragment`,
+  `ReactNodeArray`, `ReactText`, `VFC`, `VoidFunctionComponent`) and moved `prop-types`/`create-react-class` types; ref
+  callbacks must not implicitly return non-cleanup values; `useRef` requires an argument; `MutableRefObject` is
+  deprecated in favor of `RefObject`; `ReactElement` props default to `unknown`; the JSX namespace moves to `React.JSX`;
+  and `useReducer` typing changes. Apply the required codemod or narrow typing fixes and pass strict `tsc --noEmit`; do
+  not use `any`/suppressions to hide errors.
 
 ## Tooling constraints
 
