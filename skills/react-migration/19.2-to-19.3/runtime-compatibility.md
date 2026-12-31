@@ -12,8 +12,10 @@ React 19.3 double-invokes Effects in Strict Mode during hydration, matching clie
 development hydration routes and effects that are not cleanup-idempotent. Run hydration under Strict Mode with console
 capture; fix effect setup/cleanup rather than suppressing behavior.
 
-A development warning now appears when a component seems to have been unblocked by a conditional `use()` call. Inspect
-conditional suspending reads and move them to valid component boundaries; fix the warning rather than hiding it.
+A development warning appears when a component suspended via `use()` in a previous render then did not call `use()` when
+it finished—typically code reading `promise.status`/`promise.value` and bypassing `use()`. Conditional `use()` is valid;
+always call `use()` for the same promise on every render. If the stack points to a library, upgrade/patch it or record a
+handoff; do not rewrite valid app code or suppress the warning.
 
 ## Forms, resize batching, and transitions (R19.3-03, R19.3-04, R19.3-09)
 
@@ -43,4 +45,5 @@ only those asserting the old wording. Do not broaden error-handling changes.
 ## Sources
 
 - [React 19.3 release post](https://react.dev/blog/2026/09/09/react-19-3) (accessed 2026-12-31).
+- [`use` reference](https://react.dev/reference/react/use) (accessed 2026-12-31).
 - [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md) (accessed 2026-12-31).

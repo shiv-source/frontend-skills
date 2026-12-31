@@ -53,6 +53,25 @@ test('type packages match the React minor line and TypeScript support', () => {
   }
 })
 
+test('19.3 conditional use warning targets bypassing use, not conditional use', () => {
+  const checklist = read('19.2-to-19.3/checklist.md')
+  const runtime = read('19.2-to-19.3/runtime-compatibility.md')
+  const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
+  const design = fs.readFileSync(path.join(repoRoot, 'docs', 'design', 'react-migration-skill-design.md'), 'utf8')
+
+  for (const doc of [checklist, runtime, research, design]) {
+    assert.doesNotMatch(
+      doc,
+      /valid component boundaries|invalid `use` placement|invalid use placement|move suspending reads/i,
+    )
+  }
+  assert.match(runtime, /conditional\s+`?use\(\)`?\s+is\s+valid|use\(\)?\s+can\s+be\s+called\s+conditionally/i)
+  assert.match(runtime, /promise\.status|promise state/i)
+  assert.match(runtime, /bypass/i)
+  assert.match(runtime, /did not call `?use\(\)?`?/i)
+  assert.match(checklist, /always call `use\(/i)
+})
+
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')
   assert.doesNotMatch(skill, /If start predates the floor or target resolves later/)

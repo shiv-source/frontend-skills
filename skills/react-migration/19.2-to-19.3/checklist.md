@@ -27,8 +27,8 @@
 
 - **R19.3-01:** Run dev Strict Mode hydration with console capture; make effects cleanup-idempotent; double invocation
   adds no warning/side effect.
-- **R19.3-02:** Inspect conditional `use()` calls; move suspending reads to valid component boundaries; clear the DEV
-  warning without suppressing it.
+- **R19.3-02:** Find post-suspension `use()` bypass; always call `use()` for the same promise; conditional `use()` is
+  valid; fix, don't suppress.
 - **R19.3-03:** Exercise Server Function forms, reset handlers, `onSubmit`, submitter behavior, and `FormData`; change
   only handlers/tests relying on old behavior.
 - **R19.3-04:** Exercise resize interactions and frame-sensitive tests; change code/tests only for documented batching.

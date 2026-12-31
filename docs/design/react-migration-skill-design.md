@@ -329,11 +329,11 @@ Performance Tracks are defer-only unless an existing behavior requires investiga
 security-relevant behavior to verify.
 
 The 19.2-to-19.3 set covers only the 19.3 delta. Initial source review shows stricter development behavior for Effects
-during hydration, the warning for invalid `use` placement, form reset and submit event behavior, and resize-event
-batching. Stable View Transitions, fragment refs, `browser()`/`onBrowserBailout`, direct Context rendering in Server
-Components, new DOM props/events, and `<Activity>` in Flight are defer-only unless a compatibility failure points to
-them. Trusted Types pass-through is the security-relevant behavior to verify; it does not justify adopting a new
-security feature during the step.
+during hydration, the warning for bypassing `use()` after a suspended render (conditional `use()` remains valid), form
+reset and submit event behavior, and resize-event batching. Stable View Transitions, fragment refs,
+`browser()`/`onBrowserBailout`, direct Context rendering in Server Components, new DOM props/events, and `<Activity>` in
+Flight are defer-only unless a compatibility failure points to them. Trusted Types pass-through is the security-relevant
+behavior to verify; it does not justify adopting a new security feature during the step.
 
 These lists are hypotheses for implementation research. The implementation verifies each item against official release
 notes, the full changelog, and relevant reference pages across the declared patch window. If a release has no required
