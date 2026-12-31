@@ -2,28 +2,37 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { CliOptions, CliStream } from '../shared/cli.ts'
+import { fetchPackageVersions } from '../shared/npm-registry.ts'
+import { analyzePackageFreshness, type PackageFreshness } from '../shared/package-freshness.ts'
 import { loadLock, type FrontendSkillsLock } from '../shared/version-manifest.ts'
 import { expectedDepsPackageJson, validateDepsWorkspace, validateRootLockfile } from './deps.ts'
 import { validateDocDrift } from './drift.ts'
+import { errorReport, formatTextReport, type ManifestReport } from './report.ts'
 import { validateLock, validateRootTooling } from './validate.ts'
 
 interface ParsedArgs {
   write: boolean
+  text: boolean
+  failOnOutdated: boolean
   help: boolean
 }
 
-const USAGE = `Usage: pnpm run validate:manifest -- [--write]
+const USAGE = `Usage: pnpm run validate:manifest -- [--text] [--fail-on-outdated] [--write]
 
 Options:
-  --write   Regenerate tools/verify-examples/deps/ from frontend-skills-lock.json
-  --help    Show this help message
+  --text              Print a human-readable checklist instead of JSON
+  --fail-on-outdated  Exit 1 when tracked packages are behind npm
+  --write             Regenerate tools/verify-examples/deps/ and reinstall the workspace
+  --help              Show this help message
 `
 
 /** Parse CLI flags; return null after reporting an invalid argument. */
 function parseCliArgs(argv: string[], stderr: CliStream): ParsedArgs | null {
-  const parsed: ParsedArgs = { write: false, help: false }
+  const parsed: ParsedArgs = { write: false, text: false, failOnOutdated: false, help: false }
   for (const arg of argv) {
     if (arg === '--write') parsed.write = true
+    else if (arg === '--text') parsed.text = true
+    else if (arg === '--fail-on-outdated') parsed.failOnOutdated = true
     else if (arg === '--help') parsed.help = true
     else if (arg.startsWith('-')) {
       stderr.write(`Unknown flag: ${arg}\n`)
@@ -79,8 +88,18 @@ export function writeDepsWorkspace(
   return true
 }
 
+export interface ManifestCliOptions extends CliOptions {
+  fetchImpl?: typeof fetch
+  timeoutMs?: number
+  runPnpm?: CommandRunner
+}
+
+function writeReport(report: ManifestReport, text: boolean, stdout: CliStream): void {
+  stdout.write(text ? formatTextReport(report) : `${JSON.stringify(report, null, 2)}\n`)
+}
+
 /** Execute the manifest validator and dependency sync CLI. */
-export function runCli(argv: string[], options: CliOptions = {}): number {
+export async function runCli(argv: string[], options: ManifestCliOptions = {}): Promise<number> {
   const cwd = options.cwd ?? process.cwd()
   const stdout = options.stdout ?? process.stdout
   const stderr = options.stderr ?? process.stderr
@@ -103,28 +122,67 @@ export function runCli(argv: string[], options: CliOptions = {}): number {
     rawLock = JSON.parse(fs.readFileSync(path.join(cwd, 'frontend-skills-lock.json'), 'utf8'))
     pnpmLockText = fs.readFileSync(path.join(cwd, 'pnpm-lock.yaml'), 'utf8')
   } catch (error) {
-    stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+    const report = errorReport(error instanceof Error ? error.message : String(error))
+    writeReport(report, args.text, stdout)
     return 1
   }
-  if (args.write && !writeDepsWorkspace(cwd, lock, stderr)) return 1
+
+  if (args.write) {
+    let writeError = ''
+    const ok = writeDepsWorkspace(cwd, lock, { write: (chunk: string) => (writeError += chunk) }, options.runPnpm)
+    if (!ok) {
+      writeReport(errorReport(writeError.trim()), args.text, stdout)
+      return 1
+    }
+  }
 
   const skillsRoot = path.join(cwd, 'skills')
   const skillNames = fs
     .readdirSync(skillsRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
-  const errors = [
-    ...validateLock(rawLock, schema, skillNames),
-    ...validateDepsWorkspace(cwd, lock),
-    ...validateRootTooling(rootPackage, lock),
-    ...validateRootLockfile(rootPackage, pnpmLockText),
-    ...validateDocDrift(cwd, lock),
-  ]
-  if (errors.length > 0) {
-    for (const error of errors) stderr.write(`${error}\n`)
-    stdout.write(`Manifest validation failed with ${errors.length} error(s)\n`)
-    return 1
+
+  const schemaErrors = validateLock(rawLock, schema, skillNames)
+  const depsErrors = validateDepsWorkspace(cwd, lock)
+  const rootErrors = [...validateRootTooling(rootPackage, lock), ...validateRootLockfile(rootPackage, pnpmLockText)]
+  const driftErrors = validateDocDrift(cwd, lock)
+
+  let packages: PackageFreshness[] = []
+  let freshnessErrors: string[] = []
+  try {
+    const versionLists = await Promise.all(
+      lock.packages.map((pkg) => fetchPackageVersions(pkg.name, options.fetchImpl, options.timeoutMs)),
+    )
+    packages = lock.packages.map((pkg, index) => analyzePackageFreshness(pkg, versionLists[index]))
+  } catch (error) {
+    freshnessErrors = [error instanceof Error ? error.message : String(error)]
   }
-  stdout.write(`Manifest valid: ${lock.packages.length} packages\n`)
+
+  const errors = [...schemaErrors, ...depsErrors, ...rootErrors, ...driftErrors]
+  const valid =
+    schemaErrors.length === 0 && depsErrors.length === 0 && rootErrors.length === 0 && driftErrors.length === 0
+  const outdatedCount = packages.filter((pkg) => pkg.status === 'outdated').length
+  const freshnessOk = freshnessErrors.length === 0
+  const report: ManifestReport = {
+    schemaVersion: 1,
+    command: 'validate:manifest',
+    manifest: 'frontend-skills-lock.json',
+    valid,
+    upToDate: freshnessOk && outdatedCount === 0,
+    packageCount: lock.packages.length,
+    outdatedCount,
+    checks: {
+      schema: { ok: schemaErrors.length === 0, errors: schemaErrors },
+      deps: { ok: depsErrors.length === 0, errors: depsErrors },
+      root: { ok: rootErrors.length === 0, errors: rootErrors },
+      drift: { ok: driftErrors.length === 0, errors: driftErrors },
+      freshness: { ok: freshnessOk, errors: freshnessErrors },
+    },
+    packages,
+    errors,
+  }
+  writeReport(report, args.text, stdout)
+  if (!valid || !freshnessOk) return 1
+  if (args.failOnOutdated && outdatedCount > 0) return 1
   return 0
 }
