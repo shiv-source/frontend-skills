@@ -37,8 +37,9 @@ Read only the references needed for the task; read the routed reference before a
 - **Amend/rebase only when explicitly requested**; never rewrite `main`; check pushed state before amend.
 - **PRs only when requested:** current `.github/pull_request_template.md`, Conventional title, base `main`, feature
   branch head; after every push to an open PR branch update its body/title; if `gh` fails, do not claim it updated.
-- **Issues:** create only when explicitly requested after duplicate search; never invent numbers; `Refs #N` for partial
-  work, `Closes #N` only when fully resolved; do not claim closure before merge to the default branch.
+- **Issues:** create only when explicitly requested after duplicate search; apply verified type/priority labels when
+  present; never invent labels or numbers; `Refs #N` for partial work, `Closes #N` only when fully resolved; do not
+  claim closure before merge to the default branch.
 
 ## Branch guard
 
@@ -66,6 +67,7 @@ valid_branch() {
 | "I'll update the PR later; a comment is enough."          | Update the PR description immediately after pushing to its branch.                                  |
 | "I'll file an issue for this too."                        | Create an issue only when explicitly requested; otherwise report the idea.                          |
 | "Issue #N looked right; close it now."                    | Verify the real number; use `Closes` only when fully resolved; never claim closure before merge.    |
+| "I'll use `priority: P1` without checking labels."        | Use only exact verified labels; if the priority label is missing, ask; never invent labels.         |
 
 Red flags: "just this once", "we're in a hurry", "the user explicitly asked for main" (still never), "stage everything",
 "force it", "skip the body", "template overkill", and "update the PR later".

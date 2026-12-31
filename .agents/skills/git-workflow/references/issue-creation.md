@@ -14,11 +14,28 @@ Use only when the user explicitly asks to create a GitHub issue.
 - Title: concise, specific, plain language; avoid vague titles such as "bug" or "issue".
 - Body: include context/background, expected vs actual behavior or requested outcome, reproduction steps or acceptance
   criteria, and scope/constraints. Never include secrets, tokens, or personal data.
-- Add labels, assignees, or a milestone only when requested or clearly required by repository convention. Verify a label
-  exists before using `--label`; never invent labels.
+- Discover existing labels before creating: `gh label list --limit 100 --json name --jq '.[].name'`. Use exact names;
+  never invent or substitute labels.
+- Apply an existing type label when relevant: `bug`, `enhancement`, `documentation`, `question`, `accessibility`.
+- When priority labels exist, every new issue gets exactly one priority label from the table below. If the user did not
+  specify priority, ask; never guess. If the matching label is missing, stop and ask; never create labels implicitly.
+- Add assignees or a milestone only when requested or clearly required by repository convention.
 - Report only the issue number and URL returned by `gh issue create`. If `gh` fails or is unauthenticated, provide the
   prepared title/body and say the issue was not created; never claim success or invent a number.
 - When the created issue will be linked later, use only the returned number and follow the issue rules in `SKILL.md`.
+
+## Priority labels
+
+Use only labels that already exist in the repository; verify exact names before creating.
+
+| Label          | Meaning  | Typical use                                                 |
+| -------------- | -------- | ----------------------------------------------------------- |
+| `priority: P0` | Critical | Security issue, data loss, broken release/CI, urgent outage |
+| `priority: P1` | High     | Core workflow broken; handle next                           |
+| `priority: P2` | Medium   | Normal bug or feature; scheduled work                       |
+| `priority: P3` | Low      | Nice-to-have, minor cleanup, documentation polish           |
+
+If priority labels are absent, do not create them implicitly; ask the user or omit priority and say so.
 
 ## Create an issue
 
@@ -26,22 +43,21 @@ Use only when the user explicitly asks to create a GitHub issue.
 gh issue list --state all --search "<distinctive keywords>" --limit 20 --json number,title,state,url
 # Review the results. If a duplicate exists, stop and ask before creating another issue.
 
+gh label list --limit 100 --json name --jq '.[].name'
+# Confirm the exact type and priority labels exist before passing them.
+
 body="$(mktemp)" || { echo "mktemp failed" >&2; exit 1; }
 trap 'rm -f "$body"' EXIT
 # Write the issue body to "$body".
 
-gh issue create --title "<concise specific title>" --body-file "$body"
-```
-
-If a requested label is needed, verify it first:
-
-```bash
-gh label list --search "<label>" --json name --jq '.[].name'
+gh issue create --title "<concise specific title>" --body-file "$body" \
+  --label "bug" --label "priority: P1"
 ```
 
 ## Validation
 
 - An issue was created only because the user explicitly requested it, and duplicate search found no existing match.
 - Title is specific; body covers context, expected outcome or acceptance criteria, and scope; no secrets are included.
-- Labels/assignees/milestone were requested or verified; none were invented.
+- Type and priority labels were verified existing; exactly one priority label was applied when priority labels exist; no
+  labels were invented or implicitly created.
 - The reported number/URL came from `gh issue create`; a failed command is reported as not created.
