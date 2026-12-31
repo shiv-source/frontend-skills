@@ -6,9 +6,10 @@ Use when the review target is the current branch or working tree against a base 
 
 ## Resolve the base
 
-- With an argument, validate it as a commit-ish and use it as the base.
+- With an argument, validate it with `git rev-parse --verify "<base>^{commit}"` and use it as the base.
 - Without an argument, use `main`; if local `main` is missing, use `origin/main`.
-- Stop clearly when the base does not resolve to a commit or shares no merge-base with `HEAD`.
+- Resolve the merge-base with `git merge-base HEAD <base>`; stop clearly when the base does not resolve to a commit or
+  shares no merge-base with `HEAD`.
 
 ## Collect scope
 

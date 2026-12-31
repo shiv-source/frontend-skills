@@ -198,22 +198,22 @@ reasoning once.
 4. Review the combined branch and working-tree change set, explicitly noting any untracked files that affect the review.
 5. Report only using the shared template; never edit, stage, commit, or push.
 
-## Documentation and validation impact
+## Documentation and validation
 
-- Implementation updates `AGENTS.md` (Repository map and local/command placement), `README.md`, and `docs/index.md` to
-  list `.agents/commands/` and the `.opencode/commands/` and `.claude/commands/` adapters alongside the code-review
-  skill.
-- `docs/design/index.md` lists this record as approved; after implementation, add implementation links from the record.
-- Validation: `pnpm run validate` and `pnpm test`; confirm new Markdown passes `lint:md` and `format:check`, verify
-  canonical commands reference the existing `code-review` skill path and mode without shell interpolation, and confirm
-  both harnesses discover the symlinked skill and command files.
+- `AGENTS.md`, `README.md`, `docs/index.md`, `docs/skill-architecture.md`, `docs/authoring.md`, and the maintainer
+  repository rules document the canonical `.agents/commands/` files, the `.claude/commands/` and `.opencode/commands/`
+  symlink adapters, and the lint/format exclusions that keep symlink adapters from being checked as duplicate sources.
+- `docs/design/index.md` lists this record as approved, and this record links the implemented skill and canonical
+  command files.
+- Validation passed with `pnpm run validate` and `pnpm test` (227 tests). Command templates were checked for canonical
+  targets, symlink resolution, shared frontmatter, `$ARGUMENTS` placement, and absence of `!` shell blocks. Branch
+  review collection was smoke-tested against a temporary repository with committed, staged, unstaged, and untracked
+  changes; a live GitHub PR review was not exercised in this workspace.
 
-## What remains for implementation
+## Implementation status
 
-- Create the `code-review` skill, its two mode references, the report template, and the `.claude/skills/code-review`
+- Created the `code-review` skill, its two mode references, the report template, and the `.claude/skills/code-review`
   symlink.
-- Create the canonical commands under `.agents/commands/` and the per-file symlinks under `.opencode/commands/` and
+- Created the canonical commands under `.agents/commands/` and the per-file symlinks under `.opencode/commands/` and
   `.claude/commands/`.
-- Update repository map, layout, navigation docs, and ignore configuration if verification shows duplicate linting of
-  symlink adapters.
-- Test both commands against a PR and a branch with committed plus uncommitted changes.
+- Updated repository map, layout, navigation docs, maintainer rules, and lint/format ignores for symlink adapters.

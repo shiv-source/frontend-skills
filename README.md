@@ -39,8 +39,9 @@ Each skill follows the portable Agent Skills layout:
 
 ## Installation and consumption
 
-Authoring source lives in `skills/`. Repo-local skills (`git-workflow`, `frontend-skills-maintainer`) and the vendored
-skills listed in `skills-lock.json` live in `.agents/skills/`; installed copies are not the authoring source.
+Authoring source lives in `skills/`. Repo-local skills (`code-review`, `git-workflow`, `frontend-skills-maintainer`) and
+the vendored skills listed in `skills-lock.json` live in `.agents/skills/`; installed copies are not the authoring
+source.
 
 Install with the Agent Skills CLI (Node.js ≥ 22.20):
 

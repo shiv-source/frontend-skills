@@ -1,7 +1,10 @@
 # Code Review: <target>
 
-**Review mode:** PR review | Branch review **Ready to merge?** Yes | No | With fixes **Findings:** <N> Critical · <N>
-Important · <N> Minor
+**Review mode:** PR review | Branch review
+
+**Ready to merge?** Yes | No | With fixes
+
+**Findings:** <N> Critical · <N> Important · <N> Minor
 
 ## Summary
 
