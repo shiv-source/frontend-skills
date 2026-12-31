@@ -44,7 +44,7 @@ test('release watch installs and invokes validate:manifest with the workflow tok
   assert.ok(job)
   assert.ok(job.steps.some((step) => String(step.uses ?? '').startsWith('pnpm/action-setup@')))
   const install = job.steps.find((step) => step.run === 'pnpm install --frozen-lockfile')
-  const check = job.steps.find((step) => step.run === 'pnpm run validate:manifest -- --create-issues')
+  const check = job.steps.find((step) => step.run === 'pnpm run validate:manifest --create-issues')
   assert.ok(install)
   assert.ok(check)
   assert.equal(check.env?.GITHUB_TOKEN, '${{ secrets.GITHUB_TOKEN }}')

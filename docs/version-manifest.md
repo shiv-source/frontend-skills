@@ -115,9 +115,9 @@ Behind packages are reported with `upToDate: false` and `outdatedCount`; add `--
 for the human checklist. A registry failure sets `checks.freshness.ok` to `false` and exits 1.
 
 The `Release Watch` workflow runs every Sunday at 03:00 UTC and on manual dispatch with `issues: write` permission. It
-runs `pnpm run validate:manifest -- --create-issues`. After validation and freshness succeed, the CLI fetches all
-existing issues (open and closed), plans one issue per package/group and target version, and writes only new plans.
-Validation or freshness failure creates no issues. Each issue body uses a Markdown table with tracked line, verified
+runs `pnpm run validate:manifest --create-issues`. After validation and freshness succeed, the CLI fetches all existing
+issues (open and closed), plans one issue per package/group and target version, and writes only new plans. Validation or
+freshness failure creates no issues. Each issue body uses a Markdown table with tracked line, verified
 version/timestamp, target line/version, kind, skills, and release/source links, and ends with a hidden marker such as
 `<!-- version-watch:pkg:react@19.3.2 -->` or `<!-- version-watch:group:tailwind@4.3.6 -->`. An existing open or closed
 issue with that marker suppresses a duplicate, so closing an issue means "seen or decided"; a newer target version still
@@ -125,12 +125,12 @@ opens a new issue. Issues carry the `version-watch` label.
 
 ## Commands
 
-| Command                                            | Purpose                                                                    |
-| -------------------------------------------------- | -------------------------------------------------------------------------- |
-| `pnpm run validate:manifest`                       | JSON validation report plus npm freshness per package/release line.        |
-| `pnpm run validate:manifest -- --text`             | Human checklist and freshness summary.                                     |
-| `pnpm run validate:manifest -- --fail-on-outdated` | Exit 1 when any tracked package is behind npm.                             |
-| `pnpm run validate:manifest -- --create-issues`    | Open deduplicated issues; needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.    |
-| `pnpm run validate:manifest -- --write`            | Regenerate and install the example dependency workspace before validating. |
-| `pnpm run sync:example-deps`                       | Regenerate the pinned example dependency workspace from the manifest.      |
-| `pnpm run check:releases`                          | Alias for `validate:manifest --text`.                                      |
+| Command                                         | Purpose                                                                    |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm run validate:manifest`                    | JSON validation report plus npm freshness per package/release line.        |
+| `pnpm run validate:manifest --text`             | Human checklist and freshness summary.                                     |
+| `pnpm run validate:manifest --fail-on-outdated` | Exit 1 when any tracked package is behind npm.                             |
+| `pnpm run validate:manifest --create-issues`    | Open deduplicated issues; needs `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.    |
+| `pnpm run validate:manifest --write`            | Regenerate and install the example dependency workspace before validating. |
+| `pnpm run sync:example-deps`                    | Regenerate the pinned example dependency workspace from the manifest.      |
+| `pnpm run check:releases`                       | Alias for `validate:manifest --text`.                                      |
