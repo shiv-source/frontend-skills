@@ -12,13 +12,14 @@ body, and is pushed only when explicitly requested. `main` is never pushed.
 
 ## Route the task
 
-| Task                                                      | Read                                                       |
-| --------------------------------------------------------- | ---------------------------------------------------------- |
-| Start or continue a branch from `main`                    | [references/branching.md](references/branching.md)         |
-| Stage or commit; amend a local commit                     | [references/commits.md](references/commits.md)             |
-| Push a branch; force-push a feature branch                | [references/push.md](references/push.md)                   |
-| Create/update a PR, fill the template, refresh an open PR | [references/pull-requests.md](references/pull-requests.md) |
-| Link issues, choose `Refs` vs `Closes`                    | [references/issues.md](references/issues.md)               |
+| Task                                                      | Read                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------ |
+| Start or continue a branch from `main`                    | [references/branching.md](references/branching.md)           |
+| Stage or commit; amend a local commit                     | [references/commits.md](references/commits.md)               |
+| Push a branch; force-push a feature branch                | [references/push.md](references/push.md)                     |
+| Create/update a PR, fill the template, refresh an open PR | [references/pull-requests.md](references/pull-requests.md)   |
+| Create a GitHub issue (only when requested)               | [references/issue-creation.md](references/issue-creation.md) |
+| Link or close existing issues; choose `Refs` vs `Closes`  | [references/issue-linking.md](references/issue-linking.md)   |
 
 Read only the references needed for the task; read the routed reference before acting.
 
@@ -37,8 +38,8 @@ Read only the references needed for the task; read the routed reference before a
 - **Amend/rebase only when explicitly requested**; never rewrite `main`; check pushed state before amend.
 - **PRs only when requested:** current `.github/pull_request_template.md`, Conventional title, base `main`, feature
   branch head; after every push to an open PR branch update its body/title; if `gh` fails, do not claim it updated.
-- **Issues:** never invent numbers; `Refs #N` for partial work, `Closes #N` only when fully resolved; do not claim
-  closure before merge to the default branch.
+- **Issues:** create only when explicitly requested after duplicate search; never invent numbers; `Refs #N` for partial
+  work, `Closes #N` only when fully resolved; do not claim closure before merge to the default branch.
 
 ## Branch guard
 
@@ -64,6 +65,7 @@ valid_branch() {
 | "The PR template is too long; a short summary is enough." | Use the current template; keep applicable sections; do not tick unrun boxes.                        |
 | "Fetch failed; I'll branch from local `main`."            | Stop and report; do not guess from stale state.                                                     |
 | "I'll update the PR later; a comment is enough."          | Update the PR description immediately after pushing to its branch.                                  |
+| "I'll file an issue for this too."                        | Create an issue only when explicitly requested; otherwise report the idea.                          |
 | "Issue #N looked right; close it now."                    | Verify the real number; use `Closes` only when fully resolved; never claim closure before merge.    |
 
 Red flags: "just this once", "we're in a hurry", "the user explicitly asked for main" (still never), "stage everything",

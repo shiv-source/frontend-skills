@@ -1,9 +1,9 @@
-# Issues and Links
+# Issue Linking
 
 ## Read this when
 
-Use when a branch, commit, or PR relates to a GitHub issue, or when choosing between `Refs` and closing keywords such as
-`Closes`.
+Use when linking or closing existing GitHub issues in a branch, commit, or PR, or when choosing between `Refs` and
+closing keywords such as `Closes`. Creating a new issue is a separate task; use the issue-creation route in `SKILL.md`.
 
 ## Rules
 
