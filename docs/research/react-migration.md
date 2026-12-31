@@ -104,6 +104,7 @@ React 19 codemods from the upgrade guide: `npx codemod@latest react/19/migration
 - Do not use package-manager overrides, forced resolutions, or peer overrides to make a graph look correct. Scope the change to one workspace or to all workspaces that share the React copy.
 - Framework-managed React requires published framework support for the exact target line and patch. A framework peer range can reject a step but cannot authorize one. Verify that both server and client rendering use the target runtime; stop if the framework pins, vendors, or patches a different runtime, or if the target requires a framework upgrade. A future `nextjs-migration` owns framework upgrades and prerequisites; this skill's fallback is published-support and effective-resolution verification.
 - Companion tools (types, compiler, lint, test, build) follow the tooling boundary: change only when the existing tool cannot install, parse, or build against target and the change is required to pass; unrelated diagnostics are a separate prerequisite; optional compiler/lint adoption is never part of the runtime step.
+- Verification covers each used rendering mode (CSR, sync SSR, streaming SSR, static prerender, RSC/Server Functions, edge); with RSC, execute one Server Function round-trip and error path. Server/client assets, pre-rendered HTML, CDN/edge, and service-worker caches cut over atomically.
 
 ## Historical verification
 

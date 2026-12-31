@@ -33,8 +33,8 @@ One step at a time; keep failures attributable to one release; do not combine st
 - **Tooling boundary:** change companion tooling only when it cannot install, parse, or build target and the change is
   required. Move required upgrades with unrelated diagnostics to a prerequisite. Keep React Compiler and optional lint
   adoption separate; track diagnostics, never suppress them.
-- **Baseline:** record checkout state, exact versions, commands, exit codes, and a normalized list of existing failures
-  and warnings. Baseline may be red; gate compares against it.
+- **Baseline:** record checkout state, exact versions, commands, exit codes, and normalized existing failures/warnings
+  (the gate compares against them).
 
 ### Loading one step
 
@@ -81,39 +81,39 @@ checklist and coverage.
 Every step starts with security/advisory preflight: check `react-server-dom-*` advisories and patch vulnerable packages
 before the step, even same-minor; then inventory CSP/nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`,
 SSR state serialization, and data boundaries. Config outside app code counts; unknown is present. Complete them before
-the gate.
+gate.
 
 ### Verification floor and rendering modes
 
-Run existing checks first; if missing, the floor requires: TypeScript typechecking when used; a production build; a dev
-Strict Mode render/interaction with console warnings; a production client render or critical path; for SSR apps,
-streaming SSR plus hydration with changed surfaces; and step checks. If no executable runtime check can run, stop. A
-build and tests alone do not prove a runtime migration. New errors, warnings, and hydration mismatches block;
-investigate third-party warnings. Record an impossible mode as blocked, not passed. Server renderer, client bundle, and
-pre-rendered or cached HTML must cut over together; mixed-version deployment is invalid. Version, purge, or bypass
-prior-HTML caches; stop if cutover is not atomic.
+Run existing checks first; if missing, the floor requires: typecheck when TS; production build; dev Strict Mode render
+with console warnings; production client critical path; and for each rendering mode used—sync SSR, streaming SSR, static
+prerender, RSC/Server Functions, edge—run render/hydration or server action plus step checks. With RSC, run one
+production-like Server Function round-trip and error path. If no executable runtime check can run, stop. Builds/tests
+alone do not prove migration. New errors/warnings/hydration mismatches block; investigate third-party warnings. Record
+an impossible mode as blocked. Server renderer, client bundle, pre-rendered HTML, CDN/edge and service-worker caches
+must cut over together; mixed versions are invalid. Version, purge, or bypass prior caches; stop if cutover is not
+atomic.
 
 ### Baseline gate, closeout, and rollback
 
 Record baseline; apply only the step; resolve compatibility in scope; run floor/step checks; compare failures/warnings
-with baseline. Snapshot changes pass only when each difference is reviewed and explained by step behavior. Close out
-against `coverage.md`: every change ID gets one disposition (not applicable with reason, required/done, verified,
-deferred). Deferred deprecations go in the project's issue tracker or change description/final handoff; create no
-tracking file. Accept, ship, or revert the step as one change set; verify in release-validation before the next step.
-Any failed gate, unresolved new warning, or failed release check triggers rollback. Never start the next step while this
-one is unresolved.
+with baseline. Snapshot changes pass only when each difference is explained by step behavior. Close out against
+`coverage.md`: every change ID gets one disposition (not applicable with reason, required/done, verified, deferred).
+Deferred deprecations go in the project's issue tracker or change description/final handoff; create no tracking file.
+Accept, ship, or revert the step as one change set; verify in release-validation before the next step. Any failed gate,
+unresolved new warning, or failed release check triggers rollback. Never start the next step while this one is
+unresolved.
 
 Rollback acts on the whole step: lockfile, configuration, generated files, reviewed snapshots. Before merge, restore
 recorded baseline and remove complete diff without touching unrelated work; capture dirty baseline as commit or patch
-first. After merge, revert the whole change set with version control, not hand-edited reverse migration. After
-deployment, restore server renderer, client assets, and caches as one unit to the prior accepted version; a partial
-rollback is a failed migration. Never overwrite unrelated work.
+first. After merge, revert the whole change set with version control, not hand edits. After deployment, restore server
+renderer, client assets, and caches as one unit to the prior accepted version; a partial rollback is a failed migration.
+Never overwrite unrelated work.
 
 ## Validation
 
 Confirm window/runtime before applying; after applying, run floor/checklist checks, compare to baseline, and load
-`coverage.md`. Recheck the step line's official patches before shipping; a new patch invalidates the claim until
-reviewed or pinned. Record source date, exact versions, commands, and results. Never accept without gate/release
-verification. Sources: [React 19.2](https://react.dev/blog/2025/10/01/react-19-2),
-[React 19.3](https://react.dev/blog/2026/09/09/react-19-3),
+`coverage.md`. Recheck official patches before shipping; a new patch invalidates the claim until reviewed or pinned.
+Record source date, versions, commands, results. Never accept without gate/release verification. Sources:
+[React 19.2](https://react.dev/blog/2025/10/01/react-19-2), [React 19.3](https://react.dev/blog/2026/09/09/react-19-3),
 [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) (accessed 2026-12-31).

@@ -30,8 +30,9 @@ existing text into the app tree, and do not suppress the warning.
 ## Prerender return shape (R19.2-06)
 
 The `react-dom/static` prerender APIs now return a `postponed` state alongside the prelude. Existing callers of
-`prerender` or `prerenderToNodeStream` must inspect their return handling and adapt to the documented shape. Verify
-existing prerender output; new resume/partial pre-rendering APIs are deferred (`R19.2-07`).
+`prerender` or `prerenderToNodeStream` must inspect their return handling and adapt to the documented shape. Run
+existing `prerender` callers at runtime and verify output; new resume/partial pre-rendering APIs are deferred
+(`R19.2-07`).
 
 ## Documented fixes (R19.2-09)
 

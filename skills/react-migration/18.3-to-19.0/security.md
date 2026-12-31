@@ -33,8 +33,8 @@ state, URLs, or logs.
 
 The 19.0 patch window fixes RSC/Server Function advisories above, loop/cycle protections, DoS mitigations, and type
 hardening (19.0.1–19.0.6), lost `FormData` entries (19.0.7), and RSC decoding/transport (19.0.8/19.0.9). If RSC is
-present, confirm framework support for the exact target and matching server/client runtimes; test form-data, payload,
-and error paths; never deploy mixed patches. If RSC is absent, record not applicable.
+present, confirm framework support for the exact target and matching server/client runtimes; test form-data, one Server
+Function round-trip, payload, and error paths; never deploy mixed patches. If RSC is absent, record not applicable.
 
 ## Atomic cutover
 

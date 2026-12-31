@@ -15,7 +15,7 @@
    line; companion tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete applicable `R19.1-NN` rows; classify every ID.
 4. **Verification floor:** run existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
-   client path, streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.
+   client path, render/hydration for each rendering mode. New errors/warnings/mismatches block.
 5. **Security gate:** if any surface exists, complete matching `security.md` checks; config outside application code
    counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.1-NN` one disposition. Deferred deprecations go to

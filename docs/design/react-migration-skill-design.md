@@ -237,7 +237,9 @@ The project's existing checks run first. If a check is missing, the minimum floo
 - a production build;
 - a development Strict Mode render or interaction with console warnings captured;
 - a production client render or critical user path;
-- for server-rendered apps, streaming SSR plus hydration, including a route using each changed surface;
+- for every rendering mode the project uses—sync SSR, streaming SSR, static prerender, RSC/Server Functions, and edge—a
+  render/hydration or server-action check, including a route using each changed surface;
+- with RSC, one production-like Server Function round-trip and error path;
 - the step-specific checks in its checklist.
 
 If no executable runtime check can be run, stop. A build and a test suite alone do not prove a runtime migration. New
@@ -245,9 +247,10 @@ errors, new warnings, and previously absent hydration mismatches block the gate.
 change are investigated, not ignored. If the project cannot run a required mode, record it as a blocked check, not as a
 pass.
 
-For server-rendered apps, the server renderer, client bundle, and any pre-rendered or cached HTML must cut over
-together. A mixed-version deployment is invalid, and caches holding HTML from the prior version must be versioned,
-purged, or bypassed during cutover. If the deployment process cannot guarantee this, the step is blocked.
+For server-rendered apps, the server renderer, client bundle, pre-rendered HTML, CDN/edge caches, and service-worker
+caches must cut over together. A mixed-version deployment is invalid, and caches holding HTML from the prior version
+must be versioned, purged, or bypassed during cutover. If the deployment process cannot guarantee this, the step is
+blocked.
 
 ### Rollback lifecycle
 

@@ -31,8 +31,8 @@ nonce through the server renderer; verify emitted style tags carry it. Do not su
 
 The 19.2 patch window covers the advisories above, loop/cycle protections, DoS mitigations, type hardening, a `FormData`
 regression fix, decoding performance, and transport protocol improvements. If RSC is present, confirm framework support
-for the exact target and matching server/client runtimes; exercise form-data, payload, error, and transport paths; never
-deploy mixed patches. If RSC is absent, record not applicable.
+for the exact target and matching server/client runtimes; run one Server Function round-trip and exercise form-data,
+payload, error, transport paths; never deploy mixed patches. If RSC is absent, record not applicable.
 
 ## HTML, Trusted Types, and data boundaries
 

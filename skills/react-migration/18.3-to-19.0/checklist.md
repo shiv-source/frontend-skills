@@ -14,8 +14,8 @@
 2. **Apply step only:** set React/React DOM and lockfile to 19.0.9 (or pin), type packages matching React minor line;
    tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Rows:** complete applicable `R19.0-NN` actions and classify every ID.
-4. **Verification floor:** existing checks plus TS typecheck, prod build, dev Strict Mode warnings, prod client path,
-   streaming SSR+hydration. New errors/warnings/mismatches block.
+4. **Verification floor:** existing checks + TS typecheck, prod build, dev Strict Mode warnings, prod client, each
+   rendering mode's render/hydration. New errors/warnings/mismatches block.
 5. **Security gate:** complete `security.md` checks for present surfaces; config outside app code counts.
 6. **Closeout:** give every `R19.0-NN` a disposition in `coverage.md`; defer deprecations to tracker/change description.
    Verify release-validation; accept, ship, or revert.

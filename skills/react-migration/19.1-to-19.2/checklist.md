@@ -15,7 +15,7 @@
    matching React minor line; tooling only under tooling boundary; no feature adoption/cleanup.
 3. **Row actions:** complete applicable `R19.2-NN` rows; classify every ID.
 4. **Verification floor:** existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
-   client path, and streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.
+   client path, render/hydration for each rendering mode. New errors/warnings/mismatches block.
 5. **Security gate:** complete matching `security.md` checks for present surfaces; config outside app code counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.2-NN` one disposition. Deferred deprecations go to
    tracker/change description/handoff. Verify release-validation, then accept, ship, or revert the whole step

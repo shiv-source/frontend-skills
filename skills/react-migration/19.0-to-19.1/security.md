@@ -25,8 +25,9 @@ present. Complete relevant checks before the gate.
 
 The 19.0 patch window (19.0.1–19.0.6) and 19.1 window (19.1.2–19.1.7) cover the advisories above, loop/cycle
 protections, DoS mitigations, type hardening, and the webpack unbundled-path move. If RSC is present, confirm framework
-support for the exact target and matching server/client runtimes; exercise payload/error paths; never use mixed patches
-or the old private `react-server-dom-webpack/*.unbundled` path. If RSC is absent, record not applicable.
+support for the exact target and matching server/client runtimes; run one Server Function round-trip and exercise
+payload/error paths; never use mixed patches or the old private `react-server-dom-webpack/*.unbundled` path. If RSC is
+absent, record not applicable.
 
 ## Form-data fix and transport patches (R19.1-12, R19.1-13)
 

@@ -112,6 +112,18 @@ test('migration requires peer compatibility and names official codemods', () => 
   }
 })
 
+test('verification covers each rendering mode, RSC round trip, and cache cutover', () => {
+  const skill = read('SKILL.md')
+  for (const pattern of [/sync\s+SSR/i, /static\s+prerender/i, /RSC/i, /edge/i, /service[- ]worker/i]) {
+    assert.match(skill, pattern)
+  }
+  for (const step of steps) {
+    assert.match(read(`${step}/checklist.md`), /each\s+rendering\s+mode|applicable\s+rendering\s+modes/i)
+    assert.match(read(`${step}/security.md`), /Server\s+Function.*round-trip|round-trip.*Server\s+Function/i)
+  }
+  assert.match(read('19.1-to-19.2/runtime-compatibility.md'), /run.*prerender|prerender.*runtime/i)
+})
+
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')
   assert.doesNotMatch(skill, /If start predates the floor or target resolves later/)
