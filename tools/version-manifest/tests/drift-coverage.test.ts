@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import type { FrontendSkillsLock } from '../../shared/version-manifest.ts'
-import { missingManifestSkills } from '../drift.ts'
+import { findMissingManifestSkills } from '../drift.ts'
 
 const lock: FrontendSkillsLock = {
   schemaVersion: 1,
@@ -20,6 +20,6 @@ const lock: FrontendSkillsLock = {
 }
 
 test('every skill directory must be listed by at least one manifest package', () => {
-  assert.deepEqual(missingManifestSkills(['react', 'missing'], lock), ['missing'])
-  assert.deepEqual(missingManifestSkills(['react'], lock), [])
+  assert.deepEqual(findMissingManifestSkills(['react', 'missing'], lock), ['missing'])
+  assert.deepEqual(findMissingManifestSkills(['react'], lock), [])
 })

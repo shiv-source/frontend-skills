@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { CliStream } from '../shared/cli.ts'
+import { isJsonObject } from '../shared/json.ts'
 import { loadBaseline, type ExampleBaseline } from '../shared/examples.ts'
 
 export interface VerifierContext {
@@ -17,7 +18,7 @@ export function exampleNodeModules(root: string): string {
 }
 
 /** Path to the generated example dependency package.json. */
-function exampleDepsPackageJson(root: string): string {
+function exampleDepsPackageJsonPath(root: string): string {
   return path.join(root, 'tools', 'verify-examples', 'deps', 'package.json')
 }
 
@@ -25,14 +26,10 @@ function exampleDepsPackageJson(root: string): string {
 function readTypeScriptVersion(root: string): string {
   let packageVersion = 'unknown'
   try {
-    const pkg: unknown = JSON.parse(fs.readFileSync(exampleDepsPackageJson(root), 'utf8'))
-    if (typeof pkg === 'object' && pkg !== null && !Array.isArray(pkg)) {
-      const record = pkg as Record<string, unknown>
-      const dependencies = record.dependencies
-      if (typeof dependencies === 'object' && dependencies !== null && !Array.isArray(dependencies)) {
-        const version = (dependencies as Record<string, unknown>).typescript
-        if (typeof version === 'string') packageVersion = version
-      }
+    const depsPackage: unknown = JSON.parse(fs.readFileSync(exampleDepsPackageJsonPath(root), 'utf8'))
+    if (isJsonObject(depsPackage) && isJsonObject(depsPackage.dependencies)) {
+      const version = depsPackage.dependencies.typescript
+      if (typeof version === 'string') packageVersion = version
     }
   } catch {
     // Keep "unknown" when the generated deps package.json is unavailable.

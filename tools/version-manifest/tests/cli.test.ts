@@ -5,12 +5,14 @@ import path from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { isJsonObject } from '../../shared/json.ts'
 import { loadLock } from '../../shared/version-manifest.ts'
 import { runCli, type ManifestCliOptions } from '../cli.ts'
+import type { ManifestReport } from '../report.ts'
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 
-function sink() {
+function createOutputCapture() {
   let out = ''
   let err = ''
   return {
@@ -21,10 +23,10 @@ function sink() {
   }
 }
 
-function fakeRegistry(overrides: Record<string, string[]> = {}): typeof fetch {
+function createFakeRegistry(overrides: Record<string, string[]> = {}): typeof fetch {
   const lock = loadLock(repoRoot)
   const byName = new Map(lock.packages.map((pkg) => [pkg.name, [pkg.verified]]))
-  return (async (input: string | URL | Request) => {
+  const fetchImpl: typeof fetch = async (input) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
     const name = decodeURIComponent(new URL(url).pathname.slice(1))
     const versions = overrides[name] ?? byName.get(name) ?? []
@@ -32,21 +34,29 @@ function fakeRegistry(overrides: Record<string, string[]> = {}): typeof fetch {
       status: 200,
       headers: { 'content-type': 'application/json' },
     })
-  }) as typeof fetch
+  }
+  return fetchImpl
 }
 
-function options(io: ReturnType<typeof sink>, extra: Partial<ManifestCliOptions> = {}): ManifestCliOptions {
-  return { cwd: repoRoot, stdout: io.stdout, stderr: io.stderr, fetchImpl: fakeRegistry(), ...extra }
+function createCliOptions(
+  io: ReturnType<typeof createOutputCapture>,
+  extra: Partial<ManifestCliOptions> = {},
+): ManifestCliOptions {
+  return { cwd: repoRoot, stdout: io.stdout, stderr: io.stderr, fetchImpl: createFakeRegistry(), ...extra }
+}
+
+interface TestPackageJson {
+  devDependencies: Record<string, string>
 }
 
 interface GitHubCall {
   url: string
   method: string
   headers: Headers
-  body: unknown
+  body?: Record<string, unknown>
 }
 
-function fakeServices(
+function createFakeServices(
   registryOverrides: Record<string, string[]> = {},
   existingIssues: unknown[] = [],
 ): {
@@ -54,11 +64,11 @@ function fakeServices(
   githubCalls: GitHubCall[]
   registryCalls: string[]
 } {
-  const registry = fakeRegistry(registryOverrides)
+  const registry = createFakeRegistry(registryOverrides)
   const githubCalls: GitHubCall[] = []
   const registryCalls: string[] = []
   let nextIssue = 42
-  const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
+  const fetchImpl: typeof fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
     if (url.startsWith('https://registry.npmjs.org/')) {
       registryCalls.push(url)
@@ -66,7 +76,8 @@ function fakeServices(
     }
     const method = init?.method ?? 'GET'
     const headers = new Headers(init?.headers)
-    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    const parsedBody: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    const body = isJsonObject(parsedBody) ? parsedBody : undefined
     githubCalls.push({ url, method, headers, body })
     if (url.includes('/issues?')) return new Response(JSON.stringify(existingIssues), { status: 200 })
     if (url.includes('/labels/version-watch') && method === 'GET') {
@@ -79,11 +90,11 @@ function fakeServices(
       return new Response(JSON.stringify({ name: 'version-watch' }), { status: 201 })
     }
     return new Response(JSON.stringify({ message: 'unexpected' }), { status: 500 })
-  }) as typeof fetch
+  }
   return { fetchImpl, githubCalls, registryCalls }
 }
 
-function copyRepo(t: TestContext): string {
+function copyRepositoryFixture(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-cli-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   for (const entry of [
@@ -101,8 +112,8 @@ function copyRepo(t: TestContext): string {
 }
 
 test('--help prints text usage and exits 0', async () => {
-  const io = sink()
-  const code = await runCli(['--help'], options(io))
+  const io = createOutputCapture()
+  const code = await runCli(['--help'], createCliOptions(io))
   assert.equal(code, 0)
   assert.match(io.out(), /--text/)
   assert.match(io.out(), /--fail-on-outdated/)
@@ -112,10 +123,10 @@ test('--help prints text usage and exits 0', async () => {
 })
 
 test('default output is JSON and reports a current manifest', async () => {
-  const io = sink()
-  const code = await runCli([], options(io))
+  const io = createOutputCapture()
+  const code = await runCli([], createCliOptions(io))
   assert.equal(code, 0, io.err())
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.schemaVersion, 1)
   assert.equal(report.command, 'validate:manifest')
   assert.equal(report.manifest, 'frontend-skills-lock.json')
@@ -124,25 +135,28 @@ test('default output is JSON and reports a current manifest', async () => {
   assert.equal(report.outdatedCount, 0)
   assert.equal(report.packageCount, report.packages.length)
   assert.deepEqual(report.errors, [])
-  for (const check of ['schema', 'deps', 'root', 'drift', 'freshness']) {
+  const checkIds: ReadonlyArray<keyof ManifestReport['checks']> = ['schema', 'deps', 'root', 'drift', 'freshness']
+  for (const check of checkIds) {
     assert.equal(report.checks[check].ok, true, `${check} should be ok`)
     assert.deepEqual(report.checks[check].errors, [])
   }
-  const react = report.packages.find((entry: Record<string, any>) => entry.name === 'react')
+  const react = report.packages.find((entry) => entry.name === 'react')
+  assert.ok(react)
   assert.equal(react.status, 'current')
   assert.deepEqual(react.updates, [])
 })
 
 test('reports outdated packages per release line in JSON and exits 0 by default', async () => {
-  const io = sink()
-  const fetchImpl = fakeRegistry({ react: ['19.3.1', '19.3.2', '19.4.0', '20.0.0'] })
-  const code = await runCli([], options(io, { fetchImpl }))
+  const io = createOutputCapture()
+  const fetchImpl = createFakeRegistry({ react: ['19.3.1', '19.3.2', '19.4.0', '20.0.0'] })
+  const code = await runCli([], createCliOptions(io, { fetchImpl }))
   assert.equal(code, 0)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.valid, true)
   assert.equal(report.upToDate, false)
   assert.equal(report.outdatedCount, 1)
-  const react = report.packages.find((entry: Record<string, any>) => entry.name === 'react')
+  const react = report.packages.find((entry) => entry.name === 'react')
+  assert.ok(react)
   assert.equal(react.status, 'outdated')
   assert.equal(react.latest, '20.0.0')
   assert.equal(react.inLineLatest, '19.3.2')
@@ -154,18 +168,18 @@ test('reports outdated packages per release line in JSON and exits 0 by default'
 })
 
 test('--fail-on-outdated exits 1 when a package is behind', async () => {
-  const io = sink()
-  const fetchImpl = fakeRegistry({ react: ['19.3.1', '19.3.2'] })
-  const code = await runCli(['--fail-on-outdated'], options(io, { fetchImpl }))
+  const io = createOutputCapture()
+  const fetchImpl = createFakeRegistry({ react: ['19.3.1', '19.3.2'] })
+  const code = await runCli(['--fail-on-outdated'], createCliOptions(io, { fetchImpl }))
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.outdatedCount, 1)
 })
 
 test('--text prints the human checklist and freshness summary', async () => {
-  const io = sink()
-  const fetchImpl = fakeRegistry({ react: ['19.3.1', '20.0.0'] })
-  const code = await runCli(['--text'], options(io, { fetchImpl }))
+  const io = createOutputCapture()
+  const fetchImpl = createFakeRegistry({ react: ['19.3.1', '20.0.0'] })
+  const code = await runCli(['--text'], createCliOptions(io, { fetchImpl }))
   assert.equal(code, 0)
   assert.match(io.out(), /Manifest valid: \d+ packages/)
   assert.match(io.out(), /npm freshness: 1 package\(s\) behind/)
@@ -174,55 +188,55 @@ test('--text prints the human checklist and freshness summary', async () => {
 })
 
 test('validation failures produce JSON with valid false and exit 1', async (t) => {
-  const root = copyRepo(t)
+  const root = copyRepositoryFixture(t)
   const pkgPath = path.join(root, 'package.json')
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as Record<string, any>
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as TestPackageJson
   pkg.devDependencies.react = '19.3.1'
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
-  const io = sink()
-  const code = await runCli([], options(io, { cwd: root }))
+  const io = createOutputCapture()
+  const code = await runCli([], createCliOptions(io, { cwd: root }))
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.valid, false)
   assert.equal(report.checks.root.ok, false)
-  assert.ok(report.checks.root.errors.some((error: string) => /react/.test(error)))
+  assert.ok(report.checks.root.errors.some((error) => /react/.test(error)))
   assert.ok(report.errors.length > 0)
 })
 
 test('registry failures produce JSON with freshness errors and exit 1', async () => {
-  const io = sink()
-  const fetchImpl = (async () => new Response('down', { status: 503 })) as typeof fetch
-  const code = await runCli([], options(io, { fetchImpl }))
+  const io = createOutputCapture()
+  const fetchImpl: typeof fetch = async () => new Response('down', { status: 503 })
+  const code = await runCli([], createCliOptions(io, { fetchImpl }))
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.checks.freshness.ok, false)
   assert.equal(report.upToDate, false)
-  assert.ok(report.checks.freshness.errors.some((error: string) => /503/.test(error)))
+  assert.ok(report.checks.freshness.errors.some((error) => /503/.test(error)))
 })
 
 test('missing manifest produces a JSON error report and exits 1', async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-missing-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const io = sink()
-  const code = await runCli([], { cwd: root, stdout: io.stdout, stderr: io.stderr, fetchImpl: fakeRegistry() })
+  const io = createOutputCapture()
+  const code = await runCli([], { cwd: root, stdout: io.stdout, stderr: io.stderr, fetchImpl: createFakeRegistry() })
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.valid, false)
-  assert.ok(report.errors.some((error: string) => /frontend-skills-lock\.json/.test(error)))
+  assert.ok(report.errors.some((error) => /frontend-skills-lock\.json/.test(error)))
 })
 
 test('--create-issues creates one issue per react target version', async () => {
-  const io = sink()
-  const { fetchImpl, githubCalls } = fakeServices({ react: ['19.3.1', '19.3.2', '19.4.0', '20.0.0'] })
+  const io = createOutputCapture()
+  const { fetchImpl, githubCalls } = createFakeServices({ react: ['19.3.1', '19.3.2', '19.4.0', '20.0.0'] })
   const code = await runCli(
     ['--create-issues'],
-    options(io, {
+    createCliOptions(io, {
       fetchImpl,
       env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
     }),
   )
   assert.equal(code, 0, io.err())
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.deepEqual(report.issues, { created: [42, 43, 44], skipped: [] })
   const posts = githubCalls.filter((call) => call.method === 'POST' && call.url.endsWith('/issues'))
   assert.equal(posts.length, 3)
@@ -236,7 +250,7 @@ test('--create-issues creates one issue per react target version', async () => {
 })
 
 test('--create-issues combines lockstep group packages at the same target version', async () => {
-  const io = sink()
+  const io = createOutputCapture()
   const overrides = Object.fromEntries(
     [
       'tailwindcss',
@@ -247,40 +261,40 @@ test('--create-issues combines lockstep group packages at the same target versio
       '@tailwindcss/webpack',
     ].map((name) => [name, ['4.3.5', '4.3.6']]),
   )
-  const { fetchImpl, githubCalls } = fakeServices(overrides)
+  const { fetchImpl, githubCalls } = createFakeServices(overrides)
   const code = await runCli(
     ['--create-issues'],
-    options(io, {
+    createCliOptions(io, {
       fetchImpl,
       env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
     }),
   )
   assert.equal(code, 0, io.err())
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.deepEqual(report.issues, { created: [42], skipped: [] })
   const posts = githubCalls.filter((call) => call.method === 'POST' && call.url.endsWith('/issues'))
   assert.equal(posts.length, 1)
-  const body = String((posts[0].body as Record<string, unknown>).body)
+  const body = String(posts[0].body?.body)
   assert.match(body, /tailwindcss/)
   assert.match(body, /@tailwindcss\/cli/)
   assert.match(body, /group:tailwind@4\.3\.6/)
 })
 
 test('--create-issues dedupes open and closed markers', async () => {
-  const io = sink()
-  const { fetchImpl, githubCalls } = fakeServices({ react: ['19.3.1', '19.3.2', '20.0.0'] }, [
+  const io = createOutputCapture()
+  const { fetchImpl, githubCalls } = createFakeServices({ react: ['19.3.1', '19.3.2', '20.0.0'] }, [
     { number: 1, state: 'open', body: '<!-- version-watch:pkg:react@19.3.2 -->' },
     { number: 2, state: 'closed', body: '<!-- version-watch:pkg:react@20.0.0 -->' },
   ])
   const code = await runCli(
     ['--create-issues'],
-    options(io, {
+    createCliOptions(io, {
       fetchImpl,
       env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
     }),
   )
   assert.equal(code, 0)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.deepEqual(report.issues, {
     created: [],
     skipped: ['<!-- version-watch:pkg:react@19.3.2 -->', '<!-- version-watch:pkg:react@20.0.0 -->'],
@@ -292,72 +306,72 @@ test('--create-issues dedupes open and closed markers', async () => {
 })
 
 test('--create-issues without token or repository exits 1 before any network call', async () => {
-  const io = sink()
-  const { fetchImpl, githubCalls, registryCalls } = fakeServices()
-  const code = await runCli(['--create-issues'], options(io, { fetchImpl, env: {} }))
+  const io = createOutputCapture()
+  const { fetchImpl, githubCalls, registryCalls } = createFakeServices()
+  const code = await runCli(['--create-issues'], createCliOptions(io, { fetchImpl, env: {} }))
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.valid, false)
-  assert.ok(report.errors.some((error: string) => /GITHUB_TOKEN/.test(error)))
+  assert.ok(report.errors.some((error) => /GITHUB_TOKEN/.test(error)))
   assert.deepEqual(report.issues, { created: [], skipped: [] })
   assert.equal(githubCalls.length, 0)
   assert.equal(registryCalls.length, 0)
 })
 
 test('--create-issues creates nothing when validation fails', async (t) => {
-  const root = copyRepo(t)
+  const root = copyRepositoryFixture(t)
   const pkgPath = path.join(root, 'package.json')
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as Record<string, any>
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as TestPackageJson
   pkg.devDependencies.react = '19.3.1'
   fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
-  const io = sink()
-  const { fetchImpl, githubCalls } = fakeServices({ react: ['19.3.1', '19.3.2'] })
+  const io = createOutputCapture()
+  const { fetchImpl, githubCalls } = createFakeServices({ react: ['19.3.1', '19.3.2'] })
   const code = await runCli(
     ['--create-issues'],
-    options(io, {
+    createCliOptions(io, {
       cwd: root,
       fetchImpl,
       env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
     }),
   )
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.valid, false)
   assert.deepEqual(report.issues, { created: [], skipped: [] })
   assert.equal(githubCalls.length, 0)
 })
 
 test('--create-issues creates nothing when freshness fails', async () => {
-  const io = sink()
-  const { fetchImpl, githubCalls } = fakeServices()
-  const failing = (async (input: string | URL | Request, init?: RequestInit) => {
+  const io = createOutputCapture()
+  const { fetchImpl, githubCalls } = createFakeServices()
+  const failing: typeof fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
     if (url.startsWith('https://registry.npmjs.org/')) return new Response('down', { status: 503 })
     return fetchImpl(input, init)
-  }) as typeof fetch
+  }
   const code = await runCli(
     ['--create-issues'],
-    options(io, {
+    createCliOptions(io, {
       fetchImpl: failing,
       env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
     }),
   )
   assert.equal(code, 1)
-  const report = JSON.parse(io.out()) as Record<string, any>
+  const report = JSON.parse(io.out()) as ManifestReport
   assert.equal(report.checks.freshness.ok, false)
   assert.deepEqual(report.issues, { created: [], skipped: [] })
   assert.equal(githubCalls.length, 0)
 })
 
 test('--write runs the sync command then validates', async (t) => {
-  const root = copyRepo(t)
-  const io = sink()
+  const root = copyRepositoryFixture(t)
+  const io = createOutputCapture()
   const calls: Array<{ args: string[]; cwd: string }> = []
   const code = await runCli(['--write'], {
     cwd: root,
     stdout: io.stdout,
     stderr: io.stderr,
-    fetchImpl: fakeRegistry(),
+    fetchImpl: createFakeRegistry(),
     runPnpm: (args, cwd) => {
       calls.push({ args, cwd })
       return { status: 0 }

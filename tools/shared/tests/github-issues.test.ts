@@ -38,13 +38,13 @@ test('listExistingIssues sends authorization and API version headers', async () 
 
 test('listExistingIssues rejects when the request timeout aborts', async () => {
   let sawSignal = false
-  const fetchImpl = (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+  const fetchImpl: typeof fetch = (_input, init) => {
     sawSignal = init?.signal instanceof AbortSignal
     return new Promise<Response>((_resolve, reject) => {
       init?.signal?.addEventListener('abort', () => reject(new Error('github timed out')))
     })
   }
-  await assert.rejects(listExistingIssues('owner/repo', 'token', fetchImpl as typeof fetch, 1), /github timed out/)
+  await assert.rejects(listExistingIssues('owner/repo', 'token', fetchImpl, 1), /github timed out/)
   assert.equal(sawSignal, true)
 })
 

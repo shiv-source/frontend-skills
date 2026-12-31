@@ -51,7 +51,25 @@ export function depsWorkspace(t: TestContext, packageJson: unknown, lockfile: un
   return root
 }
 
-export function expectedLockfile(dependencies: Record<string, string>) {
+export interface PnpmLockDependency {
+  specifier: string
+  version: string
+}
+
+export interface DepsPnpmImporter {
+  dependencies: Record<string, PnpmLockDependency>
+  devDependencies?: Record<string, PnpmLockDependency>
+}
+
+export interface ExpectedPnpmLockfile {
+  lockfileVersion: '9.0'
+  importers: {
+    '.': { devDependencies: Record<string, PnpmLockDependency> }
+    'tools/verify-examples/deps': DepsPnpmImporter
+  }
+}
+
+export function expectedLockfile(dependencies: Record<string, string>): ExpectedPnpmLockfile {
   return {
     lockfileVersion: '9.0',
     importers: {

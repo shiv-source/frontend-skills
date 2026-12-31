@@ -1,3 +1,5 @@
+import { isJsonObject } from './json.ts'
+
 /** Default timeout for outbound registry requests. */
 export const REQUEST_TIMEOUT_MS = 30_000
 
@@ -24,12 +26,8 @@ export async function fetchPackageVersions(
   } catch {
     throw new Error(`npm registry returned invalid JSON for ${name}`)
   }
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-    throw new Error(`npm registry payload for ${name} has no versions map`)
-  }
-  const versions = (data as Record<string, unknown>).versions
-  if (typeof versions !== 'object' || versions === null || Array.isArray(versions)) {
-    throw new Error(`npm registry payload for ${name} has no versions map`)
-  }
-  return Object.keys(versions as Record<string, unknown>)
+  if (!isJsonObject(data)) throw new Error(`npm registry payload for ${name} has no versions map`)
+  const versions = data.versions
+  if (!isJsonObject(versions)) throw new Error(`npm registry payload for ${name} has no versions map`)
+  return Object.keys(versions)
 }

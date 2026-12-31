@@ -9,14 +9,20 @@ import { loadLock } from '../../shared/version-manifest.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 
-function tempRepo(t: TestContext, manifest: unknown): string {
+function createManifestFixtureRepo(t: TestContext, manifest: unknown): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'version-lock-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   fs.writeFileSync(path.join(dir, 'frontend-skills-lock.json'), JSON.stringify(manifest))
   return dir
 }
 
-function rawManifest() {
+interface RawManifestFixture {
+  schemaVersion: number
+  description: string
+  packages: Record<string, Record<string, unknown>>
+}
+
+function createRawManifest(): RawManifestFixture {
   return {
     schemaVersion: 1,
     description: 'Tracked skill package versions.',
@@ -54,12 +60,12 @@ test('loadLock parses the repository manifest and normalizes sorted packages', (
 })
 
 test('loadLock rejects unknown package fields including an overriding name', (t) => {
-  const manifest = rawManifest()
-  manifest.packages.react = { ...manifest.packages.react, name: 'evil' } as (typeof manifest.packages)['react']
-  assert.throws(() => loadLock(tempRepo(t, manifest)), /does not match the frontend skills lock shape/)
+  const manifest = createRawManifest()
+  manifest.packages.react = { ...manifest.packages.react, name: 'evil' }
+  assert.throws(() => loadLock(createManifestFixtureRepo(t, manifest)), /does not match the frontend skills lock shape/)
 })
 
 test('loadLock rejects unknown root fields', (t) => {
-  const manifest = { ...rawManifest(), extra: true }
-  assert.throws(() => loadLock(tempRepo(t, manifest)), /does not match the frontend skills lock shape/)
+  const manifest = { ...createRawManifest(), extra: true }
+  assert.throws(() => loadLock(createManifestFixtureRepo(t, manifest)), /does not match the frontend skills lock shape/)
 })

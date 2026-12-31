@@ -23,11 +23,9 @@ test('extra top-level lockfile dependency reports drift', (t) => {
 test('extra fields on the deps lockfile importer report drift', (t) => {
   const good = expectedDepsPackageJson(testLock)
   const lockfile = expectedLockfile(good.dependencies)
-  const importer = lockfile.importers['tools/verify-examples/deps'] as Record<string, unknown>
-  lockfile.importers['tools/verify-examples/deps'] = {
-    ...importer,
-    devDependencies: { evil: { specifier: '1.0.0', version: '1.0.0' } },
-  } as unknown as (typeof lockfile.importers)['tools/verify-examples/deps']
+  lockfile.importers['tools/verify-examples/deps'].devDependencies = {
+    evil: { specifier: '1.0.0', version: '1.0.0' },
+  }
   const root = depsWorkspace(t, good, lockfile)
   const errors = validateDepsWorkspace(root, testLock)
   assert.ok(errors.some((error) => /devDependencies|unexpected/.test(error)))

@@ -1,7 +1,17 @@
 import semver from 'semver'
 import type { LockPackage } from './version-manifest.ts'
 
-export type UpdateKind = 'in-line' | 'new-line'
+export const UpdateKind = {
+  InLine: 'in-line',
+  NewLine: 'new-line',
+} as const
+export type UpdateKind = (typeof UpdateKind)[keyof typeof UpdateKind]
+
+export const FreshnessStatus = {
+  Current: 'current',
+  Outdated: 'outdated',
+} as const
+export type FreshnessStatus = (typeof FreshnessStatus)[keyof typeof FreshnessStatus]
 
 export interface FreshnessUpdate {
   line: string
@@ -20,18 +30,18 @@ export interface PackageFreshness {
   group?: string
   latest: string | null
   inLineLatest: string | null
-  status: 'current' | 'outdated'
+  status: FreshnessStatus
   updates: FreshnessUpdate[]
 }
 
 /** Keep only exact stable semver strings from a registry version list. */
-function stableVersions(versions: readonly string[]): string[] {
+function filterStableVersions(versions: readonly string[]): string[] {
   return versions.filter((version) => semver.valid(version) === version && semver.prerelease(version) === null)
 }
 
 /** Compare a package's verified version against every newer major.minor release line. */
 export function analyzePackageFreshness(pkg: LockPackage, versions: readonly string[]): PackageFreshness {
-  const stable = stableVersions(versions)
+  const stable = filterStableVersions(versions)
   const byLine = new Map<string, string>()
   for (const version of stable) {
     const parsed = semver.parse(version)
@@ -47,7 +57,7 @@ export function analyzePackageFreshness(pkg: LockPackage, versions: readonly str
     updates.push({
       line: `${lineKey}.x`,
       version,
-      kind: semver.satisfies(version, pkg.line, { includePrerelease: false }) ? 'in-line' : 'new-line',
+      kind: semver.satisfies(version, pkg.line, { includePrerelease: false }) ? UpdateKind.InLine : UpdateKind.NewLine,
     })
   }
   updates.sort((a, b) => semver.compare(a.version, b.version))
@@ -58,7 +68,7 @@ export function analyzePackageFreshness(pkg: LockPackage, versions: readonly str
     ...pkg,
     latest,
     inLineLatest,
-    status: updates.length > 0 ? 'outdated' : 'current',
+    status: updates.length > 0 ? FreshnessStatus.Outdated : FreshnessStatus.Current,
     updates,
   }
 }

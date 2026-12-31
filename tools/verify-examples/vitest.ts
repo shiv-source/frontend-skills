@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { failureKey } from './baseline-keys.ts'
-import type { ExampleRecord, WorkspaceFailure, WorkspaceIssue } from './types.ts'
+import type { ExampleRecord, ExecFailure, WorkspaceFailure, WorkspaceIssue } from './types.ts'
 
 /** Select `ts test` fences that should run under Vitest. */
 export function findTestRecords(records: ExampleRecord[]): ExampleRecord[] {
@@ -36,7 +36,7 @@ export function invokeVitest(workspace: string, vitestBin: string, testRecords: 
     )
     return null
   } catch (error) {
-    const failure = error as { stdout?: unknown; stderr?: unknown; message?: string }
+    const failure = error as ExecFailure
     // Pick the most useful line from Vitest output before falling back to the error message.
     const detail = `${String(failure.stderr ?? '')}${String(failure.stdout ?? '')}`
       .split(/\r?\n/)

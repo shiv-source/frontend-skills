@@ -20,7 +20,7 @@ export function fakeFetch(handler: (call: FetchCall) => Response | Promise<Respo
   calls: FetchCall[]
 } {
   const calls: FetchCall[] = []
-  const fetchImpl = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
+  const fetchImpl: typeof fetch = async (input, init) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
     const method = init?.method ?? 'GET'
     const headers = new Headers(init?.headers)
@@ -30,5 +30,5 @@ export function fakeFetch(handler: (call: FetchCall) => Response | Promise<Respo
     calls.push(call)
     return handler(call)
   }
-  return { fetchImpl: fetchImpl as typeof fetch, calls }
+  return { fetchImpl, calls }
 }

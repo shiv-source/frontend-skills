@@ -4,17 +4,17 @@ import path from 'node:path'
 import type { CliOptions, CliStream } from '../shared/cli.ts'
 import { createIssue, ensureLabel, listExistingIssues } from '../shared/github-issues.ts'
 import { fetchPackageVersions } from '../shared/npm-registry.ts'
-import { analyzePackageFreshness, type PackageFreshness } from '../shared/package-freshness.ts'
+import { analyzePackageFreshness, FreshnessStatus, type PackageFreshness } from '../shared/package-freshness.ts'
 import { issueMarker, planFreshnessIssues, type ExistingIssue } from '../shared/release-issues.ts'
 import { loadLock, type FrontendSkillsLock } from '../shared/version-manifest.ts'
 import { expectedDepsPackageJson, validateDepsWorkspace, validateRootLockfile } from './deps.ts'
 import { validateDocDrift } from './drift.ts'
-import { errorReport, formatTextReport, type ManifestReport } from './report.ts'
+import { createErrorReport, formatManifestTextReport, type ManifestReport } from './report.ts'
 import { validateLock, validateRootTooling } from './validate.ts'
 
 interface ParsedArgs {
   write: boolean
-  text: boolean
+  textOutput: boolean
   failOnOutdated: boolean
   createIssues: boolean
   help: boolean
@@ -34,14 +34,14 @@ Options:
 function parseCliArgs(argv: string[], stderr: CliStream): ParsedArgs | null {
   const parsed: ParsedArgs = {
     write: false,
-    text: false,
+    textOutput: false,
     failOnOutdated: false,
     createIssues: false,
     help: false,
   }
   for (const arg of argv) {
     if (arg === '--write') parsed.write = true
-    else if (arg === '--text') parsed.text = true
+    else if (arg === '--text') parsed.textOutput = true
     else if (arg === '--fail-on-outdated') parsed.failOnOutdated = true
     else if (arg === '--create-issues') parsed.createIssues = true
     else if (arg === '--help') parsed.help = true
@@ -65,7 +65,7 @@ export interface CommandResult {
 export type CommandRunner = (args: string[], cwd: string) => CommandResult
 
 /** Run pnpm with the given arguments using the platform executable. */
-function runPnpm(args: string[], cwd: string): CommandResult {
+function runPnpmCommand(args: string[], cwd: string): CommandResult {
   const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
   const result = spawnSync(pnpm, args, { cwd, encoding: 'utf8' })
   return { status: result.status, stdout: result.stdout, stderr: result.stderr ?? result.error?.message }
@@ -76,20 +76,20 @@ export function writeDepsWorkspace(
   cwd: string,
   lock: FrontendSkillsLock,
   stderr: CliStream,
-  run: CommandRunner = runPnpm,
+  runCommand: CommandRunner = runPnpmCommand,
 ): boolean {
-  const dir = path.join(cwd, 'tools/verify-examples/deps')
-  fs.mkdirSync(dir, { recursive: true })
-  fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(expectedDepsPackageJson(lock), null, 2)}\n`)
-  const installs: Array<{ label: string; args: string[] }> = [
+  const depsDir = path.join(cwd, 'tools/verify-examples/deps')
+  fs.mkdirSync(depsDir, { recursive: true })
+  fs.writeFileSync(path.join(depsDir, 'package.json'), `${JSON.stringify(expectedDepsPackageJson(lock), null, 2)}\n`)
+  const workspaceCommands: Array<{ label: string; args: string[] }> = [
     {
       label: 'refresh example dependency lockfile',
       args: ['install', '--lockfile-only', '--ignore-scripts', '--no-frozen-lockfile'],
     },
     { label: 'install example dependencies', args: ['install', '--frozen-lockfile'] },
   ]
-  for (const { label, args } of installs) {
-    const result = run(args, cwd)
+  for (const { label, args } of workspaceCommands) {
+    const result = runCommand(args, cwd)
     if (result.status !== 0) {
       const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim()
       stderr.write(`Failed to ${label}: ${detail || 'unknown error'}\n`)
@@ -106,12 +106,12 @@ export interface ManifestCliOptions extends CliOptions {
   env?: Record<string, string | undefined>
 }
 
-function writeReport(report: ManifestReport, text: boolean, stdout: CliStream): void {
-  stdout.write(text ? formatTextReport(report) : `${JSON.stringify(report, null, 2)}\n`)
+function writeReport(report: ManifestReport, useTextOutput: boolean, stdout: CliStream): void {
+  stdout.write(useTextOutput ? formatManifestTextReport(report) : `${JSON.stringify(report, null, 2)}\n`)
 }
 
 /** Collect markers for candidate updates that already have an issue body. */
-function skippedMarkers(packages: readonly PackageFreshness[], existing: readonly ExistingIssue[]): string[] {
+function collectSkippedMarkers(packages: readonly PackageFreshness[], existing: readonly ExistingIssue[]): string[] {
   const existingBodies = existing.map((issue) => issue.body ?? '')
   const markers = new Set<string>()
   for (const pkg of packages) {
@@ -146,9 +146,9 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
           ? 'GITHUB_REPOSITORY is required with --create-issues'
           : null
     if (missing !== null) {
-      const report = errorReport(missing)
+      const report = createErrorReport(missing)
       report.issues = { created: [], skipped: [] }
-      writeReport(report, args.text, stdout)
+      writeReport(report, args.textOutput, stdout)
       return 1
     }
   }
@@ -165,8 +165,8 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
     rawLock = JSON.parse(fs.readFileSync(path.join(cwd, 'frontend-skills-lock.json'), 'utf8'))
     pnpmLockText = fs.readFileSync(path.join(cwd, 'pnpm-lock.yaml'), 'utf8')
   } catch (error) {
-    const report = errorReport(error instanceof Error ? error.message : String(error))
-    writeReport(report, args.text, stdout)
+    const report = createErrorReport(error instanceof Error ? error.message : String(error))
+    writeReport(report, args.textOutput, stdout)
     return 1
   }
 
@@ -174,7 +174,7 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
     let writeError = ''
     const ok = writeDepsWorkspace(cwd, lock, { write: (chunk: string) => (writeError += chunk) }, options.runPnpm)
     if (!ok) {
-      writeReport(errorReport(writeError.trim()), args.text, stdout)
+      writeReport(createErrorReport(writeError.trim()), args.textOutput, stdout)
       return 1
     }
   }
@@ -204,7 +204,7 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
   const errors = [...schemaErrors, ...depsErrors, ...rootErrors, ...driftErrors]
   const valid =
     schemaErrors.length === 0 && depsErrors.length === 0 && rootErrors.length === 0 && driftErrors.length === 0
-  const outdatedCount = packages.filter((pkg) => pkg.status === 'outdated').length
+  const outdatedCount = packages.filter((pkg) => pkg.status === FreshnessStatus.Outdated).length
   const freshnessOk = freshnessErrors.length === 0
   const report: ManifestReport = {
     schemaVersion: 1,
@@ -232,7 +232,7 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
     if (valid && freshnessOk) {
       try {
         const existing = await listExistingIssues(repo as string, token as string, options.fetchImpl, options.timeoutMs)
-        skipped.push(...skippedMarkers(packages, existing))
+        skipped.push(...collectSkippedMarkers(packages, existing))
         const plans = planFreshnessIssues(packages, existing)
         if (plans.length > 0) {
           await ensureLabel(repo as string, token as string, options.fetchImpl, options.timeoutMs)
@@ -249,13 +249,13 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
         }
       } catch (error) {
         report.errors.push(error instanceof Error ? error.message : String(error))
-        writeReport(report, args.text, stdout)
+        writeReport(report, args.textOutput, stdout)
         return 1
       }
     }
   }
 
-  writeReport(report, args.text, stdout)
+  writeReport(report, args.textOutput, stdout)
   if (!valid || !freshnessOk) return 1
   if (args.failOnOutdated && outdatedCount > 0) return 1
   return 0

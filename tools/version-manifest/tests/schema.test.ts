@@ -68,8 +68,7 @@ test('top-level updatedAt field is rejected', () => {
 })
 
 test('missing top-level description fails schema', () => {
-  const raw = manifest()
-  delete (raw as Record<string, unknown>).description
+  const { description: _description, ...raw } = manifest()
   const errors = validateLock(raw, schema, ['react'])
   assert.ok(errors.some((entry) => /description/.test(entry)))
 })
@@ -77,8 +76,7 @@ test('missing top-level description fails schema', () => {
 test('missing verifiedAt, releaseUrl, or sourceUrl fails schema', () => {
   const raw = manifest()
   for (const field of ['verifiedAt', 'releaseUrl', 'sourceUrl'] as const) {
-    const entry = { ...raw.packages.react }
-    delete (entry as Record<string, unknown>)[field]
+    const { [field]: _removed, ...entry } = raw.packages.react
     const errors = validateLock({ ...raw, packages: { react: entry } }, schema, ['react'])
     assert.ok(
       errors.some((error) => new RegExp(field).test(error)),

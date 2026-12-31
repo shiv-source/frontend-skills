@@ -1,4 +1,4 @@
-import type { PackageFreshness } from '../shared/package-freshness.ts'
+import { FreshnessStatus, type PackageFreshness } from '../shared/package-freshness.ts'
 
 export interface CheckResult {
   ok: boolean
@@ -41,7 +41,7 @@ const CHECK_LABELS: Array<[keyof ManifestChecks, string]> = [
 ]
 
 /** Build a report for failures that happen before validation can run. */
-export function errorReport(message: string): ManifestReport {
+export function createErrorReport(message: string): ManifestReport {
   const failed = { ok: false, errors: [] }
   return {
     schemaVersion: 1,
@@ -64,7 +64,7 @@ export function errorReport(message: string): ManifestReport {
 }
 
 /** Format the human-readable checklist and freshness summary. */
-export function formatTextReport(report: ManifestReport): string {
+export function formatManifestTextReport(report: ManifestReport): string {
   const lines: string[] = []
   lines.push(
     report.valid && report.checks.freshness.ok
@@ -80,11 +80,13 @@ export function formatTextReport(report: ManifestReport): string {
     }
     if (key === 'freshness' && report.outdatedCount > 0) {
       lines.push(`  ⚠ npm freshness: ${report.outdatedCount} package(s) behind`)
-      for (const pkg of report.packages.filter((entry) => entry.status === 'outdated')) {
+      for (const packageEntry of report.packages.filter((entry) => entry.status === FreshnessStatus.Outdated)) {
         const inLine =
-          pkg.inLineLatest !== null && pkg.inLineLatest !== pkg.verified ? `; in-line ${pkg.inLineLatest}` : ''
+          packageEntry.inLineLatest !== null && packageEntry.inLineLatest !== packageEntry.verified
+            ? `; in-line ${packageEntry.inLineLatest}`
+            : ''
         lines.push(
-          `    ${pkg.name}: verified ${pkg.verified} (line ${pkg.line})${inLine}; latest ${pkg.latest ?? 'unknown'}`,
+          `    ${packageEntry.name}: verified ${packageEntry.verified} (line ${packageEntry.line})${inLine}; latest ${packageEntry.latest ?? 'unknown'}`,
         )
       }
       continue

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { failureKey } from './baseline-keys.ts'
-import type { ExampleRecord, WorkspaceFailure, WorkspaceIssue } from './types.ts'
+import type { ExampleRecord, ExecFailure, WorkspaceFailure, WorkspaceIssue } from './types.ts'
 import { buildTsconfig, NEXT_ENV_DTS } from './workspace-config.ts'
 
 /** Parse TypeScript compiler diagnostics into attributed and unattributed lines. */
@@ -67,7 +67,7 @@ export function prepareNextTypegen(
         maxBuffer: 10 * 1024 * 1024,
       })
     } catch (error) {
-      const failure = error as { stdout?: unknown; stderr?: unknown; message?: string }
+      const failure = error as ExecFailure
       const detail = `${String(failure.stdout ?? '')}${String(failure.stderr ?? '')}`.trim()
       workspaceIssues.push({
         label: records[0].mdFile,
@@ -89,7 +89,7 @@ export function runTypecheck(workspace: string, tscBin: string): string {
       maxBuffer: 10 * 1024 * 1024,
     })
   } catch (error) {
-    const failure = error as { stdout?: unknown; stderr?: unknown }
+    const failure = error as ExecFailure
     return `${String(failure.stdout ?? '')}${String(failure.stderr ?? '')}`
   }
 }

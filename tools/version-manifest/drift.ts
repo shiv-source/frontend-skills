@@ -132,7 +132,7 @@ export function checkReferenceVersionLine(text: string, skill: string, lock: Fro
 }
 
 /** List skill directory names not referenced by any manifest package entry. */
-export function missingManifestSkills(skillNames: readonly string[], lock: FrontendSkillsLock): string[] {
+export function findMissingManifestSkills(skillNames: readonly string[], lock: FrontendSkillsLock): string[] {
   const mapped = new Set(lock.packages.flatMap((pkg) => pkg.skills))
   return skillNames.filter((skill) => !mapped.has(skill)).sort()
 }
@@ -170,7 +170,7 @@ export function validateDocDrift(root: string, lock: FrontendSkillsLock): string
   } catch (error) {
     errors.push(`skills: ${error instanceof Error ? error.message : String(error)}`)
   }
-  for (const skill of missingManifestSkills(skillDirs, lock)) {
+  for (const skill of findMissingManifestSkills(skillDirs, lock)) {
     errors.push(`skills/${skill}: not listed by any manifest package`)
   }
 

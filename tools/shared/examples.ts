@@ -2,6 +2,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { PATH_LABEL_RE, SKIP_EXTRACTION_INFO_RE } from './example-conventions.ts'
+import { isJsonObject } from './json.ts'
 import type { CodeFence } from './markdown.ts'
 
 /** Baseline entry for a TS/TSX fence that still lacks a path label. */
@@ -92,10 +93,10 @@ export function loadBaseline(root: string): ExampleBaseline {
   } catch (error) {
     throw new Error(`Invalid baseline ${file}: ${error instanceof Error ? error.message : String(error)}`)
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+  if (!isJsonObject(parsed)) {
     throw new Error(`Invalid baseline ${file}: expected a JSON object`)
   }
-  const record = parsed as Record<string, unknown>
+  const record = parsed
   const version = typeof record.version === 'number' ? record.version : 1
   return {
     version,

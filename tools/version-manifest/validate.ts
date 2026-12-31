@@ -1,5 +1,6 @@
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import semver from 'semver'
+import { isJsonObject } from '../shared/json.ts'
 import type { FrontendSkillsLock, LockPackage } from '../shared/version-manifest.ts'
 
 export type { LockPackage } from '../shared/version-manifest.ts'
@@ -20,15 +21,11 @@ export const ROOT_TOOLING = new Set([
 /** Validate root tooling allowlist and versions shared with the manifest. */
 export function validateRootTooling(rootPackage: unknown, lock: FrontendSkillsLock): string[] {
   const errors: string[] = []
-  if (typeof rootPackage !== 'object' || rootPackage === null || Array.isArray(rootPackage)) {
-    return ['package.json must be a JSON object']
-  }
-  const devDependencies = (rootPackage as Record<string, unknown>).devDependencies
-  if (typeof devDependencies !== 'object' || devDependencies === null || Array.isArray(devDependencies)) {
-    return ['package.json has no devDependencies map']
-  }
+  if (!isJsonObject(rootPackage)) return ['package.json must be a JSON object']
+  const devDependencies = rootPackage.devDependencies
+  if (!isJsonObject(devDependencies)) return ['package.json has no devDependencies map']
   const manifest = new Map(lock.packages.map((pkg) => [pkg.name, pkg]))
-  for (const [name, version] of Object.entries(devDependencies as Record<string, unknown>)) {
+  for (const [name, version] of Object.entries(devDependencies)) {
     if (!ROOT_TOOLING.has(name)) {
       errors.push(
         `${name}: not allowed in root devDependencies; tracked skill packages belong in frontend-skills-lock.json`,
@@ -42,11 +39,10 @@ export function validateRootTooling(rootPackage: unknown, lock: FrontendSkillsLo
       )
     }
   }
-  const rootRecord = rootPackage as Record<string, unknown>
   for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
-    const map = rootRecord[field]
+    const map = rootPackage[field]
     if (map === undefined) continue
-    if (typeof map !== 'object' || map === null || Array.isArray(map)) {
+    if (!isJsonObject(map)) {
       errors.push(`package.json ${field} must be an empty object`)
       continue
     }
@@ -57,27 +53,32 @@ export function validateRootTooling(rootPackage: unknown, lock: FrontendSkillsLo
   return errors
 }
 
+type PackageEntry = Omit<LockPackage, 'name'>
+
+/** True when a value has all required fields of a manifest package entry. */
+function isPackageEntry(value: unknown): value is PackageEntry {
+  if (!isJsonObject(value)) return false
+  return (
+    typeof value.line === 'string' &&
+    typeof value.verified === 'string' &&
+    typeof value.verifiedAt === 'string' &&
+    typeof value.releaseUrl === 'string' &&
+    typeof value.sourceUrl === 'string' &&
+    Array.isArray(value.skills) &&
+    value.skills.every((skill) => typeof skill === 'string') &&
+    (value.group === undefined || typeof value.group === 'string')
+  )
+}
+
 /** Return normalized manifest packages when packages is an object map. */
 function readPackages(data: unknown): LockPackage[] | null {
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) return null
-  const packages = (data as Record<string, unknown>).packages
-  if (typeof packages !== 'object' || packages === null || Array.isArray(packages)) return null
-  const entries = Object.entries(packages as Record<string, unknown>)
-  const valid = entries.every(([, entry]) => {
-    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
-    const pkg = entry as Record<string, unknown>
-    return (
-      typeof pkg.line === 'string' &&
-      typeof pkg.verified === 'string' &&
-      typeof pkg.verifiedAt === 'string' &&
-      typeof pkg.releaseUrl === 'string' &&
-      typeof pkg.sourceUrl === 'string' &&
-      Array.isArray(pkg.skills) &&
-      pkg.skills.every((skill) => typeof skill === 'string')
-    )
-  })
-  if (!valid) return null
-  return entries.map(([name, entry]) => ({ name, ...(entry as Omit<LockPackage, 'name'>) }))
+  if (!isJsonObject(data) || !isJsonObject(data.packages)) return null
+  const packages: LockPackage[] = []
+  for (const [name, entry] of Object.entries(data.packages)) {
+    if (!isPackageEntry(entry)) return null
+    packages.push({ name, ...entry })
+  }
+  return packages
 }
 
 /** True when a value is a real UTC ISO timestamp in toISOString() form. */

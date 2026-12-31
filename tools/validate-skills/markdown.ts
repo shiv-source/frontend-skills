@@ -1,4 +1,5 @@
 import { parseDocument } from 'yaml'
+import { isJsonObject } from '../shared/json.ts'
 import { FENCE_RE } from '../shared/markdown.ts'
 
 /** Result of parsing YAML frontmatter, including recoverable parse errors. */
@@ -48,11 +49,11 @@ export function parseFrontmatter(raw: string): ParsedFrontmatter {
   if (value === null || value === undefined) {
     return { data: {}, errors }
   }
-  if (typeof value !== 'object' || Array.isArray(value)) {
+  if (!isJsonObject(value)) {
     errors.push('Frontmatter must be a YAML mapping')
     return { data: {}, errors }
   }
-  return { data: value as Record<string, unknown>, errors }
+  return { data: value, errors }
 }
 
 /** Extract every inline Markdown link target and its link text. */

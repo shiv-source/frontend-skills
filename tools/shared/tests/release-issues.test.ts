@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import type { FreshnessUpdate, PackageFreshness } from '../package-freshness.ts'
+import { FreshnessStatus, UpdateKind, type FreshnessUpdate, type PackageFreshness } from '../package-freshness.ts'
 import { issueMarker, planFreshnessIssues, type ExistingIssue } from '../release-issues.ts'
 
 function freshness(
@@ -18,15 +18,15 @@ function freshness(
     skills: ['react'],
     latest: updates.length > 0 ? updates[updates.length - 1].version : '19.3.1',
     inLineLatest: '19.3.1',
-    status: updates.length > 0 ? 'outdated' : 'current',
+    status: updates.length > 0 ? FreshnessStatus.Outdated : FreshnessStatus.Current,
     updates,
     ...options,
   }
 }
 
 const reactUpdates: FreshnessUpdate[] = [
-  { line: '19.3.x', version: '19.3.2', kind: 'in-line' },
-  { line: '20.0.x', version: '20.0.0', kind: 'new-line' },
+  { line: '19.3.x', version: '19.3.2', kind: UpdateKind.InLine },
+  { line: '20.0.x', version: '20.0.0', kind: UpdateKind.NewLine },
 ]
 
 test('plans one issue per package and target version', () => {
@@ -57,7 +57,7 @@ test('issue body renders a Markdown table with versions, skills, and links', () 
 })
 
 test('grouped packages at the same target version combine into one issue', () => {
-  const updates: FreshnessUpdate[] = [{ line: '4.3.x', version: '4.3.6', kind: 'in-line' }]
+  const updates: FreshnessUpdate[] = [{ line: '4.3.x', version: '4.3.6', kind: UpdateKind.InLine }]
   const tailwind = freshness('tailwindcss', updates, {
     line: '4.3.x',
     verified: '4.3.5',
@@ -99,10 +99,10 @@ test('a newer target version still plans when an older one is closed', () => {
 })
 
 test('escapes table pipes and sorts plans by title', () => {
-  const weird = freshness('weird|pkg', [{ line: '1.0.x', version: '1.0.1', kind: 'in-line' }], {
+  const weird = freshness('weird|pkg', [{ line: '1.0.x', version: '1.0.1', kind: UpdateKind.InLine }], {
     skills: ['react'],
   })
-  const zeta = freshness('zeta', [{ line: '1.0.x', version: '1.0.1', kind: 'in-line' }])
+  const zeta = freshness('zeta', [{ line: '1.0.x', version: '1.0.1', kind: UpdateKind.InLine }])
   const plans = planFreshnessIssues([zeta, weird], [])
   assert.deepEqual(
     plans.map((plan) => plan.title),

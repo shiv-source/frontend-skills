@@ -30,12 +30,12 @@ function tableCell(value: string): string {
 }
 
 /** Group key for a package, combining lockstep packages under their group. */
-function groupKey(pkg: PackageFreshness): string {
+function packageGroupKey(pkg: PackageFreshness): string {
   return pkg.group === undefined ? `pkg:${pkg.name}` : `group:${pkg.group}`
 }
 
 /** Build issue body with the affected-package table, checklist, and dedupe marker. */
-function issueBody(planMarker: string, updates: PlannedUpdate[], titleName: string): string {
+function buildIssueBody(planMarker: string, updates: PlannedUpdate[], titleName: string): string {
   const rows = updates.map(({ package: pkg, update }) => {
     const skills = pkg.skills.map((skill) => `\`skills/${tableCell(skill)}\``).join(', ')
     const links = `[release notes](${pkg.releaseUrl}) · [source](${pkg.sourceUrl})`
@@ -72,7 +72,7 @@ export function planFreshnessIssues(
   const groups = new Map<string, PlannedUpdate[]>()
   for (const pkg of packages) {
     for (const update of pkg.updates) {
-      const key = `${groupKey(pkg)}@${update.version}`
+      const key = `${packageGroupKey(pkg)}@${update.version}`
       groups.set(key, [...(groups.get(key) ?? []), { package: pkg, update }])
     }
   }
@@ -82,13 +82,13 @@ export function planFreshnessIssues(
     groupUpdates.sort((a, b) => a.package.name.localeCompare(b.package.name))
     const first = groupUpdates[0].package
     const version = groupUpdates[0].update.version
-    const marker = issueMarker(groupKey(first), version)
+    const marker = issueMarker(packageGroupKey(first), version)
     if (existingBodies.some((body) => body.includes(marker))) continue
     const titleName = first.group === undefined ? first.name : first.group
     plans.push({
       marker,
       title: `Version update: ${titleName} ${version}`,
-      body: issueBody(marker, groupUpdates, titleName),
+      body: buildIssueBody(marker, groupUpdates, titleName),
       labels: ['version-watch'],
       updates: groupUpdates,
     })

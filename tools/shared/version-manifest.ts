@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { isJsonObject } from './json.ts'
 
 /** One tracked package in frontend-skills-lock.json. */
 export interface LockPackage {
@@ -41,24 +42,22 @@ const PACKAGE_KEYS = new Set(['line', 'verified', 'verifiedAt', 'releaseUrl', 's
 
 /** True when a value has the manifest's object-keyed package shape. */
 function isRawLock(value: unknown): value is RawFrontendSkillsLock {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
-  const record = value as Record<string, unknown>
-  if (Object.keys(record).some((key) => !ROOT_KEYS.has(key))) return false
-  if (record.schemaVersion !== 1 || typeof record.description !== 'string') return false
-  if (typeof record.packages !== 'object' || record.packages === null || Array.isArray(record.packages)) return false
-  return Object.values(record.packages as Record<string, unknown>).every((entry) => {
-    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return false
-    const pkg = entry as Record<string, unknown>
-    if (Object.keys(pkg).some((key) => !PACKAGE_KEYS.has(key))) return false
+  if (!isJsonObject(value)) return false
+  if (Object.keys(value).some((key) => !ROOT_KEYS.has(key))) return false
+  if (value.schemaVersion !== 1 || typeof value.description !== 'string') return false
+  if (!isJsonObject(value.packages)) return false
+  return Object.values(value.packages).every((entry) => {
+    if (!isJsonObject(entry)) return false
+    if (Object.keys(entry).some((key) => !PACKAGE_KEYS.has(key))) return false
     return (
-      typeof pkg.line === 'string' &&
-      typeof pkg.verified === 'string' &&
-      typeof pkg.verifiedAt === 'string' &&
-      typeof pkg.releaseUrl === 'string' &&
-      typeof pkg.sourceUrl === 'string' &&
-      Array.isArray(pkg.skills) &&
-      pkg.skills.every((skill) => typeof skill === 'string') &&
-      (pkg.group === undefined || typeof pkg.group === 'string')
+      typeof entry.line === 'string' &&
+      typeof entry.verified === 'string' &&
+      typeof entry.verifiedAt === 'string' &&
+      typeof entry.releaseUrl === 'string' &&
+      typeof entry.sourceUrl === 'string' &&
+      Array.isArray(entry.skills) &&
+      entry.skills.every((skill) => typeof skill === 'string') &&
+      (entry.group === undefined || typeof entry.group === 'string')
     )
   })
 }

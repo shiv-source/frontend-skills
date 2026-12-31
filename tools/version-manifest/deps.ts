@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseAllDocuments } from 'yaml'
+import { isJsonObject, type JsonObject } from '../shared/json.ts'
 import type { FrontendSkillsLock } from '../shared/version-manifest.ts'
 
 export interface DepsPackageJson {
@@ -20,9 +21,8 @@ export function expectedDepsPackageJson(lock: FrontendSkillsLock): DepsPackageJs
 }
 
 /** Treat a JSON value as a string-keyed object map when possible. */
-function dependencyMap(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
-  return value as Record<string, unknown>
+function dependencyMap(value: unknown): JsonObject | null {
+  return isJsonObject(value) ? value : null
 }
 
 /** Parse pnpm-lock.yaml importers across all documents in the lockfile. */
@@ -31,8 +31,8 @@ function parsePnpmImporters(text: string): Record<string, unknown> | null {
     const importers: Record<string, unknown> = {}
     for (const doc of parseAllDocuments(text)) {
       const value: unknown = doc.toJS()
-      if (typeof value !== 'object' || value === null || Array.isArray(value)) continue
-      const docImporters = dependencyMap((value as Record<string, unknown>).importers)
+      if (!isJsonObject(value)) continue
+      const docImporters = dependencyMap(value.importers)
       if (docImporters === null) continue
       for (const [name, raw] of Object.entries(docImporters)) {
         const existing = dependencyMap(importers[name]) ?? {}
@@ -91,13 +91,13 @@ export function validateRootLockfile(rootPackage: unknown, lockText: string): st
 
 /** Validate generated example dependency package and pnpm workspace lockfile against the manifest. */
 export function validateDepsWorkspace(root: string, lock: FrontendSkillsLock): string[] {
-  const dir = path.join(root, 'tools/verify-examples/deps')
+  const depsDir = path.join(root, 'tools/verify-examples/deps')
   const expected = expectedDepsPackageJson(lock)
   const errors: string[] = []
   let packageJson: unknown
   let lockText: string
   try {
-    packageJson = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))
+    packageJson = JSON.parse(fs.readFileSync(path.join(depsDir, 'package.json'), 'utf8'))
     lockText = fs.readFileSync(path.join(root, 'pnpm-lock.yaml'), 'utf8')
   } catch (error) {
     return [`Generated example deps are unreadable: ${error instanceof Error ? error.message : String(error)}`]

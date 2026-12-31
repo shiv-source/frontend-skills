@@ -7,20 +7,20 @@ import type { TestContext } from 'node:test'
 import { writeDepsWorkspace } from '../cli.ts'
 import { testLock } from './fixtures.ts'
 
-function tempRoot(t: TestContext): string {
+function createTempRoot(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'version-manifest-sync-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   return root
 }
 
-function sink() {
+function createOutputCapture() {
   let text = ''
   return { write: (chunk: string) => (text += chunk), text: () => text }
 }
 
 test('writeDepsWorkspace regenerates files, lockfile, then installs the workspace', (t) => {
-  const root = tempRoot(t)
-  const stderr = sink()
+  const root = createTempRoot(t)
+  const stderr = createOutputCapture()
   const calls: Array<{ args: string[]; cwd: string }> = []
   const ok = writeDepsWorkspace(root, testLock, stderr, (args, cwd) => {
     calls.push({ args, cwd })
@@ -39,8 +39,8 @@ test('writeDepsWorkspace regenerates files, lockfile, then installs the workspac
 })
 
 test('writeDepsWorkspace reports install failure', (t) => {
-  const root = tempRoot(t)
-  const stderr = sink()
+  const root = createTempRoot(t)
+  const stderr = createOutputCapture()
   const ok = writeDepsWorkspace(root, testLock, stderr, (args) => {
     if (args.includes('--frozen-lockfile')) return { status: 1, stderr: 'network down' }
     return { status: 0 }
