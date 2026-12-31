@@ -8,9 +8,8 @@
 
 ## Strict Mode hydration and conditional `use` (R19.3-01, R19.3-02)
 
-React 19.3 double-invokes Effects in Strict Mode during hydration, matching client-rendered roots. Affected surfaces are
-development hydration routes and effects that are not cleanup-idempotent. Run hydration under Strict Mode with console
-capture; fix effect setup/cleanup rather than suppressing behavior.
+React 19.3 double-invokes Effects in Strict Mode during hydration. Run hydration under Strict Mode with console capture;
+fix effect setup/cleanup, not suppress.
 
 A development warning appears when a component suspended via `use()` in a previous render then did not call `use()` when
 it finished—typically code reading `promise.status`/`promise.value` and bypassing `use()`. Conditional `use()` is valid;
@@ -23,12 +22,11 @@ handoff; do not rewrite valid app code or suppress the warning.
 and `FormData` uses the submitter parameter. Exercise resets, submit handlers, selected submitter state, and form
 payloads; update handlers/tests only where they depended on the old behavior.
 
-Resize updates are batched until the next frame. Frame-sensitive tests or handlers that assumed one synchronous update
-per event need review; change code only for the documented batching.
+Resize updates batch until the next frame. Review frame-sensitive tests/handlers asserting one synchronous update per
+event; change code only for documented batching.
 
-Transitions now render independently instead of being entangled in one render, so a slow transition no longer holds up
-unrelated transitions. Review timing-sensitive transition tests and change assertions only where they encoded the old
-entanglement.
+Transitions render independently, so a slow transition no longer delays unrelated ones. Update only assertions encoding
+the old entanglement.
 
 ## Documented fixes and wording (R19.3-10, R19.3-11)
 
@@ -37,7 +35,8 @@ Re-run affected surfaces for Fast Refresh (`lazy`, `memo`, component kind), cont
 `forwardRef`/`memo`, form status reset, title hoisting, focus restore, `FragmentInstance` listener leaks,
 `<ViewTransition>` Safari/SuspenseList crashes, Strict Mode moved-children effects, `<select>` parser rules, synthetic
 `toggle` `source`, number input `defaultValue`, unchanged `innerHTML`, Deno server hangs, and SSR/RSC fixes. Fix only
-failures explained by these fixes.
+failures explained by these fixes. `React.lazy` resolves `.default` as canonical; data-block script warning removed;
+stylesheet preload tracking, `useId` replay, and owner-stack 10-frame limit apply.
 
 `useActionState` error text now says “action state” instead of “form state”. Review snapshots and log assertions; update
 only those asserting the old wording. Do not broaden error-handling changes.

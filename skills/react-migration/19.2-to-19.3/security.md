@@ -26,14 +26,14 @@ present. Complete relevant checks before the gate.
 React 19.3 passes `TrustedHTML`, `TrustedScript`, and `TrustedScriptURL` through without string coercion for Trusted
 Types CSP pages. Verify policies create trusted values, React forwards them, and raw/untrusted HTML never reaches an
 injection sink. Sanitization stays in the policy; this does not make untrusted HTML safe or justify adding a new policy
-during the step.
+now.
 
 ## CSP nonces and hydration (R19.3-06)
 
-React 19.3 adds nonces to rendered import maps and fixes a false-positive hydration mismatch on `nonce` attributes.
-Inventory nonce generation/propagation outside app code, verify script/style/import-map outputs and hydration routes,
-and confirm server/client nonce consistency. Do not suppress legitimate warnings; distinguish the fixed false positive
-from a real mismatch.
+React 19.3 adds nonces to rendered import maps, forwards `preloadModule` nonces, and fixes a false-positive hydration
+mismatch on `nonce` attributes. Inventory nonce generation/propagation outside app code, verify script/style/import-map
+outputs and hydration routes, and confirm server/client nonce consistency. Do not suppress legitimate warnings;
+distinguish the fixed false positive from a real mismatch.
 
 ## RSC, Server Functions, and cutover (R19.3-12)
 

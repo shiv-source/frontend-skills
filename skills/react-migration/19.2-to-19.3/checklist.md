@@ -34,16 +34,16 @@
 - **R19.3-04:** Exercise resize interactions and frame-sensitive tests; change code/tests only for documented batching.
 - **R19.3-05:** Complete Trusted Types/HTML/SSR/data-boundary triage and `security.md` checks; verify policies and
   trusted pass-through; no raw untrusted HTML.
-- **R19.3-06:** Verify CSP nonce hydration and import-map nonce paths; clear false mismatches without suppressing real
-  warnings.
+- **R19.3-06:** Verify CSP nonce hydration, import-map and `preloadModule` paths; clear false mismatches without
+  suppressing real warnings.
 - **R19.3-07:** Deferred View Transitions, Fragment Refs, `browser()`/`onBrowserBailout`, direct Server Component
   Context, `<Activity>` in Flight: recognize, do not adopt, record disposition.
 - **R19.3-08:** Deferred fullscreen events, `maskType`, module `fetchPriority`, and `credentialless`: recognize, do not
   adopt, record disposition.
 - **R19.3-09:** Exercise transitions and timing-sensitive tests; update assertions only for old entangled timing.
-- **R19.3-10:** Re-run Fast Refresh, Suspense context, deferred value, Activity, `useEffectEvent`, forms, focus,
-  transitions, title, Strict Mode moved children, select parser, toggle `source`, number input, `innerHTML`, SSR/RSC
-  fixes; edit only explained failures.
+- **R19.3-10:** Re-run Fast Refresh, Suspense context, deferred value, Activity, `useEffectEvent`, forms, focus, lazy
+  default, transitions, title, moved children, select parser, toggle source, number input, innerHTML, SSR/RSC fixes;
+  edit only explained failures.
 - **R19.3-11:** Review `useActionState` snapshots/logs; update only assertions expecting “form state”.
 - **R19.3-12:** If RSC/Server Functions present, confirm framework support for exact 19.3.1 and matching server/client
   runtime; test payloads/errors; no mixed patches.

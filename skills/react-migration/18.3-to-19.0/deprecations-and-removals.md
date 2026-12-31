@@ -4,7 +4,7 @@
 
 ## Read this when
 
-- You are removing a legacy API, checking new deprecations, or deciding fix vs handoff for 18.3 → 19.0.
+- You are removing a legacy API or deciding fix vs handoff for 18.3 → 19.0.
 
 ## Removed legacy React APIs (R19.0-01)
 
@@ -17,7 +17,8 @@
 - `react-test-renderer/shallow` is removed; install `react-shallow-renderer` or migrate tests to Testing Library.
 - `react-is` removes the deprecated `isConcurrentMode` and `isAsyncMode` helpers; remove reliance on them.
 - UMD builds are removed; use an ESM build or ESM CDN instead of a UMD script.
-- Libraries importing React internals (`SECRET_INTERNALS...`) must update; not a public API.
+- Element symbol changed `react.element` → `react.transitional.element`; libraries inspecting `$$typeof` must update.
+  Libraries importing React internals (`SECRET_INTERNALS...`) must update; not a public API.
 
 ## Removed legacy React DOM APIs (R19.0-02)
 
@@ -35,13 +36,12 @@
 
 `element.ref` access warns (`Accessing element.ref is no longer supported. ref is now a regular prop…`); read
 `element.props.ref`. `react-test-renderer` logs a deprecation warning and uses concurrent rendering; migrate tests to
-`@testing-library/react` or another supported approach.
+`@testing-library/react` or supported testing.
 
 ## Timing and handoff
 
-Fix now only when a removed or deprecated API blocks the target, build, or tests. Otherwise defer to the project issue
-tracker or the change description/final handoff; create no tracking file. Do not turn the step into a testing or
-architecture rewrite, or duplicate runtime, tooling, or security instructions owned elsewhere.
+Fix only when a removed/deprecated API blocks target, build, or tests. Otherwise defer to the issue tracker or change
+description/final handoff; create no tracking file. Do not rewrite tests/architecture or duplicate other owners.
 
 ## Sources
 

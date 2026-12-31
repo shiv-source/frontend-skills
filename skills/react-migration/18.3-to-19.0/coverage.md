@@ -31,11 +31,9 @@ records each owner and treatment, not fix instructions.
 
 ## Deferred features
 
-R19.0-12 covers Actions/async transitions, form `action`/`formAction`, `requestFormReset`, `useActionState`,
-`useOptimistic`, `useFormStatus`, `use`, `useDeferredValue` initialValue, Context provider shorthand, ref-as-prop
-adoption, and RSC/Server Functions. R19.0-13 covers document metadata, stylesheet precedence, async scripts, resource
-preloading APIs, custom elements, and static prerender APIs. Recognize only to defer; adoption belongs to `react` after
-the step.
+R19.0-12 covers Actions/forms, `useActionState`, `useOptimistic`, `useFormStatus`, `use`, `useDeferredValue` initial,
+Context shorthand, ref-as-prop, RSC/Server Functions, BigInt. R19.0-13 covers metadata, styles, async scripts,
+preloading, custom elements, static prerender, inert/Popover. Defer only; adoption belongs to `react` after the step.
 
 ## Explicit non-goals
 

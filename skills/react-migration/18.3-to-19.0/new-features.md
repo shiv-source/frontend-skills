@@ -11,15 +11,16 @@
 
 Recognize these as React 19 additions; do not adopt or rewrite working code to use them during the compatibility step:
 Actions/async transitions, form `action`/`formAction`, `requestFormReset`, `useActionState`, `useOptimistic`,
-`useFormStatus`, `use`, `useDeferredValue` initialValue, Context provider shorthand, ref-as-prop adoption, and stable
-Server Components/Server Functions. If an existing usage blocks the target, fix only the blocking compatibility use;
-leave broader adoption to the `react` skill after the step is accepted.
+`useFormStatus`, `use`, `useDeferredValue` initialValue, Context provider shorthand, ref-as-prop adoption, stable Server
+Components/Server Functions, and BigInt rendering. If an existing usage blocks the target, fix only the blocking
+compatibility use; leave broader adoption to the `react` skill after the step is accepted.
 
 ## Deferred React DOM and static features (R19.0-13)
 
 Recognize and defer document metadata tags, stylesheet precedence, async scripts, resource preloading APIs, custom
-elements, and static `prerender`/`prerenderToNodeStream`. Existing calls to removed DOM APIs are compatibility work
-owned by `deprecations-and-removals.md`, not feature adoption.
+elements, static `prerender`/`prerenderToNodeStream`, `inert`, Popover API, `onScrollEnd`, `imageSizes`/`imageSrcSet`,
+SVG `transformOrigin`, `fetchPriority` on `img`/`link`, and `<hr>` inside `<select>`. Existing calls to removed DOM APIs
+are compatibility work owned by `deprecations-and-removals.md`, not feature adoption.
 
 ## Sources
 

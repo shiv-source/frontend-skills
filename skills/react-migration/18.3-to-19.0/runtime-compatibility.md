@@ -8,18 +8,16 @@
 
 ## Render error reporting (R19.0-04)
 
-Errors in render are no longer caught and re-thrown. Uncaught errors report to `window.reportError`; errors caught by an
-Error Boundary report to `console.error`. `createRoot` and `hydrateRoot` accept `onUncaughtError`, `onCaughtError`, and
-`onRecoverableError` callbacks. The layout-effect warning during SSR is removed; remove assumptions or tests that expect
-it. Affected surfaces are global error handlers, error reporting, tests asserting thrown errors or duplicate logs, SSR
-recovery, and SSR layout-effect snapshots. Review custom reporting and tests; do not assume the old re-throw path.
+Render errors are no longer caught and re-thrown: uncaught errors go to `window.reportError`, caught errors to
+`console.error`, and `createRoot`/`hydrateRoot` accept `onUncaughtError`/`onCaughtError`/`onRecoverableError`. The SSR
+layout-effect warning is removed. Review global handlers, error reporting, tests asserting thrown errors/duplicate logs,
+SSR recovery, and layout-effect snapshots; do not assume the old re-throw path.
 
 ## Ref cleanup compatibility (R19.0-05)
 
-Ref callbacks may return cleanup functions, and React calls that cleanup instead of calling the ref with `null` on
-unmount when a cleanup is returned. TypeScript rejects other return values. Affected surfaces are ref callbacks, ref
-cleanup, `useImperativeHandle`, and implicit arrow returns. Make cleanup idempotent and remove implicit returns; do not
-convert working `forwardRef` components during the compatibility step.
+Ref callbacks may return cleanup functions; React calls that cleanup instead of the ref with `null` on unmount when
+cleanup is returned. TypeScript rejects other return values. Check ref callbacks, cleanup, `useImperativeHandle`, and
+implicit arrow returns; make cleanup idempotent, remove implicit returns, and do not convert working `forwardRef`.
 
 ## StrictMode behavior (R19.0-06)
 
@@ -30,13 +28,12 @@ suppress StrictMode.
 
 ## Suspense, hydration, extensions, and scheduling (R19.0-07)
 
-When a component suspends, React commits the nearest fallback first, then renders suspended siblings to pre-warm lazy
-requests. Hydration now reports a single message with a mismatch diff, and unexpected tags inserted by third-party
-scripts or browser extensions in `<head>`/`<body>` are skipped; extension stylesheets are preserved during a full
-rerender. Popstate transitions are synchronous, sync/default/continuous lanes batch together, and infinite render-phase
-update loops are detected. Affected surfaces are Suspense fallback timing, hydration error tests/snapshots,
-extension/script interoperability, popstate timing, lane batching, and loop warnings. Review differences, fix real
-mismatches or loop warnings, and do not hide new warnings.
+When a component suspends, React commits the nearest fallback first, then pre-warms siblings; Suspense throttling drops
+from 500 ms to 300 ms, updates schedule on a microtask, and sync/default/continuous lanes batch. Hydration reports one
+mismatch diff; third-party/extension tags are skipped and extension styles preserved. Popstate transitions are
+synchronous, `toggle`/`beforetoggle` are discrete events, `React.Children` suspends thenables/lazy, `flushSync` drains
+queued updates even when something throws, and infinite render-phase updates are detected. Exercise fallback timing,
+hydration/snapshots, extensions, popstate, batching, and loops; fix real mismatches without hiding warnings.
 
 ## Sources
 

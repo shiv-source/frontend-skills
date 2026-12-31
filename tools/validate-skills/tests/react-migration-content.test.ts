@@ -124,6 +124,40 @@ test('verification covers each rendering mode, RSC round trip, and cache cutover
   assert.match(read('19.1-to-19.2/runtime-compatibility.md'), /run.*prerender|prerender.*runtime/i)
 })
 
+test('coverage includes missing official behavior and deferred APIs', () => {
+  const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
+  const skill190 = [
+    read('18.3-to-19.0/runtime-compatibility.md'),
+    read('18.3-to-19.0/new-features.md'),
+    read('18.3-to-19.0/deprecations-and-removals.md'),
+  ].join('\n')
+  const skill192 = read('19.1-to-19.2/runtime-compatibility.md')
+  const skill193 = [read('19.2-to-19.3/runtime-compatibility.md'), read('19.2-to-19.3/security.md')].join('\n')
+
+  for (const term of [
+    'react.transitional.element',
+    '300 ms',
+    'microtask',
+    'flushSync',
+    'BigInt',
+    'inert',
+    'Popover',
+    'onScrollEnd',
+    'imageSizes',
+    'transformOrigin',
+    'fetchPriority',
+  ]) {
+    assert.ok(research.includes(term), `research must mention ${term}`)
+    assert.ok(skill190.includes(term), `18.3 docs must mention ${term}`)
+  }
+  assert.match(skill192, /preload.*<img>|preload.*hint/i)
+  assert.match(skill192, /console[ .-]?log/i)
+  assert.match(skill193, /React\.lazy.*\.default|\.default.*React\.lazy/i)
+  assert.match(skill193, /preloadModule/)
+  assert.match(skill193, /data[- ]block|data block/i)
+  assert.match(skill193, /useId/i)
+})
+
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')
   assert.doesNotMatch(skill, /If start predates the floor or target resolves later/)

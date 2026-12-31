@@ -9,10 +9,9 @@
 
 ## Streaming SSR Suspense reveal batching (R19.2-01)
 
-React DOM batches Suspense boundary reveals during streaming SSR to align with client rendering and blocks on Suspensey
-Fonts during server-rendered content reveal. Affected surfaces are streaming SSR routes with multiple Suspense
-boundaries or fonts, fallback order, and visual/snapshot tests. Accept documented batching/font-loading behavior;
-compare rendered content and fallback states; edit app code only for real regressions. Most apps need no source edit.
+React DOM batches Suspense reveals during streaming SSR to match client rendering and blocks on Suspensey Fonts. Check
+streaming routes with multiple boundaries/fonts, fallback order, and snapshots; accept documented batching/font
+behavior, edit only real regressions; most apps need no source edit.
 
 ## `useId` prefix change (R19.2-03)
 
@@ -38,9 +37,10 @@ existing `prerender` callers at runtime and verify output; new resume/partial pr
 
 The release includes fixes for Client Actions form-submit crashes, `useDeferredValue` popstate/initial-value bugs,
 dehydrated Suspense resuspend, `React.use` in `React.lazy`, `progressiveChunkSize`, nested Suspense SSR, and abort
-hangs. It also stops warning for ARIA 1.3 attributes, changes context/component-stack diagnostics, and adjusts
-text-hydration wording. Re-run forms, deferred-value, lazy, Suspense, SSR, abort, ARIA, hydration, and RSC diagnostics.
-Update snapshots only for these documented changes; fix only explained failures.
+hangs. The release also adds RSC preload hints for `<img>`/`<link>` before render and predictable console-log ordering.
+It also stops warning for ARIA 1.3 attributes, changes context/component-stack diagnostics, and adjusts text-hydration
+wording. Re-run forms, deferred-value, lazy, Suspense, SSR, abort, ARIA, hydration, preload/console, and RSC
+diagnostics. Update snapshots only for these documented changes; fix only explained failures.
 
 ## Sources
 

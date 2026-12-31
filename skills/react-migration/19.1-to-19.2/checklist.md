@@ -39,8 +39,8 @@
   Streams, and do not adopt.
 - **R19.2-08:** Deferred `<Activity>`, `useEffectEvent`, `cacheSignal`, and Performance Tracks: recognize, do not adopt,
   record disposition.
-- **R19.2-09:** Re-run forms, `useDeferredValue`, lazy `use`, SSR Suspense, abort, and RSC diagnostics; edit only
-  failures explained by documented fixes; review snapshot diffs.
+- **R19.2-09:** Re-run forms, `useDeferredValue`, lazy `use`, SSR Suspense, abort, RSC preload/console diagnostics; edit
+  only failures explained by documented fixes; review snapshot diffs.
 - **R19.2-10:** If RSC/Server Functions present, confirm framework support for exact target and matching server/client
   runtime; test payload/error paths; no mixed patches.
 - **R19.2-11:** If Server Functions use `FormData`, confirm target 19.2.7+ and matching server/client runtime; exercise
