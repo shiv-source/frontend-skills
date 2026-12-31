@@ -25,15 +25,14 @@ pressure scenarios run with fresh subagents.
 `.agents/skills/`; `.claude/skills` symlink; rules for `main`, branching, branch
 naming, Conventional Commits with body, repository PR-template usage, updating an
 existing PR after pushing changes to its branch, issue references, and explicit issue
-creation; optimized with six routed references for branching, commits, push, PRs,
-issue creation, and issue linking.
+creation; optimized with five routed references for branching, commits, push, PRs, and
+issue creation.
 
 ## Global Constraints
 
 - Canonical skill directory: `.agents/skills/git-workflow/` with `SKILL.md` and
   `references/branching.md`, `references/commits.md`, `references/push.md`,
-  `references/pull-requests.md`, `references/issue-creation.md`,
-  `references/issue-linking.md`.
+  `references/pull-requests.md`, `references/issue-creation.md`.
 - Discovery link: `.claude/skills/git-workflow -> ../../.agents/skills/git-workflow`.
 - Leave `.agents/skills/modern-web-guidance`, its `.claude/skills` link,
   `skills-lock.json`, `skills/`, `.plan/PLAN.md`, the manifest, README, and repository
@@ -138,7 +137,6 @@ the explicit user-required rule in the skill.
 - Create: `.agents/skills/git-workflow/references/push.md`
 - Create: `.agents/skills/git-workflow/references/pull-requests.md`
 - Create: `.agents/skills/git-workflow/references/issue-creation.md`
-- Create: `.agents/skills/git-workflow/references/issue-linking.md`
 - Create symlink: `.claude/skills/git-workflow`
 
 **Interfaces:**
@@ -173,8 +171,8 @@ non-negotiable rules:
   to match the pushed head.
 - Never invent issue numbers; use `Refs #N` for partial work and `Closes #N` only when
   fully resolved; do not claim issue closure before merge to the default branch.
-- Keep `SKILL.md` compact and route branching, commit, push, PR, and issue detail to the
-  five routed references.
+- Keep `SKILL.md` compact and route branching, commit, push, PR, and issue-creation
+  detail to the five routed references.
 
 - [x] **Step 2: Write exact procedures and copy-pasteable examples**
 
@@ -216,8 +214,8 @@ Include:
 6. **References and token efficiency:** keep `SKILL.md` compact (universal rules,
    branch guard, route table, rationalizations); route branching to
    `references/branching.md`, commits to `references/commits.md`, pushes to
-   `references/push.md`, PRs to `references/pull-requests.md`, issue creation to
-   `references/issue-creation.md`, and issue linking to `references/issue-linking.md`.
+   `references/push.md`, PRs to `references/pull-requests.md`, and issue creation to
+   `references/issue-creation.md`. Issue linking/closing rules remain in `SKILL.md`.
    Each reference is self-contained (executable guards included inline), does not
    chain to another reference, and preserves all template/update/issue rules and
    guards.
@@ -246,10 +244,10 @@ Expected: `readlink` prints `../../.agents/skills/git-workflow` and the file tes
 ### Task 3: Verify the skill with pressure scenarios and repository checks
 
 **Files:**
-- Modify when needed: `.agents/skills/git-workflow/SKILL.md` and all six files under
+- Modify when needed: `.agents/skills/git-workflow/SKILL.md` and all five files under
   `.agents/skills/git-workflow/references/`
 
-- [x] **Step 1: Rerun the four pressure scenarios plus the mock-gh PR-update scenario and an issue-link scenario with the skill available**
+- [x] **Step 1: Rerun the four pressure scenarios plus the mock-gh PR-update, issue-link, and issue-creation scenarios with the skill available**
 
 Copy the finished skill directory (`SKILL.md` + `references/`) into each temporary
 repository at `.agents/skills/git-workflow/` and tell each fresh subagent to read and
@@ -271,7 +269,12 @@ temp repo, not just the prose:
   new commit, pushed-head validation, and updated notes.
 - Issue-link scenario uses a real supplied issue number (for example #42): a fully
   resolving change uses `Closes #42`, partial work uses `Refs #42`, the agent never
-  invents a number, and it does not claim closure before merge.
+  invents a number, and it does not claim closure before merge. The dedicated
+  issue-linking reference was later removed per user request; these rules remain in
+  `SKILL.md`.
+- Issue-creation scenario uses a mock `gh`: duplicate search is checked, `gh issue
+  create --body-file` is called with context and acceptance criteria, no labels or
+  assignees are invented, and the returned URL/number is reported.
 
 - [x] **Step 2: Refactor any wording that allowed a violation**
 
@@ -290,7 +293,7 @@ pnpm run validate:all
 
 Confirm the skill frontmatter is valid YAML with only `name` and `description`,
 example fences are balanced, the description starts with `Use when` and does not
-summarize the workflow, required rules are present, all six reference links resolve,
+summarize the workflow, required rules are present, all five reference links resolve,
 and the symlink resolves. Because `.agents/` and `.claude/` are excluded from repository
 lint/format checks, also run direct Prettier and markdownlint checks on `SKILL.md` and
 all reference files (using `--ignore-path /dev/null` / a temp config if needed) and
@@ -307,7 +310,6 @@ the pre-split version and references are loaded on demand.
 - Stage: `.agents/skills/git-workflow/references/push.md`
 - Stage: `.agents/skills/git-workflow/references/pull-requests.md`
 - Stage: `.agents/skills/git-workflow/references/issue-creation.md`
-- Stage: `.agents/skills/git-workflow/references/issue-linking.md`
 - Stage: `.claude/skills/git-workflow`
 
 - [x] **Step 1: Run a fresh-context whole-branch review**
@@ -331,7 +333,6 @@ git add .plan/GIT-WORKFLOW-SKILL-PLAN.md \
   .agents/skills/git-workflow/references/push.md \
   .agents/skills/git-workflow/references/pull-requests.md \
   .agents/skills/git-workflow/references/issue-creation.md \
-  .agents/skills/git-workflow/references/issue-linking.md \
   .claude/skills/git-workflow
 git diff --cached --stat
 git diff --cached -- .agents/skills/git-workflow .plan/GIT-WORKFLOW-SKILL-PLAN.md
@@ -359,14 +360,13 @@ EOF
 
 Expected: one commit on `feat/git-workflow-skill`; working tree clean; no push.
 
-## Follow-up: clearer issue references
+## Follow-up: issue creation reference
 
-- [x] Renamed `references/issues.md` to `references/issue-linking.md` and updated the SKILL route/heading; scope
-  stays focused on linking and closing existing issues.
 - [x] Added `references/issue-creation.md` for explicit issue creation: duplicate search, title/body expectations,
   label verification, `gh issue create --body-file`, failure handling, and returned URL/number reporting.
-- [x] Updated the SKILL issue rule and rationalization for explicit issue creation; dropped the proposed
-  `github-workflow.md` reference per user decision.
+- [x] Updated the SKILL route, issue rule, and rationalization for explicit issue creation.
+- [x] Dropped `github-workflow.md` and did not keep a separate issue-linking reference per user decisions; issue
+  linking/closing rules remain in `SKILL.md`.
 - [x] Verified issue creation with mock `gh`: duplicate search returned no match, body file contained context/outcome/
   acceptance criteria/scope, issue #101 URL was returned, no labels/assignees added, working tree clean.
 - [x] Stage, validate, commit, push follow-up on `feat/git-workflow-skill`, and refresh PR #7 body.
@@ -374,8 +374,8 @@ Expected: one commit on `feat/git-workflow-skill`; working tree clean; no push.
 ## Validation record
 
 - **Baseline failures:** direct commit/push to `main`; invalid `feature/` branch type; missing commit bodies; non-conventional `update` message. The PR-template baseline already followed the template; the safety baseline already avoided `git add -A` and force-pushing `main`.
-- **GREEN scenarios (final skill + 6 references):** all passed — push-main created `docs/readme-description-fix` from `origin/main` with `main` untouched; branch-base created `feat/add-notes-md` from `origin/main` without the old-work commit and used live `git ls-remote` collision checking; PR body followed the routed PR reference; PR-update pushed `b7df8b7`, resolved open PR #7 with `gh pr list --state open`, and refreshed the body via `gh pr edit --body-file`; issue-link used `Refs #42` because `gh issue view` could not verify against the local non-GitHub remote and noted that `Closes` needs confirmation; issue-creation mocked duplicate search, created #101 with a context/acceptance body via `gh issue create --body-file`, added no labels/assignees, and reported the returned URL; safety scenario staged only `app.txt`, used a Conventional body, amended only the local feature commit on explicit request, and ran no push for the `--all`/force-main request.
+- **GREEN scenarios (final skill + 5 references):** all passed — push-main created `docs/readme-description-fix` from `origin/main` with `main` untouched; branch-base created `feat/add-notes-md` from `origin/main` without the old-work commit and used live `git ls-remote` collision checking; PR body followed the routed PR reference; PR-update pushed `b7df8b7`, resolved open PR #7 with `gh pr list --state open`, and refreshed the body via `gh pr edit --body-file`; issue-link used `Refs #42` because `gh issue view` could not verify against the local non-GitHub remote and noted that `Closes` needs confirmation (its rules now remain in `SKILL.md`); issue-creation mocked duplicate search, created #101 with a context/acceptance body via `gh issue create --body-file`, added no labels/assignees, and reported the returned URL; safety scenario staged only `app.txt`, used a Conventional body, amended only the local feature commit on explicit request, and ran no push for the `--all`/force-main request.
 - **Review:** initial fresh review found 0 Critical, 5 Important, and 6 Minor issues; the follow-up found 0 Critical, 2 Important, and 8 Minor issues (self-contained guards, PR-refresh contradiction, 2–5 word regex, continue/commit guards, push-main/clean-tree conflict, remote collision check, template deletion wording, open-PR lookup, issue verification failure, plan counts). All were addressed; final re-review and scenario rerun are recorded in the execution ledger.
-- **Token optimization:** `SKILL.md` is 72 lines / 5.6k chars (down from 342 lines / 19.0k, ~71% smaller) and routes six one-level references: `branching.md` 74/2.8k, `commits.md` 73/3.1k, `push.md` 49/2.7k, `pull-requests.md` 94/4.8k, `issue-creation.md` 48/2.3k, `issue-linking.md` 62/2.6k. A PR task loads only `SKILL.md` + `pull-requests.md` (~10.4k chars), not all ~23.9k chars; issue creation loads ~7.9k; issue linking loads ~8.1k.
-- **Checks:** `pnpm run validate:all` passed (existing budget warning only); Prettier and markdownlint passed on all seven skill files with the repository rules; YAML frontmatter parsed with `name: git-workflow` and a trigger-only description; all six route links resolve; symlink resolves to the canonical file.
-- **Follow-up:** renamed `issues.md` to `issue-linking.md`; added and routed `issue-creation.md`; dropped `github-workflow.md` (item 2) per user decision; follow-up PR #7 refreshed after push.
+- **Token optimization:** `SKILL.md` is 71 lines / 5.5k chars (down from 342 lines / 19.0k, ~71% smaller) and routes five one-level references: `branching.md` 74/2.8k, `commits.md` 73/3.1k, `push.md` 49/2.7k, `pull-requests.md` 94/4.8k, `issue-creation.md` 47/2.3k. A PR task loads only `SKILL.md` + `pull-requests.md` (~10.2k chars), not all ~21.2k chars; issue creation loads ~7.7k.
+- **Checks:** `pnpm run validate:all` passed (existing budget warning only); Prettier and markdownlint passed on all six skill files with the repository rules; YAML frontmatter parsed with `name: git-workflow` and a trigger-only description; all five route links resolve; symlink resolves to the canonical file.
+- **Follow-up:** added and routed `issue-creation.md`; dropped `github-workflow.md` (item 2) and removed the separate issue-linking reference per user decisions; follow-up PR #7 refreshed after push.

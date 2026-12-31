@@ -19,7 +19,6 @@ body, and is pushed only when explicitly requested. `main` is never pushed.
 | Push a branch; force-push a feature branch                | [references/push.md](references/push.md)                     |
 | Create/update a PR, fill the template, refresh an open PR | [references/pull-requests.md](references/pull-requests.md)   |
 | Create a GitHub issue (only when requested)               | [references/issue-creation.md](references/issue-creation.md) |
-| Link or close existing issues; choose `Refs` vs `Closes`  | [references/issue-linking.md](references/issue-linking.md)   |
 
 Read only the references needed for the task; read the routed reference before acting.
 

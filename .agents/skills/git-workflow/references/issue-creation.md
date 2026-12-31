@@ -18,8 +18,7 @@ Use only when the user explicitly asks to create a GitHub issue.
   exists before using `--label`; never invent labels.
 - Report only the issue number and URL returned by `gh issue create`. If `gh` fails or is unauthenticated, provide the
   prepared title/body and say the issue was not created; never claim success or invent a number.
-- When the created issue will be linked later, use only the returned number and follow the `Refs`/`Closes` rules in the
-  issue-linking route in `SKILL.md`.
+- When the created issue will be linked later, use only the returned number and follow the issue rules in `SKILL.md`.
 
 ## Create an issue
 
