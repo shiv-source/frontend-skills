@@ -14,8 +14,8 @@
 
 | Task | Status  |
 | ---- | ------- |
-| 0    | Pending |
-| 1    | Pending |
+| 0    | Done    |
+| 1    | Done    |
 | 2    | Pending |
 | 3    | Pending |
 | 4    | Pending |
