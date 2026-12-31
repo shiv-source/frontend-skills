@@ -20,7 +20,7 @@ trigger matches:
   documented fixes → [runtime-compatibility.md](runtime-compatibility.md)
 - `R19.2-02/10/11/12`, CSP/nonce, SSR/data boundary, RSC/Server Actions security or transport →
   [security.md](security.md)
-- `R19.2-05` legacy lint config, deprecated or removed APIs, fix-now vs handoff timing →
+- Deprecated or removed APIs, replacement timing, fix-now vs deferred handoff →
   [deprecations-and-removals.md](deprecations-and-removals.md)
 - Any `R19.2-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
 

@@ -10,18 +10,17 @@ description:
 **Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Hops: React 19.1.x → 19.2.x
 and 19.2.x → 19.3.x.
 
-Apply one hop at a time; keep failures attributable to one minor release. Do not combine hops, feature adoption, or
-unrelated cleanup.
+Apply one hop at a time; keep failures attributable to one release. Do not combine hops, feature adoption, or cleanup.
 
 ## Project check
 
 - **Eligibility:** inspect exact installed `react`/`react-dom`, package manager, lockfile, workspaces, rendering roots,
   type packages, compiler/lint setup, framework, existing validation commands, and current minor. Accept only 19.1.x →
   19.2.x or 19.2.x → 19.3.x. Stop before 19.1, at or beyond the target, or on React Native/Expo/non-DOM renderers.
-- **Verified windows:** read hop index for floor, target patch, reviewed patches, and maintenance trigger. Resolve
-  actual start and target patches. If start predates the floor or target resolves later, pin the verified target or
-  review every intervening official patch, add changes to coverage, and record expanded evidence; otherwise stop. Never
-  claim coverage from a range.
+- **Verified windows:** read hop index for floor, target, reviewed patches, and trigger. Resolve actual start/target
+  patches. Within the window, proceed. Later target: pin the verified target or review every intervening patch, add to
+  coverage, record evidence. Older start: review every intervening patch, add to coverage, record evidence, or stop.
+  Never claim coverage from a range.
 - **Effective runtime and framework:** enumerate every resolved `react`/`react-dom` copy per affected workspace and
   server/client root. Stop on a second copy, non-target copy, workspace on another minor, or mixed server/client
   pairing. Do not use overrides, forced resolutions, or peer overrides. Scope to one workspace or all sharing the copy.

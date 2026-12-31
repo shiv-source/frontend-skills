@@ -19,7 +19,7 @@ trigger matches:
   documented fixes, action wording → [runtime-compatibility.md](runtime-compatibility.md)
 - `R19.3-05/06/12`, Trusted Types, CSP nonce/import maps, SSR/data boundary, RSC/Server Actions security or transport →
   [security.md](security.md)
-- Deprecation or removal timing, old wording/API handoff, no new runtime removals in this window →
+- Deprecated or removed APIs, replacement timing, deferred handoff, no new runtime removals in this window →
   [deprecations-and-removals.md](deprecations-and-removals.md)
 - Any `R19.3-NN` closeout, deferred APIs or non-goals → [coverage.md](coverage.md)
 

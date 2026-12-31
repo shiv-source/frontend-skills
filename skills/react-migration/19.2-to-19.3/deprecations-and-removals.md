@@ -14,21 +14,12 @@ broad rewrite. React 19 removals and deprecations remain owned by the React 19 u
 expand this hop into unrelated cleanup. If an existing removed or deprecated API blocks the target build or runtime
 gate, fix only the blocking use and explain it in the hop change description; otherwise record a handoff.
 
-## Wording and feature changes
-
-`useActionState` error text changed from “form state” to “action state”; this is a behavior wording change (`R19.3-11`),
-not a deprecation. Update only assertions that encode the old wording, and do not broaden error-handling changes.
-
-The stable View Transitions, Fragment Refs, `browser()`, direct Server Component Context, and new DOM surface additions
-in this window are optional feature adoption, not required migration work. Recognize them so the agent defers them;
-adoption guidance belongs to the `react` skill after the hop.
-
 ## Timing and handoff
 
-Fix now only when a deprecated or removed API blocks the target or a required gate. Deferred items use the consumer
-project's issue tracker when one exists; otherwise put them in the change description and final handoff. The skill
-creates no tracking file. Do not turn a deferred deprecation into a broad refactor, and do not leave the hop when a
-blocking warning or deprecation remains unresolved.
+Fix now only when an existing deprecated or removed API blocks the target or a required gate. Otherwise defer it: use
+the consumer project's issue tracker when one exists; otherwise put it in the change description and final handoff. The
+skill creates no tracking file. Do not turn a deferred deprecation into a broad refactor, duplicate another owner's
+compatibility or behavior instructions, or leave the hop when a blocking warning or deprecation remains unresolved.
 
 ## Sources
 

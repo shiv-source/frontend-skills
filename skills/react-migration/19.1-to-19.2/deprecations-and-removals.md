@@ -15,25 +15,12 @@ broad rewrite. React 19 removals and deprecations (for example legacy DOM APIs, 
 cleanup. If an existing removed or deprecated API blocks the target build or runtime gate, fix only the blocking use and
 explain it in the hop change description; otherwise record a handoff.
 
-## Tooling compatibility
-
-`eslint-plugin-react-hooks` v6 changes the `recommended` preset to flat config by default and keeps `recommended-legacy`
-for legacy configurations. This is a tooling compatibility shift, not a requirement to adopt new compiler-powered rules
-during the hop. Fix now only if the existing lint tool cannot install, parse, or build against the target and the change
-is required to pass. Use the legacy preset only as a temporary compatibility choice, not as a permanent diagnostic
-suppress. Optional rule adoption and React Compiler upgrades are separate tasks.
-
-## Prerender compatibility
-
-The `react-dom/static` prerender return-shape change is a required compatibility fix for existing callers (`R19.2-06`),
-not a deprecation. Update existing callers for the documented return shape during the hop; adopting the new resume and
-partial pre-rendering APIs is deferred.
-
 ## Timing and handoff
 
-Deferred deprecations use the consumer project's issue tracker when one exists; otherwise put them in the change
-description and final handoff. The skill creates no tracking file. Do not turn a deferred deprecation into a broad
-refactor, and do not start the next hop while a blocking deprecation or warning remains unresolved.
+Fix now only when an existing deprecated or removed API blocks the target or a required gate. Otherwise defer it: use
+the consumer project's issue tracker when one exists; otherwise put it in the change description and final handoff. The
+skill creates no tracking file. Do not turn a deferred deprecation into a broad refactor, duplicate another owner's
+compatibility or tooling instructions, or start the next hop while a blocking deprecation or warning remains unresolved.
 
 ## Sources
 
