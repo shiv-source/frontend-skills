@@ -7,41 +7,47 @@
 - Security-surface triage hits CSP, nonces, Trusted Types, untrusted HTML, SSR state serialization, or server/client
   data boundaries, or a `R19.3-05`, `R19.3-06`, or `R19.3-12` trigger appears.
 
+## Advisory preflight
+
+Before the step, inventory `react-server-dom-webpack`, `react-server-dom-parcel`, and `react-server-dom-turbopack` and
+check React advisories. CVE-2025-55182 (RCE) is fixed in 19.0.1/19.1.2/19.2.1; CVE-2025-55183, CVE-2025-55184,
+CVE-2025-67779, and CVE-2026-23864 are fixed in 19.0.4, 19.1.5, and 19.2.4 (earlier patches were incomplete). Patch
+immediately, even within the same minor; never treat a vulnerable start as a normal step. Framework users must also
+apply the framework advisory version.
+
 ## Mandatory triage
 
-Inventory CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization,
-and server/client data boundaries before applying the step. Configuration outside application code counts, including
-CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can
-pass.
+Inventory CSP headers/nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization, and
+server/client data boundaries. Config outside app code counts (CDN, proxy, server, framework); unknown counts as
+present. Complete relevant checks before the gate.
 
 ## Trusted Types and HTML (R19.3-05)
 
-React 19.3 passes `TrustedHTML`, `TrustedScript`, and `TrustedScriptURL` values through without string coercion, so a
-page enforcing `Content-Security-Policy: require-trusted-types-for 'script'` can validate values created by its Trusted
-Types policies. Affected surfaces are Trusted Types policies, `dangerouslySetInnerHTML`, HTML injection sinks, and
-SSR/client data boundaries. Verify the policy creates trusted values, React receives and forwards them without coercion,
-and raw or untrusted HTML never reaches an injection sink. Keep sanitization in the policy; this change does not make
-untrusted HTML safe and does not justify adopting a new security feature during the step.
+React 19.3 passes `TrustedHTML`, `TrustedScript`, and `TrustedScriptURL` through without string coercion for Trusted
+Types CSP pages. Verify policies create trusted values, React forwards them, and raw/untrusted HTML never reaches an
+injection sink. Sanitization stays in the policy; this does not make untrusted HTML safe or justify adding a new policy
+during the step.
 
 ## CSP nonces and hydration (R19.3-06)
 
 React 19.3 adds nonces to rendered import maps and fixes a false-positive hydration mismatch on `nonce` attributes.
-Inventory nonce generation and propagation outside app code, verify script/style/import-map outputs and hydration
-routes, and confirm server/client nonce consistency. Do not suppress legitimate hydration warnings; distinguish the
-fixed false positive from a real mismatch.
+Inventory nonce generation/propagation outside app code, verify script/style/import-map outputs and hydration routes,
+and confirm server/client nonce consistency. Do not suppress legitimate warnings; distinguish the fixed false positive
+from a real mismatch.
 
 ## RSC, Server Functions, and cutover (R19.3-12)
 
-If Server Components or Server Functions are present, confirm published framework support for exact target patch 19.3.1
-and matching server/client RSC runtimes. The verified window includes hardening and transport protocol improvements;
-test payloads, errors (including `Error.cause`/`AggregateError.errors` transport), and Server Function paths, and do not
-deploy mixed server/client patch levels. Verify serialized SSR state is minimal, escaped when hand-built, and free of
-secrets, tokens, or unfiltered user data. Server renderer, client assets, and cached HTML must cut over together; if
-deployment cannot guarantee this, block the step.
+If RSC is present, confirm framework support for exact target 19.3.1 and matching server/client runtimes. The window
+includes the advisories above, hardening/transport improvements, and `Error.cause`/`AggregateError.errors` transport;
+test payloads, errors, and Server Function round-trips; never mix server/client patches. Verify serialized SSR state is
+minimal/escaped and free of secrets, and that server renderer, client assets, and cached HTML cut over together; block
+otherwise.
 
 ## Sources
 
 - [React 19.3 release post](https://react.dev/blog/2026/09/09/react-19-3) (accessed 2026-12-31).
-- [`dangerouslySetInnerHTML` reference](https://react.dev/reference/react-dom/components/common) (accessed 2026-12-31).
-- [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md) (accessed 2026-12-31).
+- [Critical RSC vulnerability](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components)
+  and
+  [RSC DoS/source exposure](https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components)
+  (accessed 2026-12-31).
 - [React 19.3.1 release](https://github.com/react/react/releases/tag/v19.3.1) (accessed 2026-12-31).

@@ -8,17 +8,17 @@
 
 ## Mandatory routine
 
-1. **Preconditions:** run project check; confirm window, runtime/framework, baseline (may be red), security triage
-   (unknown present). Start at 18.3.1 warnings; stop on mixed/non-target copies, missing framework support/upgrade, or
-   unverified window.
+1. **Preconditions:** run project check; confirm window, runtime/framework, baseline (may be red), security/advisory
+   triage (unknown present). Start at 18.3.1 warnings; stop on mixed/non-target copies, missing framework
+   support/upgrade, or unverified window.
 2. **Apply step only:** set React/React DOM/types and lockfile to 19.0.9 (or pinned patch); tooling changes only under
    tooling boundary; no feature adoption/cleanup.
 3. **Rows:** complete applicable `R19.0-NN` actions and classify every ID in `coverage.md`.
 4. **Verification floor:** existing checks plus TS typecheck, prod build, dev Strict Mode warnings, prod client path,
    streaming SSR+hydration. New errors/warnings/mismatches block.
 5. **Security gate:** complete `security.md` checks for present surfaces; config outside app code counts.
-6. **Closeout:** give every `R19.0-NN` a disposition in `coverage.md`; deferred deprecations go to tracker/ change
-   description/handoff, no tracking file. Verify release-validation; accept, ship, or revert.
+6. **Closeout:** give every `R19.0-NN` a disposition in `coverage.md`; deferred deprecations go to tracker/change
+   description/handoff. Verify release-validation; accept, ship, or revert.
 
 ## Row actions
 

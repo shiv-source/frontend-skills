@@ -263,9 +263,10 @@ only then does the next step begin.
 
 ### Security triage
 
-Every step begins with a mandatory security-surface inventory: CSP headers and nonces, Trusted Types, untrusted HTML or
-`dangerouslySetInnerHTML`, SSR state serialization, and server/client data boundaries. Configuration outside application
-code counts. Unknown counts as present.
+Every step begins with security/advisory preflight: check React and `react-server-dom-*` advisories and patch vulnerable
+RSC packages before the step, even within the same minor. Then inventory CSP headers and nonces, Trusted Types,
+untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization, and server/client data boundaries. Configuration
+outside application code counts. Unknown counts as present.
 
 When any surface is present, the checklist requires the relevant `security.md` checks before the gate can pass. Security
 work cannot depend on the agent noticing a warning or already knowing that a deployment configuration exists.

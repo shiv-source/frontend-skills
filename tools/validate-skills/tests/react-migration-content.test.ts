@@ -6,10 +6,35 @@ import { fileURLToPath } from 'node:url'
 
 const repoRoot = fileURLToPath(new URL('../../..', import.meta.url))
 const skillRoot = path.join(repoRoot, 'skills', 'react-migration')
+const steps = ['18.3-to-19.0', '19.0-to-19.1', '19.1-to-19.2', '19.2-to-19.3'] as const
 
 function read(relativePath: string): string {
   return fs.readFileSync(path.join(skillRoot, relativePath), 'utf8')
 }
+
+test('security preflight covers RSC advisories and emergency patching', () => {
+  const skill = read('SKILL.md')
+  assert.match(skill, /react-server-dom-\*/)
+  assert.match(skill, /advisories?/i)
+  assert.match(skill, /before (the|any) step/i)
+
+  const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
+  for (const cve of ['CVE-2025-55182', 'CVE-2025-55183', 'CVE-2025-55184', 'CVE-2025-67779', 'CVE-2026-23864']) {
+    assert.ok(research.includes(cve), `research must mention ${cve}`)
+  }
+  assert.match(research, /critical-security-vulnerability-in-react-server-components/)
+  assert.match(research, /denial-of-service-and-source-code-exposure-in-react-server-components/)
+
+  for (const step of steps) {
+    assert.match(read(`${step}/checklist.md`), /security\/advisory\s+triage/i)
+    const security = read(`${step}/security.md`)
+    assert.match(security, /CVE-2025-55182/)
+    for (const version of ['19.0.4', '19.1.5', '19.2.4']) {
+      assert.ok(security.includes(version), `${step}/security.md must name fixed version ${version}`)
+    }
+    assert.match(security, /react-server-dom-(webpack|parcel|turbopack)/)
+  }
+})
 
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')

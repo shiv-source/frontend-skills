@@ -10,7 +10,7 @@ description:
 **Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Upgrades: React 18.3.x →
 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x.
 
-Apply one step at a time; keep failures attributable to one release; do not combine steps, adoption, or cleanup.
+Do one step at a time; keep failures attributable to one release; do not combine steps, adoption, or cleanup.
 
 ## Project check
 
@@ -47,8 +47,8 @@ Load `SKILL.md`, the current step `index.md`, then `checklist.md`. Allowed worki
 | Scope, API, coverage audit | `index.md` + `coverage.md`; add `checklist.md` for gate |
 
 Concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, `deprecations-and-removals.md`, and
-`new-features.md`. Load one at a time when triggered, never all by default. An unmatched trigger goes to `coverage.md`
-or stops for triage. Never load multiple reference sets in one task.
+`new-features.md`. Load one when triggered, never all by default. An unmatched trigger goes to `coverage.md` or stops.
+Never load multiple sets in one task.
 
 ## Route the task
 
@@ -77,9 +77,10 @@ checklist and coverage.
 
 ### Security triage
 
-Every step starts with an inventory: CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`,
-SSR state serialization, and server/client data boundaries. Configuration outside app code counts; unknown counts as
-present. If present, complete the relevant `security.md` checks before the gate can pass.
+Every step starts with security/advisory preflight: check `react-server-dom-*` advisories and patch vulnerable packages
+before the step, even same-minor; then inventory CSP/nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`,
+SSR state serialization, and data boundaries. Config outside app code counts; unknown is present. Complete them before
+the gate.
 
 ### Verification floor and rendering modes
 
