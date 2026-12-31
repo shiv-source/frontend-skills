@@ -32,6 +32,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Check for newer package versions and open issues
-        run: pnpm run check:releases -- --create-issues
+        run: pnpm run validate:manifest -- --create-issues
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

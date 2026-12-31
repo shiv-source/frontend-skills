@@ -39,6 +39,50 @@ function options(io: ReturnType<typeof sink>, extra: Partial<ManifestCliOptions>
   return { cwd: repoRoot, stdout: io.stdout, stderr: io.stderr, fetchImpl: fakeRegistry(), ...extra }
 }
 
+interface GitHubCall {
+  url: string
+  method: string
+  headers: Headers
+  body: unknown
+}
+
+function fakeServices(
+  registryOverrides: Record<string, string[]> = {},
+  existingIssues: unknown[] = [],
+): {
+  fetchImpl: typeof fetch
+  githubCalls: GitHubCall[]
+  registryCalls: string[]
+} {
+  const registry = fakeRegistry(registryOverrides)
+  const githubCalls: GitHubCall[] = []
+  const registryCalls: string[] = []
+  let nextIssue = 42
+  const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    if (url.startsWith('https://registry.npmjs.org/')) {
+      registryCalls.push(url)
+      return registry(input, init)
+    }
+    const method = init?.method ?? 'GET'
+    const headers = new Headers(init?.headers)
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    githubCalls.push({ url, method, headers, body })
+    if (url.includes('/issues?')) return new Response(JSON.stringify(existingIssues), { status: 200 })
+    if (url.includes('/labels/version-watch') && method === 'GET') {
+      return new Response(JSON.stringify({ name: 'version-watch' }), { status: 200 })
+    }
+    if (url.endsWith('/issues') && method === 'POST') {
+      return new Response(JSON.stringify({ number: nextIssue++ }), { status: 201 })
+    }
+    if (url.endsWith('/labels') && method === 'POST') {
+      return new Response(JSON.stringify({ name: 'version-watch' }), { status: 201 })
+    }
+    return new Response(JSON.stringify({ message: 'unexpected' }), { status: 500 })
+  }) as typeof fetch
+  return { fetchImpl, githubCalls, registryCalls }
+}
+
 function copyRepo(t: TestContext): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-cli-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
@@ -62,6 +106,7 @@ test('--help prints text usage and exits 0', async () => {
   assert.equal(code, 0)
   assert.match(io.out(), /--text/)
   assert.match(io.out(), /--fail-on-outdated/)
+  assert.match(io.out(), /--create-issues/)
   assert.match(io.out(), /--write/)
   assert.equal(io.err(), '')
 })
@@ -164,6 +209,144 @@ test('missing manifest produces a JSON error report and exits 1', async (t) => {
   const report = JSON.parse(io.out()) as Record<string, any>
   assert.equal(report.valid, false)
   assert.ok(report.errors.some((error: string) => /frontend-skills-lock\.json/.test(error)))
+})
+
+test('--create-issues creates one issue per react target version', async () => {
+  const io = sink()
+  const { fetchImpl, githubCalls } = fakeServices({ react: ['19.3.1', '19.3.2', '19.4.0', '20.0.0'] })
+  const code = await runCli(
+    ['--create-issues'],
+    options(io, {
+      fetchImpl,
+      env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    }),
+  )
+  assert.equal(code, 0, io.err())
+  const report = JSON.parse(io.out()) as Record<string, any>
+  assert.deepEqual(report.issues, { created: [42, 43, 44], skipped: [] })
+  const posts = githubCalls.filter((call) => call.method === 'POST' && call.url.endsWith('/issues'))
+  assert.equal(posts.length, 3)
+  assert.ok(
+    posts.some((call) => JSON.stringify(call.body).includes('react') && JSON.stringify(call.body).includes('20.0.0')),
+  )
+  assert.equal(
+    githubCalls.some((call) => call.headers.get('authorization') === 'Bearer secret-token'),
+    true,
+  )
+})
+
+test('--create-issues combines lockstep group packages at the same target version', async () => {
+  const io = sink()
+  const overrides = Object.fromEntries(
+    [
+      'tailwindcss',
+      '@tailwindcss/cli',
+      '@tailwindcss/postcss',
+      '@tailwindcss/turbopack',
+      '@tailwindcss/vite',
+      '@tailwindcss/webpack',
+    ].map((name) => [name, ['4.3.5', '4.3.6']]),
+  )
+  const { fetchImpl, githubCalls } = fakeServices(overrides)
+  const code = await runCli(
+    ['--create-issues'],
+    options(io, {
+      fetchImpl,
+      env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    }),
+  )
+  assert.equal(code, 0, io.err())
+  const report = JSON.parse(io.out()) as Record<string, any>
+  assert.deepEqual(report.issues, { created: [42], skipped: [] })
+  const posts = githubCalls.filter((call) => call.method === 'POST' && call.url.endsWith('/issues'))
+  assert.equal(posts.length, 1)
+  const body = String((posts[0].body as Record<string, unknown>).body)
+  assert.match(body, /tailwindcss/)
+  assert.match(body, /@tailwindcss\/cli/)
+  assert.match(body, /group:tailwind@4\.3\.6/)
+})
+
+test('--create-issues dedupes open and closed markers', async () => {
+  const io = sink()
+  const { fetchImpl, githubCalls } = fakeServices({ react: ['19.3.1', '19.3.2', '20.0.0'] }, [
+    { number: 1, state: 'open', body: '<!-- version-watch:pkg:react@19.3.2 -->' },
+    { number: 2, state: 'closed', body: '<!-- version-watch:pkg:react@20.0.0 -->' },
+  ])
+  const code = await runCli(
+    ['--create-issues'],
+    options(io, {
+      fetchImpl,
+      env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    }),
+  )
+  assert.equal(code, 0)
+  const report = JSON.parse(io.out()) as Record<string, any>
+  assert.deepEqual(report.issues, {
+    created: [],
+    skipped: ['<!-- version-watch:pkg:react@19.3.2 -->', '<!-- version-watch:pkg:react@20.0.0 -->'],
+  })
+  assert.equal(
+    githubCalls.some((call) => call.method === 'POST' && call.url.endsWith('/issues')),
+    false,
+  )
+})
+
+test('--create-issues without token or repository exits 1 before any network call', async () => {
+  const io = sink()
+  const { fetchImpl, githubCalls, registryCalls } = fakeServices()
+  const code = await runCli(['--create-issues'], options(io, { fetchImpl, env: {} }))
+  assert.equal(code, 1)
+  const report = JSON.parse(io.out()) as Record<string, any>
+  assert.equal(report.valid, false)
+  assert.ok(report.errors.some((error: string) => /GITHUB_TOKEN/.test(error)))
+  assert.deepEqual(report.issues, { created: [], skipped: [] })
+  assert.equal(githubCalls.length, 0)
+  assert.equal(registryCalls.length, 0)
+})
+
+test('--create-issues creates nothing when validation fails', async (t) => {
+  const root = copyRepo(t)
+  const pkgPath = path.join(root, 'package.json')
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as Record<string, any>
+  pkg.devDependencies.react = '19.3.1'
+  fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
+  const io = sink()
+  const { fetchImpl, githubCalls } = fakeServices({ react: ['19.3.1', '19.3.2'] })
+  const code = await runCli(
+    ['--create-issues'],
+    options(io, {
+      cwd: root,
+      fetchImpl,
+      env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    }),
+  )
+  assert.equal(code, 1)
+  const report = JSON.parse(io.out()) as Record<string, any>
+  assert.equal(report.valid, false)
+  assert.deepEqual(report.issues, { created: [], skipped: [] })
+  assert.equal(githubCalls.length, 0)
+})
+
+test('--create-issues creates nothing when freshness fails', async () => {
+  const io = sink()
+  const { fetchImpl, githubCalls } = fakeServices()
+  const failing = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+    if (url.startsWith('https://registry.npmjs.org/')) return new Response('down', { status: 503 })
+    return fetchImpl(input, init)
+  }) as typeof fetch
+  const code = await runCli(
+    ['--create-issues'],
+    options(io, {
+      fetchImpl: failing,
+      env: { GITHUB_TOKEN: 'secret-token', GITHUB_REPOSITORY: 'owner/repo' },
+    }),
+  )
+  assert.equal(code, 1)
+  const report = JSON.parse(io.out()) as Record<string, any>
+  assert.equal(report.checks.freshness.ok, false)
+  assert.deepEqual(report.issues, { created: [], skipped: [] })
+  assert.equal(githubCalls.length, 0)
 })
 
 test('--write runs the sync command then validates', async (t) => {

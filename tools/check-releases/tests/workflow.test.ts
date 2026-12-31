@@ -37,12 +37,12 @@ test('release watch checks out without credentials and sets up Node from .nvmrc'
   assert.equal(workflow.jobs['release-watch']['timeout-minutes'], 15)
 })
 
-test('release watch installs and invokes check:releases with the workflow token', () => {
+test('release watch installs and invokes validate:manifest with the workflow token', () => {
   const workflow = loadWorkflow()
   const steps: Array<Record<string, any>> = workflow.jobs['release-watch'].steps
   assert.ok(steps.some((step) => String(step.uses ?? '').startsWith('pnpm/action-setup@')))
   const install = steps.find((step) => step.run === 'pnpm install --frozen-lockfile')
-  const check = steps.find((step) => step.run === 'pnpm run check:releases -- --create-issues')
+  const check = steps.find((step) => step.run === 'pnpm run validate:manifest -- --create-issues')
   assert.ok(install)
   assert.ok(check)
   assert.equal(check.env.GITHUB_TOKEN, '${{ secrets.GITHUB_TOKEN }}')

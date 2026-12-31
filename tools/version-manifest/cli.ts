@@ -2,8 +2,10 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { CliOptions, CliStream } from '../shared/cli.ts'
+import { createIssue, ensureLabel, listExistingIssues } from '../shared/github-issues.ts'
 import { fetchPackageVersions } from '../shared/npm-registry.ts'
 import { analyzePackageFreshness, type PackageFreshness } from '../shared/package-freshness.ts'
+import { issueMarker, planFreshnessIssues, type ExistingIssue } from '../shared/release-issues.ts'
 import { loadLock, type FrontendSkillsLock } from '../shared/version-manifest.ts'
 import { expectedDepsPackageJson, validateDepsWorkspace, validateRootLockfile } from './deps.ts'
 import { validateDocDrift } from './drift.ts'
@@ -14,25 +16,34 @@ interface ParsedArgs {
   write: boolean
   text: boolean
   failOnOutdated: boolean
+  createIssues: boolean
   help: boolean
 }
 
-const USAGE = `Usage: pnpm run validate:manifest -- [--text] [--fail-on-outdated] [--write]
+const USAGE = `Usage: pnpm run validate:manifest -- [--text] [--fail-on-outdated] [--create-issues] [--write]
 
 Options:
   --text              Print a human-readable checklist instead of JSON
   --fail-on-outdated  Exit 1 when tracked packages are behind npm
+  --create-issues     Open deduplicated GitHub issues for detected updates
   --write             Regenerate tools/verify-examples/deps/ and reinstall the workspace
   --help              Show this help message
 `
 
 /** Parse CLI flags; return null after reporting an invalid argument. */
 function parseCliArgs(argv: string[], stderr: CliStream): ParsedArgs | null {
-  const parsed: ParsedArgs = { write: false, text: false, failOnOutdated: false, help: false }
+  const parsed: ParsedArgs = {
+    write: false,
+    text: false,
+    failOnOutdated: false,
+    createIssues: false,
+    help: false,
+  }
   for (const arg of argv) {
     if (arg === '--write') parsed.write = true
     else if (arg === '--text') parsed.text = true
     else if (arg === '--fail-on-outdated') parsed.failOnOutdated = true
+    else if (arg === '--create-issues') parsed.createIssues = true
     else if (arg === '--help') parsed.help = true
     else if (arg.startsWith('-')) {
       stderr.write(`Unknown flag: ${arg}\n`)
@@ -92,10 +103,22 @@ export interface ManifestCliOptions extends CliOptions {
   fetchImpl?: typeof fetch
   timeoutMs?: number
   runPnpm?: CommandRunner
+  env?: Record<string, string | undefined>
 }
 
 function writeReport(report: ManifestReport, text: boolean, stdout: CliStream): void {
   stdout.write(text ? formatTextReport(report) : `${JSON.stringify(report, null, 2)}\n`)
+}
+
+/** Collect markers for candidate updates that already have an issue body. */
+function skippedMarkers(packages: readonly PackageFreshness[], existing: readonly ExistingIssue[]): string[] {
+  const existingBodies = existing.map((issue) => issue.body ?? '')
+  const markers = new Set<string>()
+  for (const pkg of packages) {
+    const key = pkg.group === undefined ? `pkg:${pkg.name}` : `group:${pkg.group}`
+    for (const update of pkg.updates) markers.add(issueMarker(key, update.version))
+  }
+  return [...markers].filter((marker) => existingBodies.some((body) => body.includes(marker))).sort()
 }
 
 /** Execute the manifest validator and dependency sync CLI. */
@@ -103,11 +126,31 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
   const cwd = options.cwd ?? process.cwd()
   const stdout = options.stdout ?? process.stdout
   const stderr = options.stderr ?? process.stderr
+  const env = options.env ?? process.env
   const args = parseCliArgs(argv, stderr)
   if (args === null) return 1
   if (args.help) {
     stdout.write(USAGE)
     return 0
+  }
+
+  let repo: string | undefined
+  let token: string | undefined
+  if (args.createIssues) {
+    token = env.GITHUB_TOKEN
+    repo = env.GITHUB_REPOSITORY
+    const missing =
+      token === undefined || token === ''
+        ? 'GITHUB_TOKEN is required with --create-issues'
+        : repo === undefined || repo === ''
+          ? 'GITHUB_REPOSITORY is required with --create-issues'
+          : null
+    if (missing !== null) {
+      const report = errorReport(missing)
+      report.issues = { created: [], skipped: [] }
+      writeReport(report, args.text, stdout)
+      return 1
+    }
   }
 
   let lock: FrontendSkillsLock
@@ -181,6 +224,37 @@ export async function runCli(argv: string[], options: ManifestCliOptions = {}): 
     packages,
     errors,
   }
+
+  if (args.createIssues) {
+    const created: number[] = []
+    const skipped: string[] = []
+    report.issues = { created, skipped }
+    if (valid && freshnessOk) {
+      try {
+        const existing = await listExistingIssues(repo as string, token as string, options.fetchImpl, options.timeoutMs)
+        skipped.push(...skippedMarkers(packages, existing))
+        const plans = planFreshnessIssues(packages, existing)
+        if (plans.length > 0) {
+          await ensureLabel(repo as string, token as string, options.fetchImpl, options.timeoutMs)
+          for (const plan of plans) {
+            const number = await createIssue(
+              repo as string,
+              token as string,
+              plan,
+              options.fetchImpl,
+              options.timeoutMs,
+            )
+            created.push(number)
+          }
+        }
+      } catch (error) {
+        report.errors.push(error instanceof Error ? error.message : String(error))
+        writeReport(report, args.text, stdout)
+        return 1
+      }
+    }
+  }
+
   writeReport(report, args.text, stdout)
   if (!valid || !freshnessOk) return 1
   if (args.failOnOutdated && outdatedCount > 0) return 1
