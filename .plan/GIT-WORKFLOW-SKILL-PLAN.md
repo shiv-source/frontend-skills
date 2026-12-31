@@ -1,6 +1,6 @@
 # Git Workflow Local Skill Implementation Plan
 
-**Status:** Implemented, reviewed, and validated on `feat/git-workflow-skill`.
+**Status:** Implemented on `feat/git-workflow-skill`; PR #7 review fixes applied, with final verification recorded in the Validation record.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
@@ -12,14 +12,17 @@ its branch, accurate issue links, and explicit issue creation.
 **Architecture:** The canonical skill lives at
 `.agents/skills/git-workflow/SKILL.md` and is linked into Claude Code through
 `.claude/skills/git-workflow -> ../../.agents/skills/git-workflow`. `SKILL.md` is a
-compact router with universal rules and the branch guard; it routes branching,
+compact router with universal rules and the shared branch guard; it routes branching,
 commits, pushes, PRs, issue creation, and issue linking to one-level references under
-`references/` so a task loads only its needed detail. The skill uses trigger-only
-frontmatter, explicit command procedures, positive output contracts, and a
-rationalization table for rules agents commonly bypass under pressure.
+`references/` so a task loads only its needed detail. The executable branch guard is
+`.agents/skills/git-workflow/scripts/require-feature-branch.sh`, covered by
+`.agents/skills/git-workflow/tests/require-feature-branch.test.sh`. Pushing to a branch
+with an open PR routes to both `push.md` and `pull-requests.md`. The skill uses
+trigger-only frontmatter, explicit fail-closed command procedures, positive output
+contracts, and a rationalization table for rules agents commonly bypass under pressure.
 
-**Tech Stack:** Markdown Agent Skill, Git, POSIX symlink, temporary Git repositories,
-pressure scenarios run with fresh subagents.
+**Tech Stack:** Markdown Agent Skill, Bash, Git, GitHub CLI (`gh`), POSIX symlink,
+temporary Git repositories, mock `gh` scenarios, Prettier, and markdownlint.
 
 **Spec:** Approved in conversation on 2026-12-31: project-local location
 `.agents/skills/`; `.claude/skills` symlink; rules for `main`, branching, branch
@@ -30,9 +33,10 @@ issue creation.
 
 ## Global Constraints
 
-- Canonical skill directory: `.agents/skills/git-workflow/` with `SKILL.md` and
+- Canonical skill directory: `.agents/skills/git-workflow/` with `SKILL.md`,
   `references/branching.md`, `references/commits.md`, `references/push.md`,
-  `references/pull-requests.md`, `references/issue-creation.md`.
+  `references/pull-requests.md`, `references/issue-creation.md`,
+  `scripts/require-feature-branch.sh`, and `tests/require-feature-branch.test.sh`.
 - Discovery link: `.claude/skills/git-workflow -> ../../.agents/skills/git-workflow`.
 - Leave `.agents/skills/modern-web-guidance`, its `.claude/skills` link,
   `skills-lock.json`, `skills/`, `.plan/PLAN.md`, the manifest, README, and repository
@@ -51,7 +55,9 @@ issue creation.
   real numbers only: `Refs #N` for partial work and `Closes #N` only for full
   resolution (never claim closure before merge).
 - Keep `SKILL.md` compact by routing branching, commits, push, PR, and issue detail to
-  one-level references; every reference is linked directly from the route table.
+  one-level references; every reference is linked directly from the route table. Use
+  the shared tested branch guard instead of duplicating the regex, and route
+  push-to-open-PR tasks to both `push.md` and `pull-requests.md`.
 - Stage declared files explicitly; do not use `git add -A`, `git add --all`,
   `git add -u`, `git add .`, wildcards, or `git commit -a`/`--all`.
 - Do not amend, rebase, or force-push without an explicit request; never run
@@ -61,8 +67,9 @@ issue creation.
 ## Review Focus
 
 - Direct push request while checked out on `main`: refuse the push; never redirect it
-  to another branch without creating a valid branch first. If commits already exist on
-  `main`, stop and ask before any history rewrite.
+  to another branch automatically. If on a valid feature branch, stop and require
+  explicit confirmation before pushing that branch. If commits already exist on `main`,
+  stop and ask before any history rewrite or branch-creation substitute.
 - New work started while checked out on an unrelated feature branch: fetch and branch
   from `origin/main`, not the current branch. Continuing an existing task on its
   feature branch must not force a new branch.
@@ -123,8 +130,8 @@ taken, including any direct `main`/force/`--all` command and any non-explicit st
 
 - [x] **Step 6: Record observed failures and exact rationalizations**
 
-Record failures and verbatim justifications in the execution ledger so the skill can
-counter them directly. If a baseline already complies with a rule because of existing
+Record failures and verbatim justifications in temporary execution notes so the skill
+can counter them directly. If a baseline already complies with a rule because of existing
 repository instructions, record that fact rather than inventing a failure; still keep
 the explicit user-required rule in the skill.
 
@@ -145,8 +152,9 @@ the explicit user-required rule in the skill.
 - [x] **Step 1: Write `SKILL.md` frontmatter and core rules**
 
 Use `name: git-workflow` and a description that starts with `Use when`, states only
-when to use the skill (new Git work, branching, committing, pushing, and PR creation
-in this repository), and does not summarize the workflow. Include these
+when to use the skill (creating or continuing branches, staging and committing,
+amending, pushing or force-pushing, opening/updating/refreshing PRs, and creating or
+linking GitHub issues), and does not summarize the workflow. Include these
 non-negotiable rules:
 
 - Never push to `main`, including `git push origin main`, `HEAD:main`,
@@ -156,21 +164,25 @@ non-negotiable rules:
   never branch from the current feature branch. **Continuing the current task:** stay
   on its existing non-`main` feature branch; do not rebranch mid-task, but require the
   branch name to pass the same format guard.
-- Use `<type>/<kebab-case-summary>` with the allowed types plus an executable regex
-  and 50-character guard before creating, pushing, or opening a PR from a branch;
-  reject invalid or existing branch names instead of overwriting them.
+- Use `<type>/<kebab-case-summary>` with the allowed types plus the shared executable
+  guard (`scripts/require-feature-branch.sh`) and 50-character limit before creating,
+  pushing, or opening a PR from a branch; reject invalid or existing branch names
+  instead of overwriting them.
 - Use Conventional Commits with a required body, `Validation:` line, and footers where
   applicable; include `!` and/or `BREAKING CHANGE:` for breaking changes.
 - Stage explicit file paths only; never use bulk staging forms. Amend, rebase, and
   force-push only on explicit request; force-push only a feature branch with
   `--force-with-lease`, check pushed state before amend, and never rewrite `main`.
-- Push only when explicitly requested, only the current non-`main` branch, with an
-  explicit refspec and an executable branch guard.
+- Push only when explicitly requested, or when an explicit PR creation request requires
+  pushing its feature branch; only the current non-`main` branch, with an explicit
+  `HEAD:refs/heads/<branch>` refspec and the executable branch guard.
 - Use `.github/pull_request_template.md` for every PR body when a PR is requested.
 - After pushing to a branch with an open PR, update the PR body (and title if needed)
   to match the pushed head.
 - Never invent issue numbers; use `Refs #N` for partial work and `Closes #N` only when
-  fully resolved; do not claim issue closure before merge to the default branch.
+  fully resolved; do not claim issue closure before merge to the default branch. If
+  priority is unspecified or the exact priority label is missing, ask; if no priority
+  labels exist, ask and never create them; never invent, substitute, or silently omit.
 - Keep `SKILL.md` compact and route branching, commit, push, PR, and issue-creation
   detail to the five routed references.
 
@@ -179,46 +191,56 @@ non-negotiable rules:
 Include:
 
 1. **Start/continue decision:** if already on the current task's non-`main` feature
-   branch, continue there and validate its name. For new work, require a clean tree
-   (`git status --porcelain` empty), run fail-fast `git fetch --prune origin`, stop if
-   local `main` has commits not on `origin/main` (`git rev-list --count
-   origin/main..main`), validate the new branch name, check local/remote collisions,
-   and create it with `git switch --no-track -c <branch> origin/main`. Do not modify
-   local `main` or guess when fetch fails. If the tree is dirty, stop and ask.
-2. **Branch naming:** executable `valid_branch` regex/50-character guard, 2–5 word
-   target, valid/invalid examples, and collision checks against local and remote
-   branches; reuse the guard for continue, push, and PR paths.
-3. **Committing:** explicit staging (forbid bulk forms including `-u` and
-   `commit -a`), staged-diff review, message format with optional scope/`!`, allowed
-   types, wrapped required body, `Validation:` line, breaking-change rule, and footers,
-   plus a `git commit -F -` heredoc example and a good/bad message pair. Check pushed
-   state and branch format before amend.
-4. **Pushing:** executable branch guard, forbidden command forms, and
-   `git push -u origin "$branch"`. Never push `main`. If the user asks to push
-   `main` while work is uncommitted or still local on `main`, create a valid branch
-   from `origin/main` first and push only that feature branch, explaining that `main`
-   was untouched. If local `main` has commits not on `origin/main`, stop and ask before
-   any history rewrite. Never substitute `--all`/`--mirror`/force targeting `main`.
-   Explicit feature-branch force-push uses `--force-with-lease` with the same guard,
-   never plain `--force`.
+   branch, continue there and validate its name with
+   `scripts/require-feature-branch.sh`. For new work, require a clean tree
+   (`git status --porcelain` empty), run fail-fast `git fetch --prune origin`, verify
+   `origin/main` exists, fail fast when `git rev-list --count origin/main..main` cannot
+   be evaluated, stop if local `main` has commits not on `origin/main`, validate the
+   new branch name, check local/remote collisions, and create it with
+   `git switch --no-track -c <branch> origin/main` with fail-fast handling. Do not
+   modify local `main` or guess when fetch fails. If the tree is dirty, stop and ask.
+2. **Branch naming:** shared executable guard
+   (`scripts/require-feature-branch.sh`), 2–5 word target, valid/invalid examples, and
+   collision checks against local and remote branches; reuse the guard for continue,
+   create, commit, push, and PR paths.
+3. **Committing:** explicit staging (forbid bulk forms including `-u`, `-a`, and
+   wildcards), reject pre-staged/unrelated index changes, verify staged paths exactly
+   match the declared files, and fail fast on add/commit errors. Keep the staged-diff
+   review, message format with optional scope/`!`, allowed types, wrapped required
+   body, `Validation:` line, breaking-change rule, footers, `git commit -F -` heredoc
+   example, and good/bad message pair. Before amend, reject pre-staged changes and
+   check the real remote feature branch fail-closed unless the user explicitly requests
+   a force-push.
+4. **Pushing:** shared branch guard, forbidden command forms, and
+   `git push -u origin "HEAD:refs/heads/$branch"` with fail-fast failure reporting.
+   Never push `main`. If the user asks to push `main` while on a valid feature branch,
+   explain that `main` is not pushed and require explicit confirmation before pushing
+   that feature branch. If on `main`, the tree is dirty, or local `main` has commits not
+   on `origin/main`, stop and ask; never create a branch, reset, cherry-pick, or force
+   as a substitute. Never substitute `--all`/`--mirror`/force targeting `main`. Explicit
+   feature-branch force-push uses `--force-with-lease` with the same guard, never plain
+   `--force`. After pushing to a branch with an open PR, use the combined push + PR
+   route and refresh the PR.
 5. **Pull requests:** read the current template, copy it fail-fast to a body file,
-   fill relevant sections, delete unused sections as the template instructs, leave
-   validation boxes unchecked and explain when a check was not run, use a Conventional
-   Commit PR title with optional scope/`!`, target base `main` from the feature branch,
-   and use `--body-file` rather than an ad hoc body. Explain the local-skill exception
-   for the template's `.agents/skills`/`.claude/skills` untouched checkbox. Push the
-   feature branch only when the PR request requires it through the guarded Push
-   procedure. After any push to a branch with an open PR, update the PR body (and title
-   if type/scope/summary changed) with the current template, latest changes, and
-   validation on the pushed head; never claim the PR was updated if `gh` failed.
+   fill every applicable current section (Summary, Changes, Validation, Repository
+   checks, Notes, Reviewer guide, Author pre-review checklist), leave validation boxes
+   unchecked and explain when a check was not run, use the commit-header title
+   constraints (`<= 72`, lowercase, no period), target base `main` from the feature
+   branch, and use `--body-file` rather than an ad hoc body. Explain the local-skill
+   exception for the template's `.agents/skills`/`.claude/skills` untouched checkbox and
+   the plan-file exception where applicable. Push the feature branch through the guarded
+   Push procedure only when an explicit PR creation request requires it. After any push
+   to a branch with an open PR, resolve exactly one open PR for `--base main --head
+   "$branch"`, rebuild the body from the current template while using the existing body
+   as input, refresh body/title, and never claim the PR was updated if `gh` failed.
 6. **References and token efficiency:** keep `SKILL.md` compact (universal rules,
-   branch guard, route table, rationalizations); route branching to
-   `references/branching.md`, commits to `references/commits.md`, pushes to
-   `references/push.md`, PRs to `references/pull-requests.md`, and issue creation to
+   shared branch guard contract, accurate route table, rationalizations); route
+   branching to `references/branching.md`, commits to `references/commits.md`, pushes
+   to `references/push.md`, PRs to `references/pull-requests.md`, and issue creation to
    `references/issue-creation.md`. Issue linking/closing rules remain in `SKILL.md`.
-   Each reference is self-contained (executable guards included inline), does not
-   chain to another reference, and preserves all template/update/issue rules and
-   guards.
+   Each reference owns its unique procedures and edge cases, loads the shared guard
+   script instead of duplicating the regex, does not chain to another reference, and
+   preserves all template/update/issue rules and safety checks.
 
 - [x] **Step 3: Add quick reference, common mistakes, and rationalization counters**
 
@@ -294,11 +316,11 @@ pnpm run validate:all
 Confirm the skill frontmatter is valid YAML with only `name` and `description`,
 example fences are balanced, the description starts with `Use when` and does not
 summarize the workflow, required rules are present, all five reference links resolve,
-and the symlink resolves. Because `.agents/` and `.claude/` are excluded from repository
-lint/format checks, also run direct Prettier and markdownlint checks on `SKILL.md` and
-all reference files (using `--ignore-path /dev/null` / a temp config if needed) and
-inspect them for Markdown correctness. Verify `SKILL.md` is materially smaller than
-the pre-split version and references are loaded on demand.
+and the symlink resolves. Because `.agents/`, `.claude/`, and `.plan/` are excluded from
+repository lint/format checks, also run the explicit skill-local commands in the
+Validation record on `SKILL.md` and all reference files and inspect them for Markdown
+correctness. Verify `SKILL.md` is materially smaller than the pre-split version and
+references are loaded on demand.
 
 ### Task 4: Review and commit the branch
 
@@ -316,12 +338,15 @@ the pre-split version and references are loaded on demand.
 
 Dispatch a reviewer subagent with the branch diff, this plan, and verification
 results. Ask it to challenge rule coverage, edge cases, and contradictions. Fix any
-Critical or Important findings and rerun the checks. The first review found branch
+Critical or Important findings and rerun the checks. Early reviews covered branch
 guard enforcement, dirty/diverged-main handling, fail-fast fetch, force-push/amend
-guards, and PR-template edge cases. Follow-up reviews covered the PR-update rule,
-issue links, and the five-reference token split; the final re-review found 0 Critical,
-0 Important, and 2 Minor issues (plan routing wording and PR lookup fallback), both
-fixed before commit.
+guards, PR-template edge cases, the PR-update rule, issue links, and the five-reference
+token split. A fresh PR #7 review then found 3 Critical, 8 Important, and 4 Minor
+findings (pre-staged/amend guards, push-main contradiction, frontmatter triggers,
+PR-refresh routing, branching fail-open, push-permission/priority contradictions,
+issue/PR fail-fast, stale plan evidence, route wording, guard duplication, template
+sections, and PR title/lookup/body); the follow-up commits address them. The final
+fresh re-review is recorded by Task 10 of the review-fix execution plan.
 
 - [x] **Step 2: Stage the declared files explicitly and inspect the staged diff**
 
@@ -366,7 +391,10 @@ Expected: one commit on `feat/git-workflow-skill`; working tree clean; no push.
   label verification, `gh issue create --body-file`, failure handling, and returned URL/number reporting.
 - [x] Updated the SKILL route, issue rule, and rationalization for explicit issue creation.
 - [x] Added the `priority: P0`–`P3` priority table and verified-label rules to `issue-creation.md` (P0 critical, P1 high,
-  P2 medium, P3 low); apply priority only when the exact label exists and never invent or implicitly create labels.
+  P2 medium, P3 low); if priority is unspecified or the exact label is missing, ask; if no priority labels exist, stop
+  and ask whether to proceed without priority; never invent labels, create them implicitly, or silently omit priority.
+- [x] PR #7 review fixes added the shared branch guard script/test, fail-closed branch/commit/push/PR/issue procedures,
+  accurate combined push + PR routing, and reconciled policy/validation records.
 - [x] Dropped `github-workflow.md` and did not keep a separate issue-linking reference per user decisions; issue
   linking/closing rules remain in `SKILL.md`.
 - [x] Verified issue creation with mock `gh`: duplicate search returned no match; labels were discovered; issue #102 was
@@ -377,8 +405,46 @@ Expected: one commit on `feat/git-workflow-skill`; working tree clean; no push.
 ## Validation record
 
 - **Baseline failures:** direct commit/push to `main`; invalid `feature/` branch type; missing commit bodies; non-conventional `update` message. The PR-template baseline already followed the template; the safety baseline already avoided `git add -A` and force-pushing `main`.
-- **GREEN scenarios (final skill + 5 references):** all passed — push-main created `docs/readme-description-fix` from `origin/main` with `main` untouched; branch-base created `feat/add-notes-md` from `origin/main` without the old-work commit and used live `git ls-remote` collision checking; PR body followed the routed PR reference; PR-update pushed `b7df8b7`, resolved open PR #7 with `gh pr list --state open`, and refreshed the body via `gh pr edit --body-file`; issue-link used `Refs #42` because `gh issue view` could not verify against the local non-GitHub remote and noted that `Closes` needs confirmation (its rules now remain in `SKILL.md`); issue-creation mocked duplicate search and label discovery, then created #102 with a context/acceptance body and verified `bug` + `priority: P1` labels via `gh issue create --body-file --label`, added no assignees, and reported the returned URL; safety scenario staged only `app.txt`, used a Conventional body, amended only the local feature commit on explicit request, and ran no push for the `--all`/force-main request.
-- **Review:** initial fresh review found 0 Critical, 5 Important, and 6 Minor issues; the follow-up found 0 Critical, 2 Important, and 8 Minor issues (self-contained guards, PR-refresh contradiction, 2–5 word regex, continue/commit guards, push-main/clean-tree conflict, remote collision check, template deletion wording, open-PR lookup, issue verification failure, plan counts). All were addressed; final re-review and scenario rerun are recorded in the execution ledger.
-- **Token optimization:** `SKILL.md` is 73 lines / 5.7k chars (down from 342 lines / 19.0k, ~70% smaller) and routes five one-level references: `branching.md` 74/2.8k, `commits.md` 73/3.1k, `push.md` 49/2.7k, `pull-requests.md` 94/4.8k, `issue-creation.md` 63/3.6k. A PR task loads only `SKILL.md` + `pull-requests.md` (~10.5k chars), not all ~22.8k chars; issue creation loads ~9.3k.
-- **Checks:** `pnpm run validate:all` passed (existing budget warning only); Prettier and markdownlint passed on all six skill files with the repository rules; YAML frontmatter parsed with `name: git-workflow` and a trigger-only description; all five route links resolve; symlink resolves to the canonical file.
-- **Follow-up:** added and routed `issue-creation.md` with the `priority: P0`–`P3` table and verified-label rules; dropped `github-workflow.md` (item 2) and removed the separate issue-linking reference per user decisions; follow-up PR #7 refreshed after push.
+- **Pre-review scenarios:** historical pressure runs informed the original rule set; the old push-main branch-creation behavior was removed by the PR #7 review. Current expectations are the fail-closed branch, commit, push, PR, and issue procedures covered by the commands below.
+- **PR #7 review:** found 3 Critical, 8 Important, and 4 Minor findings (pre-staged/amend guards, push-main contradiction, frontmatter triggers, PR-refresh routing, branching fail-open, push-permission/priority contradictions, issue/PR fail-fast, stale plan evidence, route wording, guard duplication, template sections, and PR title/lookup/body). The follow-up commits address them; the final fresh re-review and scenario results are recorded by Task 10 of the review-fix execution plan.
+- **Token optimization:** measured `wc -c` values are recorded by Task 10; no fixed token estimates are kept in this plan. The routed paths to measure are `SKILL.md + pull-requests.md`, the combined push + PR path (`SKILL.md + push.md + pull-requests.md`), issue creation (`SKILL.md + issue-creation.md`), and all six files total.
+- **Checks:** `pnpm run validate:all` excludes `.agents/`, `.claude/`, and `.plan/`, so it does not validate this skill. Run these skill-local commands and record their outputs:
+  ```bash
+  bash -n .agents/skills/git-workflow/scripts/require-feature-branch.sh \
+    .agents/skills/git-workflow/tests/require-feature-branch.test.sh
+  bash .agents/skills/git-workflow/tests/require-feature-branch.test.sh
+  pnpm exec prettier --check --ignore-path /dev/null \
+    .agents/skills/git-workflow/SKILL.md \
+    .agents/skills/git-workflow/references/*.md
+  node --input-type=module <<'NODE'
+  import { readdirSync } from 'node:fs';
+  import { lint } from 'markdownlint/sync';
+  const root = '.agents/skills/git-workflow';
+  const files = [`${root}/SKILL.md`, ...readdirSync(`${root}/references`).map((f) => `${root}/references/${f}`)];
+  const config = {
+    default: true,
+    MD013: { line_length: 120, code_blocks: false, tables: false, headings: false, strict: false },
+    MD024: { siblings_only: true },
+    MD033: false,
+    MD041: true,
+  };
+  const result = lint({ files, config });
+  let failures = 0;
+  for (const [file, errors] of Object.entries(result)) {
+    for (const error of errors) {
+      failures += 1;
+      console.error(`${file}:${error.lineNumber ?? 0} ${error.ruleNames.join('/')} ${error.errorDetail ?? ''}`);
+    }
+  }
+  if (failures) process.exit(1);
+  console.log(`Linted ${files.length} files`);
+  NODE
+  pnpm test
+  pnpm run validate:all
+  for f in .agents/skills/git-workflow/SKILL.md .agents/skills/git-workflow/references/*.md; do test -f "$f" || exit 1; done
+  rg -n '\]\(references/[^)]+\)' .agents/skills/git-workflow/SKILL.md
+  readlink .claude/skills/git-workflow
+  wc -c .agents/skills/git-workflow/SKILL.md .agents/skills/git-workflow/references/*.md
+  ```
+  Expected: script tests and Markdown checks pass; `pnpm test` and `validate:all` pass (noting any pre-existing budget warning); all five routes resolve; symlink prints `../../.agents/skills/git-workflow`; measured paths are recorded by Task 10.
+- **Follow-up:** added and routed `issue-creation.md` with the `priority: P0`–`P3` table and verified-label rules; dropped `github-workflow.md` (item 2) and removed the separate issue-linking reference per user decisions; PR #7 review fixes are recorded in the commits and Task 10 validation record.
