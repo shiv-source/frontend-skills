@@ -10,8 +10,9 @@
 ## Mandatory triage
 
 Inventory CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization,
-and server/client data boundaries before applying the hop. Configuration outside application code counts, including CDN,
-proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can pass.
+and server/client data boundaries before applying the step. Configuration outside application code counts, including
+CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can
+pass.
 
 ## RSC and Server Actions hardening (R19.1-11)
 
@@ -30,11 +31,11 @@ support and test transport and error paths when RSC applies.
 
 ## HTML, Trusted Types, and data boundaries
 
-This hop documents no new Trusted Types behavior, but a present policy still requires checking that untrusted HTML never
-reaches `dangerouslySetInnerHTML` and trusted values still pass through correctly. For server-rendered apps, verify
-serialized state is minimal, escaped when hand-built, and free of secrets, tokens, or unfiltered user data. Verify
-server and client data boundaries and that server renderer, client assets, and cached HTML cut over together; if not,
-block the hop.
+This step documents no new Trusted Types behavior, but a present policy still requires checking that untrusted HTML
+never reaches `dangerouslySetInnerHTML` and trusted values still pass through correctly. For server-rendered apps,
+verify serialized state is minimal, escaped when hand-built, and free of secrets, tokens, or unfiltered user data.
+Verify server and client data boundaries and that server renderer, client assets, and cached HTML cut over together; if
+not, block the step.
 
 ## Sources
 

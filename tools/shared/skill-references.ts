@@ -98,7 +98,7 @@ export function discoverSkillReferences(skillDir: string): SkillReferenceLayout 
     if (!isReferenceSetName(entry.name)) {
       errors.push({
         relativePath: entry.name,
-        message: `Unexpected top-level directory "${entry.name}"; expected references/ or a version hop set`,
+        message: `Unexpected top-level directory "${entry.name}"; expected references/ or a version upgrade set`,
       })
       continue
     }

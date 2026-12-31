@@ -10,8 +10,9 @@
 ## Mandatory triage
 
 Inventory CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization,
-and server/client data boundaries before applying the hop. Configuration outside application code counts, including CDN,
-proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can pass.
+and server/client data boundaries before applying the step. Configuration outside application code counts, including
+CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can
+pass.
 
 ## CSP and style nonces (R19.2-02)
 
@@ -27,15 +28,15 @@ The 19.2 patch window adds loop and cycle protections, Server Actions/Server Com
 a `FormData` regression fix, decoding performance work, and transport protocol improvements. If Server Components or
 Server Actions are present, confirm published framework support for the exact target patch and matching server/client
 RSC runtimes. Exercise form-data payloads, Server Action errors, and transport paths; do not deploy mixed patch levels
-or let a framework peer range authorize the hop. If RSC is absent, record the row not applicable with that reason.
+or let a framework peer range authorize the step. If RSC is absent, record the row not applicable with that reason.
 
 ## HTML, Trusted Types, and data boundaries
 
-This hop documents no new Trusted Types behavior, but a present Trusted Types policy still requires checking that raw
+This step documents no new Trusted Types behavior, but a present Trusted Types policy still requires checking that raw
 untrusted HTML never reaches `dangerouslySetInnerHTML` and that policies still create trusted values. For
 server-rendered apps, verify serialized state is minimal, escaped when hand-built, and free of secrets, tokens, or
 unfiltered user data. Verify server/client data boundaries and that server renderer, client assets, and cached HTML cut
-over together; if not, block the hop.
+over together; if not, block the step.
 
 ## Sources
 

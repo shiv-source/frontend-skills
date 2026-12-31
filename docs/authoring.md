@@ -85,7 +85,7 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | Skill             | Target baseline                          | Floor for current guidance                                    |
 | ----------------- | ---------------------------------------- | ------------------------------------------------------------- |
 | `react`           | React and React DOM 19.3.x               | 19.3+; route older projects to the React upgrade guide        |
-| `react-migration` | React and React DOM 19.3.x               | Below 19.3, use React migration hop guidance (prose below)    |
+| `react-migration` | React and React DOM 19.3.x               | Below 19.3, use React migration step guidance (prose below)   |
 | `nextjs`          | Next.js 16.5.x App Router                | 16.5+; Pages Router patterns are migration-only               |
 | `redux-toolkit`   | Redux Toolkit 2.17.x + React Redux 9.3.x | 2.17+ and 9.3+                                                |
 | `rtk-query`       | RTK Query in Redux Toolkit 2.17.x        | 2.17+; call out 2.15+ per-store runtime                       |
@@ -94,8 +94,8 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | `web-performance` | Stable Core Web Vitals                   | Metric definitions independent of framework versions          |
 | `debugging`       | Current stable framework/tool lines      | Use version-matched docs bundled with the installed framework |
 
-`react-migration` owns the verified 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x hop windows.
-Historical hop lines are evidence in the research note and hop files, not manifest entries; the parsed Target baseline
+`react-migration` owns the verified 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x step windows.
+Historical step lines are evidence in the research note and step files, not manifest entries; the parsed Target baseline
 cell above contains only the current manifest line.
 
 - Detect installed versions and configuration in `## Project check`; never assume the baseline. The validator requires
@@ -259,7 +259,7 @@ removed, and `pnpm run verify:examples` is a separate script — it is not folde
 ### Historical-version verification
 
 The shared example environment is pinned to the current React line (React and React DOM 19.3.1, `@types/react` 19.3.4,
-and `@types/react-dom` 19.3.0). It cannot prove behavior that existed only in React 19.1 or 19.2. Historical hop
+and `@types/react-dom` 19.3.0). It cannot prove behavior that existed only in React 19.1 or 19.2. Historical step
 verification must use a temporary workspace outside the repository with the exact starting and target versions, record
 the commands, versions, and observed results in `docs/research/react-migration.md` and the task commit body, and delete
 the workspace afterward. That evidence does not enter `frontend-skills-lock.json`, the manifest schema, the generated

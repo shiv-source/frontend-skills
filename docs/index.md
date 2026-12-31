@@ -73,7 +73,7 @@ frontend-skills-lock.json          # tracked skill package versions (single sour
 schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # nine authored skills
 skills/<name>/references/*.md      # focused, on-demand flat references
-skills/<name>/<major>.<minor>-to-<major>.<minor>/ # root-level hop set (index + parts)
+skills/<name>/<major>.<minor>-to-<major>.<minor>/ # root-level step set (index + parts)
 docs/index.md                      # this documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules

@@ -1,4 +1,4 @@
-# React 19.2 → 19.3 Hop
+# React 19.2 → 19.3 Upgrade
 
 **Version:** React 19.2.x → 19.3.x.
 
@@ -10,10 +10,10 @@ Verified window: start floor 19.2.7; target 19.3.1; reviewed 19.2.7–19.2.9 and
 invalidates the window until official notes and research/inventory/coverage/probes are updated; or pin 19.3.1. Never
 claim coverage from a range.
 
-Load `index.md` + `checklist.md` for the routine hop; load `coverage.md` at closeout. Load one concern part only when a
+Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-- Routine hop and all `R19.3-NN` mandatory actions → [checklist.md](checklist.md)
+- Routine step and all `R19.3-NN` mandatory actions → [checklist.md](checklist.md)
 - Package/type or tooling failure; tooling boundary (no R19.3 tooling ID) → [tooling-and-types.md](tooling-and-types.md)
 - `R19.3-01/02/03/04/09/10/11`, Strict Mode hydration, conditional `use`, forms, resize batching, transitions,
   documented fixes, action wording → [runtime-compatibility.md](runtime-compatibility.md)

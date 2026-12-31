@@ -4,13 +4,13 @@
 
 ## Read this when
 
-- You are deciding scope for the hop, auditing that every notable 19.1 change is classified, or closing out the hop with
-  one disposition per change ID.
+- You are deciding scope for the step, auditing that every notable 19.1 change is classified, or closing out the step
+  with one disposition per change ID.
 
 ## Change ownership and disposition
 
 At closeout assign every row one disposition: not applicable with a reason, required and done, verified, or deliberately
-deferred. This list records the canonical owner and hop treatment; it does not restate fix instructions.
+deferred. This list records the canonical owner and step treatment; it does not restate fix instructions.
 
 - **R19.1-01** (runtime-compatibility): Verify dev error/Owner Stack behavior; defer `captureOwnerStack` adoption.
 - **R19.1-02** (runtime-compatibility): Verify Suspense/hydration/streaming behavior and snapshots.
@@ -31,13 +31,13 @@ deferred. This list records the canonical owner and hop treatment; it does not r
 R19.1-07 covers `<script>`/`<template>` inside `<select>` and dialog `beforetoggle`/`toggle` events. R19.1-09 covers
 `unstable_prerender`, edge streaming, `registerServerReference`, the Parcel package, and wire-format hint changes.
 `captureOwnerStack` adoption belongs to R19.1-01 but is deferred. Recognize these only to defer them; adoption guidance
-belongs to the `react` skill after the hop.
+belongs to the `react` skill after the step.
 
 ## Explicit non-goals
 
 Do not include React 18.3 → 19.0, React 19.1 → 19.2 or 19.2 → 19.3, React 18.0–18.2 migration, framework upgrades, React
 Native/Expo/non-DOM renderers, feature adoption, optional compiler or lint-rule adoption, unrelated bug fixes,
-build/package-manager modernization, or consumer tracking files in this hop.
+build/package-manager modernization, or consumer tracking files in this step.
 
 ## Sources
 

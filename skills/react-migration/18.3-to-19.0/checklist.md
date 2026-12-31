@@ -4,21 +4,21 @@
 
 ## Read this when
 
-- You are performing or verifying the 18.3.x → 19.0.x hop.
+- You are performing or verifying the 18.3.x → 19.0.x step.
 
 ## Mandatory routine
 
 1. **Preconditions:** run project check; confirm window, runtime/framework, baseline (may be red), security triage
    (unknown present). Start at 18.3.1 dev warnings; stop on mixed/non-target copies, missing framework support/upgrade,
    or unverified window.
-2. **Apply hop only:** set React/React DOM/types and lockfile to 19.0.9 (or pinned patch); change tooling only under
+2. **Apply step only:** set React/React DOM/types and lockfile to 19.0.9 (or pinned patch); change tooling only under
    tooling boundary; no feature adoption/cleanup.
 3. **Rows:** complete applicable `R19.0-NN` actions; classify every ID in `coverage.md`.
 4. **Verification floor:** existing checks plus TS typecheck, prod build, dev Strict Mode warnings, prod client path,
    streaming SSR+hydration for SSR apps with changed surfaces. New errors/warnings/mismatches block.
 5. **Security gate:** for any present surface complete matching `security.md` checks; config outside app code counts.
 6. **Closeout/acceptance:** assign every `R19.0-NN` a disposition in `coverage.md`; deferred deprecations go to tracker/
-   change description/final handoff, no tracking file. Verify release-validation; accept, ship, or revert hop.
+   change description/final handoff, no tracking file. Verify release-validation; accept, ship, or revert step.
 
 ## Row actions
 

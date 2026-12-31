@@ -33,13 +33,13 @@ ${body}
 
 function indexDoc(links: string[], sourceUrl = 'https://react.dev/blog/2025/10/01/react-19-2'): string {
   const list = links.length > 0 ? links.map((link, index) => `- [Part ${index + 1}](${link})`).join('\n') : '- None.'
-  return `# Hop
+  return `# Upgrade
 
 **Version:** React 19.1.x → 19.2.x.
 
 ## Read this when
 
-- You need to load this hop.
+- You need to load this upgrade.
 
 ## Parts
 

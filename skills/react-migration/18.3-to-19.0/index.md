@@ -1,4 +1,4 @@
-# React 18.3 → 19.0 Hop
+# React 18.3 → 19.0 Upgrade
 
 **Version:** React 18.3.x → 19.0.x.
 
@@ -10,10 +10,10 @@ Verified window: start floor 18.3.1; target 19.0.9; reviewed 18.3.1 and 19.0.0�
 invalidates the window until official notes and research/inventory/coverage/probes are updated; or pin 19.0.9. Never
 claim coverage from a range.
 
-Load `index.md` + `checklist.md` for the routine hop; load `coverage.md` at closeout. Load one concern part only when a
+Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-- Routine hop, `R19.0-11` baseline preflight, and all `R19.0-NN` mandatory actions → [checklist.md](checklist.md)
+- Routine step, `R19.0-11` baseline preflight, and all `R19.0-NN` mandatory actions → [checklist.md](checklist.md)
 - `R19.0-08/09`, modern JSX transform, TypeScript/type errors, compiler/lint/test/build resolution →
   [tooling-and-types.md](tooling-and-types.md)
 - `R19.0-04/05/06/07`, render-error reporting, ref cleanup, StrictMode, Suspense/hydration →

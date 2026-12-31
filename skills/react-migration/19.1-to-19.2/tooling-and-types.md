@@ -21,9 +21,9 @@
 ## Tooling constraints
 
 - Existing compiler, ESLint, test, and build tools must install, parse, and build against the target. Change companion
-  tooling during the hop only when the existing tool cannot do so and the change is required to pass.
+  tooling during the step only when the existing tool cannot do so and the change is required to pass.
 - A required tool upgrade that brings unrelated diagnostics is a separate prerequisite task. React Compiler upgrades,
-  optional lint-rule adoption, package-manager changes, and build modernization stay out of the runtime hop.
+  optional lint-rule adoption, package-manager changes, and build modernization stay out of the runtime step.
 - `R19.2-05`: `eslint-plugin-react-hooks` v6 makes flat config the `recommended` default and adds opt-in compiler rules;
   `recommended-legacy` remains for legacy configs. Use a legacy preset only when required for compatibility, not as a
   permanent diagnostic suppress. Keep new compiler/lint rule adoption separate.

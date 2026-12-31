@@ -42,7 +42,7 @@ function writeIndex(root: string, version: string): void {
   writeFile(
     root,
     'skills/react-migration/19.1-to-19.2/index.md',
-    `# Hop\n\n**Version:** ${version}.\n\n## Read this when\n\n- Loading.\n\n## Sources\n\n- [React](https://react.dev) (accessed 2026-12-30).\n`,
+    `# Upgrade\n\n**Version:** ${version}.\n\n## Read this when\n\n- Loading.\n\n## Sources\n\n- [React](https://react.dev) (accessed 2026-12-30).\n`,
   )
 }
 

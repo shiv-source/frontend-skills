@@ -5,7 +5,7 @@
 ## Read this when
 
 - You are removing a legacy React or React DOM API, resolving 18.3 deprecation warnings, checking new deprecations, or
-  deciding whether to fix now or record a handoff during the 18.3 → 19.0 hop.
+  deciding whether to fix now or record a handoff during the 18.3 → 19.0 step.
 
 ## Removed legacy React APIs (R19.0-01)
 
@@ -35,7 +35,7 @@ tests to `@testing-library/react` or another supported testing approach.
 
 Fix now only when a removed or deprecated API blocks the target, build, or tests. Otherwise defer: use the consumer
 project's issue tracker when one exists; otherwise put it in the change description and final handoff. The skill creates
-no tracking file. Do not turn this hop into a broad testing or architecture rewrite, and do not duplicate runtime,
+no tracking file. Do not turn this step into a broad testing or architecture rewrite, and do not duplicate runtime,
 tooling, or security instructions owned elsewhere.
 
 ## Sources

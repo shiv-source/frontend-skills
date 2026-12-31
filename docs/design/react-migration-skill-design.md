@@ -6,23 +6,23 @@
 ## Intent
 
 Add a standalone `react-migration` skill that lets a coding agent move a web React application from React 18.3.x to
-19.0.x, then 19.0.x to 19.1.x, then 19.1.x to 19.2.x, and then 19.2.x to 19.3.x, one hop at a time.
+19.0.x, then 19.0.x to 19.1.x, then 19.1.x to 19.2.x, and then 19.2.x to 19.3.x, one step at a time.
 
-Each hop is a separate, reviewable, revertible change that passes its own gate before the next hop starts. The point is
-to keep failures attributable to one minor release instead of combining two releases, new-feature adoption, and
+Each step is a separate, reviewable, revertible change that passes its own gate before the next step starts. The point
+is to keep failures attributable to one minor release instead of combining two releases, new-feature adoption, and
 unrelated cleanup.
 
 The skill executes upgrades; it does not teach React. The `react` skill continues to own current React usage. This skill
-owns the decision procedure and the compatibility work specific to each supported hop.
+owns the decision procedure and the compatibility work specific to each supported step.
 
 ## Goals
 
-- Refuse to skip a hop or start the next one before the current one is accepted.
+- Refuse to skip a step or start the next one before the current one is accepted.
 - Make patch coverage and the React runtime that actually executes explicit.
-- Keep optional feature adoption and optional tooling changes out of a compatibility hop.
+- Keep optional feature adoption and optional tooling changes out of a compatibility step.
 - Handle deprecations without turning an upgrade into a broad refactor.
-- Give each hop a gate that works for projects whose baseline is already failing or lightly tested.
-- Load only the hop summary and the detail needed for the current step.
+- Give each step a gate that works for projects whose baseline is already failing or lightly tested.
+- Load only the step summary and the detail needed for the current step.
 - Stay evidence-backed and useful without another skill installed.
 - Leave a clean boundary for a future `nextjs-migration` skill.
 
@@ -46,35 +46,35 @@ The skill fails if it:
 - invents code edits when the release needs only a version change and regression checks;
 - hides new warnings with lint disables, snapshot rewrites, or suppressions;
 - forces a React upgrade past a framework's published support or overrides a peer constraint;
-- combines optional lint-rule adoption or compiler adoption with the runtime hop;
-- loads every hop part by default;
-- starts the next hop before the current hop is accepted or cleanly reverted.
+- combines optional lint-rule adoption or compiler adoption with the runtime step;
+- loads every step part by default;
+- starts the next step before the current step is accepted or cleanly reverted.
 
 ## Constraints
 
 - The repository skill contract applies: frontmatter, required sections, primary sources, access dates, one concern per
   file, and the 9,500-character and 500-line hard caps.
-- Hop reference sets live at the skill root, without a `references/` directory. The contract and validator must support
+- Step reference sets live at the skill root, without a `references/` directory. The contract and validator must support
   this layout without changing existing flat references.
 - The validator requires an exact set of skill directories. The skill addition, the new expected manifest, and the tests
   must land atomically so every commit passes validation.
-- The version manifest remains current-line only. Historical hop lines are evidence in the skill and research note, not
+- The version manifest remains current-line only. Historical step lines are evidence in the skill and research note, not
   package entries or release-watch targets.
 - Current-facing catalog and ownership documents must describe nine skills. Dated plans and reports remain history and
   are not rewritten.
 - The skill is web/React DOM focused. Framework-managed React is supported only when the framework and the effective
-  runtime both satisfy the hop.
+  runtime both satisfy the step.
 - The skill does not create tracking files in the consumer project. Reports and deferred work use the project's existing
   change description or issue tracker.
 
 ## Approaches considered
 
-1. **Hop reference set with an index and concern-specific parts. Chosen.** Each hop is a top-level folder. `SKILL.md`
+1. **Step reference set with an index and concern-specific parts. Chosen.** Each step is a top-level folder. `SKILL.md`
    routes to its `index.md`; the index sends the agent to only the part needed for the current step.
-2. **One file per hop.** Simplest routing and no validator change, but every hop loads all compatibility, verification,
-   deprecation, and deferred-adoption detail together. Rejected.
-3. **Shared workflow reference plus flat hop references.** Clean conceptual split, but the route table cannot load a
-   shared reference and a hop reference in one task under the exactly-once rule. Rejected.
+2. **One file per step.** Simplest routing and no validator change, but every step loads all compatibility,
+   verification, deprecation, and deferred-adoption detail together. Rejected.
+3. **Shared workflow reference plus flat step references.** Clean conceptual split, but the route table cannot load a
+   shared reference and a step reference in one task under the exactly-once rule. Rejected.
 
 ## Skill structure
 
@@ -115,27 +115,27 @@ skills/react-migration/
     coverage.md
 ```
 
-| File                           | Responsibility                                                                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SKILL.md`                     | Eligibility, installed and effective versions, baseline, one-hop procedure, rollback, release gate, and routing to hop indexes.                              |
-| `index.md`                     | Hop scope, verified version window, loading rules, and concrete triggers that select one owning part. No detailed migration rules.                           |
-| `checklist.md`                 | The mandatory routine path: preconditions, version change, required edits, targeted checks, stop conditions, closeout, and exit criteria.                    |
-| `tooling-and-types.md`         | Package resolution, type packages, compiler, lint, test, and build-tool compatibility. It is a tooling concern, not a standalone TypeScript API reference.   |
-| `runtime-compatibility.md`     | Runtime behavior that can break without an automatic edit, why it changes, affected surfaces, and how to resolve failures.                                   |
-| `security.md`                  | Security-sensitive behavior changed or exposed by the hop: CSP, nonces, Trusted Types, untrusted HTML, SSR serialization, and server/client data boundaries. |
-| `deprecations-and-removals.md` | APIs deprecated or removed by the hop, their replacement, and whether to fix now or record follow-up.                                                        |
-| `coverage.md`                  | Stable change IDs for every notable official change, its owner part and disposition, plus new features deliberately deferred until after the hop.            |
+| File                           | Responsibility                                                                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SKILL.md`                     | Eligibility, installed and effective versions, baseline, one-step procedure, rollback, release gate, and routing to step indexes.                             |
+| `index.md`                     | Step scope, verified version window, loading rules, and concrete triggers that select one owning part. No detailed migration rules.                           |
+| `checklist.md`                 | The mandatory routine path: preconditions, version change, required edits, targeted checks, stop conditions, closeout, and exit criteria.                     |
+| `tooling-and-types.md`         | Package resolution, type packages, compiler, lint, test, and build-tool compatibility. It is a tooling concern, not a standalone TypeScript API reference.    |
+| `runtime-compatibility.md`     | Runtime behavior that can break without an automatic edit, why it changes, affected surfaces, and how to resolve failures.                                    |
+| `security.md`                  | Security-sensitive behavior changed or exposed by the step: CSP, nonces, Trusted Types, untrusted HTML, SSR serialization, and server/client data boundaries. |
+| `deprecations-and-removals.md` | APIs deprecated or removed by the step, their replacement, and whether to fix now or record follow-up.                                                        |
+| `coverage.md`                  | Stable change IDs for every notable official change, its owner part and disposition, plus new features deliberately deferred until after the step.            |
 
-Future hops add one folder and one route row. They do not add branches to existing hop sets.
+Future steps add one folder and one route row. They do not add branches to existing step sets.
 
 ## Reference set rules
 
-A hop set is a top-level directory in the skill named with its version hop. It has one `index.md` and flat Markdown part
-files in the same folder.
+A step set is a top-level directory in the skill named with its version step. It has one `index.md` and flat Markdown
+part files in the same folder.
 
-- A skill may contain standalone references under `references/*.md`, root-level hop sets, or both. This skill has no
+- A skill may contain standalone references under `references/*.md`, root-level step sets, or both. This skill has no
   `references/` directory.
-- `SKILL.md` routes to entries only: a standalone reference or a hop set's `index.md`. Every entry is routed exactly
+- `SKILL.md` routes to entries only: a standalone reference or a step set's `index.md`. Every entry is routed exactly
   once. A route link to a part is invalid.
 - A set index links only to parts in its own folder, using a bare relative path with no query or fragment. It links each
   part exactly once. It cannot link to another set, a standalone reference, or a skill outside its own folder.
@@ -144,14 +144,14 @@ files in the same folder.
   unexpected files fail validation.
 - Indexes and parts are references for content checks: title, `## Read this when`, version line, final `## Sources`,
   code-fence rules, source URLs, budgets, and baseline rules.
-- The one-hop rule still applies. The index selects one concern part at a time; loading the whole set is not the
+- The one-step rule still applies. The index selects one concern part at a time; loading the whole set is not the
   default.
 - Flat references and all other skills remain valid without adopting sets.
 
 These rules are a narrow extension of the current contract. Relative links are allowed in the route table and from a set
 index to its own parts, nowhere else.
 
-## The hop model
+## The step model
 
 ### Eligibility and verified version window
 
@@ -160,17 +160,17 @@ workspaces, rendering roots, type packages, compiler and lint setup, framework, 
 current minor. Accept only 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 18.3, at
 or beyond the target, or on an unsupported renderer.
 
-Each hop declares an evidence window: the oldest supported starting patch, the verified target patch, and every official
-patch release between them that was reviewed. Version lines still use `X.Y.x`; exact patches live in the index body and
-research note.
+Each step declares an evidence window: the oldest supported starting patch, the verified target patch, and every
+official patch release between them that was reviewed. Version lines still use `X.Y.x`; exact patches live in the index
+body and research note.
 
 Resolve the actual starting and intended target patches in the project. Within the window, proceed. If the target
-resolves to a later patch, either pin the verified target for this hop or review every intervening official patch note,
+resolves to a later patch, either pin the verified target for this step or review every intervening official patch note,
 add any new change to `coverage.md`, and record the expanded evidence before proceeding. If the starting patch predates
 the window, do the same review or stop. Never claim coverage from a range alone.
 
 This skill is not covered by release watch for historical lines. Re-verification is a maintenance requirement in the
-research note and hop index: a newly published patch in a supported hop line invalidates the "verified through" claim
+research note and step index: a newly published patch in a supported step line invalidates the "verified through" claim
 until reviewed or explicitly pinned.
 
 ### Effective runtime and framework support
@@ -178,48 +178,49 @@ until reviewed or explicitly pinned.
 A declared dependency is not proof of the executing React. For each affected workspace and each server and client
 rendering root, enumerate every resolved `react` and `react-dom` copy. Stop on a second copy, a non-target copy, a
 workspace left on another minor, or a mixed server/client pairing. Do not use overrides, forced resolutions, or peer
-overrides to make the graph look correct. Scope the hop to one workspace or to every workspace that shares the React
+overrides to make the graph look correct. Scope the step to one workspace or to every workspace that shares the React
 copy.
 
 For framework-managed React, published support for the exact target line and patch is required. A peer range can reject
-a hop but cannot authorize one. Verify that both server and client rendering use the target React runtime; if the
+a step but cannot authorize one. Verify that both server and client rendering use the target React runtime; if the
 framework pins, vendors, or patches a different runtime, or if the target requires a framework upgrade, stop. A future
 `nextjs-migration` skill owns framework upgrades and prerequisites; the fallback here is the published-support and
 effective-resolution check.
 
 Type packages are chosen by published compatibility with the target runtime, not by matching runtime patch numbers.
 React Compiler, lint plugins, testing tools, and other companions must still install, parse, and build against the
-target before the hop starts.
+target before the step starts.
 
 ### Tooling boundary
 
-Change companion tooling during a runtime hop only when the existing tool cannot install, parse, or build against the
-target, and include it in the hop only if it is required to pass. A required tool upgrade that brings unrelated
-diagnostics is a separate prerequisite task before the runtime hop. React Compiler upgrades and optional lint-rule
-adoption are separate tasks after or before the hop, never mixed into it. New diagnostics are tracked with their owner,
+Change companion tooling during a runtime step only when the existing tool cannot install, parse, or build against the
+target, and include it in the step only if it is required to pass. A required tool upgrade that brings unrelated
+diagnostics is a separate prerequisite task before the runtime step. React Compiler upgrades and optional lint-rule
+adoption are separate tasks after or before the step, never mixed into it. New diagnostics are tracked with their owner,
 not suppressed to make the gate pass.
 
 ### Baseline, gate, and closeout
 
-Every hop follows the same sequence:
+Every step follows the same sequence:
 
 1. **Record a baseline, not necessarily a green one.** Record the checkout state, exact versions, commands, exit codes,
    and a normalized list of existing failures and warnings. The baseline may be red. The gate compares against this
-   record, so pre-existing failures do not block a hop but new ones do.
-2. **Apply only the hop.** Move the React package set to the verified target and update the lockfile. Make only tooling
+   record, so pre-existing failures do not block a step but new ones do.
+2. **Apply only the step.** Move the React package set to the verified target and update the lockfile. Make only tooling
    and type changes allowed by the tooling boundary. Do not change passing code or adopt features.
 3. **Resolve compatibility within scope.** Use failed commands, changed behavior, and warnings as the boundary. Load the
    owning detail part for diagnosis, apply required fixes, and return to the checklist. Do not expand into passing code.
-4. **Run the verification floor and hop checks.** Use the project's commands where they exist and the minimum floor
+4. **Run the verification floor and step checks.** Use the project's commands where they exist and the minimum floor
    where they do not. Compare failures and warnings with the baseline. Snapshot changes pass only when each difference
-   is reviewed and explained by the hop's documented behavior changes.
+   is reviewed and explained by the step's documented behavior changes.
 5. **Close out against coverage.** Load `coverage.md` and assign every change ID one disposition: not applicable with a
-   reason, required and done, verified, or deliberately deferred. A hop cannot pass with an unclassified item. Deferred
+   reason, required and done, verified, or deliberately deferred. A step cannot pass with an unclassified item. Deferred
    deprecations use the project's issue tracker when one exists; otherwise they go in the change description and final
    handoff. The skill creates no tracking file.
-6. **Accept, ship, or revert this hop.** The hop is one change set on a recorded baseline. Verify it in the environment
-   the project treats as release validation before the next hop starts. Any failed gate, unresolved new warning, or
-   failed release check triggers the rollback path below. Never start the next hop while this one is unresolved.
+6. **Accept, ship, or revert this step.** The step is one change set on a recorded baseline. Verify it in the
+   environment the project treats as release validation before the next step starts. Any failed gate, unresolved new
+   warning, or failed release check triggers the rollback path below. Never start the next step while this one is
+   unresolved.
 
 ### Verification floor and rendering modes
 
@@ -230,7 +231,7 @@ The project's existing checks run first. If a check is missing, the minimum floo
 - a development Strict Mode render or interaction with console warnings captured;
 - a production client render or critical user path;
 - for server-rendered apps, streaming SSR plus hydration, including a route using each changed surface;
-- the hop-specific checks in its checklist.
+- the step-specific checks in its checklist.
 
 If no executable runtime check can be run, stop. A build and a test suite alone do not prove a runtime migration. New
 errors, new warnings, and previously absent hydration mismatches block the gate. Third-party warnings introduced by the
@@ -239,24 +240,24 @@ pass.
 
 For server-rendered apps, the server renderer, client bundle, and any pre-rendered or cached HTML must cut over
 together. A mixed-version deployment is invalid, and caches holding HTML from the prior version must be versioned,
-purged, or bypassed during cutover. If the deployment process cannot guarantee this, the hop is blocked.
+purged, or bypassed during cutover. If the deployment process cannot guarantee this, the step is blocked.
 
 ### Rollback lifecycle
 
-Rollback acts on the whole hop, including lockfile, configuration, generated files, and reviewed snapshots.
+Rollback acts on the whole step, including lockfile, configuration, generated files, and reviewed snapshots.
 
-- **Before merge:** restore the recorded baseline and remove the complete hop diff without touching unrelated
+- **Before merge:** restore the recorded baseline and remove the complete step diff without touching unrelated
   working-tree changes. A dirty baseline must be captured as a commit or patch before editing.
 - **After merge:** revert the whole change set with version control. Do not hand-edit a reverse migration.
 - **After deployment:** restore server renderer, client assets, and caches as one unit to the prior accepted version. A
   partial rollback is a failed migration.
 
-No rollback path may overwrite unrelated work. A hop is accepted only after its chosen release verification passes; only
-then does the next hop begin.
+No rollback path may overwrite unrelated work. A step is accepted only after its chosen release verification passes;
+only then does the next step begin.
 
 ### Security triage
 
-Every hop begins with a mandatory security-surface inventory: CSP headers and nonces, Trusted Types, untrusted HTML or
+Every step begins with a mandatory security-surface inventory: CSP headers and nonces, Trusted Types, untrusted HTML or
 `dangerouslySetInnerHTML`, SSR state serialization, and server/client data boundaries. Configuration outside application
 code counts. Unknown counts as present.
 
@@ -279,13 +280,13 @@ a pass condition. If a detail part needs a new mandatory step, the checklist and
 
 New APIs are named only so the agent can recognize and defer them. Adoption guidance belongs to `react`.
 
-## Loading one hop
+## Loading one step
 
-Load `SKILL.md` and the current hop's `index.md`, then load the checklist. The allowed working sets are:
+Load `SKILL.md` and the current step's `index.md`, then load the checklist. The allowed working sets are:
 
 | Need                                                      | Load                                                                          |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Perform or verify the hop                                 | `index.md` plus `checklist.md`                                                |
+| Perform or verify the step                                | `index.md` plus `checklist.md`                                                |
 | A checklist escalation key matches                        | Return to `index.md`, then add exactly one owning concern part                |
 | Decide scope, check a proposed new API, or audit coverage | `index.md` plus `coverage.md`; add `checklist.md` when making a gate decision |
 
@@ -294,10 +295,10 @@ The concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `secur
 owning part. A checklist item carries the change ID or trigger as text, not a link. An unmatched trigger goes to
 `coverage.md` or stops for triage; the agent does not guess by loading several parts.
 
-A routine hop loads the index and checklist. Detail parts load sequentially when triggered and are not kept together by
-default. Closeout always loads `coverage.md`. Loading more than one hop set in one task is never allowed.
+A routine step loads the index and checklist. Detail parts load sequentially when triggered and are not kept together by
+default. Closeout always loads `coverage.md`. Loading more than one step set in one task is never allowed.
 
-## Hop boundaries
+## Step boundaries
 
 The 18.3-to-19.0 set covers the React 19 breaking-change and warning baseline: removed legacy React and React DOM APIs,
 new deprecations, render error reporting, ref-as-prop and cleanup behavior, StrictMode changes, Suspense/hydration
@@ -322,7 +323,7 @@ The 19.2-to-19.3 set covers only the 19.3 delta. Initial source review shows str
 during hydration, the warning for invalid `use` placement, form reset and submit event behavior, and resize-event
 batching. Stable View Transitions, fragment refs, and direct Context rendering in Server Components are defer-only
 unless a compatibility failure points to them. Trusted Types pass-through is the security-relevant behavior to verify;
-it does not justify adopting a new security feature during the hop.
+it does not justify adopting a new security feature during the step.
 
 These lists are hypotheses for implementation research. The implementation verifies each item against official release
 notes, the full changelog, and relevant reference pages across the declared patch window. If a release has no required
@@ -331,11 +332,11 @@ change, so a restriction cannot hide in an unread part.
 
 ## Context efficiency
 
-Working targets are at most 8,000 characters for `SKILL.md`, 2,000 per hop index, 4,000 for the checklist, and 3,000 per
-detail part. These are review guidelines, not new validator limits; the repository hard caps remain 9,500 characters and
-500 lines per file and apply to every index and part.
+Working targets are at most 8,000 characters for `SKILL.md`, 2,000 per step index, 4,000 for the checklist, and 3,000
+per detail part. These are review guidelines, not new validator limits; the repository hard caps remain 9,500 characters
+and 500 lines per file and apply to every index and part.
 
-A routine hop loads the skill, index, and checklist. The concern parts are sequential and conditional, and coverage is
+A routine step loads the skill, index, and checklist. The concern parts are sequential and conditional, and coverage is
 added at closeout. Depth comes from specific failure modes, checks, and decision boundaries, not a feature catalog. Code
 snippets appear only where a source change is genuinely required, and then as short migration diffs.
 
@@ -374,12 +375,12 @@ each commit because the latter is not part of the former.
 
 `react-migration` is added to the `skills` array only for current manifest packages at least one of its version lines
 cites, including the React runtime and type packages and any other exact version it names. It is not added to every
-package that mentions React. Hop version lines use `X.Y.x`, which the drift checker ignores; any exact version in a
+package that mentions React. Step version lines use `X.Y.x`, which the drift checker ignores; any exact version in a
 checked version line must be a verified version for this skill in the manifest.
 
 The version-gate table in `docs/authoring.md` shows only the current manifest line in its parsed column; the supported
-hop lines are described in prose outside that column. Manifest drift scans root-set index and part version lines. No
-manifest schema, generated dependency file, lockfile dependency, or release-watch target changes for historical hops.
+step lines are described in prose outside that column. Manifest drift scans root-set index and part version lines. No
+manifest schema, generated dependency file, lockfile dependency, or release-watch target changes for historical steps.
 
 Sources use the already allowed official hosts, primarily `react.dev` and `github.com/react/react`. Every index and part
 has primary sources and an access date. No source allowlist change is planned.
@@ -403,7 +404,7 @@ that plan, or its links are verified by an equivalent command. Every plan task i
 
 ## What remains for the implementation plan
 
-- Verify exact patch windows, compatibility items, and security behavior for all three hops from official sources.
+- Verify exact patch windows, compatibility items, and security behavior for all three steps from official sources.
 - Set stable change IDs and map every item to one owner part and checklist action.
 - Write exact baseline, minimum-floor, closeout, and rollback procedures without making them project-specific.
 - Define the shared reference-set discovery contract and all validator/report tests before the skill uses it.

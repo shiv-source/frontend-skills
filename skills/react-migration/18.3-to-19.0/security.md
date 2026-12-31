@@ -10,7 +10,7 @@
 ## Mandatory triage
 
 Inventory CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization,
-URL handling, and server/client data boundaries before applying the hop. Configuration outside application code counts,
+URL handling, and server/client data boundaries before applying the step. Configuration outside application code counts,
 including CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the
 gate can pass.
 
@@ -35,7 +35,7 @@ applicable with that reason.
 
 Verify server renderer, client bundle, and pre-rendered or cached HTML cut over together. Caches holding prior-version
 HTML must be versioned, purged, or bypassed during cutover; if deployment cannot guarantee atomic cutover, block the
-hop.
+step.
 
 ## Sources
 

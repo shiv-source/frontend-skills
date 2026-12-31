@@ -10,8 +10,9 @@
 ## Mandatory triage
 
 Inventory CSP headers and nonces, Trusted Types, untrusted HTML or `dangerouslySetInnerHTML`, SSR state serialization,
-and server/client data boundaries before applying the hop. Configuration outside application code counts, including CDN,
-proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can pass.
+and server/client data boundaries before applying the step. Configuration outside application code counts, including
+CDN, proxy, server, or framework settings. Unknown counts as present; complete the relevant checks before the gate can
+pass.
 
 ## Trusted Types and HTML (R19.3-05)
 
@@ -20,7 +21,7 @@ page enforcing `Content-Security-Policy: require-trusted-types-for 'script'` can
 Types policies. Affected surfaces are Trusted Types policies, `dangerouslySetInnerHTML`, HTML injection sinks, and
 SSR/client data boundaries. Verify the policy creates trusted values, React receives and forwards them without coercion,
 and raw or untrusted HTML never reaches an injection sink. Keep sanitization in the policy; this change does not make
-untrusted HTML safe and does not justify adopting a new security feature during the hop.
+untrusted HTML safe and does not justify adopting a new security feature during the step.
 
 ## CSP nonces and hydration (R19.3-06)
 
@@ -35,7 +36,7 @@ If Server Components or Server Actions are present, confirm published framework 
 and matching server/client RSC runtimes. The verified window includes hardening and transport protocol improvements;
 test payloads, errors, and Server Action paths, and do not deploy mixed server/client patch levels. Verify serialized
 SSR state is minimal, escaped when hand-built, and free of secrets, tokens, or unfiltered user data. Server renderer,
-client assets, and cached HTML must cut over together; if deployment cannot guarantee this, block the hop.
+client assets, and cached HTML must cut over together; if deployment cannot guarantee this, block the step.
 
 ## Sources
 

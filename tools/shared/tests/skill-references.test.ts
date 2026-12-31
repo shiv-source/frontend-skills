@@ -153,7 +153,7 @@ test('reports unexpected top-level directories and files', (t) => {
   assert.ok(layout.errors.some((error) => error.relativePath === 'README.md'))
 })
 
-test('isReferenceSetName accepts only version hop names', () => {
+test('isReferenceSetName accepts only version upgrade set names', () => {
   assert.equal(isReferenceSetName('19.1-to-19.2'), true)
   assert.equal(isReferenceSetName('19.2-to-19.3'), true)
   assert.equal(isReferenceSetName('references'), false)

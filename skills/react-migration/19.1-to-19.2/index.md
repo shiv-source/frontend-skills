@@ -1,4 +1,4 @@
-# React 19.1 → 19.2 Hop
+# React 19.1 → 19.2 Upgrade
 
 **Version:** React 19.1.x → 19.2.x.
 
@@ -10,10 +10,10 @@ Verified window: start floor 19.1.8; target 19.2.9; reviewed 19.1.8–19.1.10 an
 invalidates the window until official notes and research/inventory/coverage/probes are updated; or pin 19.2.9. Never
 claim coverage from a range.
 
-Load `index.md` + `checklist.md` for the routine hop; load `coverage.md` at closeout. Load one concern part only when a
+Load `index.md` + `checklist.md` for the routine step; load `coverage.md` at closeout. Load one concern part only when a
 trigger matches:
 
-- Routine hop and all `R19.2-NN` mandatory actions → [checklist.md](checklist.md)
+- Routine step and all `R19.2-NN` mandatory actions → [checklist.md](checklist.md)
 - `R19.2-05`, package resolution, lockfile/workspaces, types, compiler/lint/test/build install or parse failure →
   [tooling-and-types.md](tooling-and-types.md)
 - `R19.2-01/03/04/06/09`, streaming SSR Suspense reveal, `useId` prefix, container text warning, prerender return,

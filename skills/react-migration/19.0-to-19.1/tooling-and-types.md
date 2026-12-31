@@ -21,9 +21,9 @@
 ## Tooling constraints
 
 - Existing compiler, ESLint, test, and build tools must install, parse, and build against the target. Change companion
-  tooling during the hop only when the existing tool cannot do so and the change is required to pass.
+  tooling during the step only when the existing tool cannot do so and the change is required to pass.
 - A required tool upgrade that brings unrelated diagnostics is a separate prerequisite task. React Compiler upgrades,
-  optional lint-rule adoption, package-manager changes, and build modernization stay out of the runtime hop.
+  optional lint-rule adoption, package-manager changes, and build modernization stay out of the runtime step.
 - Track new diagnostics with their owner; do not hide them with lint disables, snapshot rewrites, skipped tests, or
   loosened strict TypeScript. Diagnose failures from command output and re-run the full verification floor after a
   required tooling change.

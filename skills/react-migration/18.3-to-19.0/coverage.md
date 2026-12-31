@@ -4,13 +4,13 @@
 
 ## Read this when
 
-- You are deciding scope for the hop, auditing that every notable 19.0 change is classified, or closing out the hop with
-  one disposition per change ID.
+- You are deciding scope for the step, auditing that every notable 19.0 change is classified, or closing out the step
+  with one disposition per change ID.
 
 ## Change ownership and disposition
 
 At closeout assign every row one disposition: not applicable with a reason, required and done, verified, or deliberately
-deferred. This list records the canonical owner and hop treatment; it does not restate fix instructions.
+deferred. This list records the canonical owner and step treatment; it does not restate fix instructions.
 
 - **R19.0-01** (deprecations-and-removals): Required when legacy React APIs are present.
 - **R19.0-02** (deprecations-and-removals): Required when legacy React DOM APIs are present.
@@ -33,13 +33,13 @@ deferred. This list records the canonical owner and hop treatment; it does not r
 R19.0-12 covers Actions/async transitions, `useActionState`, `useOptimistic`, `useFormStatus`, `use`, `useDeferredValue`
 initialValue, Context provider shorthand, ref-as-prop adoption, and RSC/Server Actions. R19.0-13 covers document
 metadata, stylesheet precedence, async scripts, resource preloading APIs, custom elements, and static prerender APIs.
-Recognize these only to defer them; adoption guidance belongs to the `react` skill after the hop.
+Recognize these only to defer them; adoption guidance belongs to the `react` skill after the step.
 
 ## Explicit non-goals
 
 Do not include React 18.2 or earlier, React 19.0 → 19.1 or later, framework upgrades, React Native/Expo/non-DOM
 renderers, feature adoption, optional compiler or lint-rule adoption, unrelated bug fixes, build/package-manager
-modernization, or consumer tracking files in this hop.
+modernization, or consumer tracking files in this step.
 
 ## Sources
 

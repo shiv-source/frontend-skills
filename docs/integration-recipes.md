@@ -64,17 +64,17 @@ Ownership reference: [skill-architecture.md](skill-architecture.md). Skill entry
 **Boundary:** React owns DOM SSR primitives only. Framework routing, caching, Server Components/Server Functions
 transport, and deployment belong to the framework skill (`nextjs` when using Next.js).
 
-## 3. React 18.3–19.2 upgrade hop
+## 3. React 18.3–19.2 upgrade step
 
-**Skills:** `react-migration` (required for the hop); `react` for current API semantics after acceptance; a framework
+**Skills:** `react-migration` (required for the step); `react` for current API semantics after acceptance; a framework
 companion for framework-managed apps.
 
-1. Choose only the current minor hop: `18.3.x → 19.0.x`, `19.0.x → 19.1.x`, `19.1.x → 19.2.x`, or `19.2.x → 19.3.x`;
-   never skip or combine hops.
+1. Choose only the current minor step: `18.3.x → 19.0.x`, `19.0.x → 19.1.x`, `19.1.x → 19.2.x`, or `19.2.x → 19.3.x`;
+   never skip or combine steps.
 2. Run the project check, effective runtime/framework checks, baseline, and security triage; stop on an unsupported
    window, mixed React copies, or missing framework support.
-3. Apply only the hop; run the checklist and verification floor; close out `coverage.md` with one disposition per change
-   ID. Accept or release the hop before starting the next one.
+3. Apply only the step; run the checklist and verification floor; close out `coverage.md` with one disposition per
+   change ID. Accept or release the step before starting the next one.
 4. After acceptance, use `react` for current API guidance and any deferred feature adoption.
 
 **Boundary:** no framework upgrade (future `nextjs-migration`), no new feature adoption, no unrelated cleanup.

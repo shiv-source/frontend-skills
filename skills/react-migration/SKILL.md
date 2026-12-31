@@ -7,10 +7,10 @@ description:
 
 # React Migration
 
-**Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Hops: React 18.3.x → 19.0.x,
-19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x.
+**Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Upgrades: React 18.3.x →
+19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x.
 
-Apply one hop at a time; keep failures attributable to one release; do not combine hops, adoption, or cleanup.
+Apply one step at a time; keep failures attributable to one release; do not combine steps, adoption, or cleanup.
 
 ## Project check
 
@@ -18,7 +18,7 @@ Apply one hop at a time; keep failures attributable to one release; do not combi
   type packages, compiler/lint setup, framework, existing validation commands, and current minor. Accept only 18.3.x →
   19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 18.3, at or beyond the target, or on React
   Native/Expo/non-DOM renderers.
-- **Verified windows:** read hop index for floor, target, reviewed patches, and trigger. Resolve actual start/target
+- **Verified windows:** read step index for floor, target, reviewed patches, and trigger. Resolve actual start/target
   patches. Within the window, proceed. Later target: pin the verified target or review every intervening patch, add to
   coverage, record evidence. Older start: review every intervening patch, add to coverage, record evidence, or stop.
   Never claim coverage from a range.
@@ -28,26 +28,26 @@ Apply one hop at a time; keep failures attributable to one release; do not combi
   Framework React requires published support for exact target line and patch; a peer range can reject but not authorize.
   Verify server/client use target; stop if framework pins, vendors, patches another runtime, or requires an upgrade.
   `nextjs-migration` will own framework upgrades; fallback is published support plus effective resolution.
-- **Tooling boundary:** change companion tooling during the hop only when the existing tool cannot install, parse, or
+- **Tooling boundary:** change companion tooling during the step only when the existing tool cannot install, parse, or
   build against target and the change is required to pass. Move a required upgrade with unrelated diagnostics to a
   separate prerequisite. React Compiler upgrades and optional lint-rule adoption are separate tasks, never mixed into
-  the hop. Track new diagnostics; do not suppress them.
+  the step. Track new diagnostics; do not suppress them.
 - **Baseline:** record checkout state, exact versions, commands, exit codes, and a normalized list of existing failures
   and warnings. The baseline may be red; the gate compares against it.
 
-### Loading one hop
+### Loading one step
 
-Load `SKILL.md`, the current hop `index.md`, then `checklist.md`. Allowed working sets:
+Load `SKILL.md`, the current step `index.md`, then `checklist.md`. Allowed working sets:
 
 | Need                                | Load                                                    |
 | ----------------------------------- | ------------------------------------------------------- |
-| Run or verify hop                   | `index.md` + `checklist.md`                             |
+| Run or verify step                  | `index.md` + `checklist.md`                             |
 | Escalation key matches              | `index.md`, then one owning concern part                |
 | Scope, proposed API, coverage audit | `index.md` + `coverage.md`; add `checklist.md` for gate |
 
 Concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, and `deprecations-and-removals.md`.
 Load them one at a time when triggered, never all by default. An unmatched trigger goes to `coverage.md` or stops for
-triage. Never load multiple hop sets in one task.
+triage. Never load multiple step sets in one task.
 
 ## Route the task
 
@@ -75,7 +75,7 @@ introduce a mandatory step or change a pass condition; if it does, update the ch
 
 ### Security triage
 
-Every hop starts with a mandatory inventory: CSP headers and nonces, Trusted Types, untrusted HTML or
+Every step starts with a mandatory inventory: CSP headers and nonces, Trusted Types, untrusted HTML or
 `dangerouslySetInnerHTML`, SSR state serialization, and server/client data boundaries. Configuration outside application
 code counts; unknown counts as present. If any surface is present, complete the relevant `security.md` checks before the
 gate can pass.
@@ -84,7 +84,7 @@ gate can pass.
 
 Run existing checks first; if missing, the floor requires: TypeScript typechecking when used; a production build; a dev
 Strict Mode render/interaction with console warnings; a production client render or critical path; for server-rendered
-apps, streaming SSR plus hydration including each changed surface; and hop checks. If no executable runtime check can
+apps, streaming SSR plus hydration including each changed surface; and step checks. If no executable runtime check can
 run, stop. A build and tests alone do not prove a runtime migration. New errors, warnings, and hydration mismatches
 block; investigate third-party warnings. Record an impossible mode as blocked, not passed. Server renderer, client
 bundle, and pre-rendered or cached HTML must cut over together; mixed-version deployment is invalid. Version, purge, or
@@ -92,15 +92,15 @@ bypass prior-HTML caches; stop if cutover is not atomic.
 
 ### Baseline gate, closeout, and rollback
 
-Record baseline; apply only the hop; resolve compatibility within scope; run floor and hop checks; compare
-failures/warnings with baseline. Snapshot changes pass only when each difference is reviewed and explained by hop
+Record baseline; apply only the step; resolve compatibility within scope; run floor and step checks; compare
+failures/warnings with baseline. Snapshot changes pass only when each difference is reviewed and explained by step
 behavior. Close out against `coverage.md`: every change ID gets one disposition (not applicable with reason,
 required/done, verified, deferred). Deferred deprecations go in the project's issue tracker or change description/final
-handoff; create no tracking file. Accept, ship, or revert the hop as one change set; verify in release-validation before
-the next hop. Any failed gate, unresolved new warning, or failed release check triggers rollback. Never start the next
-hop while this one is unresolved.
+handoff; create no tracking file. Accept, ship, or revert the step as one change set; verify in release-validation
+before the next step. Any failed gate, unresolved new warning, or failed release check triggers rollback. Never start
+the next step while this one is unresolved.
 
-Rollback acts on the whole hop: lockfile, configuration, generated files, reviewed snapshots. Before merge, restore
+Rollback acts on the whole step: lockfile, configuration, generated files, reviewed snapshots. Before merge, restore
 recorded baseline and remove complete diff without touching unrelated work; capture dirty baseline as commit or patch
 first. After merge, revert the whole change set with version control, not hand-edited reverse migration. After
 deployment, restore server renderer, client assets, and caches as one unit to the prior accepted version; a partial
@@ -109,7 +109,7 @@ rollback is a failed migration. Never overwrite unrelated work.
 ## Validation
 
 Before applying, confirm window and runtime; after applying, run the floor and checklist checks, compare to baseline,
-and load `coverage.md` for closeout. Recheck the hop line's official patches before shipping; a new patch invalidates
+and load `coverage.md` for closeout. Recheck the step line's official patches before shipping; a new patch invalidates
 the claim until reviewed or pinned. Record source date, exact versions, commands, and results. Do not accept without
 gate and release verification. Sources: [React 19.2](https://react.dev/blog/2025/10/01/react-19-2),
 [React 19.3](https://react.dev/blog/2026/09/09/react-19-3),

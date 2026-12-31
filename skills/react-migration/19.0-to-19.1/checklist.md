@@ -4,15 +4,15 @@
 
 ## Read this when
 
-- You are performing or verifying the 19.0.x → 19.1.x hop.
+- You are performing or verifying the 19.0.x → 19.1.x step.
 
 ## Mandatory routine
 
 1. **Preconditions:** run the `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be
    red), and security triage (unknown counts present). Stop on mixed/non-target React copies, missing framework
    support/required upgrade, or unverified window.
-2. **Apply only the hop:** set React/React DOM/types and lockfile to 19.1.10 (or pinned patch); change companion tooling
-   only under tooling boundary. No feature adoption/cleanup.
+2. **Apply only the step:** set React/React DOM/types and lockfile to 19.1.10 (or pinned patch); change companion
+   tooling only under tooling boundary. No feature adoption/cleanup.
 3. **Row actions:** complete every applicable `R19.1-NN` row; classify every ID in `coverage.md`.
 4. **Verification floor:** run existing checks plus TS typecheck when used, production build, dev Strict Mode warnings,
    production client path, streaming SSR+hydration for SSR apps including changed surfaces. New
@@ -21,7 +21,7 @@
    counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.1-NN` one disposition. Deferred deprecations go to
    project tracker or change description/final handoff; create no tracking file. Verify in release-validation, then
-   accept, ship, or revert the whole hop (lockfile/config/generated/snapshots).
+   accept, ship, or revert the whole step (lockfile/config/generated/snapshots).
 
 ## Row actions
 

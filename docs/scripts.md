@@ -118,8 +118,8 @@ ordering, and diagnostics. Entry files contain only bootstrap wiring.
   `verify-examples`.
 - `example-conventions.ts` — path-label, fence-label, and deprecated-API conventions shared by `validate-skills` and
   `verify-examples`.
-- `skill-references.ts` — shared discovery for flat `references/*.md` files and root-level hop sets, used by validation,
-  reports, version drift, and documentation/example checks.
+- `skill-references.ts` — shared discovery for flat `references/*.md` files and root-level reference sets, used by
+  validation, reports, version drift, and documentation/example checks.
 
 Skill-specific contract rules, frontmatter/heading/link parsing, example path naming, validation rules, reports,
 workspace orchestration, and fixtures stay inside their owning tool. `validate-docs` owns its doc-specific Markdown

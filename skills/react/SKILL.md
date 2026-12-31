@@ -21,7 +21,7 @@ routing, caching, Server Action transport, and deployment.
 Inspect before applying guidance:
 
 - **Versions:** check `react` and `react-dom` in `package.json`; require 19.3+. Treat 18.3–19.2 projects as below the
-  gate: use only available APIs. 18.3–19.2: optional `react-migration` sequences hops; else use the upgrade guide.
+  gate: use only available APIs. 18.3–19.2: optional `react-migration` sequences upgrades; else use the upgrade guide.
   Require `@types/react` 19.x and `@types/react-dom` 19.x.
 
   | Version | APIs/features                                                                                                                                                  |
@@ -72,10 +72,10 @@ testing.
 **Excludes:** Next.js routing/caching/Cache Components/Server Action security; Redux/RTK Query state/cache; Tailwind
 syntax; WCAG criteria; Core Web Vitals budgets; general debugging workflow.
 
-**Optional companions:** `react-migration` for upgrade hops; `nextjs` for framework routing/caching/Server Actions;
-`redux-toolkit` for client state; `rtk-query` for server-state cache; `accessibility` for WCAG/focus; `web-performance`
-for budgets; `debugging` for evidence-first debugging. Fallback: use React DOM SSR guidance, native semantics/labels,
-measure before optimizing, reproduce before changing a variable.
+**Optional companions:** `react-migration` for upgrade sequencing; `nextjs` for framework routing/caching/Server
+Actions; `redux-toolkit` for client state; `rtk-query` for server-state cache; `accessibility` for WCAG/focus;
+`web-performance` for budgets; `debugging` for evidence-first debugging. Fallback: use React DOM SSR guidance, native
+semantics/labels, measure before optimizing, reproduce before changing a variable.
 
 ## Validation
 

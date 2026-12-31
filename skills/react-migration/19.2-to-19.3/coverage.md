@@ -4,13 +4,13 @@
 
 ## Read this when
 
-- You are deciding scope for the hop, auditing that every notable 19.3 change is classified, or closing out the hop with
-  one disposition per change ID.
+- You are deciding scope for the step, auditing that every notable 19.3 change is classified, or closing out the step
+  with one disposition per change ID.
 
 ## Change ownership and disposition
 
 At closeout assign every row one disposition: not applicable with a reason, required and done, verified, or deliberately
-deferred. This list records the canonical owner and hop treatment; it does not restate fix instructions.
+deferred. This list records the canonical owner and step treatment; it does not restate fix instructions.
 
 - **R19.3-01** (runtime-compatibility): Required Strict Mode hydration effect check.
 - **R19.3-02** (runtime-compatibility): Required conditional `use()` warning check.
@@ -32,13 +32,13 @@ deferred. This list records the canonical owner and hop treatment; it does not r
 R19.3-07 and R19.3-08 cover stable View Transitions (`<ViewTransition>`, `addTransitionType`), Fragment Refs,
 `browser()`, direct Server Component Context, `onFullscreenChange`/`onFullscreenError`, `maskType`, module
 `fetchPriority`, and `credentialless`. Recognize them only so the agent defers them; adoption guidance belongs to the
-`react` skill after the hop.
+`react` skill after the step.
 
 ## Explicit non-goals
 
-Do not include any further React minor, React 18.0–18.2 migration, earlier hops (18.3 → 19.0, 19.0 → 19.1, or 19.1 →
+Do not include any further React minor, React 18.0–18.2 migration, earlier steps (18.3 → 19.0, 19.0 → 19.1, or 19.1 →
 19.2), framework upgrades, React Native/Expo/non-DOM renderers, feature adoption, optional compiler or lint-rule
-adoption, unrelated bug fixes, build/package-manager modernization, or consumer tracking files in this hop.
+adoption, unrelated bug fixes, build/package-manager modernization, or consumer tracking files in this step.
 
 ## Sources
 
