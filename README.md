@@ -155,5 +155,6 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
 - [Skill architecture](docs/skill-architecture.md)
 - [Authoring guide](docs/authoring.md)
 - [Validation scripts](docs/scripts.md)
+- [Tool guides](docs/tools/index.md)
 - [Integration recipes](docs/integration-recipes.md)
 - [Implementation plan](.plan/PLAN.md)

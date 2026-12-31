@@ -6,7 +6,7 @@ verification installs the generated workspace under `tools/verify-examples/deps/
 npm releases with the manifest.
 
 **Related:** [Authoring guide](authoring.md), [version matrix](research/version-matrix.md),
-[tooling layout](scripts.md).
+[tooling layout](scripts.md), [`version-manifest` CLI guide](tools/version-manifest.md).
 
 ## Manifest shape
 

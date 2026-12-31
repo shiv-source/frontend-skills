@@ -25,6 +25,7 @@ under `skills/`, the top-level README, integration recipes, validation tooling/t
 | [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.   |
 | [Version manifest](version-manifest.md)       | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.   |
 | [Validation scripts](scripts.md)              | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.      |
+| [Tool guides](tools/index.md)                 | Usage, flags, checks, output, exit codes, and tests for every CLI tool under `tools/`.                |
 | [Repository policy](../AGENTS.md)             | Rules for agents working in this repository and links to the owner documents.                         |
 | [Implementation plan](../.plan/PLAN.md)       | Task breakdown, progress table, per-task acceptance criteria and validation steps.                    |
 
@@ -76,6 +77,7 @@ docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules
 docs/version-manifest.md           # manifest fields, groups, update and release-watch workflow
 docs/scripts.md                    # validator and example harness tooling architecture
+docs/tools/                        # per-tool CLI guides (validate-skills, validate-docs, etc.)
 docs/integration-recipes.md        # cross-skill composition recipes
 docs/research/                     # source-backed research
 .plan/PLAN.md                      # task breakdown and progress

@@ -1,12 +1,12 @@
 # Validation Scripts and Tooling Layout
 
-Reference for contributors changing the TypeScript validators, example harness, or tests under `tools/`. The skill
-contract and editorial rules remain owned by [skill-architecture.md](skill-architecture.md) and
-[authoring.md](authoring.md).
+Reference for contributors changing the TypeScript validators, example harness, or tests under `tools/`. Per-tool usage
+and flags live in the [tool guides](tools/index.md). The skill contract and editorial rules remain owned by
+[skill-architecture.md](skill-architecture.md) and [authoring.md](authoring.md).
 
 ## Entry points
 
-The documented CLI paths stay stable for npm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a thin
+The documented CLI paths stay stable for pnpm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a thin
 executable bootstrap; each tool's `cli.ts` owns its CLI orchestration. Tests live in `tools/<tool>/tests/`.
 
 | Entry point                       | Command                                                         | Calls into `tools/`                           |
