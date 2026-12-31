@@ -1,18 +1,37 @@
-# React Migration Research: 19.1 → 19.2 and 19.2 → 19.3
+# React Migration Research: 19.0 → 19.1, 19.1 → 19.2, and 19.2 → 19.3
 
 **Verified:** 2026-12-31  
-**Scope:** Stepwise React and React DOM upgrades for web applications: 19.1.x → 19.2.x, then 19.2.x → 19.3.x. This note records evidence and required checks; the `react-migration` skill owns the operational procedure.
+**Scope:** Stepwise React and React DOM upgrades for web applications: 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x. This note records evidence and required checks; the `react-migration` skill owns the operational procedure.
 
 ## Scope and verified windows
 
 | Hop | Minimum starting patch | Verified target patch | Reviewed official patches | Verification date | Maintenance trigger |
 | --- | --- | --- | --- | --- | --- |
+| 19.0.x → 19.1.x | 19.0.7 (2026-06-01) | 19.1.10 (2026-10-14) | 19.0.7, 19.0.8, 19.0.9; 19.1.0–19.1.10 | 2026-12-31 | A new 19.0.x or 19.1.x patch invalidates the verified-through claim until its official notes are reviewed and the inventory and probes are updated, or the target is pinned. |
 | 19.1.x → 19.2.x | 19.1.8 (2026-06-01) | 19.2.9 (2026-10-14) | 19.1.8, 19.1.9, 19.1.10; 19.2.0–19.2.9 | 2026-12-31 | A new 19.1.x or 19.2.x patch invalidates the verified-through claim until its official notes are reviewed and the inventory and probes are updated, or the target is pinned. |
 | 19.2.x → 19.3.x | 19.2.7 (2026-06-01) | 19.3.1 (2026-10-14) | 19.2.7, 19.2.8, 19.2.9; 19.3.0, 19.3.1 | 2026-12-31 | A new 19.2.x or 19.3.x patch invalidates the verified-through claim until its official notes are reviewed and the inventory and probes are updated, or the target is pinned. |
 
-Current npm line heads observed on 2026-12-31: `react`/`react-dom` 19.1.10, 19.2.9, and 19.3.1; `@types/react` 19.3.4 and `@types/react-dom` 19.3.0. React 19.1.9/19.1.10 and 19.2.8/19.2.9 mirror RSC patch fixes; their release notes are included below.
+Current npm line heads observed on 2026-12-31: `react`/`react-dom` 19.0.9, 19.1.10, 19.2.9, and 19.3.1; `@types/react` 19.3.4 and `@types/react-dom` 19.3.0. React 19.0.8/19.0.9, 19.1.9/19.1.10, and 19.2.8/19.2.9 mirror RSC patch fixes; their release notes are included below.
 
 ## Change inventory
+
+### 19.0.x → 19.1.x
+
+| ID | Official change | Category | Instruction owner | Trigger / warning text / API / surface | Required action or check | Verified patches | Source |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| R19.1-01 | React 19.1 adds development-only Owner Stacks and `captureOwnerStack`; 19.1.1 fixes Owner Stacks for ES2015 `function.name` semantics. | behavior | runtime-compatibility | Development error overlays/Owner Stack snapshots; `captureOwnerStack` API. | Verify dev error overlays and stack snapshots; production component stacks stay unchanged; defer `captureOwnerStack` adoption. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [19.1.1 release](https://github.com/react/react/releases/tag/v19.1.1), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-02 | Suspense boundaries gain broadened client/server/hydration support, improved hydration scheduling, higher client-boundary priority, fixed frozen fallbacks, retry GC improvements, and removal of the spurious “Waiting for Paint” log. | behavior | runtime-compatibility | Client, server, and hydration Suspense routes; fallback/reveal timing; hydration scheduling; dev logs. | Exercise Suspense in applicable rendering modes and review fallback/reveal/snapshot changes; edit only real regressions. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-03 | `useId` output changed from `:r123:` to the CSS-valid `«r123»` format. | behavior | runtime-compatibility | Generated IDs; snapshots, selectors, hydration mismatches. | Confirm server/client tree and `identifierPrefix`; review snapshots/selectors; update old `:r:` assumptions only. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-04 | Development-only warning added for `null`/`undefined` created in `useEffect`, `useInsertionEffect`, and `useLayoutEffect`. | behavior | runtime-compatibility | Development effect warnings for null/undefined values. | Capture warnings, inspect effect setup/cleanup/returns, fix the owning effect; no suppression. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-05 | Dev-only methods no longer exported in production builds; `React.act` is unavailable in production. | behavior | runtime-compatibility | Production builds/code importing or calling `React.act` or other dev-only exports. | Keep `act` in test/dev code; verify production build and runtime do not rely on dev-only exports. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-06 | Support for using HTML comments as DOM containers was removed. | required | runtime-compatibility | `createRoot`/`hydrateRoot` container is an HTML comment node. | Inspect root targets; replace comment containers with element containers; verify mount/hydration. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-07 | DOM additions: `<script>`/`<template>` allowed inside `<select>`; `beforetoggle`/`toggle` events on `<dialog>`. | deferred | checklist | Named elements and events. | Recognize and do not adopt during the hop; record deferred disposition. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-08 | `use-sync-external-store` adds an `exports` field for entrypoints. | behavior | tooling-and-types | Package install, deep entrypoint resolution, typecheck/build. | Verify entrypoint resolution and build; adjust only required imports/resolution. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-09 | New RSC capabilities: `unstable_prerender`, edge streaming, `registerServerReference` in client builds, `react-server-dom-parcel`, and wire-format hint/console.log changes. | deferred | checklist | Named APIs, package, and streaming/transport surface. | Recognize and do not adopt during the hop; record deferred disposition. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-10 | Notable fixes: empty `href` double warning, hoistable-root Document containers, responsive image HTML preloads, flattened key warnings, Portal component names, passive effect scheduling, dev/prod consistency, React Native Offscreen asserts, and RSC stream hangs, double-counted chunks, and custom error-name replay. | behavior | runtime-compatibility | Matching warnings, DOM/SSR, scheduling, native, or RSC symptoms. | Re-run targeted surfaces; fix only failures explained by documented fixes; review snapshots/warnings. | 19.1.0–19.1.10 | [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0), [CHANGELOG](https://github.com/react/react/blob/main/CHANGELOG.md) |
+| R19.1-11 | RSC/Server Actions patch hardening: loop/cycle protections, DoS mitigations, type hardening, and webpack unbundled-path move across 19.0.1–19.0.6 and 19.1.2–19.1.7. | security | security | Server Components/Server Actions; framework/server runtime pinned below target; private unbundled imports. | Confirm framework support for exact target and matching server/client runtimes; test payload/error paths; no mixed patches or private unbundled imports. | 19.0.1–19.0.6, 19.1.2–19.1.7 | [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md), [19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0) |
+| R19.1-12 | Missing `FormData` entries in Server Actions fixed in 19.0.7 and 19.1.8. | security | security | Server Actions receiving `FormData`, especially on regressed patch histories. | Confirm target 19.1.8+ and matching server/client runtime; exercise form-data payloads. | 19.0.7–19.0.9, 19.1.8–19.1.10 | [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md), [19.1.8 release](https://github.com/react/react/releases/tag/v19.1.8) |
+| R19.1-13 | RSC decoding performance and transport protocol improved in 19.0.8/19.0.9 and 19.1.9/19.1.10. | security | security | RSC transport; server and client on different patch levels. | Keep RSC/server packages and rendered HTML/assets on the same verified target; confirm framework support; test transport/error paths. | 19.0.8–19.0.9, 19.1.9–19.1.10 | [19.0.9 release](https://github.com/react/react/releases/tag/v19.0.9), [19.1.10 release](https://github.com/react/react/releases/tag/v19.1.10) |
 
 ### 19.1.x → 19.2.x
 
@@ -59,6 +78,8 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 19.1.10, 19.2
 
 `npm view` on 2026-12-31 returned the line heads and patch lists in Scope and verified windows. Temporary workspaces outside the repository installed exact `react` and `react-dom` versions with `npm install --no-audit --no-fund --save-exact`.
 
+**19.0 → 19.1 `useId` and Owner Stack probe**: a temporary workspace rendered a `useId` span with `react-dom/server` and logged `typeof React.captureOwnerStack`; exact installs ran for `19.0.7`, `19.0.9`, `19.1.0`, `19.1.1`, and `19.1.10`. Results: `19.0.7` and `19.0.9` produced `useId=:R0:` and `captureOwnerStack=undefined`; `19.1.0`, `19.1.1`, and `19.1.10` produced `useId=«R0»` and `captureOwnerStack=function`.
+
 **SSR `useId` and style-nonce probe** (`renderToString` and a component containing `useId` and a precedence style with `nonce="probe-nonce"`):
 
 - `react@19.1.8`, `19.1.10`: `useId` observed as `«R0»`; no style-tag nonce; no style-nonce warning.
@@ -71,8 +92,8 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 19.1.10, 19.2
 
 ## Maintenance triggers
 
-- Any newly published 19.1.x, 19.2.x, or 19.3.x patch requires reviewing its official release notes against the inventory above.
-- Update `docs/research/react-migration.md`, the change inventory, both hop coverage files, and affected probes before extending a verified window; otherwise pin the verified target and stop at the boundary.
+- Any newly published 19.0.x, 19.1.x, 19.2.x, or 19.3.x patch requires reviewing its official release notes against the inventory above.
+- Update `docs/research/react-migration.md`, the change inventory, all three hop coverage files, and affected probes before extending a verified window; otherwise pin the verified target and stop at the boundary.
 - Framework published-support changes, npm line-head changes, or a changed type-package compatibility statement also require re-verification before claiming the hop window.
 - Historical React versions stay out of `frontend-skills-lock.json`, the manifest schema, generated example dependencies, and release watch.
 
@@ -83,6 +104,7 @@ Current npm line heads observed on 2026-12-31: `react`/`react-dom` 19.1.10, 19.2
 - React versions and release index: https://react.dev/versions (Accessed 2026-12-31).
 - React 19 upgrade guide: https://react.dev/blog/2024/04/25/react-19-upgrade-guide (Accessed 2026-12-31).
 - React changelog and release tags: https://github.com/react/react/blob/main/CHANGELOG.md, https://github.com/react/react/releases (Accessed 2026-12-31).
-- Patch release notes: https://github.com/react/react/releases/tag/v19.1.8, /v19.1.9, /v19.1.10, /v19.2.1 through /v19.2.9, /v19.3.0, /v19.3.1 (Accessed 2026-12-31).
+- React 19.1 release tags: https://github.com/react/react/releases/tag/v19.1.0, /v19.1.1 (Accessed 2026-12-31).
+- Patch release notes: https://github.com/react/react/releases/tag/v19.0.7, /v19.0.8, /v19.0.9, /v19.1.8, /v19.1.9, /v19.1.10, /v19.2.1 through /v19.2.9, /v19.3.0, /v19.3.1 (Accessed 2026-12-31).
 - React reference pages: https://react.dev/reference/react/useId, https://react.dev/reference/react-dom/components/common, https://react.dev/reference/react-dom/server/renderToPipeableStream, https://react.dev/reference/react-dom/server/renderToReadableStream, https://react.dev/reference/react-dom/browser (Accessed 2026-12-31).
 - npm package metadata: https://www.npmjs.com/package/react, https://www.npmjs.com/package/react-dom, https://www.npmjs.com/package/@types/react, https://www.npmjs.com/package/@types/react-dom, https://www.npmjs.com/package/eslint-plugin-react-hooks (Accessed 2026-12-31).

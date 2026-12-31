@@ -1,22 +1,23 @@
 ---
 name: react-migration
 description:
-  Use when upgrading React 19.1 to 19.2 or 19.2 to 19.3 in one hop, checking React/React DOM compatibility,
-  deprecations, security-sensitive behavior, tooling constraints, or verifying a stepwise migration.
+  Use when upgrading React 19.0 to 19.1, 19.1 to 19.2, or 19.2 to 19.3 in one hop, checking compatibility, deprecations,
+  security-sensitive behavior, tooling constraints, or verifying a stepwise migration.
 ---
 
 # React Migration
 
-**Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Hops: React 19.1.x → 19.2.x
-and 19.2.x → 19.3.x.
+**Version:** React 19.3.1, React DOM 19.3.1, @types/react 19.3.4, @types/react-dom 19.3.0. Hops: React 19.0.x → 19.1.x,
+19.1.x → 19.2.x, and 19.2.x → 19.3.x.
 
-Apply one hop at a time; keep failures attributable to one release. Do not combine hops, feature adoption, or cleanup.
+Apply one hop at a time; keep failures attributable to one release and do not combine hops, adoption, or cleanup.
 
 ## Project check
 
 - **Eligibility:** inspect exact installed `react`/`react-dom`, package manager, lockfile, workspaces, rendering roots,
-  type packages, compiler/lint setup, framework, existing validation commands, and current minor. Accept only 19.1.x →
-  19.2.x or 19.2.x → 19.3.x. Stop before 19.1, at or beyond the target, or on React Native/Expo/non-DOM renderers.
+  type packages, compiler/lint setup, framework, existing validation commands, and current minor. Accept only 19.0.x →
+  19.1.x, 19.1.x → 19.2.x, or 19.2.x → 19.3.x. Stop before 19.0, at or beyond the target, or on React
+  Native/Expo/non-DOM renderers.
 - **Verified windows:** read hop index for floor, target, reviewed patches, and trigger. Resolve actual start/target
   patches. Within the window, proceed. Later target: pin the verified target or review every intervening patch, add to
   coverage, record evidence. Older start: review every intervening patch, add to coverage, record evidence, or stop.
@@ -46,22 +47,23 @@ Load `SKILL.md`, the current hop `index.md`, then `checklist.md`. Allowed workin
 
 Concern parts are `tooling-and-types.md`, `runtime-compatibility.md`, `security.md`, and `deprecations-and-removals.md`.
 Load them one at a time when triggered, never all by default. An unmatched trigger goes to `coverage.md` or stops for
-triage. Never load both hop sets in one task.
+triage. Never load multiple hop sets in one task.
 
 ## Route the task
 
 | Task            | Index                                |
 | --------------- | ------------------------------------ |
+| 19.0.x → 19.1.x | [19.0 → 19.1](19.0-to-19.1/index.md) |
 | 19.1.x → 19.2.x | [19.1 → 19.2](19.1-to-19.2/index.md) |
 | 19.2.x → 19.3.x | [19.2 → 19.3](19.2-to-19.3/index.md) |
 
 ## Scope and fallback
 
-Web/React DOM only. Do not upgrade frameworks, migrate React 18/19.0, support React Native/Expo/non-DOM renderers, teach
-new APIs, rewrite apps to adopt features, fix unrelated bugs, modernize build tooling, or create tracking files in the
-consumer project. New APIs are named only to recognize and defer. `react` owns current API usage; `nextjs-migration`
-will own framework upgrades. Without `react`, follow this skill and the official upgrade guide. Without
-`nextjs-migration`, stop at the framework support and effective-runtime checks.
+Web/React DOM only. Do not upgrade frameworks, migrate React 18, support React Native/Expo/non-DOM, teach new APIs,
+adopt features, fix unrelated bugs, modernize build tooling, or create tracking files in the consumer project. New APIs
+are named only to recognize and defer. `react` owns current API usage; `nextjs-migration` will own framework upgrades.
+Without `react`, follow this skill and the official upgrade guide. Without `nextjs-migration`, stop at the framework
+support and effective-runtime checks.
 
 ### Ownership
 
@@ -79,23 +81,23 @@ gate can pass.
 
 ### Verification floor and rendering modes
 
-Run existing checks first. If missing, the minimum floor still requires: typechecking when TypeScript is used; a
-production build; a development Strict Mode render or interaction with console warnings captured; a production client
-render or critical user path; for server-rendered apps, streaming SSR plus hydration including each changed surface; and
-the hop-specific checks. If no executable runtime check can run, stop. A build and tests alone do not prove a runtime
-migration. New errors, warnings, and hydration mismatches block; investigate third-party warnings. Record an impossible
-mode as blocked, not passed. Server renderer, client bundle, and pre-rendered or cached HTML must cut over together;
-mixed-version deployment is invalid. Version, purge, or bypass prior-HTML caches; if cutover cannot be atomic, stop.
+Run existing checks first; if missing, the floor requires: TypeScript typechecking when used; a production build; a dev
+Strict Mode render/interaction with console warnings; a production client render or critical path; for server-rendered
+apps, streaming SSR plus hydration including each changed surface; and hop checks. If no executable runtime check can
+run, stop. A build and tests alone do not prove a runtime migration. New errors, warnings, and hydration mismatches
+block; investigate third-party warnings. Record an impossible mode as blocked, not passed. Server renderer, client
+bundle, and pre-rendered or cached HTML must cut over together; mixed-version deployment is invalid. Version, purge, or
+bypass prior-HTML caches; stop if cutover is not atomic.
 
 ### Baseline gate, closeout, and rollback
 
 Record baseline; apply only the hop; resolve compatibility within scope; run floor and hop checks; compare
 failures/warnings with baseline. Snapshot changes pass only when each difference is reviewed and explained by hop
-behavior. Close out against `coverage.md`: every change ID gets one disposition—not applicable with reason, required and
-done, verified, or deliberately deferred. Deferred deprecations go in the project's issue tracker or change
-description/final handoff; create no tracking file. Accept, ship, or revert the hop as one change set; verify in
-release-validation before the next hop. Any failed gate, unresolved new warning, or failed release check triggers
-rollback. Never start the next hop while this one is unresolved.
+behavior. Close out against `coverage.md`: every change ID gets one disposition (not applicable with reason,
+required/done, verified, deferred). Deferred deprecations go in the project's issue tracker or change description/final
+handoff; create no tracking file. Accept, ship, or revert the hop as one change set; verify in release-validation before
+the next hop. Any failed gate, unresolved new warning, or failed release check triggers rollback. Never start the next
+hop while this one is unresolved.
 
 Rollback acts on the whole hop: lockfile, configuration, generated files, reviewed snapshots. Before merge, restore
 recorded baseline and remove complete diff without touching unrelated work; capture dirty baseline as commit or patch
