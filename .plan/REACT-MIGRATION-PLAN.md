@@ -642,3 +642,33 @@ specific upgrade lines in the `react-migration` description. Historical dated re
 (`docs/research/conventions.md` and `docs/research/architecture.md`) keep their period-specific eight-skill counts as
 history; current-facing docs carry nine skills. `tools/validate-skills/tests/react-migration-content.test.ts` enforces the
 design working targets, and the reference validator ignores inline code spans when checking links.
+
+## Hardening follow-up (2026-12-31)
+
+A post-review hardening pass corrected all PR #8 review findings while keeping the supported scope at 18.3.x → 19.3.x:
+
+- Added RSC advisory preflight (CVE-2025-55182, CVE-2025-55183, CVE-2025-55184, CVE-2025-67779, CVE-2026-23864), affected
+  `react-server-dom-*` packages, fixed versions, and immediate-patch guidance to the skill, step security parts, research,
+  and design.
+- Corrected type-package guidance to match the React minor line, verify TypeScript support, and never pin type patches to
+  runtime patches; removed nonexistent type-version checklist instructions.
+- Corrected the 19.3 conditional `use()` warning to target bypassing `use()` after suspension, not conditional `use()`
+  itself.
+- Added `renderToNodeStream` and `React.unstable_act` removals, the 18.0–18.2 → 18.3.1 prerequisite handoff, and corrected
+  the 19.3 “no source edit” wording.
+- Added third-party peer-dependency compatibility checks, prohibited `--force`/`--legacy-peer-deps` workarounds, and
+  documented the official React 19 and TypeScript codemods.
+- Expanded verification to each used rendering mode, RSC Server Function round-trips, static prerender runtime checks,
+  and CDN/edge/service-worker cache cutover.
+- Added missing official changes: element-symbol rename, Suspense 300 ms throttle, microtask scheduling, `flushSync`,
+  toggle batching, BigInt, DOM additions, RSC preload/log ordering, `preloadModule` nonces, `React.lazy` `.default`,
+  data-block warning, stylesheet preload tracking, `useId` replay, and owner-stack limits.
+- Fixed multi-backtick inline-code link parsing in the reference validator.
+
+Source recheck (2026-12-31): `react`/`react-dom` latest `19.3.1`; line heads `18.3.1`, `19.0.9`, `19.1.10`, `19.2.9`,
+`19.3.1`; latest types `@types/react` `19.3.4` and `@types/react-dom` `19.3.0`; per-line type heads unchanged; RSC
+`react-server-dom-*` latest/backport tags unchanged; latest React release `v19.3.1`.
+
+Validation: `pnpm test` 221/221 passed; `pnpm run typecheck` passed; `pnpm run validate:all` passed (9 skills, 121/121
+references dated); `pnpm run verify:examples` passed (69 workspaces across 8 skills, 0 failures); `pnpm run
+validate:manifest --text` passed (28 packages); `pnpm run lint:md` passed; `pnpm run format:check` passed.
