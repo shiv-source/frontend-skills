@@ -11,8 +11,10 @@
 
 - Confirm every affected workspace resolves `react` and `react-dom` at the selected target patch and the lockfile
   matches `package.json`. Stop on a second copy, a workspace left on another major/minor, or a non-target copy.
-- Do not use overrides, forced resolutions, or peer overrides to make the graph appear correct. Type packages follow
-  published compatibility with the target runtime, not matching runtime patch numbers.
+- Do not use overrides, forced resolutions, or peer overrides to make the graph appear correct.
+- Type packages use the matching React minor line (`19.0.x`), not the runtime patch number: latest compatible
+  `@types/react`/`@types/react-dom`, peer dependency alignment, and minimum TypeScript support (19.0 needs TS 5.1).
+  Upgrade TypeScript as a prerequisite if needed; never use types from a later minor.
 - React 19 requires the modern JSX transform. If the bundle contains an outdated transform, React warns: “Your app (or
   one of its dependencies) is using an outdated JSX transform. Update to the modern JSX transform…” Update the compiler
   or Babel configuration to the automatic runtime and verify build/typecheck before proceeding.

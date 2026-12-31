@@ -36,6 +36,23 @@ test('security preflight covers RSC advisories and emergency patching', () => {
   }
 })
 
+test('type packages match the React minor line and TypeScript support', () => {
+  const research = fs.readFileSync(path.join(repoRoot, 'docs', 'research', 'react-migration.md'), 'utf8')
+  assert.match(research, /types? .*minor line|minor line.*types?/i)
+  assert.match(research, /TypeScript 5\.[126]/)
+
+  for (const step of steps) {
+    const checklist = read(`${step}/checklist.md`)
+    assert.doesNotMatch(checklist, /set React\/React DOM\/types and lockfile to \d+\.\d+\.\d+/)
+    assert.match(checklist, /type packages?\s+(?:matching|same)\s+(?:React\s+)?minor/i)
+
+    const tooling = read(`${step}/tooling-and-types.md`)
+    assert.match(tooling, /matching (React )?minor/i)
+    assert.match(tooling, /TypeScript (version|support)|minimum TypeScript/i)
+    assert.match(tooling, /peer dependenc/i)
+  }
+})
+
 test('verified-window rule separates older starts from later targets', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8')
   assert.doesNotMatch(skill, /If start predates the floor or target resolves later/)

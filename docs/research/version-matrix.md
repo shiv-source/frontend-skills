@@ -18,8 +18,8 @@ official release notes and documentation for requirements and behavior.
 | `@tailwindcss/postcss` | **4.3.5** | PostCSS integration; use for webpack/Rspack (including Next.js builds on those bundlers) or standalone PostCSS setups. No Autoprefixer package is required by the v4 install guide. |
 | `typescript` | **7.1.2** | TypeScript 7 is the native, faster compiler. Next.js 16.3+ can use TypeScript 7 for build-time checking. RTK 2.x still declares support back to TS 5.4. |
 | `babel-plugin-react-compiler` | **1.0.0** | Stable compiler; not enabled by default in Next.js unless configured. |
-| `@types/react` | **19.3.4** | Use React 19 types; do not mix with older major types. |
-| `@types/react-dom` | **19.3.0** | Match React 19. |
+| `@types/react` | **19.3.4** | Match the React minor line (19.3.x here), not the runtime patch; check minimum TypeScript support (19.0→TS 5.1, 19.1→5.2, 19.2/19.3→5.6). |
+| `@types/react-dom` | **19.3.0** | Match the React minor line and `@types/react` peer requirements. |
 | Node.js | **26.15.1** locally | Repository tooling was inspected under Node 26.15.1. Next.js 16.5's own floor is 20.9.0. |
 
 ## Testing and quality tooling observed

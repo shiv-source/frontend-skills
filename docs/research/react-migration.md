@@ -14,6 +14,10 @@
 
 Current npm line heads observed on 2026-12-31: `react`/`react-dom` 18.3.1, 19.0.9, 19.1.10, 19.2.9, and 19.3.1; `@types/react` 19.3.4 and `@types/react-dom` 19.3.0. React 18.3.1 exports `act` from `react`; 19.0.8/19.0.9, 19.1.9/19.1.10, and 19.2.8/19.2.9 mirror RSC patch fixes; their release tags are cited below.
 
+### Type package lines
+
+Type packages use the matching React minor line, not runtime patch numbers: `@types/react` 19.0.14/19.1.17/19.2.18/19.3.4 and `@types/react-dom` 19.0.6/19.1.11/19.2.7/19.3.0. They declare minimum TypeScript 5.1/5.2/5.6/5.6 respectively; verify `@types/react-dom` peer requirements and upgrade TypeScript as a prerequisite when needed.
+
 ### RSC security advisories
 
 CVE-2025-55182 is an unauthenticated RCE (CVSS 10.0) in `react-server-dom-webpack`, `react-server-dom-parcel`, and `react-server-dom-turbopack`; it is fixed in 19.0.1/19.1.2/19.2.1. CVE-2025-55183 (source exposure), CVE-2025-55184 and CVE-2025-67779 (DoS), and CVE-2026-23864 (DoS) affect earlier patches; fixed versions are 19.0.4, 19.1.5, and 19.2.4, and the earlier 19.0.1/19.1.2/19.2.1 fixes were incomplete. Patch vulnerable RSC packages immediately, even within the same minor, before treating the change as a normal migration step. Framework users must also apply the framework's advisory version. Serverless apps without React Server Components are not affected by these RSC advisories.

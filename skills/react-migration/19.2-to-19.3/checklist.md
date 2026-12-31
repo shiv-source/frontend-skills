@@ -11,17 +11,17 @@
 1. **Preconditions:** run `SKILL.md` project check; confirm window, runtime/framework support, baseline (may be red),
    security/advisory triage (unknown present). Stop on mixed/multi/non-target copies, missing framework support/upgrade,
    or unverified window.
-2. **Apply only the step:** set React/React DOM/types and lockfile to 19.3.1 (or pinned reviewed patch); verify existing
-   tooling installs, parses, and builds target; change companion tooling only under tooling boundary. This inventory has
-   no required source edit; no feature adoption or cleanup.
-3. **Row actions:** complete every applicable `R19.3-NN` row; classify every ID in `coverage.md`.
+2. **Apply only the step:** set React/React DOM and lockfile to 19.3.1 (or pinned reviewed patch), type packages
+   matching React minor line; verify existing tooling installs, parses, and builds target; change companion tooling only
+   under tooling boundary. This inventory has no required source edit; no feature adoption or cleanup.
+3. **Row actions:** complete applicable `R19.3-NN` rows; classify every ID.
 4. **Verification floor:** run existing checks plus TS typecheck when used, prod build, dev Strict Mode warnings, prod
    client path, and streaming SSR+hydration for SSR apps and changed surfaces. New errors/warnings/mismatches block.
 5. **Security gate:** if any surface exists, complete matching `security.md` checks; configuration outside application
    code counts.
 6. **Closeout and acceptance:** load `coverage.md`; give every `R19.3-NN` one disposition. Deferred deprecations go to
-   tracker/change description/handoff; no tracking file. Verify release-validation, then accept, ship, or revert the
-   whole step (lockfile/config/generated/snapshots).
+   tracker/change description/handoff. Verify release-validation, then accept, ship, or revert the whole step
+   (lockfile/config/generated/snapshots).
 
 ## Row actions
 
