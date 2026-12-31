@@ -9,13 +9,12 @@ and flags live in the [tool guides](tools/index.md). The skill contract and edit
 The documented CLI paths stay stable for pnpm scripts, CI workflows, and docs. Each `tools/<name>/index.ts` is a thin
 executable bootstrap; each tool's `cli.ts` owns its CLI orchestration. Tests live in `tools/<tool>/tests/`.
 
-| Entry point                       | Command                                                         | Calls into `tools/`                           |
-| --------------------------------- | --------------------------------------------------------------- | --------------------------------------------- |
-| `tools/validate-skills/index.ts`  | `pnpm exec tsx tools/validate-skills/index.ts [paths]`          | `validate-skills/cli.ts` → validation/report  |
-| `tools/validate-docs/index.ts`    | `pnpm exec tsx tools/validate-docs/index.ts`                    | `validate-docs/cli.ts` → docs validator       |
-| `tools/version-manifest/index.ts` | `pnpm exec tsx tools/version-manifest/index.ts [--write]`       | `version-manifest/cli.ts` → manifest/deps     |
-| `tools/check-releases/index.ts`   | `pnpm exec tsx tools/check-releases/index.ts [--create-issues]` | `check-releases/cli.ts` → release checker     |
-| `tools/verify-examples/index.ts`  | `pnpm exec tsx tools/verify-examples/index.ts`                  | `verify-examples/cli.ts` → workspace verifier |
+| Entry point                       | Command                                                 | Calls into `tools/`                            |
+| --------------------------------- | ------------------------------------------------------- | ---------------------------------------------- |
+| `tools/validate-skills/index.ts`  | `pnpm exec tsx tools/validate-skills/index.ts [paths]`  | `validate-skills/cli.ts` → validation/report   |
+| `tools/validate-docs/index.ts`    | `pnpm exec tsx tools/validate-docs/index.ts`            | `validate-docs/cli.ts` → docs validator        |
+| `tools/version-manifest/index.ts` | `pnpm exec tsx tools/version-manifest/index.ts [flags]` | `version-manifest/cli.ts` → manifest/freshness |
+| `tools/verify-examples/index.ts`  | `pnpm exec tsx tools/verify-examples/index.ts`          | `verify-examples/cli.ts` → workspace verifier  |
 
 ## Module map
 
@@ -86,14 +85,7 @@ tools/
     validate.ts                  # schema, semver line, root tooling checks
     deps.ts                      # generated example deps package/lockfile checks
     drift.ts                     # version matrix/authoring/skill drift checks
-    tests/
-  check-releases/
-    index.ts                     # executable bootstrap only
-    cli.ts                       # report + --create-issues orchestration
-    analyze.ts                   # in-line and new-line release analysis
-    issues.ts                    # grouped deduplicated issue planning
-    registry.ts                  # npm registry version fetch
-    github.ts                    # GitHub issue/label REST client
+    report.ts                    # JSON report and checklist formatting
     tests/
   shared/
     cli.ts                       # CliStream, CliOptions, isEntryPoint
@@ -101,6 +93,11 @@ tools/
     examples.ts                  # example baseline types, loading, and segment extraction
     example-conventions.ts       # path-label/deprecated-API conventions shared by both tools
     version-manifest.ts          # frontend-skills-lock.json types + loader
+    package-freshness.ts         # per-line npm freshness analysis
+    npm-registry.ts              # npm registry version fetch + timeouts
+    release-issues.ts            # freshness-based deduplicated issue planning
+    github-issues.ts             # GitHub issue/label client and pagination guards
+    tests/
 ```
 
 `tools/verify-examples/deps/` is generated from `frontend-skills-lock.json`; do not edit it by hand. The architecture
@@ -200,8 +197,8 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 | `tools/validate-skills/tests/*.test.ts`           | Split frontmatter, structure, sources, code examples, and CLI suites     |
 | `tools/validate-docs/tests/validate-docs.test.ts` | Relative links, anchors, excluded directories, docs CLI behavior         |
 | `tools/verify-examples/tests/*.test.ts`           | Baseline, integration, CI workflow, Tier 3 SSR/runtime regression suites |
-| `tools/version-manifest/tests/*.test.ts`          | Manifest schema, references, loading, deps drift, root drift, docs drift |
-| `tools/check-releases/tests/*.test.ts`            | Release analysis, issue planning, registry/GitHub clients, CLI, workflow |
+| `tools/version-manifest/tests/*.test.ts`          | Manifest schema, drift, JSON CLI, issue creation, workflow               |
+| `tools/shared/tests/*.test.ts`                    | Freshness analysis, registry, issue planning, GitHub client              |
 | `tools/architecture.test.ts`                      | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
 
 ## Commands
@@ -210,9 +207,10 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
 - `pnpm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
 - `pnpm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
-- `pnpm run validate:manifest` — validate the lock manifest, generated deps, root tooling, and docs/skill drift.
+- `pnpm run validate:manifest` — validate the manifest, generated deps, root tooling, drift, and npm freshness; `--text`
+  selects the checklist, `--fail-on-outdated` fails on behind packages, `--create-issues` opens issues.
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
-- `pnpm run check:releases` — report newer in-line and new-line package releases; `--create-issues` opens issues.
+- `pnpm run check:releases` — alias for `validate:manifest --text`.
 - `pnpm run verify:examples` — strict TypeScript examples, Vitest test fences, Tailwind and Next.js fixtures against
   `tools/verify-examples/deps/node_modules`.
 - `pnpm exec tsx tools/validate-skills/index.ts --check-links` — opt-in network source status/fragment check.

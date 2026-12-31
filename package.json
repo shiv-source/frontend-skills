@@ -21,7 +21,7 @@
     "validate": "pnpm run typecheck && pnpm run validate:docs && pnpm run validate:manifest && pnpm run validate:skills && pnpm run lint:md && pnpm run format:check",
     "validate:all": "pnpm run typecheck && pnpm run validate:docs && pnpm run validate:manifest && tsx tools/validate-skills/index.ts --require-all && tsx tools/validate-skills/index.ts --require-all --isolation && pnpm run lint:md && pnpm run format:check",
     "verify:examples": "tsx tools/verify-examples/index.ts",
-    "check:releases": "tsx tools/check-releases/index.ts"
+    "check:releases": "tsx tools/version-manifest/index.ts --text"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
