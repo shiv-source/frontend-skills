@@ -1,7 +1,7 @@
 ---
 name: nextjs
 description:
-  Use when building, reviewing, or debugging Next.js 16.5 App Router apps — routing and boundaries, data fetching and
+  Use when building, reviewing, or debugging Next.js App Router apps — routing and boundaries, data fetching and
   streaming, Cache Components, navigation and prefetching, Server Actions and forms, Route Handlers and Proxy, errors,
   auth/security, metadata, CSS, images/fonts, deployment, or testing.
 ---

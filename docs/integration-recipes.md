@@ -3,12 +3,14 @@
 **Verified:** 2026-12-30 **Baselines:** React 19.3.1, Next.js 16.5.3, Redux Toolkit 2.17.0, React Redux 9.3.3, Tailwind
 CSS 4.3.5, TypeScript 7.1.2. See [version-matrix.md](research/version-matrix.md).
 
-These recipes show how the eight standalone skills compose without violating ownership. Each skill still works alone;
+These recipes show how the nine standalone skills compose without violating ownership. Each skill still works alone;
 optional handoffs name companions and include local fallbacks.
 
 ```mermaid
 flowchart BT
   react
+  react-migration
+  react --> react-migration
   nextjs --> react
   redux-toolkit --> react
   redux-toolkit --> nextjs
@@ -25,10 +27,11 @@ Edges show optional handoffs from a dependent skill to a companion (matching
 [skill-architecture.md](skill-architecture.md)); no skill requires another.
 
 Ownership reference: [skill-architecture.md](skill-architecture.md). Skill entry points:
-[`react`](../skills/react/SKILL.md), [`nextjs`](../skills/nextjs/SKILL.md),
-[`accessibility`](../skills/accessibility/SKILL.md), [`web-performance`](../skills/web-performance/SKILL.md),
-[`redux-toolkit`](../skills/redux-toolkit/SKILL.md), [`rtk-query`](../skills/rtk-query/SKILL.md),
-[`tailwind-css`](../skills/tailwind-css/SKILL.md), [`debugging`](../skills/debugging/SKILL.md).
+[`react`](../skills/react/SKILL.md), [`react-migration`](../skills/react-migration/SKILL.md),
+[`nextjs`](../skills/nextjs/SKILL.md), [`accessibility`](../skills/accessibility/SKILL.md),
+[`web-performance`](../skills/web-performance/SKILL.md), [`redux-toolkit`](../skills/redux-toolkit/SKILL.md),
+[`rtk-query`](../skills/rtk-query/SKILL.md), [`tailwind-css`](../skills/tailwind-css/SKILL.md),
+[`debugging`](../skills/debugging/SKILL.md).
 
 ## 1. Standalone React SPA
 
@@ -43,7 +46,7 @@ Ownership reference: [skill-architecture.md](skill-architecture.md). Skill entry
 5. Verify with strict `tsc --noEmit`, `eslint-plugin-react-hooks`, and Testing Library/`user-event` tests under
    `StrictMode`.
 
-**Boundary:** no Next.js routing/caching; no Redux unless added via recipe 3.
+**Boundary:** no Next.js routing/caching; no Redux unless added via recipe 4.
 
 ## 2. Standalone React SSR
 
@@ -61,7 +64,22 @@ Ownership reference: [skill-architecture.md](skill-architecture.md). Skill entry
 **Boundary:** React owns DOM SSR primitives only. Framework routing, caching, Server Components/Server Functions
 transport, and deployment belong to the framework skill (`nextjs` when using Next.js).
 
-## 3. Standalone React + Redux Toolkit / RTK Query
+## 3. React 18.3–19.3 upgrade step
+
+**Skills:** `react-migration` (required for the step); `react` for current API semantics after acceptance; a framework
+companion for framework-managed apps.
+
+1. Choose only the current minor step: `18.3.x → 19.0.x`, `19.0.x → 19.1.x`, `19.1.x → 19.2.x`, or `19.2.x → 19.3.x`;
+   never skip or combine steps.
+2. Run the project check, effective runtime/framework checks, baseline, and security triage; stop on an unsupported
+   window, mixed React copies, or missing framework support.
+3. Apply only the step; run the checklist and verification floor; close out `coverage.md` with one disposition per
+   change ID. Accept or release the step before starting the next one.
+4. After acceptance, use `react` for current API guidance and any deferred feature adoption.
+
+**Boundary:** no framework upgrade (future `nextjs-migration`), no new feature adoption, no unrelated cleanup.
+
+## 4. Standalone React + Redux Toolkit / RTK Query
 
 **Skills:** `react`, `redux-toolkit`; add `rtk-query` for server-state cache.
 
@@ -78,7 +96,7 @@ transport, and deployment belong to the framework skill (`nextjs` when using Nex
 **Fallback:** if only `rtk-query` is installed without `redux-toolkit`, use its minimal store/ApiProvider floor from
 `skills/rtk-query/references/framework-integration.md`.
 
-## 4. Standalone Next.js (App Router)
+## 5. Standalone Next.js (App Router)
 
 **Skills:** `nextjs` (required); `react` for React fundamentals; `tailwind-css` for styling; cross-cutting skills
 optional.
@@ -99,7 +117,7 @@ optional.
 6. Verify with `next build`, `npx tsc --noEmit`, `next typegen`, Playwright/`instant()`, lint/format, and Cache
    Components validation insights.
 
-## 5. Next.js + Redux Toolkit + RTK Query
+## 6. Next.js + Redux Toolkit + RTK Query
 
 **Skills:** `nextjs`, `redux-toolkit`, `rtk-query`; `react` for component semantics.
 
@@ -133,7 +151,7 @@ sequenceDiagram
   Store->>Store: invalidate/refetch affected client cache
 ```
 
-## 6. Cross-cutting workflows
+## 7. Cross-cutting workflows
 
 | Workflow                     | Lead skill                       | Composes with                                                           | Boundary notes                                                                                                                                     |
 | ---------------------------- | -------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

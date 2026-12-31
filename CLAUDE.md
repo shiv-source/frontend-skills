@@ -4,10 +4,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-This is a documentation and Agent Skills repository, not an application. It authors eight standalone, version-gated
-frontend skills under `skills/`: `react`, `nextjs`, `accessibility`, `web-performance`, `redux-toolkit`, `rtk-query`,
-`tailwind-css`, and `debugging`. The repository also ships a skill catalog README, integration recipes, research, and
-validation tooling.
+This is a documentation and Agent Skills repository, not an application. It authors nine standalone, version-gated
+frontend skills under `skills/`: `react`, `react-migration`, `nextjs`, `accessibility`, `web-performance`,
+`redux-toolkit`, `rtk-query`, `tailwind-css`, and `debugging`. The repository also ships a skill catalog README,
+integration recipes, research, and validation tooling.
 
 `.plan/PLAN.md` is the operational entry point for task progress, the exact skill contract, the common definition of
 done, the example-verification procedure, and commit requirements. Check the active task before editing.
@@ -67,7 +67,7 @@ clone, run `pnpm install --frozen-lockfile` before tests or example verification
 - `pnpm test` — validator tests.
 - `pnpm run typecheck` — TypeScript typecheck for validator tools.
 - `pnpm run validate` — typecheck, working-tree documentation, manifest checks, skills, Markdown lint, and formatting.
-- `pnpm run validate:all` — strict eight-skill validation, isolation smoke check, documentation links, lint, and
+- `pnpm run validate:all` — strict nine-skill validation, isolation smoke check, documentation links, lint, and
   formatting.
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).

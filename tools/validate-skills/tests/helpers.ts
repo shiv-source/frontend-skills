@@ -12,9 +12,16 @@ export interface ReferenceOverrides {
   sources?: string
 }
 
+export interface ReferenceSetFixture {
+  name: string
+  index?: string
+  parts?: Record<string, string>
+}
+
 export interface WriteSkillOptions {
   skillMd?: string
   reference?: string | null
+  sets?: ReferenceSetFixture[]
 }
 
 export function defaultReference(overrides: ReferenceOverrides = {}): string {
@@ -70,13 +77,21 @@ export function createTempRepo(t: TestContext): string {
 export function writeSkill(
   root: string,
   name = 'demo',
-  { skillMd = defaultSkillMd(name), reference = defaultReference() }: WriteSkillOptions = {},
+  { skillMd = defaultSkillMd(name), reference = defaultReference(), sets = [] }: WriteSkillOptions = {},
 ): string {
   const dir = path.join(root, 'skills', name)
   fs.mkdirSync(path.join(dir, 'references'), { recursive: true })
   fs.writeFileSync(path.join(dir, 'SKILL.md'), skillMd)
   if (reference !== null) {
     fs.writeFileSync(path.join(dir, 'references', 'guide.md'), reference)
+  }
+  for (const set of sets) {
+    const setDir = path.join(dir, set.name)
+    fs.mkdirSync(setDir, { recursive: true })
+    if (set.index !== undefined) fs.writeFileSync(path.join(setDir, 'index.md'), set.index)
+    for (const [fileName, content] of Object.entries(set.parts ?? {})) {
+      fs.writeFileSync(path.join(setDir, fileName), content)
+    }
   }
   return dir
 }

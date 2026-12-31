@@ -1,0 +1,52 @@
+# React 19.0 → 19.1 Runtime Compatibility
+
+**Version:** React 19.0.x → 19.1.x.
+
+## Read this when
+
+- A `R19.1-01/02/03/04/05/06/10` trigger appears and you need the behavior explanation or resolution.
+
+## Owner Stack behavior (R19.1-01)
+
+React 19.1 adds development-only Owner Stacks and `captureOwnerStack` to identify which components rendered a component.
+React 19.1.1 fixes Owner Stacks for ES2015 `function.name` semantics. Verify dev error overlays and stack snapshots;
+defer the new API; production diagnostics stay unchanged.
+
+## Suspense and hydration behavior (R19.1-02)
+
+Suspense works more broadly across client, server, and hydration; hydration scheduling reduces unnecessary client
+rendering, client boundaries get higher priority, unfinished boundaries render on the client instead of frozen
+fallbacks, and retries reduce GC pressure. A spurious “Waiting for Paint” development log is removed. Exercise Suspense
+boundaries in all applicable rendering modes, review fallback/reveal timing and snapshot differences, and change app
+code only for real regressions.
+
+## `useId` format (R19.1-03)
+
+`useId` now returns valid CSS selectors using the `«r123»` format instead of `:r123:`. Server-rendered probes returned
+uppercase `«R0»`; compare actual server/client output rather than assuming case. Affected surfaces are generated DOM
+IDs, snapshots, CSS/JS selectors, and hydration mismatches. Confirm the server and client render the same tree with the
+same `identifierPrefix`; update only assumptions about the old colon format.
+
+## Development effect warning (R19.1-04)
+
+React 19.1 adds a development-only warning for `null`/`undefined` created in `useEffect`, `useInsertionEffect`, or
+`useLayoutEffect`. Capture development warnings, inspect effect setup/cleanup/return behavior, and fix the owning effect
+rather than suppressing the warning. The exact warning text is not published in the release notes.
+
+## Production `act` and container removal (R19.1-05, R19.1-06)
+
+Dev-only methods are no longer exported in production builds; `React.act` is unavailable in production. Keep `act` in
+test/development code and verify the production build. Using an HTML comment as a DOM container is no longer supported;
+replace comment containers with element containers for `createRoot`/`hydrateRoot` and verify mount and hydration.
+
+## Documented fixes (R19.1-10)
+
+Review empty `href` double warnings, Document hoistable-root detection, HTML responsive image preloads, flattened key
+warnings, Portal component names, passive-effect scheduling, dev/prod consistency, React Native Offscreen asserts, RSC
+stream hangs, double-counted chunks, and custom error-name replay. Fix only explained failures and review every warning
+or snapshot difference.
+
+## Sources
+
+- [React 19.1.0 release](https://github.com/react/react/releases/tag/v19.1.0) (accessed 2026-12-31).
+- [React changelog](https://github.com/react/react/blob/main/CHANGELOG.md) (accessed 2026-12-31).

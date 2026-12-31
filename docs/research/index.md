@@ -1,9 +1,9 @@
 # Frontend Skills Research Index
 
-Evidence base for the eight frontend engineering skills. Facts were verified on
+Evidence base for the nine frontend engineering skills. Facts were verified on
 **2026-12-30** from official documentation, release notes, and npm package
 metadata. This directory is research input, not an installed skill and not the
-final operating guidance. The eight authored skills under `skills/` own the instructions.
+final operating guidance. The nine authored skills under `skills/` own the instructions.
 
 ## Read this first
 
@@ -20,6 +20,7 @@ final operating guidance. The eight authored skills under `skills/` own the inst
 | [conventions.md](conventions.md) | Creating or validating skill files | Use the Agent Skills layout and frontmatter rules; authored skills live under `skills/`, installed skills stay under `.agents/skills/`. |
 | [version-matrix.md](version-matrix.md) | Choosing supported versions or APIs | Current stable baseline is React 19.3, Next.js 16.5, Redux Toolkit 2.17, Tailwind CSS 4.3, TypeScript 7.1, and WCAG 2.2 AA. |
 | [react.md](react.md) | Writing React guidance | React 19.3 adds stable View Transitions and Fragment refs; React 19.2 contributes Activity and `useEffectEvent`. |
+| [react-migration.md](react-migration.md) | Planning or reviewing a React 18.3 → 19.0, 19.0 → 19.1, 19.1 → 19.2, or 19.2 → 19.3 upgrade | Evidence-backed patch windows, change IDs, runtime probes, and migration triggers for stepwise React upgrades. |
 | [nextjs.md](nextjs.md) | Writing Next.js guidance | Next.js 16.5 uses Cache Components as the recommended model and App Router as the current surface; Pages Router recipes do not transfer. |
 | [redux-toolkit.md](redux-toolkit.md) | Writing Redux state guidance | Use a per-request store factory and isolate client state; Redux docs' older `dynamic` example conflicts with Cache Components. |
 | [rtk-query.md](rtk-query.md) | Writing data-fetching guidance | RTK Query is a client cache. There is no stable App Router SSR recipe; server data belongs in Server Components or loaders. |
@@ -70,7 +71,7 @@ Detailed versions, minimums, and deprecations are in
   inventing one.
 - Next.js 16.5 ships experimental Go Route Handlers, Go Proxy, offline
   behavior, and image-optimization safe mode. These are not baseline guidance.
-- Git was initialized on branch `main` during planning. The eight skills are
+- Git was initialized on branch `main` during planning. The nine skills are
   authored and hardened on `feat/frontend-skills-hardening`; research notes are
   evidence input and owning skills hold the current instructions.
 - No compile-fixture workspace is committed. The plan requires representative

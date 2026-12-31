@@ -104,7 +104,7 @@ Field semantics:
   `pnpm-lock.yaml`, and the root importer.
 - Root `package.json` tooling allowlist, shared-version drift, and disallowed dependency maps.
 - Version drift in `docs/research/version-matrix.md`, `docs/authoring.md`, skill `**Version:**` lines, and reference
-  `**Version:**` lines.
+  `**Version:**` lines, including root-level reference-set indexes and parts.
 - npm freshness: full registry version list per tracked package, ignoring prereleases, build metadata, `v`-prefixed, and
   malformed versions. Registry/network failure sets `checks.freshness.ok` to `false` and exits 1.
 

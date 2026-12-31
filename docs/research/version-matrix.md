@@ -9,7 +9,7 @@ official release notes and documentation for requirements and behavior.
 | Package / standard | Current stable | Verified requirements or notes |
 | --- | --- | --- |
 | `react` | **19.3.1** | 19.3.0 released 2026-09-09; 19.3.1 released 2026-10-14. React Compiler 1.0.0 is a separate build-time package. |
-| `react-dom` | **19.3.1** | Ships with React; use matching `@types/react` and `@types/react-dom` 19.x. |
+| `react-dom` | **19.3.1** | Ships with React; match the React minor line for types and TypeScript support (see type rows below). |
 | `next` | **16.5.3** | 16.5 released 2026-12-02. Engines: Node.js ≥ 20.9.0. Next.js 16 requires TypeScript ≥ 5.1 and modern browsers (Chrome/Edge/Firefox 111+, Safari 16.4+). |
 | `@reduxjs/toolkit` | **2.17.0** | Released 2026-12-22. RTK 2.x requires TypeScript ≥ 5.4. Included RTK Query and Reselect; Immer 11.2.x. |
 | `react-redux` | **9.3.3** | Peer dependencies include React 18/19 and Redux 5. |
@@ -18,8 +18,8 @@ official release notes and documentation for requirements and behavior.
 | `@tailwindcss/postcss` | **4.3.5** | PostCSS integration; use for webpack/Rspack (including Next.js builds on those bundlers) or standalone PostCSS setups. No Autoprefixer package is required by the v4 install guide. |
 | `typescript` | **7.1.2** | TypeScript 7 is the native, faster compiler. Next.js 16.3+ can use TypeScript 7 for build-time checking. RTK 2.x still declares support back to TS 5.4. |
 | `babel-plugin-react-compiler` | **1.0.0** | Stable compiler; not enabled by default in Next.js unless configured. |
-| `@types/react` | **19.3.4** | Use React 19 types; do not mix with older major types. |
-| `@types/react-dom` | **19.3.0** | Match React 19. |
+| `@types/react` | **19.3.4** | Match the React minor line (19.3.x here), not the runtime patch; check minimum TypeScript support (19.0→TS 5.1, 19.1→5.2, 19.2/19.3→5.6). |
+| `@types/react-dom` | **19.3.0** | Match the React minor line and `@types/react` peer requirements. |
 | Node.js | **26.15.1** locally | Repository tooling was inspected under Node 26.15.1. Next.js 16.5's own floor is 20.9.0. |
 
 ## Testing and quality tooling observed

@@ -120,7 +120,7 @@
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://www.npmjs.com/package/@types/react",
       "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
-      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+      "skills": ["debugging", "nextjs", "react", "react-migration", "redux-toolkit", "rtk-query"]
     },
     "@types/react-dom": {
       "line": "19.3.x",
@@ -128,7 +128,7 @@
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://www.npmjs.com/package/@types/react-dom",
       "sourceUrl": "https://github.com/DefinitelyTyped/DefinitelyTyped",
-      "skills": ["debugging", "nextjs", "react"]
+      "skills": ["debugging", "nextjs", "react", "react-migration"]
     },
     "axe-core": {
       "line": "4.14.x",
@@ -178,7 +178,7 @@
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
       "sourceUrl": "https://github.com/facebook/react",
-      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+      "skills": ["debugging", "nextjs", "react", "react-migration", "redux-toolkit", "rtk-query"]
     },
     "react-dom": {
       "line": "19.3.x",
@@ -186,7 +186,7 @@
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
       "sourceUrl": "https://github.com/facebook/react",
-      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+      "skills": ["debugging", "nextjs", "react", "react-migration", "redux-toolkit", "rtk-query"]
     },
     "react-redux": {
       "line": "9.3.x",

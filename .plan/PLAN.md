@@ -6,6 +6,8 @@
 
 **Research:** [docs/research/index.md](../docs/research/index.md)
 
+**Completed follow-on plan:** [React Migration Skill](REACT-MIGRATION-PLAN.md)
+
 **Verified baseline date:** 2026-12-30
 
 Existing history before T02: baseline scaffold (`6f54032`), research and

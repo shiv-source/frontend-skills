@@ -16,7 +16,8 @@ arguments print `Unexpected argument: <arg>`, both exiting 1.
 
 ## What it checks
 
-- Discovers root-level Markdown files, `docs/**/*.md`, and `.plan/PLAN.md`.
+- Discovers root-level Markdown files, `docs/**/*.md`, `.plan/PLAN.md`, and the registered
+  `.plan/REACT-MIGRATION-PLAN.md` explicitly; other `.plan/` history files are not added implicitly.
 - Verifies relative link targets exist and `#fragment` anchors resolve to headings.
 - Ignores links inside code fences and inline code, and skips excluded directories (`.agents`, `.claude`, `.plans`,
   `node_modules`, `.git`).
@@ -28,7 +29,7 @@ arguments print `Unexpected argument: <arg>`, both exiting 1.
   `Documentation validation failed with N error(s) in M file(s)`.
 
 ```text
-Validated 27 documentation file(s): no issues
+Validated 30 documentation file(s): no issues
 ```
 
 ## Troubleshooting

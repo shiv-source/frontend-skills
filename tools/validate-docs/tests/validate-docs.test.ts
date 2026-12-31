@@ -88,6 +88,30 @@ test('root Markdown docs are discovered dynamically', (t) => {
   assert.ok(errors.some((error) => error.rule === 'docs-link' && /missing\.md/.test(error.message)))
 })
 
+test('registered migration plan links are validated', (t) => {
+  const root = createTempRepo(t)
+  fs.mkdirSync(path.join(root, '.plan'), { recursive: true })
+  fs.writeFileSync(path.join(root, '.plan', 'REACT-MIGRATION-PLAN.md'), '# Plan\n\nSee [missing](missing.md).\n')
+  const broken = validateDocs(root)
+  assert.ok(broken.errors.some((error) => error.rule === 'docs-link' && /REACT-MIGRATION-PLAN\.md/.test(error.file)))
+
+  fs.writeFileSync(path.join(root, '.plan', 'PLAN.md'), '# Main plan\n')
+  fs.writeFileSync(path.join(root, '.plan', 'REACT-MIGRATION-PLAN.md'), '# Plan\n\nSee [main](PLAN.md).\n')
+  assert.deepEqual(validateDocs(root).errors, [])
+})
+
+test('unregistered Markdown files under .plan are not discovered', (t) => {
+  const root = createTempRepo(t)
+  fs.mkdirSync(path.join(root, '.plan'), { recursive: true })
+  fs.writeFileSync(path.join(root, '.plan', 'OTHER.md'), '# Other\n\nSee [missing](missing.md).\n')
+  const result = validateDocs(root)
+  assert.equal(
+    result.files.some((file) => file.endsWith('.plan/OTHER.md')),
+    false,
+  )
+  assert.deepEqual(result.errors, [])
+})
+
 test('broken and valid fragment anchors are validated', (t) => {
   const root = createTempRepo(t)
   fs.mkdirSync(path.join(root, 'docs'))

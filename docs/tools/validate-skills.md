@@ -20,7 +20,7 @@ pnpm exec tsx tools/validate-skills/index.ts skills/react skills/nextjs
 
 | Flag            | Effect                                                                                |
 | --------------- | ------------------------------------------------------------------------------------- |
-| `--require-all` | Require the exact eight expected skill directories.                                   |
+| `--require-all` | Require the exact nine expected skill directories.                                    |
 | `--isolation`   | Validate each skill in an isolated workspace to catch sibling-file coupling.          |
 | `--check-links` | Check source URLs and `#fragment` anchors over the network after offline checks pass. |
 
@@ -31,10 +31,17 @@ and exit 1. Paths outside `skills/` are rejected.
 
 - `SKILL.md` YAML frontmatter (`name`, `description`, allowed optional keys) and required sections in order, including
   `**Version:**` and `## Project check`.
-- Route tables link every reference exactly once and keep relative links inside the skill.
-- File budgets: 9,500-character/500-line hard caps with 8,800-character target warnings.
-- Reference structure, `## Read this when`, `## Sources`, primary-source allowlist, access dates, and freshness
-  summaries.
+- Shared discovery for flat `references/*.md` references and root-level `<major>.<minor>-to-<major>.<minor>/` sets
+  containing `index.md` plus flat parts; invalid layouts (missing index, no parts, nested directories, non-Markdown set
+  files, unexpected top-level files or directories) fail with the `layout` rule.
+- Route tables link every standalone entry (flat reference or set index) exactly once and never link directly to a set
+  part; relative links resolve inside the skill and stay limited to routes and set-index-to-own-part links.
+- Set indexes link only their own parts, each exactly once, with bare relative paths and no query or fragment; parts and
+  flat references contain no relative links.
+- File budgets: 9,500-character/500-line hard caps with 8,800-character target warnings. Freshness, budget, and source
+  link reporting use every discovered flat and set file, not a separate flat glob.
+- Reference, index, and part structure, `## Read this when`, `## Sources`, primary-source allowlist, access dates, and
+  freshness summaries.
 - TypeScript fence path labels and naming conventions, forbidden markers, deprecated APIs, ASCII diagrams, generic
   headings, and upgrade-path cues.
 - Configurable known-failure baseline debt from `tools/verify-examples/verify-examples-baseline.json`.
@@ -45,8 +52,8 @@ and exit 1. Paths outside `skills/` are rejected.
 - Exit `1`: validation errors printed to stderr with file/rule details and a failure summary.
 
 ```text
-Freshness: 89/89 reference(s) dated; 0 stale (>180 days)
-Validated 8 skill(s): no issues
+Freshness: 121/121 reference(s) dated; 0 stale (>180 days)
+Validated 9 skill(s): no issues
 ```
 
 ## Troubleshooting

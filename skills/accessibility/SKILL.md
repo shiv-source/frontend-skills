@@ -1,7 +1,7 @@
 ---
 name: accessibility
 description:
-  Use when building, reviewing, or auditing WCAG 2.2 AA accessibility (a11y), including semantic HTML, landmarks, skip
+  Use when building, reviewing, or auditing WCAG AA accessibility (a11y), including semantic HTML, landmarks, skip
   links, lang, accessible names, forms and errors, keyboard shortcuts, focus management, dialogs and popovers, ARIA/APG
   widgets, screen readers (NVDA, VoiceOver, JAWS, TalkBack), captions and audio description, hover/focus content, touch
   and pointer targets, contrast, motion, zoom/reflow, or AT testing.

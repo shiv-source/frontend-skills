@@ -13,7 +13,7 @@ export function listSkillDirs(skillsRoot: string): string[] {
     .sort()
 }
 
-/** Enforce the exact eight-skill manifest when `--require-all` is set. */
+/** Enforce the exact nine-skill manifest when `--require-all` is set. */
 export function validateManifest(skillsRoot: string, stderr: CliStream): boolean {
   let failed = false
   const existingNames = fs.existsSync(skillsRoot)

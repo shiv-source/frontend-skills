@@ -25,7 +25,7 @@ example shows a single-package entry and a lockstep group member:
       "verifiedAt": "2026-12-30T18:03:07.000Z",
       "releaseUrl": "https://github.com/facebook/react/releases",
       "sourceUrl": "https://github.com/facebook/react",
-      "skills": ["debugging", "nextjs", "react", "redux-toolkit", "rtk-query"]
+      "skills": ["debugging", "nextjs", "react", "react-migration", "redux-toolkit", "rtk-query"]
     },
     "tailwindcss": {
       "line": "4.3.x",
@@ -89,10 +89,10 @@ Do not add `group` to packages that release independently; a one-package group a
 
 `pnpm run validate:manifest` emits a JSON report by default. It checks the schema, package semver lines and `verifiedAt`
 timestamps, skill references, release URLs, exact generated dependency files and root `pnpm-lock.yaml` importer, shared
-root tooling versions, and drift in the version matrix, authoring table, skill version lines, and reference version
-lines. It also checks every tracked package against npm, listing the latest stable version per newer `major.minor` line
-(`updates`); see the [`version-manifest` CLI guide](tools/version-manifest.md). Root `package.json` may only list
-repository tooling; a tracked skill package in root devDependencies fails.
+root tooling versions, and drift in the version matrix, authoring table, skill version lines, and flat or root-set
+reference version lines. It also checks every tracked package against npm, listing the latest stable version per newer
+`major.minor` line (`updates`); see the [`version-manifest` CLI guide](tools/version-manifest.md). Root `package.json`
+may only list repository tooling; a tracked skill package in root devDependencies fails.
 
 ## Generated example dependencies
 

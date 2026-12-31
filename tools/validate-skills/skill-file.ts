@@ -8,17 +8,6 @@ import { validateRouteTable } from './route-table.ts'
 import { validateRequiredSections, validateSize, validateUpgradePath } from './structure.ts'
 import type { BaselineUsage } from './types.ts'
 
-/** List sorted reference filenames for a skill directory. */
-function listReferenceFiles(skillDir: string): string[] {
-  const referencesDir = path.join(skillDir, 'references')
-  return fs.existsSync(referencesDir)
-    ? fs
-        .readdirSync(referencesDir)
-        .filter((name) => name.endsWith('.md'))
-        .sort()
-    : []
-}
-
 /** Validate relative links in SKILL.md: in-bounds, existing, and route-table only. */
 function validateSkillRelativeLinks(
   content: string,
@@ -61,6 +50,7 @@ export function validateSkillFile(
   usage: BaselineUsage,
   fences: CodeFence[],
   headings: Heading[],
+  referenceEntries: readonly string[],
 ): void {
   const file = 'SKILL.md'
   validateSize(file, content, errors)
@@ -73,7 +63,6 @@ export function validateSkillFile(
   validateRequiredSections(content, headings, versionLine, errors)
   validateUpgradePath(content, errors)
 
-  const referenceFiles = listReferenceFiles(skillDir)
-  const routeTableLines = validateRouteTable(content, headings, referenceFiles, errors, file)
+  const routeTableLines = validateRouteTable(content, headings, referenceEntries, errors, file)
   validateSkillRelativeLinks(content, skillDir, routeTableLines, errors)
 }

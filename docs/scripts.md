@@ -54,12 +54,12 @@ tools/
     skill-file.ts                # SKILL.md structure/routing/link checks
     reference-structure.ts       # reference headings/version/sources placement
     reference-sources.ts         # source dates + URL allowlist
-    reference-file.ts            # reference file validation orchestrator
+    reference-file.ts            # role-aware reference validation orchestrator
     budget-report.ts             # soft budget warnings
     freshness-report.ts          # access-date freshness summary
     link-check.ts                # opt-in network source check
-    reference-files.ts           # reference file listing/path helper
-    tests/                      # frontmatter, structure, sources, code-examples, cli
+    reference-files.ts           # shared discovery absolute-path adapter
+    tests/                      # frontmatter, structure, sources, code-examples, reference-sets, cli
   verify-examples/
     index.ts                     # executable bootstrap only
     cli.ts                       # runVerifyExamples orchestration
@@ -92,6 +92,7 @@ tools/
     markdown.ts                  # fence scanning (FENCE_RE, extractCodeFences)
     examples.ts                  # example baseline types, loading, and segment extraction
     example-conventions.ts       # path-label/deprecated-API conventions shared by both tools
+    skill-references.ts          # flat references and root-level set discovery shared across tools
     version-manifest.ts          # frontend-skills-lock.json types + loader
     package-freshness.ts         # per-line npm freshness analysis
     npm-registry.ts              # npm registry version fetch + timeouts
@@ -117,6 +118,8 @@ ordering, and diagnostics. Entry files contain only bootstrap wiring.
   `verify-examples`.
 - `example-conventions.ts` — path-label, fence-label, and deprecated-API conventions shared by `validate-skills` and
   `verify-examples`.
+- `skill-references.ts` — shared discovery for flat `references/*.md` files and root-level reference sets, used by skill
+  validation/reporting, version drift, and example convention checks.
 
 Skill-specific contract rules, frontmatter/heading/link parsing, example path naming, validation rules, reports,
 workspace orchestration, and fixtures stay inside their owning tool. `validate-docs` owns its doc-specific Markdown
@@ -192,21 +195,21 @@ built-ins and update `tools/validate-docs/tests/validate-docs.test.ts`. Run
 
 ## Testing map
 
-| Test file                                         | Covers                                                                   |
-| ------------------------------------------------- | ------------------------------------------------------------------------ |
-| `tools/validate-skills/tests/*.test.ts`           | Split frontmatter, structure, sources, code examples, and CLI suites     |
-| `tools/validate-docs/tests/validate-docs.test.ts` | Relative links, anchors, excluded directories, docs CLI behavior         |
-| `tools/verify-examples/tests/*.test.ts`           | Baseline, integration, CI workflow, Tier 3 SSR/runtime regression suites |
-| `tools/version-manifest/tests/*.test.ts`          | Manifest schema, drift, JSON CLI, issue creation, workflow               |
-| `tools/shared/tests/*.test.ts`                    | Freshness analysis, registry, issue planning, GitHub client              |
-| `tools/architecture.test.ts`                      | One-way imports, no validate-skills dependency, CLI bootstrap smoke      |
+| Test file                                         | Covers                                                                  |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `tools/validate-skills/tests/*.test.ts`           | Frontmatter, structure, sources, code examples, reference sets, CLI     |
+| `tools/validate-docs/tests/validate-docs.test.ts` | Relative links, anchors, plan discovery, excluded directories, CLI      |
+| `tools/verify-examples/tests/*.test.ts`           | Baseline, integration, reference sets, CI workflow, Tier 3 regressions  |
+| `tools/version-manifest/tests/*.test.ts`          | Manifest schema, drift (flat and reference sets), CLI, issues, workflow |
+| `tools/shared/tests/*.test.ts`                    | Skill reference discovery, freshness, registry, issue planning, GitHub  |
+| `tools/architecture.test.ts`                      | One-way imports, no validate-skills dependency, CLI bootstrap smoke     |
 
 ## Commands
 
 - `pnpm test` — all Node tests via `tsx --test tools/*.test.ts tools/*/tests/*.test.ts`.
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/**/*.ts`.
 - `pnpm run validate` — typecheck, docs links, existing skills, Markdown lint, Prettier check.
-- `pnpm run validate:all` — strict eight-skill manifest, isolation check, docs links, lint, format.
+- `pnpm run validate:all` — strict nine-skill manifest, isolation check, docs links, lint, format.
 - `pnpm run validate:manifest` — validate the manifest, generated deps, root tooling, drift, and npm freshness; `--text`
   selects the checklist, `--fail-on-outdated` fails on behind packages, `--create-issues` opens issues.
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.

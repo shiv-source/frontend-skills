@@ -60,11 +60,19 @@ flowchart LR
   (string-to-string map), and `allowed-tools` (string or list of strings). Unknown keys fail.
 - `**Version:**` appears before the first required section. `## Project check`, `## Route the task`,
   `## Scope and fallback`, and `## Validation` are required, non-empty, and must appear in that order.
-- The `## Route the task` table maps each row's task text to one or two `references/*.md` links. Every reference is
-  routed exactly once. Relative Markdown links are allowed only in the route table; anchors (`#...`) and external URLs
-  remain allowed elsewhere. References must not contain relative links.
-- References start with a title, then a non-empty `## Read this when` as the first level-2 section, include
-  `**Version:**`, and end with `## Sources`.
+- The `## Route the task` table maps each row's task text to one or two standalone entries: `references/*.md` links or
+  root-level `<major>.<minor>-to-<major>.<minor>/index.md` set-index links. Every entry is routed exactly once; a route
+  link to a set part is invalid. Relative Markdown links are allowed only in the route table and from a set index to its
+  own parts; anchors (`#...`) and external URLs remain allowed elsewhere.
+- A root-level reference set contains `index.md` and flat sibling Markdown parts. The index links only its own parts,
+  each exactly once, using bare relative paths with no query or fragment. Flat references and set parts contain no
+  relative links. Every set Markdown file must be the index or an indexed part; missing indexes, nested directories,
+  unexpected files, and orphans fail.
+- References, set indexes, and set parts start with a title, then a non-empty `## Read this when` as the first level-2
+  section, include `**Version:**`, and end with `## Sources`. Existing flat references remain valid.
+- A migration `tooling-and-types.md` part is a migration tooling concern (types, compiler, lint, test, and build
+  constraints), not a standalone TypeScript API reference. A migration `new-features.md` part records new APIs only to
+  recognize and defer adoption; it is not feature guidance.
 
 ## Version gates
 
@@ -78,6 +86,7 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | Skill             | Target baseline                          | Floor for current guidance                                    |
 | ----------------- | ---------------------------------------- | ------------------------------------------------------------- |
 | `react`           | React and React DOM 19.3.x               | 19.3+; route older projects to the React upgrade guide        |
+| `react-migration` | React and React DOM 19.3.x               | Below 19.3, use React migration step guidance (prose below)   |
 | `nextjs`          | Next.js 16.5.x App Router                | 16.5+; Pages Router patterns are migration-only               |
 | `redux-toolkit`   | Redux Toolkit 2.17.x + React Redux 9.3.x | 2.17+ and 9.3+                                                |
 | `rtk-query`       | RTK Query in Redux Toolkit 2.17.x        | 2.17+; call out 2.15+ per-store runtime                       |
@@ -85,6 +94,10 @@ Every skill states its verified baseline in `**Version:**` and checks the projec
 | `accessibility`   | WCAG 2.2 AA / WAI-ARIA 1.2               | Standards-based; versions independent of packages             |
 | `web-performance` | Stable Core Web Vitals                   | Metric definitions independent of framework versions          |
 | `debugging`       | Current stable framework/tool lines      | Use version-matched docs bundled with the installed framework |
+
+`react-migration` owns the verified 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x step windows.
+Historical step lines are evidence in the research note and step files, not manifest entries; the parsed Target baseline
+cell above contains only the current manifest line.
 
 - Detect installed versions and configuration in `## Project check`; never assume the baseline. The validator requires
   each `SKILL.md` to contain a concrete version-gate/upgrade cue (for example below-gate guidance, migration notes, or a
@@ -244,6 +257,15 @@ the file with `pnpm exec tsx tools/verify-examples/index.ts --update-baseline` (
 `pnpm run format`), or edit entries by hand. The final hardening gate (H23) requires the baseline to be empty and
 removed, and `pnpm run verify:examples` is a separate script — it is not folded into `pnpm run validate:all`.
 
+### Historical-version verification
+
+The shared example environment is pinned to the current React line (React and React DOM 19.3.1, `@types/react` 19.3.4,
+and `@types/react-dom` 19.3.0). It cannot prove behavior that existed only in React 19.1 or 19.2. Historical step
+verification must use a temporary workspace outside the repository with the exact starting and target versions, record
+the commands, versions, and observed results in `docs/research/react-migration.md` and the task commit body, and delete
+the workspace afterward. That evidence does not enter `frontend-skills-lock.json`, the manifest schema, the generated
+`tools/verify-examples/deps/` workspace, or release watch.
+
 ## Validation commands
 
 On a fresh clone, run `pnpm install --frozen-lockfile` first; the pnpm workspace installs both repository tooling and
@@ -255,8 +277,7 @@ Run these before every task commit:
 - `pnpm test` — TypeScript validator and harness tests executed with `tsx`.
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/`.
 - `pnpm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
-- `pnpm run validate:all` — strict eight-skill check with isolation and docs validation (used from T12 onward and in
-  CI).
+- `pnpm run validate:all` — strict nine-skill check with isolation and docs validation (used from T12 onward and in CI).
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.

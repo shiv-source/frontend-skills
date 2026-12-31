@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { discoverSkillReferences } from '../shared/skill-references.ts'
 import type { FrontendSkillsLock } from '../shared/version-manifest.ts'
 
 /** Split Markdown table rows under the named level-2 sections into trimmed cells. */
@@ -183,20 +184,11 @@ export function validateDocDrift(root: string, lock: FrontendSkillsLock): string
       errors.push(`${skillFile}: ${error instanceof Error ? error.message : String(error)}`)
     }
 
-    const referencesDir = path.join(skillsRoot, skill, 'references')
-    let referenceNames: string[] = []
-    try {
-      referenceNames = fs
-        .readdirSync(referencesDir)
-        .filter((name) => name.endsWith('.md'))
-        .sort()
-    } catch {
-      continue
-    }
-    for (const name of referenceNames) {
-      const referenceFile = `skills/${skill}/references/${name}`
+    const layout = discoverSkillReferences(path.join(skillsRoot, skill))
+    for (const relativePath of layout.files) {
+      const referenceFile = `skills/${skill}/${relativePath}`
       try {
-        const text = fs.readFileSync(path.join(referencesDir, name), 'utf8')
+        const text = fs.readFileSync(path.join(skillsRoot, skill, ...relativePath.split('/')), 'utf8')
         for (const error of checkReferenceVersionLine(text, skill, lock)) errors.push(`${referenceFile}: ${error}`)
       } catch (error) {
         errors.push(`${referenceFile}: ${error instanceof Error ? error.message : String(error)}`)

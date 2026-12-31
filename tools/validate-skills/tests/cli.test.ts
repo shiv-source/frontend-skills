@@ -23,10 +23,11 @@ test('CLI require-all reports missing and unexpected skills', (t) => {
   assert.match(stderr, /Unexpected skill directory/)
 })
 
-test('CLI require-all passes with the exact eight skills and isolation works', (t) => {
+test('CLI require-all passes with the exact nine skills and isolation works', (t) => {
   const root = createTempRepo(t)
   for (const name of [
     'react',
+    'react-migration',
     'nextjs',
     'accessibility',
     'web-performance',
