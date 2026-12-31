@@ -1,10 +1,22 @@
+---
+title: Authoring Guide
+description:
+  Editorial standards, source policy, version gates, TypeScript and security rules, example verification, and
+  maintenance for authored skills.
+status: normative
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - authoring
+  - validation
+  - sources
+related:
+  - docs/skill-architecture.md
+  - docs/index.md
+  - docs/research/version-matrix.md
+---
+
 # Authoring Guide
-
-**Verified:** 2026-12-30 **Status:** Normative. This document owns editorial standards, source policy, version gates,
-TypeScript and security rules, the example verification procedure, and maintenance for authored skills.
-
-**Related:** [Skill architecture](skill-architecture.md), [documentation index](index.md),
-[version matrix](research/version-matrix.md), [implementation plan](../.plan/PLAN.md).
 
 ## Editorial standards
 
@@ -48,8 +60,10 @@ flowchart LR
 
 - Headings must describe a user task or concept; generic headings such as `## Notes` or `## Misc` fail validation.
   `## Read this when` must not be empty.
-- Do not edit `docs/research/`, `.plan/PLAN.md`, `.agents/`, or `.claude/` for formatting reasons; those paths are
-  excluded from lint and format checks.
+- Documentation Markdown under `docs/` uses the frontmatter contract in [Documentation metadata](metadata.md).
+- Do not edit `docs/research/`, `.claude/`, `.opencode/commands/`, or vendored skills under `.agents/skills/` listed in
+  `skills-lock.json` for formatting reasons; repo-local skills under `.agents/skills/` and commands under
+  `.agents/commands/` are maintained source and follow lint/format checks.
 
 ## Skill structure rules
 
@@ -276,8 +290,10 @@ Run these before every task commit:
 - `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` — skill contract.
 - `pnpm test` — TypeScript validator and harness tests executed with `tsx`.
 - `pnpm run typecheck` — strict `tsc --noEmit` over `tools/`.
-- `pnpm run validate` — typecheck, docs links, manifest checks, all existing skills, Markdown lint, and formatting.
-- `pnpm run validate:all` — strict nine-skill check with isolation and docs validation (used from T12 onward and in CI).
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, all existing skills, Markdown lint, and
+  formatting.
+- `pnpm run validate:all` — strict nine-skill check with isolation and docs validation (links and metadata) (used from
+  T12 onward and in CI).
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest.
@@ -296,5 +312,5 @@ Run these before every task commit:
 4. Correct the matching file in `docs/research/` (and [version-matrix.md](research/version-matrix.md) for version
    changes) in the same commit when official sources contradict the recorded research; record the source, old claim, and
    correction in the commit body.
-5. Keep the version matrix, `docs/index.md`, `CLAUDE.md`, and skill routing current when files or versions change.
+5. Keep the version matrix, `docs/index.md`, `AGENTS.md`, and skill routing current when files or versions change.
 6. Run the full validation suite and review `git diff --cached` before commit.

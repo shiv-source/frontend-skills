@@ -54,8 +54,10 @@ Template rules:
 - Fill every applicable current section truthfully, including Summary, Changes, Validation, Repository checks, Notes,
   Reviewer guide, and Author pre-review checklist.
 - Never tick a validation box that was not run or a statement false for this PR; leave it unchecked and explain.
-- When this PR deliberately adds or changes a local skill, leave the template's repository-check line about
-  `.agents/skills/`, `.claude/skills`, and `skills-lock.json` untouched unchecked and explain the exception in Notes.
+- Tick the template's repository-check line about vendored skills only when vendored entries, their `.claude/skills`
+  symlinks, and `skills-lock.json` are untouched and only declared repo-local `.agents/skills/` or `.claude/skills`
+  changes are present. Leave it unchecked and explain the exception in Notes when vendored skills, vendored symlinks, or
+  `skills-lock.json` change.
 - Where the template has a plan-file exception, explain the added or modified plan file in Notes.
 - For issue links, never invent numbers; use `Closes #N` only when merging fully resolves the issue and `Refs #N` for
   partial or related work.

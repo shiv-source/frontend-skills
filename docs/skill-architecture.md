@@ -1,16 +1,31 @@
+---
+title: Skill Architecture
+description: Skill ownership, boundaries, and the skill contract for authored skills.
+status: normative
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - architecture
+  - ownership
+  - validation
+  - markdown
+related:
+  - docs/authoring.md
+  - docs/index.md
+---
+
 # Skill Architecture
 
-**Verified:** 2026-12-30 **Status:** Normative. This document owns skill boundaries, ownership, and the skill contract.
-It supersedes the research proposals in [research/architecture.md](research/architecture.md) and
+This document supersedes the research proposals in [research/architecture.md](research/architecture.md) and
 [research/conventions.md](research/conventions.md).
-
-**Related:** [Authoring rules](authoring.md), [documentation index](index.md), [implementation plan](../.plan/PLAN.md).
 
 ## Repository layout
 
 Authored skills live under `skills/<name>/`. Locally installed and vendored skills remain under `.agents/skills/` and
-are never edited by authored skill tasks. `.claude/skills/modern-web-guidance` is a symlink to the vendored skill;
-`skills-lock.json` records its provenance and must not be modified.
+are never modified or reviewed by authored skill tasks. Canonical repo-local command templates live under
+`.agents/commands/` and are symlinked per file into `.claude/commands/` and `.opencode/commands/`. `.claude/skills/`
+links repo-local and vendored skills; `skills-lock.json` is the lockfile for vendored skills and records their
+provenance; do not modify it.
 
 ```text
 skills/<name>/
@@ -23,13 +38,18 @@ docs/
   index.md                  # documentation map
   skill-architecture.md     # this document
   authoring.md              # editorial, source, example, and verification rules
+  metadata.md               # documentation frontmatter contract
   research/                 # dated, source-backed evidence (not installed guidance)
-  design/                   # design records for authored skills
-.plan/PLAN.md               # task breakdown and progress
-.agents/skills/             # installed/vendored skills (left intact)
+  design/                   # design records for authored and repository-local skills
+.agents/skills/             # local and vendored skills; vendored skills in skills-lock.json are read-only
+.agents/commands/           # canonical repo-local command templates
+.claude/skills/             # discovery symlinks for local/vendored skills
+.claude/commands/           # discovery symlinks for canonical commands
+.opencode/commands/         # discovery symlinks for canonical commands
 ```
 
 Do not create `.claude/skills` entries for authored skills unless the user explicitly asks for local discovery.
+`.claude/commands` and `.opencode/commands` entries are symlinks to canonical `.agents/commands/*.md` files.
 
 ## Ownership matrix
 
@@ -175,8 +195,10 @@ relative links must resolve inside the skill directory.
   `pnpm run validate` and `pnpm run validate:all`.
 - Every authored skill file passes `pnpm run lint:md` and `pnpm run format:check`.
 - Diagrams use Mermaid fenced code blocks (for example `flowchart` or `sequenceDiagram`), never ASCII art.
-- `docs/research/`, `.plan/PLAN.md`, `.agents/`, and `.claude/` are excluded from linting and formatting so existing
-  research and vendor content stay intact.
+- `docs/research/`, `.claude/`, `.opencode/commands/`, and vendored skills under `.agents/skills/` listed in
+  `skills-lock.json` are excluded from linting and formatting so existing research, symlink adapters, and vendor content
+  stay intact; repo-local skills under `.agents/skills/` and commands under `.agents/commands/` follow lint and format
+  checks.
 
 ## Validation strategy
 

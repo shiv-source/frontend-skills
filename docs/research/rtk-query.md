@@ -1,11 +1,23 @@
-# RTK Query Research
+---
+title: RTK Query Research
+description: Research evidence for RTK Query 2.x endpoint cache, request lifecycle, framework integration, and SSR limits.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - rtk-query
+  - redux
+target: RTK Query as shipped in @reduxjs/toolkit 2.17.x, with React 19.3 and React Redux 9.3.x.
+owner_of: "server-state caching, API endpoint definitions, request lifecycle, tag invalidation, mutations, optimistic updates, and RTK Query's client/store integration."
+related:
+  - docs/research/index.md
+  - docs/research/redux-toolkit.md
+  - docs/research/react.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** RTK Query as shipped in `@reduxjs/toolkit` 2.17.x, with React 19.3
-and React Redux 9.3.x.  
-**Owner of:** server-state caching, API endpoint definitions, request lifecycle,
-tag invalidation, mutations, optimistic updates, and RTK Query's client/store
-integration.
+# RTK Query Research
 
 ## Current capabilities
 

@@ -13,6 +13,14 @@ function createTempRepo(t: TestContext): string {
   return root
 }
 
+function writeDocsIndex(root: string, body: string): void {
+  fs.mkdirSync(path.join(root, 'docs'), { recursive: true })
+  fs.writeFileSync(
+    path.join(root, 'docs', 'index.md'),
+    `---\ntitle: Docs\ndescription: Test documentation.\nstatus: guide\nupdatedAt: '2027-01-01'\ntags:\n  - index\n  - navigation\nrelated:\n  - docs/index.md\n---\n\n${body}`,
+  )
+}
+
 test('missing documentation files are skipped', (t) => {
   const root = createTempRepo(t)
   const { files, errors } = validateDocs(root)
@@ -22,37 +30,39 @@ test('missing documentation files are skipped', (t) => {
 
 test('existing documentation with resolving links passes', (t) => {
   const root = createTempRepo(t)
-  fs.mkdirSync(path.join(root, 'docs'))
-  fs.writeFileSync(path.join(root, 'CLAUDE.md'), '# Claude\n\nSee [docs](docs/index.md).\n')
-  fs.writeFileSync(path.join(root, 'docs', 'index.md'), '# Docs\n\nSee [home](../CLAUDE.md).\n')
+  fs.writeFileSync(path.join(root, 'README.md'), '# Readme\n\nSee [docs](docs/index.md).\n')
+  writeDocsIndex(root, '# Docs\n\nSee [home](../README.md).\n')
   const { errors } = validateDocs(root)
   assert.deepEqual(errors, [])
 })
 
 test('broken documentation links fail with file and rule', (t) => {
   const root = createTempRepo(t)
-  fs.mkdirSync(path.join(root, 'docs'))
-  fs.writeFileSync(path.join(root, 'docs', 'index.md'), '# Docs\n\nSee [missing](missing.md).\n')
+  writeDocsIndex(root, '# Docs\n\nSee [missing](missing.md).\n')
   const { errors } = validateDocs(root)
   assert.equal(errors.length, 1)
   assert.equal(errors[0].rule, 'docs-link')
   assert.match(errors[0].message, /missing\.md/)
 })
 
-test('links inside code fences and inline code are ignored', (t) => {
+test('invalid documentation metadata fails with docs-metadata rule', (t) => {
   const root = createTempRepo(t)
   fs.mkdirSync(path.join(root, 'docs'))
-  fs.writeFileSync(
-    path.join(root, 'docs', 'index.md'),
-    '# Docs\n\nUse `[link](missing.md)` syntax.\n\n```md\n[example](missing.md)\n```\n',
-  )
+  fs.writeFileSync(path.join(root, 'docs', 'index.md'), '# Docs\n')
+  const { errors } = validateDocs(root)
+  assert.ok(errors.some((error) => error.rule === 'docs-metadata' && /frontmatter/i.test(error.message)))
+})
+
+test('links inside code fences and inline code are ignored', (t) => {
+  const root = createTempRepo(t)
+  writeDocsIndex(root, '# Docs\n\nUse `[link](missing.md)` syntax.\n\n```md\n[example](missing.md)\n```\n')
   const { errors } = validateDocs(root)
   assert.deepEqual(errors, [])
 })
 
 test('excluded directories are not scanned', (t) => {
   const root = createTempRepo(t)
-  for (const dir of ['.agents/skills', '.claude', '.plans', 'node_modules/pkg']) {
+  for (const dir of ['.agents/skills', '.claude', 'node_modules/pkg']) {
     fs.mkdirSync(path.join(root, dir), { recursive: true })
     fs.writeFileSync(path.join(root, dir, 'README.md'), '# Broken\n\nSee [missing](nope.md).\n')
   }
@@ -88,35 +98,10 @@ test('root Markdown docs are discovered dynamically', (t) => {
   assert.ok(errors.some((error) => error.rule === 'docs-link' && /missing\.md/.test(error.message)))
 })
 
-test('registered migration plan links are validated', (t) => {
-  const root = createTempRepo(t)
-  fs.mkdirSync(path.join(root, '.plan'), { recursive: true })
-  fs.writeFileSync(path.join(root, '.plan', 'REACT-MIGRATION-PLAN.md'), '# Plan\n\nSee [missing](missing.md).\n')
-  const broken = validateDocs(root)
-  assert.ok(broken.errors.some((error) => error.rule === 'docs-link' && /REACT-MIGRATION-PLAN\.md/.test(error.file)))
-
-  fs.writeFileSync(path.join(root, '.plan', 'PLAN.md'), '# Main plan\n')
-  fs.writeFileSync(path.join(root, '.plan', 'REACT-MIGRATION-PLAN.md'), '# Plan\n\nSee [main](PLAN.md).\n')
-  assert.deepEqual(validateDocs(root).errors, [])
-})
-
-test('unregistered Markdown files under .plan are not discovered', (t) => {
-  const root = createTempRepo(t)
-  fs.mkdirSync(path.join(root, '.plan'), { recursive: true })
-  fs.writeFileSync(path.join(root, '.plan', 'OTHER.md'), '# Other\n\nSee [missing](missing.md).\n')
-  const result = validateDocs(root)
-  assert.equal(
-    result.files.some((file) => file.endsWith('.plan/OTHER.md')),
-    false,
-  )
-  assert.deepEqual(result.errors, [])
-})
-
 test('broken and valid fragment anchors are validated', (t) => {
   const root = createTempRepo(t)
-  fs.mkdirSync(path.join(root, 'docs'))
-  fs.writeFileSync(
-    path.join(root, 'docs', 'index.md'),
+  writeDocsIndex(
+    root,
     '# Docs\n\n## Route the task\n\nSee [good](#route-the-task), [same file](index.md#route-the-task), and [bad](#missing-anchor).\n',
   )
   const { errors } = validateDocs(root)

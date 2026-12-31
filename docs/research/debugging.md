@@ -1,10 +1,21 @@
-# Debugging Research
+---
+title: Debugging Research
+description: Research evidence for cross-framework debugging workflow and current browser, React, Next.js, Redux, and TypeScript tools.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - debugging
+  - tooling
+target: cross-framework frontend debugging for React 19.3, Next.js 16.5, Redux Toolkit 2.17, RTK Query, TypeScript, and browser runtimes.
+owner_of: the investigation process, evidence collection, tool selection, reproduction, and verification of fixes.
+related:
+  - docs/research/index.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** cross-framework frontend debugging for React 19.3, Next.js 16.5,
-Redux Toolkit 2.17, RTK Query, TypeScript, and browser runtimes.  
-**Owner of:** the investigation process, evidence collection, tool selection,
-reproduction, and verification of fixes.
+# Debugging Research
 
 The debugging skill is framework-aware but does not redefine framework
 semantics. It tells the agent how to find evidence and when to consult the

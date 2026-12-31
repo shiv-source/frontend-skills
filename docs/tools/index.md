@@ -1,3 +1,18 @@
+---
+title: Tool Guides
+description: Reference index of CLI guides for the tools under tools/.
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - index
+  - navigation
+  - tooling
+related:
+  - docs/authoring.md
+  - docs/scripts.md
+  - docs/version-manifest.md
+---
+
 # Tool Guides
 
 Reference guides for the command-line tools under `tools/`. Each tool has a thin `index.ts` entry point, a `cli.ts`
@@ -6,7 +21,7 @@ orchestrator, focused modules, and co-located tests.
 | Tool                                                               | Command                                                     | Guide                                   |
 | ------------------------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------- |
 | Skill validator                                                    | `pnpm run validate:skills`                                  | [validate-skills](validate-skills.md)   |
-| Documentation link validator                                       | `pnpm run validate:docs`                                    | [validate-docs](validate-docs.md)       |
+| Documentation link and metadata validator                          | `pnpm run validate:docs`                                    | [validate-docs](validate-docs.md)       |
 | Version manifest validator, freshness, issues, and dependency sync | `pnpm run validate:manifest` / `pnpm run sync:example-deps` | [version-manifest](version-manifest.md) |
 | Example verification harness                                       | `pnpm run verify:examples`                                  | [verify-examples](verify-examples.md)   |
 

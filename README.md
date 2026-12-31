@@ -39,8 +39,9 @@ Each skill follows the portable Agent Skills layout:
 
 ## Installation and consumption
 
-Authoring source lives in `skills/`. Locally installed/vendored skills live in `.agents/skills/` (currently the vendored
-`modern-web-guidance` skill); installed copies are not the authoring source.
+Authoring source lives in `skills/`. Repo-local skills (`code-review`, `git-workflow`, `frontend-skills-maintainer`) and
+the vendored skills listed in `skills-lock.json` live in `.agents/skills/`; installed copies are not the authoring
+source.
 
 Install with the Agent Skills CLI (Node.js ≥ 22.20):
 
@@ -94,6 +95,7 @@ workflows.
 
 ```text
 frontend-skills-lock.json          # tracked skill package versions (single source of truth)
+skills-lock.json                   # lockfile for vendored skills
 schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # nine authored skills
 skills/<name>/references/*.md      # focused, on-demand flat references
@@ -101,25 +103,35 @@ skills/<name>/<major>.<minor>-to-<major>.<minor>/ # root-level reference set (in
 docs/index.md                      # documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial/source/verification rules
+docs/metadata.md                   # documentation frontmatter contract
 docs/scripts.md                    # validator and example harness tooling architecture
 docs/integration-recipes.md        # cross-skill recipes
+docs/design/                       # design records for authored and repository-local skills
 docs/research/                     # dated, source-backed research
-.plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
-AGENTS.md, CLAUDE.md               # repository policy and agent pointers
-.agents/skills/                    # installed/vendored skills (left intact)
+.husky/                            # pre-commit branch protection and validation hook
+scripts/protect-main-branch.sh     # pre-commit guard that blocks direct commits on main
+AGENTS.md                          # repository policy and agent pointer
+.agents/skills/                    # local and vendored skills; vendored skills in skills-lock.json are read-only
+.agents/commands/                  # canonical repo-local command templates
+.claude/skills/                    # discovery symlinks for local/vendored skills
+.claude/commands/                  # discovery symlinks for canonical commands
+.opencode/commands/                # discovery symlinks for canonical commands
 tools/                             # validators, harness, shared modules, co-located tests
 ```
 
 ## Validation
 
 On a fresh clone, run `pnpm install --frozen-lockfile` before the commands below; the pnpm workspace installs both
-repository tooling and the generated example dependency workspace.
+repository tooling and the generated example dependency workspace, and its `prepare` script enables the Husky pre-commit
+hook.
 
 - `pnpm test` — validator tests (`tsx --test tools/*.test.ts tools/*/tests/*.test.ts`).
 - `pnpm run typecheck` — `tsc --noEmit` over tools/.
-- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
-- `pnpm run validate:all` — strict nine-skill manifest, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, existing skills, Markdown lint, Prettier
+  format check.
+- `pnpm run validate:all` — strict nine-skill manifest, copy-isolation smoke check, docs links and metadata, lint,
+  format.
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate `tools/verify-examples/deps/` from the manifest after a version change.
@@ -132,8 +144,9 @@ repository tooling and the generated example dependency workspace.
 - `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` — validate one skill.
 
 Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint-cli2` via `.markdownlint-cli2.jsonc` /
-`.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.plan/PLAN.md`, `.agents/`, and
-`.claude/` are excluded from lint/format.
+`.prettierrc`. Diagrams use Mermaid fenced blocks, not ASCII art. `docs/research/`, `.claude/`, `.opencode/commands/`,
+and vendored skills under `.agents/skills/` listed in `skills-lock.json` are excluded from lint/format; repo-local
+skills under `.agents/skills/` and commands under `.agents/commands/` are maintained source.
 
 ## Maintenance and refresh
 
@@ -145,8 +158,8 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
    them.
 4. Keep skill routing/ownership aligned with [docs/skill-architecture.md](docs/skill-architecture.md) and run
    `pnpm run validate:all` plus the example verification procedure in [docs/authoring.md](docs/authoring.md).
-5. Refresh this README and [docs/index.md](docs/index.md) when skills, baselines, or commands change; do not edit
-   vendored `.agents/skills/` content or `skills-lock.json`.
+5. Refresh this README and [docs/index.md](docs/index.md) when skills, baselines, or commands change; do not modify or
+   review vendored `.agents/skills/` content or `skills-lock.json` (the lockfile for vendored skills).
 6. Track skill package versions in [`frontend-skills-lock.json`](frontend-skills-lock.json), not root `package.json`;
    see the [version manifest guide](docs/version-manifest.md) for fields, lockstep groups, update workflow, and
    release-watch behavior.
@@ -162,4 +175,4 @@ Formatting: authored Markdown uses Prettier (`printWidth` 120) and `markdownlint
 - [Validation scripts](docs/scripts.md)
 - [Tool guides](docs/tools/index.md)
 - [Integration recipes](docs/integration-recipes.md)
-- [Implementation plan](.plan/PLAN.md)
+- [Design records](docs/design/index.md)

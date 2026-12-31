@@ -1,3 +1,19 @@
+---
+title: Frontend Skills Documentation
+description: Documentation entry point and navigation map for the frontend engineering skills repository.
+status: guide
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - index
+  - navigation
+  - architecture
+related:
+  - docs/skill-architecture.md
+  - docs/authoring.md
+  - docs/research/index.md
+---
+
 # Frontend Skills Documentation
 
 Documentation entry point for the frontend engineering skills repository. Use this page to find the right document
@@ -8,27 +24,27 @@ without loading the whole repository.
 | Reader                  | Read first                                                                      | Then                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Skill consumer          | [README](../README.md)                                                          | Install skills, copy a usage prompt, or follow [integration recipes](integration-recipes.md).                |
-| AI agent                | [Repository policy](../AGENTS.md)                                               | Read the matching normative document below and the active task in [.plan/PLAN.md](../.plan/PLAN.md).         |
-| Contributor or reviewer | [Skill architecture](skill-architecture.md) and [Authoring guide](authoring.md) | Review the [implementation plan](../.plan/PLAN.md) and skill validation commands.                            |
+| AI agent                | [Repository policy](../AGENTS.md)                                               | Read the matching normative document below.                                                                  |
+| Contributor or reviewer | [Skill architecture](skill-architecture.md) and [Authoring guide](authoring.md) | Review the normative documents and skill validation commands.                                                |
 | Evidence check          | [Research index](research/index.md)                                             | Load only the topic files needed for the task; check the verification date before relying on version claims. |
 
 The repository contains the completed research, normative architecture and authoring contract, nine authored skills
-under `skills/`, the top-level README, integration recipes, validation tooling/tests, and the implementation plan.
+under `skills/`, the top-level README, integration recipes, validation tooling/tests, and design records.
 
 ## Project guides
 
-| Document                                                         | Use it for                                                                                                          |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [README](../README.md)                                           | Skill catalog, installation/consumption commands, usage prompts, repository layout, maintenance.                    |
-| [Integration recipes](integration-recipes.md)                    | Cross-skill recipes for React/React migration/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging. |
-| [Skill architecture](skill-architecture.md)                      | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting.               |
-| [React migration design](design/react-migration-skill-design.md) | Rationale, reference-set contract, and design record for the React migration skill.                                 |
-| [Authoring guide](authoring.md)                                  | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.                 |
-| [Version manifest](version-manifest.md)                          | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.                 |
-| [Validation scripts](scripts.md)                                 | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.                    |
-| [Tool guides](tools/index.md)                                    | Usage, flags, checks, output, exit codes, and tests for every CLI tool under `tools/`.                              |
-| [Repository policy](../AGENTS.md)                                | Rules for agents working in this repository and links to the owner documents.                                       |
-| [Implementation plan](../.plan/PLAN.md)                          | Task breakdown, progress table, per-task acceptance criteria and validation steps.                                  |
+| Document                                      | Use it for                                                                                                          |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [README](../README.md)                        | Skill catalog, installation/consumption commands, usage prompts, repository layout, maintenance.                    |
+| [Integration recipes](integration-recipes.md) | Cross-skill recipes for React/React migration/Next.js/Redux/RTK Query/Tailwind/accessibility/performance/debugging. |
+| [Skill architecture](skill-architecture.md)   | Ownership matrix, skill boundaries, frontmatter/file-budget contract, required structure, formatting.               |
+| [Design records](design/index.md)             | Index of design records for authored and repository-local skills: rationale, structure, and boundaries.             |
+| [Authoring guide](authoring.md)               | Editorial/formatting standards, version gates, source allowlist, TypeScript/security, verification.                 |
+| [Documentation metadata](metadata.md)         | Frontmatter fields, status values per directory, tags, and related paths for docs.                                  |
+| [Version manifest](version-manifest.md)       | Manifest shape, field meanings, lockstep groups, update workflow, and release-watch issue behavior.                 |
+| [Validation scripts](scripts.md)              | TypeScript validator modules, example harness layout, dependency rules, change workflows, tests.                    |
+| [Tool guides](tools/index.md)                 | Usage, flags, checks, output, exit codes, and tests for every CLI tool under `tools/`.                              |
+| [Repository policy](../AGENTS.md)             | Rules for agents working in this repository and links to the owner documents.                                       |
 
 ## Current baseline
 
@@ -71,6 +87,7 @@ installed into consumer projects.
 ```text
 README.md                          # skill catalog, install/usage, maintenance
 frontend-skills-lock.json          # tracked skill package versions (single source of truth)
+skills-lock.json                   # lockfile for vendored skills
 schemas/frontend-skills-lock.schema.json # manifest JSON Schema
 skills/<name>/SKILL.md             # nine authored skills
 skills/<name>/references/*.md      # focused, on-demand flat references
@@ -78,30 +95,39 @@ skills/<name>/<major>.<minor>-to-<major>.<minor>/ # root-level reference set (in
 docs/index.md                      # this documentation map
 docs/skill-architecture.md         # normative ownership and skill contract
 docs/authoring.md                  # normative editorial and verification rules
+docs/metadata.md                   # docs frontmatter fields, statuses, tags, and related paths
 docs/version-manifest.md           # manifest fields, groups, update and release-watch workflow
 docs/scripts.md                    # validator and example harness tooling architecture
 docs/tools/                        # per-tool CLI guides (validate-skills, validate-docs, etc.)
 docs/integration-recipes.md        # cross-skill composition recipes
+docs/design/                       # design records for authored and repository-local skills
 docs/research/                     # source-backed research
-.plan/PLAN.md                      # task breakdown and progress
 .github/                           # CI validation workflow and PR template
+.husky/                            # pre-commit branch protection and validation hook
+scripts/protect-main-branch.sh     # pre-commit guard that blocks direct commits on main
 tools/                             # validators, harness, shared modules, co-located tests
 package.json, pnpm-workspace.yaml  # pnpm scripts, workspace, pinned tooling
 pnpm-lock.yaml, tsconfig.json      # workspace lockfile and TypeScript config
 .markdownlint-cli2.jsonc           # Markdown lint configuration
 .prettierrc                        # Prettier formatting (printWidth 120)
-.agents/skills/                    # installed/local skills (left intact)
+.agents/skills/                    # local and vendored skills; vendored skills in skills-lock.json are read-only
+.agents/commands/                  # canonical repo-local command templates
+.claude/skills/                    # discovery symlinks for local/vendored skills
+.claude/commands/                  # discovery symlinks for canonical commands
+.opencode/commands/                # discovery symlinks for canonical commands
 ```
 
-Authored skills live under `skills/`. Locally installed skills remain under `.agents/skills/`; the vendored
-`modern-web-guidance` skill and its lockfile entry are not modified by authored skill tasks.
+Authored skills live under `skills/`. Repo-local skills and canonical commands live under `.agents/`; vendored skills
+listed in `skills-lock.json` and its entries are not modified by authored skill tasks.
 
 ## Validation
 
 - `pnpm test` — validator tests.
 - `pnpm run typecheck` — TypeScript typecheck for tools/.
-- `pnpm run validate` — typecheck, docs links, manifest checks, existing skills, Markdown lint, Prettier format check.
-- `pnpm run validate:all` — strict nine-skill validation, copy-isolation smoke check, docs links, lint, format.
+- `pnpm run validate` — typecheck, docs links and metadata, manifest checks, existing skills, Markdown lint, Prettier
+  format check.
+- `pnpm run validate:all` — strict nine-skill validation, copy-isolation smoke check, docs links and metadata, lint,
+  format.
 - `pnpm run validate:manifest` — JSON manifest/drift validation plus npm freshness per package/release line; use
   `--text`, `--fail-on-outdated`, or `--create-issues` (with `GITHUB_TOKEN` and `GITHUB_REPOSITORY`).
 - `pnpm run sync:example-deps` — regenerate the pinned example dependency workspace from the manifest.
@@ -121,5 +147,4 @@ Authored skills live under `skills/`. Locally installed skills remain under `.ag
    and methods.
 4. Do not put required sibling dependencies or cross-skill relative links inside a skill. Optional handoffs name the
    companion skill and include a local fallback.
-5. Keep the version matrix, README, and this documentation map current when versions or layout change; track progress
-   and task-level validation in the [implementation plan](../.plan/PLAN.md).
+5. Keep the version matrix, README, and this documentation map current when versions or layout change.

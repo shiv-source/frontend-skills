@@ -1,6 +1,21 @@
+---
+title: Version Matrix
+description: Verified version baseline, requirements, deprecations, and proposed skill version gates.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - versioning
+  - manifest
+related:
+  - docs/research/index.md
+  - docs/version-manifest.md
+  - docs/research/conventions.md
+---
+
 # Version Matrix
 
-**Verified:** 2026-12-30  
 **Method:** `npm view <package> version` for exact latest stable releases, plus
 official release notes and documentation for requirements and behavior.
 

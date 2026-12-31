@@ -49,6 +49,7 @@ const allowedTooling = {
   tsx: '4.23.18',
   prettier: '3.10.3',
   'markdownlint-cli2': '0.25.0',
+  husky: '9.1.7',
   yaml: '2.9.1',
   '@types/node': '26.6.12',
 }

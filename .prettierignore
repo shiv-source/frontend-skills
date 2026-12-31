@@ -1,9 +1,8 @@
-.agents/
+.agents/skills/modern-web-guidance/
 .claude/
-.plans/
+.opencode/commands/
 .superpowers/
 node_modules/
 tools/verify-examples/deps/node_modules/
 pnpm-lock.yaml
 docs/research/
-.plan/

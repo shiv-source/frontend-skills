@@ -62,7 +62,7 @@
 <!-- Paste commands and outcomes. If a check is not applicable or was not run, explain why instead of checking it. -->
 
 - [ ] `pnpm test`
-- [ ] `pnpm run validate:all` (typecheck, docs links, strict nine-skill manifest, isolation, lint, format)
+- [ ] `pnpm run validate:all` (typecheck, docs links and metadata, strict nine-skill manifest, isolation, lint, format)
 - [ ] `pnpm exec tsx tools/validate-skills/index.ts skills/<name>` for changed skills while iterating (optional subset)
 - [ ] Example verification procedure completed and recorded in the commit body (code-bearing skill tasks)
 
@@ -73,9 +73,9 @@ pnpm run validate:all
 
 ## Repository checks
 
-- [ ] Diff contains only declared scope files plus `.plan/PLAN.md` status/plan updates (and verified research
-      corrections)
-- [ ] `.agents/skills/`, `.claude/skills`, and `skills-lock.json` are untouched
+- [ ] Diff contains only declared scope files (and verified research corrections)
+- [ ] Vendored skills in `skills-lock.json`, their `.claude/skills` symlinks, and `skills-lock.json` are untouched;
+      declared repo-local `.agents/skills/` or `.claude/skills` changes are in scope
 - [ ] No secrets, credentials, tokens, or unrelated changes are included
 - [ ] Commits follow Conventional Commits and each task is independently reviewable
 - [ ] Relative links resolve and forbidden markers (`TODO:`, `TBD`, `FIXME`, `[PLACEHOLDER]`, `{{...}}`) are absent

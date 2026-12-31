@@ -1,8 +1,21 @@
-# Skill Conventions
+---
+title: Skill Conventions
+description: Research evidence for directory layout, frontmatter, progressive disclosure, and repository placement of authored skills.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - conventions
+  - architecture
+  - markdown
+owner_of: directory layout, frontmatter, progressive disclosure, and repository placement for the authored skills.
+related:
+  - docs/research/index.md
+  - docs/research/architecture.md
+---
 
-**Verified:** 2026-12-30  
-**Scope:** directory layout, frontmatter, progressive disclosure, and repository
-placement for the eight authored skills.
+# Skill Conventions
 
 ## Repository observations
 
@@ -15,7 +28,8 @@ placement for the eight authored skills.
   moved to `.plans/task.md`.
 - Git was initialized on branch `main` during planning. The existing scaffold
   is recorded in a baseline commit before authored work begins.
-- The implementation plan lives at `.plan/PLAN.md`.
+- At planning time, the implementation plan lived at `.plan/PLAN.md`; that scratch
+  directory has since been removed.
 
 These files are existing local state. The vendored skill and lockfile must not
 be modified as part of authoring the eight skills.

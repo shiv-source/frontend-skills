@@ -1,3 +1,19 @@
+---
+title: verify-examples
+description:
+  'CLI guide for verify-examples: usage, flags, checks, output, and tests for the TypeScript example harness.'
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - tooling
+  - examples
+  - typescript
+related:
+  - docs/tools/index.md
+  - docs/authoring.md
+  - docs/scripts.md
+---
+
 # verify-examples
 
 Verifies runnable TypeScript examples embedded in authored skill references against the pinned example dependency

@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+set -e
+
+# Block direct commits on main, then enforce the git-workflow branch name pattern.
+./scripts/protect-main-branch.sh
+.agents/skills/git-workflow/scripts/require-feature-branch.sh >/dev/null
+
+pnpm test
+pnpm run typecheck
+pnpm run validate:docs
+pnpm run validate:skills
+pnpm run lint:md
+pnpm run format:check

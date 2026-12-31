@@ -21,12 +21,14 @@
     "validate": "pnpm run typecheck && pnpm run validate:docs && pnpm run validate:manifest && pnpm run validate:skills && pnpm run lint:md && pnpm run format:check",
     "validate:all": "pnpm run typecheck && pnpm run validate:docs && pnpm run validate:manifest && tsx tools/validate-skills/index.ts --require-all && tsx tools/validate-skills/index.ts --require-all --isolation && pnpm run lint:md && pnpm run format:check",
     "verify:examples": "tsx tools/verify-examples/index.ts",
-    "check:releases": "tsx tools/version-manifest/index.ts --text"
+    "check:releases": "tsx tools/version-manifest/index.ts --text",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/semver": "7.8.0",
     "ajv": "8.21.0",
+    "husky": "9.1.7",
     "markdownlint-cli2": "0.25.0",
     "prettier": "3.10.3",
     "semver": "7.8.6",

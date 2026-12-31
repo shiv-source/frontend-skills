@@ -1,10 +1,20 @@
-# Tailwind CSS 4.3 Research
+---
+title: Tailwind CSS 4.3 Research
+description: Research evidence for Tailwind CSS 4.3 setup, CSS-first configuration, tokens, variants, and source scanning.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - tailwind
+target: Tailwind CSS 4.3.x with matching first-party packages.
+owner_of: "Tailwind's build integration, CSS-first configuration, design tokens, utility and variant usage, responsive/container behavior, class composition, and Tailwind-specific performance and accessibility mechanics."
+related:
+  - docs/research/index.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** Tailwind CSS 4.3.x with matching first-party packages.  
-**Owner of:** Tailwind's build integration, CSS-first configuration, design
-tokens, utility and variant usage, responsive/container behavior, class
-composition, and Tailwind-specific performance and accessibility mechanics.
+# Tailwind CSS 4.3 Research
 
 ## Version and browser baseline
 

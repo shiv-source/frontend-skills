@@ -1,10 +1,20 @@
-# Web Performance Research
+---
+title: Web Performance Research
+description: Research evidence for Core Web Vitals, field and lab diagnosis, and optimization levers.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - performance
+target: stable Core Web Vitals and user-centric web performance.
+owner_of: performance measurement, field and lab diagnosis, budgets, loading strategy, main-thread responsiveness, visual stability, and browser-level resource delivery.
+related:
+  - docs/research/index.md
+  - docs/research/version-matrix.md
+---
 
-**Verified:** 2026-12-30  
-**Target:** stable Core Web Vitals and user-centric web performance.  
-**Owner of:** performance measurement, field and lab diagnosis, budgets,
-loading strategy, main-thread responsiveness, visual stability, and
-browser-level resource delivery.
+# Web Performance Research
 
 This skill is framework-neutral. React, Next.js, and Tailwind own their
 framework-specific controls; this skill owns what to measure and how to prove

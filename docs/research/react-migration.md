@@ -1,7 +1,22 @@
-# React Migration Research: 18.3 → 19.0, 19.0 → 19.1, 19.1 → 19.2, and 19.2 → 19.3
+---
+title: "React Migration Research: 18.3 → 19.0, 19.0 → 19.1, 19.1 → 19.2, and 19.2 → 19.3"
+description: Research evidence and required checks for stepwise React and React DOM upgrades from 18.3.x through 19.3.x. The react-migration skill owns the operational procedure.
+status: research
+verified: '2026-12-31'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - react
+  - migration
+owner_of: "Stepwise React and React DOM upgrades for web applications: 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x."
+related:
+  - docs/research/react.md
+  - docs/research/version-matrix.md
+  - docs/research/index.md
+  - docs/design/react-migration-skill-design.md
+---
 
-**Verified:** 2026-12-31  
-**Scope:** Stepwise React and React DOM upgrades for web applications: 18.3.x → 19.0.x, 19.0.x → 19.1.x, 19.1.x → 19.2.x, and 19.2.x → 19.3.x. This note records evidence and required checks; the `react-migration` skill owns the operational procedure.
+# React Migration Research: 18.3 → 19.0, 19.0 → 19.1, 19.1 → 19.2, and 19.2 → 19.3
 
 ## Scope and verified windows
 

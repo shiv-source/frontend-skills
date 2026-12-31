@@ -1,3 +1,20 @@
+---
+title: Frontend Skills Research Index
+description: Topic map, baseline snapshot, open issues, and reading rules for the research corpus.
+status: research
+verified: '2026-12-30'
+updatedAt: '2027-01-01'
+tags:
+  - research
+  - index
+  - navigation
+related:
+  - docs/index.md
+  - docs/research/architecture.md
+  - docs/research/conventions.md
+  - docs/research/version-matrix.md
+---
+
 # Frontend Skills Research Index
 
 Evidence base for the nine frontend engineering skills. Facts were verified on

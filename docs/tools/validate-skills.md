@@ -1,3 +1,20 @@
+---
+title: validate-skills
+description:
+  'CLI guide for validate-skills: usage, flags, checks, output, exit codes, and tests for the skill validator.'
+status: guide
+updatedAt: '2027-01-01'
+tags:
+  - tooling
+  - validation
+  - skills
+  - markdown
+related:
+  - docs/tools/index.md
+  - docs/skill-architecture.md
+  - docs/authoring.md
+---
+
 # validate-skills
 
 Validates the standalone Agent Skills under `skills/` against the repository skill contract, content rules, source
